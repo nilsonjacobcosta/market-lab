@@ -1,6 +1,6 @@
 {
- "gerado_em": "2026-12-01T07:45+00:00",
- "precos_coletados_em": "2026-12-01T07:45+00:00",
+ "gerado_em": "2026-12-01T08:42+00:00",
+ "precos_coletados_em": "2026-12-01T08:42+00:00",
  "autor": "market-lab — projeto pessoal de estudo de nilsonjacobcosta (GitHub)",
  "aviso": "Material educativo, não é recomendação de investimento.",
  "parametros": {
@@ -59,9 +59,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 4.145,
-   "data_preco": "2026-11-27",
-   "variacao_12m_pct": -7.5,
+   "preco": 4.07,
+   "data_preco": "2026-12-01",
+   "variacao_12m_pct": -9.2,
    "proventos_por_ano": {
     "2021": 0.25,
     "2022": 0.24,
@@ -89,18 +89,18 @@
    "proventos_12m": 0.25,
    "dpa_medio": 0.258,
    "dpa_aparado": 0.25,
-   "dy_12m_pct": 6.03,
-   "dy_medio_pct": 6.22,
+   "dy_12m_pct": 6.14,
+   "dy_medio_pct": 6.34,
    "teto": 4.0331,
    "teto_robusto": 3.9081,
    "faixa_teto": [
     3.4879,
     4.7804
    ],
-   "margem_pct": -2.7,
+   "margem_pct": -0.9,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 1096162,
+   "liquidez_mediana_12m_eur": 1092332,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 33,
    "tem_scrip": false,
@@ -172,11 +172,6 @@
    "alertas": [
     {
      "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-11-27; esperado o fecho de 2026-11-30."
-    },
-    {
-     "nivel": "atencao",
      "codigo": "proventos_a_conferir",
      "texto": "Proventos de 2022, 2023, 2024, 2026 ainda sem documento oficial no cadastro."
     },
@@ -187,7 +182,6 @@
     }
    ],
    "historico_preco_mensal": {
-    "2021-12": 3.3532,
     "2022-01": 3.5543,
     "2022-02": 3.574,
     "2022-03": 3.5952,
@@ -246,7 +240,8 @@
     "2026-08": 4.7407,
     "2026-09": 4.7077,
     "2026-10": 4.3516,
-    "2026-11": 4.1785
+    "2026-11": 4.1785,
+    "2026-12": 4.07
    },
    "qualidade": {
     "nota": null,
@@ -379,9 +374,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 1.066,
-   "data_preco": "2026-11-27",
-   "variacao_12m_pct": 27.5,
+   "preco": 1.067,
+   "data_preco": "2026-12-01",
+   "variacao_12m_pct": 27.6,
    "proventos_por_ano": {
     "2021": 0,
     "2022": 0.0009,
@@ -405,7 +400,7 @@
    "proventos_12m": 0.0344,
    "dpa_medio": 0.00958,
    "dpa_aparado": 0.005967,
-   "dy_12m_pct": 3.23,
+   "dy_12m_pct": 3.22,
    "dy_medio_pct": 0.9,
    "teto": 0.1498,
    "teto_robusto": 0.0933,
@@ -413,10 +408,10 @@
     0.1295,
     0.1775
    ],
-   "margem_pct": -85.9,
+   "margem_pct": -86.0,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 44635975,
+   "liquidez_mediana_12m_eur": 44420869,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 100,
    "tem_scrip": false,
@@ -461,17 +456,11 @@
    "alertas": [
     {
      "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-11-27; esperado o fecho de 2026-11-30."
-    },
-    {
-     "nivel": "atencao",
      "codigo": "anos_sem_proventos",
      "texto": "Sem proventos em 2021, 2023: a média de 5 anos fica mais baixa e o teto também."
     }
    ],
    "historico_preco_mensal": {
-    "2021-12": 0.1399,
     "2022-01": 0.1581,
     "2022-02": 0.1831,
     "2022-03": 0.1498,
@@ -530,7 +519,8 @@
     "2026-08": 1.0989,
     "2026-09": 1.177,
     "2026-10": 1.1168,
-    "2026-11": 1.0943
+    "2026-11": 1.0943,
+    "2026-12": 1.067
    },
    "qualidade": {
     "nota": 2,
@@ -658,9 +648,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 6.68,
-   "data_preco": "2026-11-27",
-   "variacao_12m_pct": 2.0,
+   "preco": 6.66,
+   "data_preco": "2026-12-01",
+   "variacao_12m_pct": 1.7,
    "proventos_por_ano": {
     "2021": 0.27,
     "2022": 0.29,
@@ -688,18 +678,18 @@
    "proventos_12m": 0.35,
    "dpa_medio": 0.292,
    "dpa_aparado": 0.29,
-   "dy_12m_pct": 5.24,
-   "dy_medio_pct": 4.37,
+   "dy_12m_pct": 5.26,
+   "dy_medio_pct": 4.38,
    "teto": 4.5646,
    "teto_robusto": 4.5334,
    "faixa_teto": [
     3.9475,
     5.4104
    ],
-   "margem_pct": -31.7,
+   "margem_pct": -31.5,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 816026,
+   "liquidez_mediana_12m_eur": 815885,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 100,
    "tem_scrip": false,
@@ -797,18 +787,12 @@
    ],
    "alertas": [
     {
-     "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-11-27; esperado o fecho de 2026-11-30."
-    },
-    {
      "nivel": "info",
      "codigo": "controlo_fonte_antiga",
      "texto": "A fonte do controlo acionista tem data de referência de 2025-07-28 (mais de 12 meses); confirmar com o relatório de governo mais recente."
     }
    ],
    "historico_preco_mensal": {
-    "2021-12": 10.9991,
     "2022-01": 10.6057,
     "2022-02": 10.1665,
     "2022-03": 9.8174,
@@ -867,7 +851,8 @@
     "2026-08": 6.8329,
     "2026-09": 7.0377,
     "2026-10": 6.8114,
-    "2026-11": 6.635
+    "2026-11": 6.635,
+    "2026-12": 6.66
    },
    "qualidade": {
     "nota": 1,
@@ -998,9 +983,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 4.992,
-   "data_preco": "2026-11-27",
-   "variacao_12m_pct": -31.1,
+   "preco": 5.035,
+   "data_preco": "2026-12-01",
+   "variacao_12m_pct": -30.6,
    "proventos_por_ano": {
     "2021": 0.085,
     "2022": 0.12,
@@ -1028,18 +1013,18 @@
    "proventos_12m": 0.19,
    "dpa_medio": 0.134,
    "dpa_aparado": 0.138333,
-   "dy_12m_pct": 3.81,
-   "dy_medio_pct": 2.68,
+   "dy_12m_pct": 3.77,
+   "dy_medio_pct": 2.66,
    "teto": 2.0947,
    "teto_robusto": 2.1625,
    "faixa_teto": [
     1.8115,
     2.4829
    ],
-   "margem_pct": -58.0,
+   "margem_pct": -58.4,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 2117262,
+   "liquidez_mediana_12m_eur": 2116934,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 100,
    "tem_scrip": false,
@@ -1099,15 +1084,8 @@
      "nota": ""
     }
    ],
-   "alertas": [
-    {
-     "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-11-27; esperado o fecho de 2026-11-30."
-    }
-   ],
+   "alertas": [],
    "historico_preco_mensal": {
-    "2021-12": 4.464,
     "2022-01": 4.4737,
     "2022-02": 4.7446,
     "2022-03": 4.5457,
@@ -1166,7 +1144,8 @@
     "2026-08": 6.3736,
     "2026-09": 6.3473,
     "2026-10": 5.5916,
-    "2026-11": 4.786
+    "2026-11": 4.786,
+    "2026-12": 5.035
    },
    "qualidade": {
     "nota": 3,
@@ -1297,9 +1276,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 4.962,
-   "data_preco": "2026-11-27",
-   "variacao_12m_pct": 27.9,
+   "preco": 5.048,
+   "data_preco": "2026-12-01",
+   "variacao_12m_pct": 30.1,
    "proventos_por_ano": {
     "2021": 0.19,
     "2022": 0.19,
@@ -1327,18 +1306,18 @@
    "proventos_12m": 0.205,
    "dpa_medio": 0.193,
    "dpa_aparado": 0.191667,
-   "dy_12m_pct": 4.13,
-   "dy_medio_pct": 3.89,
+   "dy_12m_pct": 4.06,
+   "dy_medio_pct": 3.82,
    "teto": 3.017,
    "teto_robusto": 2.9962,
    "faixa_teto": [
     2.6092,
     3.5761
    ],
-   "margem_pct": -39.2,
+   "margem_pct": -40.2,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 36310792,
+   "liquidez_mediana_12m_eur": 36295239,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 67,
    "tem_scrip": false,
@@ -1398,15 +1377,8 @@
      "nota": "fonte de cotações; EDP conferida em 2022-2025 sem diferenças; dia aproximado"
     }
    ],
-   "alertas": [
-    {
-     "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-11-27; esperado o fecho de 2026-11-30."
-    }
-   ],
+   "alertas": [],
    "historico_preco_mensal": {
-    "2021-12": 4.7853,
     "2022-01": 4.5516,
     "2022-02": 4.1678,
     "2022-03": 4.281,
@@ -1465,7 +1437,8 @@
     "2026-08": 4.5783,
     "2026-09": 4.754,
     "2026-10": 4.8118,
-    "2026-11": 4.9583
+    "2026-11": 4.9583,
+    "2026-12": 5.048
    },
    "qualidade": {
     "nota": 2,
@@ -1597,9 +1570,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 13.26,
-   "data_preco": "2026-11-27",
-   "variacao_12m_pct": 11.7,
+   "preco": 13.4,
+   "data_preco": "2026-12-01",
+   "variacao_12m_pct": 12.9,
    "proventos_por_ano": {
     "2021": 0.08,
     "2022": 0.09,
@@ -1627,18 +1600,18 @@
    "proventos_12m": 0.124,
    "dpa_medio": 0.144,
    "dpa_aparado": 0.125,
-   "dy_12m_pct": 0.94,
-   "dy_medio_pct": 1.09,
+   "dy_12m_pct": 0.93,
+   "dy_medio_pct": 1.07,
    "teto": 2.2511,
    "teto_robusto": 1.954,
    "faixa_teto": [
     1.9467,
     2.6681
    ],
-   "margem_pct": -83.0,
+   "margem_pct": -83.2,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 11845309,
+   "liquidez_mediana_12m_eur": 11835531,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 100,
    "tem_scrip": true,
@@ -1700,11 +1673,6 @@
    ],
    "alertas": [
     {
-     "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-11-27; esperado o fecho de 2026-11-30."
-    },
-    {
      "nivel": "info",
      "codigo": "scrip",
      "texto": "Parte dos proventos foi paga em ações (scrip). Conta-se o valor de referência por ação indicado pela empresa."
@@ -1716,7 +1684,6 @@
     }
    ],
    "historico_preco_mensal": {
-    "2021-12": 21.0689,
     "2022-01": 18.9247,
     "2022-02": 17.8907,
     "2022-03": 21.5766,
@@ -1775,7 +1742,8 @@
     "2026-08": 13.5662,
     "2026-09": 12.965,
     "2026-10": 12.3464,
-    "2026-11": 13.4385
+    "2026-11": 13.4385,
+    "2026-12": 13.4
    },
    "qualidade": {
     "nota": 1,
@@ -1900,9 +1868,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 4.72,
-   "data_preco": "2026-11-27",
-   "variacao_12m_pct": 0.9,
+   "preco": 4.772,
+   "data_preco": "2026-12-01",
+   "variacao_12m_pct": 2.1,
    "proventos_por_ano": {
     "2021": 0,
     "2022": 0.069,
@@ -1929,18 +1897,18 @@
    "proventos_12m": 0.173,
    "dpa_medio": 0.089326,
    "dpa_aparado": 0.098977,
-   "dy_12m_pct": 3.67,
-   "dy_medio_pct": 1.89,
+   "dy_12m_pct": 3.63,
+   "dy_medio_pct": 1.87,
    "teto": 1.3964,
    "teto_robusto": 1.5472,
    "faixa_teto": [
     1.2076,
     1.6551
    ],
-   "margem_pct": -70.4,
+   "margem_pct": -70.7,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 6900948,
+   "liquidez_mediana_12m_eur": 6886230,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 83,
    "tem_scrip": false,
@@ -2003,17 +1971,11 @@
    "alertas": [
     {
      "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-11-27; esperado o fecho de 2026-11-30."
-    },
-    {
-     "nivel": "atencao",
      "codigo": "anos_sem_proventos",
      "texto": "Sem proventos em 2021: a média de 5 anos fica mais baixa e o teto também."
     }
    ],
    "historico_preco_mensal": {
-    "2021-12": 1.2494,
     "2022-01": 1.2749,
     "2022-02": 1.2345,
     "2022-03": 1.2924,
@@ -2072,7 +2034,8 @@
     "2026-08": 4.5794,
     "2026-09": 5.0052,
     "2026-10": 4.6939,
-    "2026-11": 4.6368
+    "2026-11": 4.6368,
+    "2026-12": 4.772
    },
    "qualidade": {
     "nota": 3,
@@ -2996,9 +2959,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 18.11,
-   "data_preco": "2026-11-27",
-   "variacao_12m_pct": 4.0,
+   "preco": 18.555,
+   "data_preco": "2026-12-01",
+   "variacao_12m_pct": 6.5,
    "proventos_por_ano": {
     "2021": 0.6,
     "2022": 0.51,
@@ -3026,18 +2989,18 @@
    "proventos_12m": 0.68,
    "dpa_medio": 0.568,
    "dpa_aparado": 0.56,
-   "dy_12m_pct": 3.75,
-   "dy_medio_pct": 3.14,
+   "dy_12m_pct": 3.66,
+   "dy_medio_pct": 3.06,
    "teto": 8.8792,
    "teto_robusto": 8.7541,
    "faixa_teto": [
     7.6788,
     10.5244
    ],
-   "margem_pct": -51.0,
+   "margem_pct": -52.1,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 34319737,
+   "liquidez_mediana_12m_eur": 34274899,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 100,
    "tem_scrip": false,
@@ -3151,15 +3114,8 @@
      "nota": ""
     }
    ],
-   "alertas": [
-    {
-     "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-11-27; esperado o fecho de 2026-11-30."
-    }
-   ],
+   "alertas": [],
    "historico_preco_mensal": {
-    "2021-12": 8.7108,
     "2022-01": 9.8577,
     "2022-02": 10.1563,
     "2022-03": 11.4137,
@@ -3218,7 +3174,8 @@
     "2026-08": 20.7681,
     "2026-09": 21.7905,
     "2026-10": 21.9718,
-    "2026-11": 18.9342
+    "2026-11": 18.9342,
+    "2026-12": 18.555
    },
    "qualidade": {
     "nota": 3,
@@ -3637,9 +3594,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 10.06,
-   "data_preco": "2026-11-27",
-   "variacao_12m_pct": 1.2,
+   "preco": 10.0,
+   "data_preco": "2026-12-01",
+   "variacao_12m_pct": 0.6,
    "proventos_por_ano": {
     "2021": 0,
     "2022": 0.135,
@@ -3665,18 +3622,18 @@
    "proventos_12m": 0.7,
    "dpa_medio": 0.407,
    "dpa_aparado": 0.445,
-   "dy_12m_pct": 6.96,
-   "dy_medio_pct": 4.05,
+   "dy_12m_pct": 7.0,
+   "dy_medio_pct": 4.07,
    "teto": 6.3624,
    "teto_robusto": 6.9564,
    "faixa_teto": [
     5.5022,
     7.5412
    ],
-   "margem_pct": -36.8,
+   "margem_pct": -36.4,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 207365,
+   "liquidez_mediana_12m_eur": 205097,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 100,
    "tem_scrip": false,
@@ -3730,11 +3687,6 @@
    "alertas": [
     {
      "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-11-27; esperado o fecho de 2026-11-30."
-    },
-    {
-     "nivel": "atencao",
      "codigo": "anos_sem_proventos",
      "texto": "Sem proventos em 2021: a média de 5 anos fica mais baixa e o teto também."
     },
@@ -3745,7 +3697,6 @@
     }
    ],
    "historico_preco_mensal": {
-    "2021-12": 5.7885,
     "2022-01": 5.5367,
     "2022-02": 5.5975,
     "2022-03": 5.8952,
@@ -3804,7 +3755,8 @@
     "2026-08": 9.9552,
     "2026-09": 10.1268,
     "2026-10": 10.0923,
-    "2026-11": 10.405
+    "2026-11": 10.405,
+    "2026-12": 10.0
    },
    "qualidade": {
     "nota": null,
@@ -4166,9 +4118,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 20.0,
-   "data_preco": "2026-11-27",
-   "variacao_12m_pct": -2.3,
+   "preco": 19.71,
+   "data_preco": "2026-12-01",
+   "variacao_12m_pct": -3.8,
    "proventos_por_ano": {
     "2021": 0.288,
     "2022": 0.785,
@@ -4196,18 +4148,18 @@
    "proventos_12m": 0.65,
    "dpa_medio": 0.5736,
    "dpa_aparado": 0.598333,
-   "dy_12m_pct": 3.25,
-   "dy_medio_pct": 2.87,
+   "dy_12m_pct": 3.3,
+   "dy_medio_pct": 2.91,
    "teto": 8.9667,
    "teto_robusto": 9.3533,
    "faixa_teto": [
     7.7545,
     10.6281
    ],
-   "margem_pct": -55.2,
+   "margem_pct": -54.5,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 19070516,
+   "liquidez_mediana_12m_eur": 19028818,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 83,
    "tem_scrip": false,
@@ -4270,17 +4222,11 @@
    "alertas": [
     {
      "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-11-27; esperado o fecho de 2026-11-30."
-    },
-    {
-     "nivel": "atencao",
      "codigo": "proventos_a_conferir",
      "texto": "Proventos de 2026 ainda sem documento oficial no cadastro."
     }
    ],
    "historico_preco_mensal": {
-    "2021-12": 20.0359,
     "2022-01": 20.9305,
     "2022-02": 19.9625,
     "2022-03": 19.9124,
@@ -4339,7 +4285,8 @@
     "2026-08": 17.4976,
     "2026-09": 17.9977,
     "2026-10": 17.7445,
-    "2026-11": 19.4315
+    "2026-11": 19.4315,
+    "2026-12": 19.71
    },
    "qualidade": {
     "nota": 3,
@@ -4468,9 +4415,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "baixa",
    "cadastro_completo": true,
-   "preco": 2.28,
-   "data_preco": "2026-11-27",
-   "variacao_12m_pct": -7.3,
+   "preco": 2.24,
+   "data_preco": "2026-12-01",
+   "variacao_12m_pct": -8.9,
    "proventos_por_ano": {
     "2021": 0,
     "2022": 0,
@@ -4490,18 +4437,18 @@
    "proventos_12m": 0.093,
    "dpa_medio": 0.024,
    "dpa_aparado": 0.0,
-   "dy_12m_pct": 4.08,
-   "dy_medio_pct": 1.05,
+   "dy_12m_pct": 4.15,
+   "dy_medio_pct": 1.07,
    "teto": 0.3752,
    "teto_robusto": null,
    "faixa_teto": [
     0.3245,
     0.4447
    ],
-   "margem_pct": -83.5,
+   "margem_pct": -83.2,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 7622,
+   "liquidez_mediana_12m_eur": 7606,
    "pct_dias_sem_negocio_12m": 0.4,
    "pct_eventos_oficiais": 50,
    "tem_scrip": false,
@@ -4528,11 +4475,6 @@
    "alertas": [
     {
      "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-11-27; esperado o fecho de 2026-11-30."
-    },
-    {
-     "nivel": "atencao",
      "codigo": "anos_sem_proventos",
      "texto": "Sem proventos em 2021, 2022, 2023, 2024: a média de 5 anos fica mais baixa e o teto também."
     },
@@ -4548,7 +4490,6 @@
     }
    ],
    "historico_preco_mensal": {
-    "2021-12": 0.8437,
     "2022-01": 1.2317,
     "2022-02": 1.3845,
     "2022-03": 1.312,
@@ -4607,7 +4548,8 @@
     "2026-08": 2.321,
     "2026-09": 2.3218,
     "2026-10": 2.2745,
-    "2026-11": 2.2555
+    "2026-11": 2.2555,
+    "2026-12": 2.24
    },
    "qualidade": {
     "nota": 2,
@@ -5371,9 +5313,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 5.795,
-   "data_preco": "2026-11-27",
-   "variacao_12m_pct": 53.9,
+   "preco": 5.77,
+   "data_preco": "2026-12-01",
+   "variacao_12m_pct": 53.3,
    "proventos_por_ano": {
     "2021": 0.278,
     "2022": 0.278,
@@ -5401,18 +5343,18 @@
    "proventos_12m": 0.45,
    "dpa_medio": 0.3472,
    "dpa_aparado": 0.342667,
-   "dy_12m_pct": 7.77,
-   "dy_medio_pct": 5.99,
+   "dy_12m_pct": 7.8,
+   "dy_medio_pct": 6.02,
    "teto": 5.4275,
    "teto_robusto": 5.3567,
    "faixa_teto": [
     4.6938,
     6.4332
    ],
-   "margem_pct": -6.3,
+   "margem_pct": -5.9,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 2553604,
+   "liquidez_mediana_12m_eur": 2541929,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 100,
    "tem_scrip": false,
@@ -5474,18 +5416,12 @@
    ],
    "alertas": [
     {
-     "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-11-27; esperado o fecho de 2026-11-30."
-    },
-    {
      "nivel": "info",
      "codigo": "controlo_fonte_antiga",
      "texto": "A fonte do controlo acionista tem data de referência de 2025-04-29 (mais de 12 meses); confirmar com o relatório de governo mais recente."
     }
    ],
    "historico_preco_mensal": {
-    "2021-12": 3.3865,
     "2022-01": 3.4493,
     "2022-02": 3.4763,
     "2022-03": 3.6094,
@@ -5544,7 +5480,8 @@
     "2026-08": 4.8704,
     "2026-09": 5.2387,
     "2026-10": 5.2302,
-    "2026-11": 5.5793
+    "2026-11": 5.5793,
+    "2026-12": 5.77
    },
    "qualidade": {
     "nota": 3,
@@ -5675,9 +5612,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 3.032,
-   "data_preco": "2026-11-27",
-   "variacao_12m_pct": 0.4,
+   "preco": 2.98,
+   "data_preco": "2026-12-01",
+   "variacao_12m_pct": -1.3,
    "proventos_por_ano": {
     "2021": 0.2103,
     "2022": 0.3515,
@@ -5705,18 +5642,18 @@
    "proventos_12m": 0.1125,
    "dpa_medio": 0.259992,
    "dpa_aparado": 0.246053,
-   "dy_12m_pct": 3.71,
-   "dy_medio_pct": 8.57,
+   "dy_12m_pct": 3.78,
+   "dy_medio_pct": 8.72,
    "teto": 4.0643,
    "teto_robusto": 3.8464,
    "faixa_teto": [
     3.5148,
     4.8173
    ],
-   "margem_pct": 34.0,
+   "margem_pct": 36.4,
    "status": "abaixo_conferir",
    "status_rotulo": "Abaixo do teto · conferir dados",
-   "liquidez_mediana_12m_eur": 2262236,
+   "liquidez_mediana_12m_eur": 2261288,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 89,
    "tem_scrip": false,
@@ -5806,11 +5743,6 @@
    "alertas": [
     {
      "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-11-27; esperado o fecho de 2026-11-30."
-    },
-    {
-     "nivel": "atencao",
      "codigo": "proventos_a_conferir",
      "texto": "Proventos de 2026 ainda sem documento oficial no cadastro."
     },
@@ -5821,7 +5753,6 @@
     }
    ],
    "historico_preco_mensal": {
-    "2021-12": 3.2632,
     "2022-01": 3.3346,
     "2022-02": 3.4174,
     "2022-03": 3.235,
@@ -5880,7 +5811,8 @@
     "2026-08": 3.2521,
     "2026-09": 3.2449,
     "2026-10": 3.0645,
-    "2026-11": 3.0134
+    "2026-11": 3.0134,
+    "2026-12": 2.98
    },
    "qualidade": {
     "nota": 3,
@@ -6009,9 +5941,9 @@
    "cadastro_proventos": "pendente",
    "faixa_liquidez": "media",
    "cadastro_completo": false,
-   "preco": 0.0941,
-   "data_preco": "2026-11-27",
-   "variacao_12m_pct": 23.8,
+   "preco": 0.097,
+   "data_preco": "2026-12-01",
+   "variacao_12m_pct": 27.6,
    "proventos_por_ano": {
     "2021": 0,
     "2022": 0,
@@ -6037,17 +5969,12 @@
    "margem_pct": null,
    "status": "em_cadastro",
    "status_rotulo": "Em cadastro: proventos por conferir",
-   "liquidez_mediana_12m_eur": 82314,
+   "liquidez_mediana_12m_eur": 81997,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": null,
    "tem_scrip": false,
    "eventos": [],
    "alertas": [
-    {
-     "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-11-27; esperado o fecho de 2026-11-30."
-    },
     {
      "nivel": "info",
      "codigo": "fora_nucleo",
@@ -6060,7 +5987,6 @@
     }
    ],
    "historico_preco_mensal": {
-    "2021-12": 0.0804,
     "2022-01": 0.0839,
     "2022-02": 0.086,
     "2022-03": 0.0791,
@@ -6119,7 +6045,8 @@
     "2026-08": 0.0895,
     "2026-09": 0.0897,
     "2026-10": 0.0897,
-    "2026-11": 0.093
+    "2026-11": 0.093,
+    "2026-12": 0.097
    },
    "qualidade": {
     "nota": null,
@@ -6247,9 +6174,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "baixa",
    "cadastro_completo": true,
-   "preco": 6.54,
-   "data_preco": "2026-11-27",
-   "variacao_12m_pct": -12.8,
+   "preco": 6.5,
+   "data_preco": "2026-12-01",
+   "variacao_12m_pct": -13.3,
    "proventos_por_ano": {
     "2021": 0.6,
     "2022": 0.6,
@@ -6278,18 +6205,18 @@
    "proventos_12m": 0.24,
    "dpa_medio": 0.886,
    "dpa_aparado": 0.823333,
-   "dy_12m_pct": 3.67,
-   "dy_medio_pct": 13.55,
+   "dy_12m_pct": 3.69,
+   "dy_medio_pct": 13.63,
    "teto": 13.8502,
    "teto_robusto": 12.8706,
    "faixa_teto": [
     11.9778,
     16.4165
    ],
-   "margem_pct": 111.8,
+   "margem_pct": 113.1,
    "status": "abaixo",
    "status_rotulo": "Abaixo do teto calculado",
-   "liquidez_mediana_12m_eur": 9645,
+   "liquidez_mediana_12m_eur": 9497,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 88,
    "tem_scrip": false,
@@ -6369,18 +6296,12 @@
    ],
    "alertas": [
     {
-     "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-11-27; esperado o fecho de 2026-11-30."
-    },
-    {
      "nivel": "info",
      "codigo": "fora_nucleo",
      "texto": "Em observação: fora do núcleo de alta liquidez (faixa baixa)."
     }
    ],
    "historico_preco_mensal": {
-    "2021-12": 7.0548,
     "2022-01": 7.1676,
     "2022-02": 7.154,
     "2022-03": 7.027,
@@ -6439,7 +6360,8 @@
     "2026-08": 6.841,
     "2026-09": 6.8255,
     "2026-10": 6.5809,
-    "2026-11": 6.564
+    "2026-11": 6.564,
+    "2026-12": 6.5
    },
    "qualidade": {
     "nota": 2,
@@ -6570,9 +6492,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 3.945,
-   "data_preco": "2026-11-27",
-   "variacao_12m_pct": 19.7,
+   "preco": 3.925,
+   "data_preco": "2026-12-01",
+   "variacao_12m_pct": 19.1,
    "proventos_por_ano": {
     "2021": 0.171,
     "2022": 0.218,
@@ -6600,18 +6522,18 @@
    "proventos_12m": 0.16,
    "dpa_medio": 0.1708,
    "dpa_aparado": 0.160667,
-   "dy_12m_pct": 4.06,
-   "dy_medio_pct": 4.33,
+   "dy_12m_pct": 4.08,
+   "dy_medio_pct": 4.35,
    "teto": 2.67,
    "teto_robusto": 2.5116,
    "faixa_teto": [
     2.309,
     3.1647
    ],
-   "margem_pct": -32.3,
+   "margem_pct": -32.0,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 2128689,
+   "liquidez_mediana_12m_eur": 2127218,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 100,
    "tem_scrip": false,
@@ -6707,15 +6629,8 @@
      "nota": "dia aproximado"
     }
    ],
-   "alertas": [
-    {
-     "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-11-27; esperado o fecho de 2026-11-30."
-    }
-   ],
+   "alertas": [],
    "historico_preco_mensal": {
-    "2021-12": 2.5143,
     "2022-01": 2.5267,
     "2022-02": 2.518,
     "2022-03": 2.6909,
@@ -6774,7 +6689,8 @@
     "2026-08": 3.5243,
     "2026-09": 3.5195,
     "2026-10": 3.5559,
-    "2026-11": 3.7677
+    "2026-11": 3.7677,
+    "2026-12": 3.925
    },
    "qualidade": {
     "nota": 1,
@@ -7439,9 +7355,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 19.8,
-   "data_preco": "2026-11-27",
-   "variacao_12m_pct": 18.8,
+   "preco": 19.48,
+   "data_preco": "2026-12-01",
+   "variacao_12m_pct": 16.9,
    "proventos_por_ano": {
     "2021": 0.512,
     "2022": 1.764,
@@ -7469,18 +7385,18 @@
    "proventos_12m": 0.626,
    "dpa_medio": 0.8956,
    "dpa_aparado": 0.734,
-   "dy_12m_pct": 3.16,
-   "dy_medio_pct": 4.52,
+   "dy_12m_pct": 3.21,
+   "dy_medio_pct": 4.6,
    "teto": 14.0003,
    "teto_robusto": 11.4741,
    "faixa_teto": [
     12.1076,
     16.5944
    ],
-   "margem_pct": -29.3,
+   "margem_pct": -28.1,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 438338,
+   "liquidez_mediana_12m_eur": 438217,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 86,
    "tem_scrip": false,
@@ -7552,17 +7468,11 @@
    "alertas": [
     {
      "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-11-27; esperado o fecho de 2026-11-30."
-    },
-    {
-     "nivel": "atencao",
      "codigo": "proventos_a_conferir",
      "texto": "Proventos de 2026 ainda sem documento oficial no cadastro."
     }
    ],
    "historico_preco_mensal": {
-    "2021-12": 11.6313,
     "2022-01": 11.7295,
     "2022-02": 11.943,
     "2022-03": 11.4183,
@@ -7621,7 +7531,8 @@
     "2026-08": 20.3733,
     "2026-09": 20.6955,
     "2026-10": 19.4236,
-    "2026-11": 19.582
+    "2026-11": 19.582,
+    "2026-12": 19.48
    },
    "qualidade": {
     "nota": 2,
@@ -7985,9 +7896,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "baixa",
    "cadastro_completo": true,
-   "preco": 2.88,
-   "data_preco": "2026-11-27",
-   "variacao_12m_pct": -2.0,
+   "preco": 2.86,
+   "data_preco": "2026-12-01",
+   "variacao_12m_pct": -2.7,
    "proventos_por_ano": {
     "2021": 0.097,
     "2022": 0.194,
@@ -8015,18 +7926,18 @@
    "proventos_12m": 0.083,
    "dpa_medio": 0.0838,
    "dpa_aparado": 0.065667,
-   "dy_12m_pct": 2.88,
-   "dy_medio_pct": 2.91,
+   "dy_12m_pct": 2.9,
+   "dy_medio_pct": 2.93,
    "teto": 1.31,
    "teto_robusto": 1.0265,
    "faixa_teto": [
     1.1329,
     1.5527
    ],
-   "margem_pct": -54.5,
+   "margem_pct": -54.2,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 5676,
+   "liquidez_mediana_12m_eur": 5650,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 100,
    "tem_scrip": false,
@@ -8088,11 +7999,6 @@
    ],
    "alertas": [
     {
-     "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-11-27; esperado o fecho de 2026-11-30."
-    },
-    {
      "nivel": "info",
      "codigo": "fora_nucleo",
      "texto": "Em observação: fora do núcleo de alta liquidez (faixa baixa)."
@@ -8114,7 +8020,6 @@
     }
    ],
    "historico_preco_mensal": {
-    "2021-12": 1.6715,
     "2022-01": 1.659,
     "2022-02": 1.6412,
     "2022-03": 1.7576,
@@ -8173,7 +8078,8 @@
     "2026-08": 2.9581,
     "2026-09": 2.9327,
     "2026-10": 2.9,
-    "2026-11": 2.894
+    "2026-11": 2.894,
+    "2026-12": 2.86
    },
    "qualidade": {
     "nota": 1,
@@ -8305,9 +8211,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 2.33,
-   "data_preco": "2026-11-27",
-   "variacao_12m_pct": 50.9,
+   "preco": 2.385,
+   "data_preco": "2026-12-01",
+   "variacao_12m_pct": 54.5,
    "proventos_por_ano": {
     "2021": 0.0486,
     "2022": 0.0511,
@@ -8335,18 +8241,18 @@
    "proventos_12m": 0.06217,
    "dpa_medio": 0.053802,
    "dpa_aparado": 0.053733,
-   "dy_12m_pct": 2.67,
-   "dy_medio_pct": 2.31,
+   "dy_12m_pct": 2.61,
+   "dy_medio_pct": 2.26,
    "teto": 0.8411,
    "teto_robusto": 0.84,
    "faixa_teto": [
     0.7273,
     0.9969
    ],
-   "margem_pct": -63.9,
+   "margem_pct": -64.7,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 3078074,
+   "liquidez_mediana_12m_eur": 3073616,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 50,
    "tem_scrip": false,
@@ -8406,15 +8312,8 @@
      "nota": "fonte de cotações; coerente com +5% indicado pela empresa para 2021; dia aproximado"
     }
    ],
-   "alertas": [
-    {
-     "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-11-27; esperado o fecho de 2026-11-30."
-    }
-   ],
+   "alertas": [],
    "historico_preco_mensal": {
-    "2021-12": 0.9662,
     "2022-01": 1.0237,
     "2022-02": 1.0,
     "2022-03": 0.9844,
@@ -8473,7 +8372,8 @@
     "2026-08": 2.0209,
     "2026-09": 2.059,
     "2026-10": 2.0923,
-    "2026-11": 2.256
+    "2026-11": 2.256,
+    "2026-12": 2.385
    },
    "qualidade": {
     "nota": 1,
@@ -8604,9 +8504,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 0.3925,
-   "data_preco": "2026-11-27",
-   "variacao_12m_pct": -43.3,
+   "preco": 0.391,
+   "data_preco": "2026-12-01",
+   "variacao_12m_pct": -43.5,
    "proventos_por_ano": {
     "2021": 0,
     "2022": 0,
@@ -8632,17 +8532,12 @@
    "margem_pct": null,
    "status": "sem_proventos",
    "status_rotulo": "Sem proventos nos últimos 5 anos",
-   "liquidez_mediana_12m_eur": 1585687,
+   "liquidez_mediana_12m_eur": 1576302,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": null,
    "tem_scrip": false,
    "eventos": [],
    "alertas": [
-    {
-     "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-11-27; esperado o fecho de 2026-11-30."
-    },
     {
      "nivel": "atencao",
      "codigo": "anos_sem_proventos",
@@ -8655,7 +8550,6 @@
     }
    ],
    "historico_preco_mensal": {
-    "2021-12": 0.0926,
     "2022-01": 0.099,
     "2022-02": 0.1012,
     "2022-03": 0.0963,
@@ -8714,7 +8608,8 @@
     "2026-08": 0.4846,
     "2026-09": 0.4849,
     "2026-10": 0.444,
-    "2026-11": 0.41
+    "2026-11": 0.41,
+    "2026-12": 0.391
    },
    "qualidade": {
     "nota": 1,
