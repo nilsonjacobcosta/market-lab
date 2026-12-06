@@ -1,6 +1,6 @@
 {
- "gerado_utc": "2026-12-06T02:51+00:00",
- "gerado_brt": "05/12/2026 23:51",
+ "gerado_utc": "2026-12-06T11:05+00:00",
+ "gerado_brt": "06/12/2026 08:05",
  "fonte": "Yahoo Finance (endpoint chart), atraso variável; captura de 10/11/2026 onde não há fonte",
  "cotacoes_ok": 79,
  "destaques": [
@@ -18,7 +18,7 @@
    "ticker": "DX-Y.NYB",
    "detalhe": "EUA · índice do dólar contra uma cesta de 6 moedas (euro, iene, libra, dólar canadense, coroa sueca, franco suíço). Sobe quando o dólar se valoriza.",
    "valor": 104.945,
-   "var": 0.531660120701205,
+   "var": 0.21485867074102494,
    "hora": "2026-12-04T21:59:59+00:00",
    "status": "ok"
   },
@@ -27,7 +27,7 @@
    "ticker": "ES=F",
    "detalhe": "EUA · contrato futuro do S&P 500, negocia quase 24 horas.",
    "valor": 7305.0,
-   "var": -0.6257652020133286,
+   "var": -1.4868008496004892,
    "hora": "2026-12-04T21:59:59+00:00",
    "status": "ok"
   },
@@ -36,7 +36,7 @@
    "ticker": "CL=F",
    "detalhe": "EUA · petróleo West Texas Intermediate, referência americana. Unidade: US$ por barril.",
    "valor": 83.15,
-   "var": 0.9101941747572839,
+   "var": -3.772711491725489,
    "hora": "2026-12-04T21:59:58+00:00",
    "status": "ok"
   },
@@ -239,9 +239,9 @@
      "nome": "Tadawul All Share",
      "ticker": "^TASI.SR",
      "detalhe": "Arábia Saudita · índice de todas as ações da Bolsa de Riad (Tadawul).",
-     "valor": 10223.76,
-     "var": 0.14948327374246784,
-     "hora": "2026-12-03T12:19:59+00:00",
+     "valor": 10184.02,
+     "var": -0.38870239520489847,
+     "hora": "2026-12-06T10:50:54+00:00",
      "status": "ok"
     },
     {
@@ -326,7 +326,7 @@
      "ticker": "DX-Y.NYB",
      "detalhe": "EUA · índice do dólar contra uma cesta de 6 moedas. Sobe quando o dólar se valoriza.",
      "valor": 104.945,
-     "var": 0.531660120701205,
+     "var": 0.21485867074102494,
      "hora": "2026-12-04T21:59:59+00:00",
      "status": "ok"
     },
@@ -403,7 +403,7 @@
      "ticker": "HG=F",
      "detalhe": "Metal industrial, referência da bolsa de Nova York (COMEX). Unidade: US$ por libra-peso.",
      "valor": 5.6555,
-     "var": 3.5426583668985767,
+     "var": 2.752543604651181,
      "hora": "2026-12-04T21:59:41+00:00",
      "status": "ok"
     },
@@ -412,7 +412,7 @@
      "ticker": "SI=F",
      "detalhe": "Metal precioso, referência da COMEX. Unidade: US$ por onça troy.",
      "valor": 46.123,
-     "var": 7.4677291579290594,
+     "var": 7.7690546287209505,
      "hora": "2026-12-04T21:59:58+00:00",
      "status": "ok"
     },
@@ -421,7 +421,7 @@
      "ticker": "GC=F",
      "detalhe": "Metal precioso, referência da COMEX. Unidade: US$ por onça troy.",
      "valor": 3783.3,
-     "var": 3.2053030716351127,
+     "var": 4.28921906442099,
      "hora": "2026-12-04T21:59:58+00:00",
      "status": "ok"
     },
@@ -430,7 +430,7 @@
      "ticker": "BZ=F",
      "detalhe": "Referência internacional de petróleo, do Mar do Norte. Unidade: US$ por barril.",
      "valor": 91.63,
-     "var": -4.212837131507419,
+     "var": -3.333684987867924,
      "hora": "2026-12-04T21:59:30+00:00",
      "status": "ok"
     },
@@ -439,7 +439,7 @@
      "ticker": "CL=F",
      "detalhe": "Referência americana de petróleo. Unidade: US$ por barril.",
      "valor": 83.15,
-     "var": 0.9101941747572839,
+     "var": -3.772711491725489,
      "hora": "2026-12-04T21:59:58+00:00",
      "status": "ok"
     }
@@ -453,7 +453,7 @@
      "ticker": "ES=F",
      "detalhe": "EUA · contrato futuro do S&P 500, negocia quase 24 horas.",
      "valor": 7305.0,
-     "var": -0.6257652020133286,
+     "var": -1.4868008496004892,
      "hora": "2026-12-04T21:59:59+00:00",
      "status": "ok"
     },
@@ -462,7 +462,7 @@
      "ticker": "NQ=F",
      "detalhe": "EUA · contrato futuro do Nasdaq-100 (100 maiores empresas não financeiras da Nasdaq). Costuma ter valor diferente do Nasdaq Composto.",
      "valor": 26937.75,
-     "var": -0.6005424254165059,
+     "var": -2.269326004734562,
      "hora": "2026-12-04T21:59:59+00:00",
      "status": "ok"
     },
@@ -471,7 +471,7 @@
      "ticker": "YM=F",
      "detalhe": "EUA · contrato futuro do Dow Jones (30 grandes empresas).",
      "valor": 50809.0,
-     "var": -0.08259424593419773,
+     "var": -0.33542565712043615,
      "hora": "2026-12-04T21:59:58+00:00",
      "status": "ok"
     },
@@ -480,7 +480,7 @@
      "ticker": "RTY=F",
      "detalhe": "EUA · contrato futuro do Russell 2000 (empresas de porte pequeno).",
      "valor": 2773.5,
-     "var": 0.7300065373719633,
+     "var": 0.08660820612753639,
      "hora": "2026-12-04T21:59:59+00:00",
      "status": "ok"
     },
@@ -560,9 +560,9 @@
      "nome": "Bitcoin",
      "ticker": "BTC-USD",
      "detalhe": "Criptomoeda descentralizada. Preço em dólares americanos por unidade.",
-     "valor": 43791.49,
-     "var": -25.610695197485246,
-     "hora": "2026-12-06T02:51:24+00:00",
+     "valor": 45245.59,
+     "var": -23.14059225937246,
+     "hora": "2026-12-06T11:05:57+00:00",
      "status": "ok"
     }
    ]
@@ -576,7 +576,7 @@
      "detalhe": "Nicarágua · córdoba nicaraguense (NIO). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 36.6243,
      "var": 2.504946920314688,
-     "hora": "2026-12-06T02:00:06+00:00",
+     "hora": "2026-12-06T11:00:07+00:00",
      "status": "ok"
     },
     {
@@ -693,7 +693,7 @@
      "detalhe": "Filipinas · peso filipino (PHP). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 64.05,
      "var": 0.7772672918371137,
-     "hora": "2026-12-05T03:30:30+00:00",
+     "hora": "2026-12-06T03:30:38+00:00",
      "status": "ok"
     },
     {
@@ -777,9 +777,9 @@
      "nome": "CNY",
      "ticker": "USDCNY=X",
      "detalhe": "China · yuan chinês (CNY). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 6.6548,
-     "var": -0.1380552220888287,
-     "hora": "2026-12-06T02:32:12+00:00",
+     "valor": 6.6693,
+     "var": 0.07953181272508658,
+     "hora": "2026-12-06T03:30:38+00:00",
      "status": "ok"
     },
     {
@@ -797,7 +797,7 @@
      "detalhe": "Índia · rúpia indiana (INR). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 92.98,
      "var": -0.008603260635775545,
-     "hora": "2026-12-05T03:30:05+00:00",
+     "hora": "2026-12-06T03:30:05+00:00",
      "status": "ok"
     },
     {
@@ -806,7 +806,7 @@
      "detalhe": "Coreia do Sul · won sul-coreano (KRW). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 1322.7,
      "var": -0.6586704920125808,
-     "hora": "2026-12-05T03:30:30+00:00",
+     "hora": "2026-12-06T03:30:38+00:00",
      "status": "ok"
     },
     {
