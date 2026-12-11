@@ -75,7 +75,10 @@ test("alerta chamado constructor não renderiza função", async () => {
   assert.doesNotMatch(d.getElementById("painel").textContent, /native code/); fechar();
 });
 test("dados velhos: ordem alfabética e aviso", async () => {
-  const {d, fechar} = await abrir({agora: Date.parse("2026-12-10T20:00:00Z")});
+  // Força preços antigos: com o painel real, o teste quebra quando os dados ficam em dia (falha de 07/12/2026).
+  const p = clone(painel0); p.pregao_referencia = "2026-11-02";
+  p.papeis.forEach(a => { if (a && a.data) a.data = "2026-11-02"; });
+  const {d, fechar} = await abrir({painel: p, agora: Date.parse("2026-12-10T20:00:00Z")});
   assert.match(d.getElementById("status").textContent, /ordem passou a ser alfabética/);
   const t = [...d.querySelectorAll("tbody tr th a")].map(a => a.textContent); assert.deepEqual(t.slice(0, 8), t.slice(0, 8).slice().sort()); fechar();
 });
