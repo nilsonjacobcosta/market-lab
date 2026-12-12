@@ -1,4 +1,4 @@
-# RB 13 — Página Quadro do BESST (setor, controle, textos e dependência do ordem.js)
+# RB 13 — Página Quadro do BESST (setor, faixas do teto robusto, selos, textos e dependência do ordem.js)
 
 **Última revisão deste runbook:** 2026-12-12 · **Responsável:** Nilson (dono)
 

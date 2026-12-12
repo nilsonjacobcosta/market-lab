@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quadro do BESST · market-lab</title>
-<meta name="description" content="Mapa didático das empresas do Monitor BESST por setor e tipo de controle, inspirado na forma de ler a tabela periódica. Não é recomendação de investimento.">
+<meta name="description" content="Mapa didático das empresas do Monitor BESST inspirado na forma de ler a tabela periódica: coluna = setor; linha = distância até o preço-teto robusto. Não é recomendação de investimento.">
 <style>
 :root{
   --bg:#f2f4f7; --card:#ffffff; --card-2:#e9edf2; --line:#cbd5e0; --txt:#152131; --txt-2:#3d4b5c; --mut:#566577;
@@ -57,14 +57,14 @@ button:focus-visible,a:focus-visible,.rolar:focus-visible,[tabindex="-1"]:focus-
 .chave dt{font-weight:600;color:var(--txt)}
 .chave dd{margin:0 0 2px;color:var(--txt-2)}
 /* célula ("elemento") */
-.el{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:88px;min-width:44px;min-height:78px;padding:16px 4px 4px;
+.el{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:88px;min-width:44px;min-height:92px;padding:16px 4px 4px;
   font:inherit;color:var(--txt);background:var(--card);border:1px solid var(--line);border-top:5px solid var(--cor,var(--line));border-radius:6px;cursor:pointer;text-align:center}
 .el:hover{background:var(--card-2)}
 .el .sim{font-family:var(--f-mono);font-weight:600;font-size:.92rem;line-height:1.1}
 .el .nome{display:block;max-width:100%;font-size:.66rem;line-height:1.2;color:var(--txt-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .el .anos{position:absolute;top:2px;left:4px;font-size:.62rem;color:var(--txt-2);font-family:var(--f-mono)}
 .el .marca{position:absolute;top:2px;right:4px;font-size:.66rem;font-weight:700;color:var(--txt);font-family:var(--f-mono)}
-.el .selos{display:block;margin-top:2px;font-family:var(--f-mono);font-size:.64rem;letter-spacing:.02em;color:var(--txt-2);white-space:nowrap}
+.el .selos{display:block;margin-top:2px;font-family:var(--f-mono);font-size:.72rem;line-height:1.25;letter-spacing:0;color:var(--txt);white-space:pre;text-align:center}
 .el.grande{width:160px;min-height:130px;padding:30px 8px 10px;cursor:default}
 .el.grande .selos{font-size:.8rem;margin-top:6px}
 .el.grande .sim{font-size:1.5rem}
@@ -121,7 +121,7 @@ footer{font-size:.8rem;color:var(--mut);display:flex;flex-direction:column;gap:8
 footer p{color:var(--mut);max-width:90ch}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 [hidden]{display:none!important}
-@media(max-width:420px){.el{width:76px}.el .sim{font-size:.86rem}.el .selos{font-size:.56rem}}
+@media(max-width:420px){.el{width:76px}.el .sim{font-size:.86rem}}
 @media (forced-colors: active){.el{border-top-width:5px}.el .marca{forced-color-adjust:auto}}
 </style>
 </head>
@@ -234,20 +234,23 @@ function anosTexto(p) {
 }
 function selosDe(c) { return Q.selos(principal(c), estado.fund[c.codigo], estado.limLiq); }
 const SIMB = {sim: "✓", nao: "·", sem_dado: "?"};
-function selosTexto(sl) { return ["T", "A", "L", "Q"].map(k => SIMB[sl[k]] + k).join(" "); }
+function selosTexto(sl) { const t = (k) => SIMB[sl[k]] + k + (k === "Q" && sl.provisoria ? "*" : ""); return `${t("T")} ${t("A")}\n${t("L")} ${t("Q")}`; }
 function selosFala(sl) {
   const S = estado.leg.selos;
-  return ["T", "A", "L", "Q"].map(k => `${S[k].curto}: ${S.valores[sl[k]]}`).join(". ");
+  return ["T", "A", "L", "Q"].map(k => `${S[k].curto}: ${(S[k].valores || S.valores)[sl[k]]}${k === "Q" && sl.provisoria ? " (nota provisória)" : ""}`).join(". ");
+}
+function outrasFaixas(c) {
+  return c.classes.some(t => { const q = estado.porTicker.get(t); return t !== c.codigo && q && typeof q.preco === "number" && Q.faixaDe(q) !== c.lugar; });
 }
 function celula(c) {
-  const i = estado.r.celulas.indexOf(c), L = estado.leg;
+  const i = estado.r.celulas.indexOf(c), L = estado.leg, mais = !Q.BLOCOS.includes(c.lugar) && outrasFaixas(c);
   const p = principal(c), anos = anosTexto(p), sl = selosDe(c), esp = p.situacao_especial ? " ※" : "";
   const lugar = tem(L.linhas, c.lugar) ? L.linhas[c.lugar] : L.blocos[c.lugar];
-  const rotulo = `${c.codigo}, ${c.empresa}. ${L.setores[c.setor].nome}. ${lugar}. ${L.controles_letra[letraControle(p)]}. ${anos === L.anos_sem_dado ? "Anos com provento: sem dado" : anos + " anos com provento"}. ${selosFala(sl)}${esp ? ". Situação especial registrada" : ""}. Abrir ficha.`;
+  const rotulo = `${c.codigo}, ${c.empresa}. ${L.setores[c.setor].nome}. ${lugar}. ${L.controles_letra[letraControle(p)]}. ${anos === L.anos_sem_dado ? "Anos com provento: sem dado" : anos + " anos com provento"}. ${selosFala(sl)}${esp ? ". Situação especial registrada" : ""}${mais ? ". " + L.selos.outras_faixas : ""}. Abrir ficha.`;
   return h("li", null, h("button", {type: "button", class: `el s-${c.setor}`, "data-codigo": c.codigo, "data-i": i, "aria-label": rotulo},
     h("span", {class: "anos", "aria-hidden": "true", text: anos === L.anos_sem_dado ? "–" : anos}),
     h("span", {class: "marca", "aria-hidden": "true", text: letraControle(p) + esp}),
-    h("span", {class: "sim", "aria-hidden": "true", text: c.codigo}),
+    h("span", {class: "sim", "aria-hidden": "true", text: c.codigo + (mais ? "+" : "")}),
     h("span", {class: "nome", "aria-hidden": "true", text: c.empresa}),
     h("span", {class: "selos", "aria-hidden": "true", text: selosTexto(sl)})));
 }
@@ -325,7 +328,7 @@ function abrirFicha(i, origem) {
     faixaTxt += ` Preço-teto robusto: R$ ${fmtRs(p.preco_teto_robusto)}; margem robusta: ${fmtPct(p.margem_robusta)}% (positiva = cotação abaixo do teto).`;
   add("Distância até o preço-teto robusto", faixaTxt, h("p", {class: "mt4 vaz", text: L.teto_aviso}));
   add("Selos (um por critério, não somados)", h("ul", null, ["T", "A", "L", "Q"].map(k => {
-    let t = `${SIMB[sl[k]]} ${S[k].longo}: ${S.valores[sl[k]]}`;
+    let t = `${SIMB[sl[k]]} ${S[k].longo}: ${(S[k].valores || S.valores)[sl[k]]}`;
     if (k === "L" && comp && typeof p.liquidez_mil === "number") t += ` (média 3 meses: R$ ${fmtInt(p.liquidez_mil)} mil por dia)`;
     if (k === "Q" && Number.isInteger(f.nota)) t += ` (nota ${f.nota} de 3${sl.provisoria ? ", provisória" : ""}; beta)`;
     return h("li", {text: t});
@@ -409,7 +412,7 @@ function desenharTextos() {
   $("txt-passos").replaceChildren(...L.como_ler.map(t => h("li", {text: t})));
   const k = L.elemento_chave;
   $("chave-el").replaceChildren(h("div", {class: "el grande s-energia"}, h("span", {class: "anos", text: k.anos}), h("span", {class: "marca", text: k.marca}),
-    h("span", {class: "sim", text: k.codigo}), h("span", {class: "nome", text: k.nome}), h("span", {class: "selos", text: k.selos})));
+    h("span", {class: "sim", text: k.codigo + "+"}), h("span", {class: "nome", text: k.nome}), h("span", {class: "selos", text: k.selos})));
   $("chave-dl").replaceChildren(h("dt", {text: "Célula-chave (empresa fictícia)"}), h("dd", {text: "Use este exemplo para saber o que está em cada lugar da célula."}),
     ...k.partes.flatMap(x => [h("dt", {text: x.onde}), h("dd", {text: x.o_que})]));
   $("gloss").replaceChildren(...Object.entries(L.glossario).map(([id, d]) => h("div", {id: "g-" + id}, h("dt", {text: d.termo}), h("dd", {text: d.definicao}))));

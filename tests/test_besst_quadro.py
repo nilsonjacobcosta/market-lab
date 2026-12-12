@@ -167,6 +167,13 @@ class TestAparencia(unittest.TestCase):
         self.assertGreaterEqual(int(m.group(2)), 44)
         self.assertIn("min-height:44px", CSS)
 
+    def test_selos_legiveis(self):
+        """Selos são o destaque escolhido pelo dono: no mínimo 0,7rem (11,2 px) em qualquer largura."""
+        tamanhos = re.findall(r"\.el \.selos\{[^}]*font-size:([\d.]+)rem", CSS)
+        self.assertTrue(tamanhos)
+        for t in tamanhos:
+            self.assertGreaterEqual(float(t), 0.7)
+
     def test_tabela_semantica(self):
         self.assertIn('scope: "col"', HTML)
         self.assertIn('scope: "row"', HTML)

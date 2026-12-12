@@ -52,3 +52,20 @@ Os selos "sim" entre as 37 empresas da grade, cada critério contado separadamen
 ## Fontes
 - Ofício-Circular CVM/SIN 02/2019 e Res. CVM 20/2021: os mesmos da fase 0 [referência não verificada quanto à redação literal].
 - Dados: `dados/besst/painel.json`, `fundamentos.json` e `estatais.json`, contados pelo script versionado. Dado público não é dado certo.
+
+## Revisão dos juízes (commit 1b9c421) e ajustes
+- **J1 (dados) 8,5, aprovado.** `faixaDe` coincide com `ordem.js faixa` em todos os papéis cotados com teto. Teto robusto e margem na ficha conferem com o painel (BBAS3, CMIG4, SBSP3, ISAE4). Os selos de seis empresas conferem com `painel.json` e `fundamentos.json`.
+- **J2 (regulatório) 8,5, aprovado.** Não encontrou termo proibido. Os avisos explicam os limites, e o arranjo não vai além do que o dono decidiu.
+- **J3 (engenharia) 7,0, com duas correções obrigatórias:**
+  - selos com 8,96 px no celular;
+  - meta description com o desenho antigo.
+  
+  As duas foram aplicadas: os selos agora têm 0,72rem em duas linhas, com teste de tamanho mínimo, e a descrição foi atualizada.
+- **Opcionais aplicados:**
+  - texto do teto robusto igual ao método do Monitor (média sem o maior e o menor ano; mediana com 3 ou 4 anos);
+  - selo A sem dupla negativa ("Alerta automático: não há / há");
+  - `*` no Q quando a nota é provisória;
+  - `+` depois do código quando outras classes da empresa estão em outra faixa, também no aria-label. Hoje são 11 empresas, como Cemig e Banrisul;
+  - teste do Completo conferindo o teto exato do painel;
+  - título do RB 13 atualizado.
+- **Conferência:** 360 px sem rolagem lateral nas duas vistas e nos dois temas. Aviso e "não diz" acima da dobra (617 px a 360×640). Nenhum erro no console. Testes: Python 18/18, posição 15/15, jsdom 12/12.

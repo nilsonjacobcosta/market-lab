@@ -43,6 +43,7 @@ async function abrir({painel = painel0, estatais = estatais0, fund = fund0, quer
   return {w: dom.window, d: dom.window.document, erros, fechar: () => dom.window.close()};
 }
 const botoes = (d) => [...d.querySelectorAll("#area button.el")];
+const d0 = (o) => o.d;
 
 test("vista Quadro: uma célula por empresa, tabelas semânticas com th scope e caption", async () => {
   const {d, erros, fechar} = await abrir();
@@ -72,6 +73,8 @@ test("Iniciante: nenhum valor em R$; Completo traz teto robusto, margem e liquid
   assert.ok(!c.d.getElementById("area").textContent.includes("R$"), "o quadro nunca mostra R$");
   botoes(c.d).find(x => x.dataset.codigo === "BBAS3").click();
   const fc = c.d.getElementById("ficha-corpo").textContent;
+  const bb = painel0.papeis.find(p => p.ticker === "BBAS3");
+  if (typeof bb.preco_teto_robusto === "number") assert.ok(fc.includes(bb.preco_teto_robusto.toLocaleString("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2})), "teto robusto igual ao painel");
   assert.match(fc, /liquidez média 3 meses: R\$/); assert.match(fc, /Preço-teto robusto: R\$ [\d.,]+; margem robusta: -?[\d.,]+%/);
   assert.match(fc, /nota \d de 3/);
   c.fechar();
@@ -159,12 +162,15 @@ test("células nunca mostram contagem impossível de anos", async () => {
 test("selos e letra de controle na célula; sem fundamentos, Q fica '?' e a página segue", async () => {
   const {d, erros, fechar} = await abrir();
   const b = botoes(d).find(x => x.dataset.codigo === "BBDC4");
-  assert.match(b.querySelector(".selos").textContent, /^[✓·?]T [✓·?]A [✓·?]L [✓·?]Q$/);
+  assert.match(b.querySelector(".selos").textContent, /^[✓·?]T [✓·?]A\n[✓·?]L [✓·?]Q\*?$/);
   assert.match(b.querySelector(".marca").textContent, /^[PFEXR?]( ※)?$/);
   assert.match(b.getAttribute("aria-label"), /Abaixo do teto robusto: (sim|não|sem dado)/);
   for (const x of botoes(d)) assert.ok(!/background/.test(x.getAttribute("style") || ""), "nenhuma célula com fundo próprio");
   fechar();
   const s = await abrir({falhaFund: true});
   for (const x of botoes(s.d)) assert.match(x.querySelector(".selos").textContent, /\?Q$/);
+  // Cemig tem classes em faixas diferentes: a célula marca "+" e o aria-label explica
+  const cm = botoes(d0(s)).find(x => x.dataset.codigo === "CMIG4");
+  if (cm) { assert.match(cm.querySelector(".sim").textContent, /\+$/); assert.match(cm.getAttribute("aria-label"), /outra faixa/); }
   assert.deepEqual(s.erros, []); s.fechar();
 });

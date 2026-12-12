@@ -73,14 +73,14 @@
       },
       {
         "onde": "Rodapé",
-        "o_que": "Selos, um por critério: ✓ cumpre, · não cumpre, ? sem dado. T abaixo do teto robusto; A nenhum alerta automático; L liquidez no mínimo do Monitor; Q qualidade financeira 2 ou mais (beta)."
+        "o_que": "Selos, um por critério: ✓ cumpre, · não cumpre, ? sem dado. T abaixo do teto robusto; A sem alerta automático; L liquidez no mínimo do Monitor; Q qualidade financeira 2 ou mais (beta; * nota provisória). Um + depois do código indica outras classes da empresa em outra faixa."
       },
       {
         "onde": "Faixa colorida no topo",
         "o_que": "Cor do setor, repetida em texto no cabeçalho da coluna."
       }
     ],
-    "selos": "✓T ✓A ·L ?Q"
+    "selos": "✓T ✓A\n·L ?Q"
   },
   "anos_sem_dado": "sem dado",
   "alertas_iniciante": {
@@ -120,11 +120,11 @@
     },
     "teto": {
       "termo": "Preço-teto robusto",
-      "definicao": "Conta do Monitor BESST: média dos proventos por ação dos últimos anos completos, sem anos atípicos, dividida por 6%. Mostra quanto se pagaria para receber 6% ao ano se os proventos repetissem o passado. Não é previsão nem preço justo."
+      "definicao": "Conta do Monitor BESST: média dos proventos por ação dos últimos 5 anos completos sem o maior e o menor ano (com só 3 ou 4 anos válidos, a mediana), dividida por 6%. Mostra quanto se pagaria para receber 6% ao ano se os proventos repetissem o passado. Não é previsão nem preço justo."
     },
     "selos": {
       "termo": "Selos",
-      "definicao": "Quatro critérios do Monitor mostrados separados na célula: T cotação abaixo do teto robusto; A nenhum alerta automático; L liquidez média de 3 meses de pelo menos meio milhão de reais por dia; Q nota de qualidade financeira 2 ou 3 (beta). ✓ cumpre, · não cumpre, ? sem dado. Não são somados."
+      "definicao": "Quatro critérios do Monitor mostrados separados na célula: T cotação abaixo do teto robusto; A sem alerta automático; L liquidez média de 3 meses de pelo menos meio milhão de reais por dia; Q nota de qualidade financeira 2 ou 3 (beta; * quando a nota é provisória). ✓ cumpre, · não cumpre, ? sem dado. Não são somados."
     },
     "controle": {
       "termo": "Tipo de controle",
@@ -173,7 +173,7 @@
     "baixa_liquidez",
     "sem_negociacao"
   ],
-  "rotulo_linhas": "Linha: distância entre a cotação e o preço-teto robusto do Monitor BESST (proventos médios dos últimos anos completos ÷ 6%). Dentro da casa, maior liquidez primeiro.",
+  "rotulo_linhas": "Linha: distância entre a cotação e o preço-teto robusto do Monitor BESST (proventos médios dos últimos anos completos, sem o maior e o menor ano, ÷ 6%). Dentro da casa, maior liquidez primeiro.",
   "linhas": {
     "mais30": "30% ou mais abaixo do teto",
     "10a30": "10% a 30% abaixo do teto",
@@ -194,7 +194,7 @@
     "sem_teto": "O Monitor não calcula o preço-teto robusto para esta classe (alerta grave, sem proventos ou histórico curto).",
     "sem_cotacao": "Não há cotação recente na fonte usada."
   },
-  "teto_aviso": "Preço-teto robusto: média dos proventos por ação dos últimos anos completos, sem anos atípicos, dividida por 6%. Olha o passado; não é previsão nem preço justo.",
+  "teto_aviso": "Preço-teto robusto: média dos proventos por ação dos últimos 5 anos completos sem o maior e o menor ano (com só 3 ou 4 anos válidos, a mediana), dividida por 6%. Olha o passado; não é previsão nem preço justo.",
   "controles_letra": {
     "P": "Privada",
     "F": "Estatal federal",
@@ -209,8 +209,13 @@
       "longo": "T, cotação abaixo do preço-teto robusto"
     },
     "A": {
-      "curto": "Nenhum alerta automático",
-      "longo": "A, nenhum alerta automático do Monitor"
+      "curto": "Alerta automático",
+      "longo": "A, alerta automático do Monitor",
+      "valores": {
+        "sim": "não há",
+        "nao": "há",
+        "sem_dado": "sem dado"
+      }
     },
     "L": {
       "curto": "Liquidez no mínimo do Monitor",
@@ -218,13 +223,14 @@
     },
     "Q": {
       "curto": "Qualidade 2 ou mais",
-      "longo": "Q, nota de qualidade financeira 2 ou 3, numa escala de 0 a 3 (beta, dados da CVM)"
+      "longo": "Q, nota de qualidade financeira 2 ou 3, numa escala de 0 a 3 (beta, dados da CVM; * = nota provisória)"
     },
     "valores": {
       "sim": "sim",
       "nao": "não",
       "sem_dado": "sem dado ou a conferir"
     },
-    "aviso": "Cada selo é um critério do Monitor, mostrado separado e sem peso. Ter os quatro não transforma a ação em recomendação, e faltar um não quer dizer que ela deva ser evitada."
+    "aviso": "Cada selo é um critério do Monitor, mostrado separado e sem peso. Ter os quatro não transforma a ação em recomendação, e faltar um não quer dizer que ela deva ser evitada.",
+    "outras_faixas": "outras classes desta empresa estão em outra faixa; veja a ficha"
   }
 }
