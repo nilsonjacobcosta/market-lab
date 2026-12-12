@@ -271,8 +271,8 @@ class CatalogoTests(unittest.TestCase):
         for s in CATALOGO:
             for c in self.OBRIGATORIOS:
                 self.assertIn(c, s, f"{s.get('id')}: falta {c}")
-            self.assertIn(s["fonte"], ("yahoo", "fred", "bcb", "eurostat", "bce", "derivada"), s["id"])
-            self.assertIn(s["periodicidade"], ("semanal", "mensal"), s["id"])
+            self.assertIn(s["fonte"], ("yahoo", "fred", "bcb", "eurostat", "bce", "derivada", "composta"), s["id"])
+            self.assertIn(s["periodicidade"], ("diária", "semanal", "mensal"), s["id"])
             self.assertIn(s["ajuste_sazonal"], (True, False, None), s["id"])
             self.assertTrue(s["verificado"].strip(), s["id"])
             self.assertGreater(s["defasagem_max_dias"], 0, s["id"])
@@ -289,6 +289,19 @@ class CatalogoTests(unittest.TestCase):
             for base in s["derivada_de"]:
                 self.assertIn(base, ids, f"{s['id']} aponta para {base}")
                 self.assertNotEqual(ids[base]["fonte"], "derivada", f"{s['id']}: base não pode ser derivada")
+
+    def test_compostas_bem_formadas(self):
+        for s in CATALOGO:
+            if s["fonte"] != "composta":
+                self.assertNotIn("componentes", s, s["id"])
+                continue
+            self.assertIn(s["calculo"], ("razao_trimestral", "diferenca_pb"), s["id"])
+            self.assertGreaterEqual(len(s["componentes"]), 2, s["id"])
+            for c in s["componentes"]:
+                self.assertIn(c["fonte"], ("fred",), s["id"])
+                self.assertTrue(c["codigo"], s["id"])
+            self.assertIn("faixa", s, s["id"])
+            self.assertIn("min_pontos", s, s["id"])
 
     def test_enderecos_por_fonte(self):
         por_id = {s["id"]: s for s in CATALOGO}
@@ -344,6 +357,52 @@ def meses(n, valor0, ultimo=(2026, 10), passo=1.0):
     return saida[::-1]
 
 
+def dias_uteis(inicio, fim):
+    """Datas de segunda a sexta entre inicio e fim (inclusive)."""
+    d, saida = inicio, []
+    while d <= fim:
+        if d.weekday() < 5:
+            saida.append(d)
+        d += dt.timedelta(days=1)
+    return saida
+
+
+def fred_liquidez(cod):
+    """Linhas no formato do CSV do FRED para as séries de liquidez bancária, com histórico longo."""
+    if cod == "WRESBAL":  # semanal, quarta-feira, US$ milhões
+        d, linhas = dt.date(2002, 12, 18), []
+        while d <= HOJE - dt.timedelta(days=5):
+            linhas.append(f"{d.isoformat()},{2900000 + (d.toordinal() % 7) * 1000}")
+            d += dt.timedelta(days=7)
+        return linhas
+    if cod == "GDP":  # trimestral, dia 1 do trimestre, US$ bilhões
+        return [f"{a}-{m:02d}-01,{30000 + (a - 2002) * 100 + m}" for a in range(2002, 2027) for m in (1, 4, 7, 10)
+                if (a, m) >= (2002, 10) and (a, m) <= (2026, 7)]
+    if cod == "SOFR":  # dias úteis desde 03/04/2018, com um feriado vazio e o pico de 17/09/2019
+        linhas = []
+        for d in dias_uteis(dt.date(2018, 4, 3), HOJE - dt.timedelta(days=1)):
+            v = {dt.date(2019, 9, 17): 5.25, dt.date(2019, 12, 31): 2.40}.get(
+                d, 2.12 if d < dt.date(2021, 7, 29) else 3.91)
+            linhas.append(f"{d.isoformat()}," + ("" if d == dt.date(2018, 5, 28) else f"{v}"))
+        return linhas
+    if cod == "IOER":  # diária (todos os dias), até 28/07/2021
+        d, linhas = dt.date(2008, 10, 9), []
+        while d <= dt.date(2021, 7, 28):
+            linhas.append(f"{d.isoformat()},2.10")
+            d += dt.timedelta(days=1)
+        return linhas
+    if cod == "IORB":  # diária (todos os dias), desde 29/07/2021
+        d, linhas = dt.date(2021, 7, 29), []
+        while d <= HOJE:
+            linhas.append(f"{d.isoformat()},3.90")
+            d += dt.timedelta(days=1)
+        return linhas
+    if cod == "RRPONTSYD":  # dias úteis; antes de 23/09/2013 só datas vazias
+        return [f"{d.isoformat()}," + ("" if d < dt.date(2013, 9, 23) else "120.5")
+                for d in dias_uteis(dt.date(2013, 9, 2), HOJE - dt.timedelta(days=1))]
+    return None
+
+
 def busca_falsa(falhar=()):
     """Devolve uma função de busca que responde no formato real de cada fonte, sem rede."""
     chamadas = []
@@ -357,7 +416,10 @@ def busca_falsa(falhar=()):
                                for d, v in semanas(260, 100.0)])
         if "fred.stlouisfed.org" in url:
             cod = url.split("id=")[1]
-            if cod in ("CPIAUCSL", "M2SL"):
+            liquidez = fred_liquidez(cod)
+            if liquidez is not None:
+                linhas = liquidez
+            elif cod in ("CPIAUCSL", "M2SL"):
                 linhas = [f"{a}-{m:02d}-01,{v}" for a, m, v in meses(40, 300.0)]
             elif cod == "WALCL":
                 linhas = [f"{(d + dt.timedelta(days=2)).isoformat()},{v}" for d, v in semanas(120, 6000000.0, HOJE - dt.timedelta(days=7), 1000.0)]
@@ -718,6 +780,259 @@ class TemaTests(unittest.TestCase):
         js = self.HTML[self.HTML.index("<script>"):]
         self.assertEqual(re.findall(r'"#[0-9a-fA-F]{6}"', js), [])
         self.assertIn('corVar("--s" + (i + 1))', self.HTML)
+
+
+# ---------------------------------------------------------------- liquidez bancária dos EUA (séries compostas)
+
+
+class LiquidezBancariaTests(unittest.TestCase):
+    POR_ID = {s["id"]: s for s in CATALOGO}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.completa = col.coletar(CATALOGO, busca_falsa(), None, AGORA)
+
+    # 1. unidades (milhões ÷ bilhões) e gabarito da proposta
+    def test_razao_trimestral_com_fator_reproduz_o_gabarito(self):
+        r = fontes.razao_trimestral([("2026-12-09", 2992295 * 0.001)], [("2026-07-01", 33056.203)])
+        self.assertAlmostEqual(r[0][1], 9.0521, places=3)
+        r = fontes.razao_trimestral([("2019-09-18", 1394122 * 0.001)], [("2019-07-01", 21717.171)])
+        self.assertAlmostEqual(r[0][1], 6.4194, places=3)
+
+    def test_sem_o_fator_a_razao_sai_da_faixa_e_o_aceite_reprova(self):
+        r = fontes.razao_trimestral([("2026-12-09", 2992295)], [("2026-07-01", 33056.203)])
+        self.assertGreater(r[0][1], 25)
+        d = json.loads(json.dumps(self.completa))
+        d["series"]["liq_reservas_pib"]["pontos"][-1][1] = round(r[0][1], 1)
+        self.assertTrue(any("liq_reservas_pib" in e and "fora da faixa" in e
+                            for e in aceite.validar(d, CATALOGO, HOJE)))
+
+    # 2. faixa plausível
+    def test_faixas_do_spread_e_do_onrrp(self):
+        self.assertEqual(aceite.faixa_da_serie(self.POR_ID["liq_sofr_iorb"]), (-100, 600))
+        self.assertEqual(aceite.faixa_da_serie(self.POR_ID["liq_onrrp"]), (0, 3000))
+        d = json.loads(json.dumps(self.completa))
+        d["series"]["liq_sofr_iorb"]["pontos"][5][1] = 700
+        self.assertTrue(any("liq_sofr_iorb" in e for e in aceite.validar(d, CATALOGO, HOJE)))
+
+    def test_pico_de_setembro_de_2019_passa(self):
+        p = dict(map(tuple, self.completa["series"]["liq_sofr_iorb"]["pontos"]))
+        self.assertEqual(p["2019-09-17"], 315)
+        self.assertEqual(aceite.validar(self.completa, CATALOGO, HOJE), [])
+
+    # 3. emenda IOER → IORB
+    def test_emenda_sem_buraco_nem_duplicata(self):
+        ioer = [("2021-07-27", 0.15), ("2021-07-28", 0.15), ("2021-07-29", 0.15)]
+        iorb = [("2021-07-28", 0.15), ("2021-07-29", 0.15), ("2021-07-30", 0.15)]
+        j = fontes.juntar_trechos([(ioer, None, "2021-07-28"), (iorb, "2021-07-29", None)])
+        self.assertEqual([d for d, _ in j], ["2021-07-27", "2021-07-28", "2021-07-29", "2021-07-30"])
+        with self.assertRaises(ValueError):
+            fontes.juntar_trechos([(ioer, None, None), (iorb, None, None)])
+
+    def test_emenda_na_coleta(self):
+        p = dict(map(tuple, self.completa["series"]["liq_sofr_iorb"]["pontos"]))
+        self.assertEqual(p["2021-07-28"], 2)     # SOFR 2,12 − IOER 2,10
+        self.assertEqual(p["2021-07-29"], 1)     # SOFR 3,91 − IORB 3,90
+
+    # 4. dia de mudança do IORB
+    def test_dia_de_mudanca_do_iorb(self):
+        iorb = [("2026-12-09", 3.90), ("2026-12-10", 4.15)]
+        sem = fontes.diferenca_pb([("2026-12-09", 3.91)], iorb)  # SOFR de 10/12 ainda não publicado
+        self.assertEqual([d for d, _ in sem], ["2026-12-09"])
+        com = dict(fontes.diferenca_pb([("2026-12-09", 3.91), ("2026-12-10", 4.16)], iorb))
+        self.assertAlmostEqual(com["2026-12-10"], 1.0)
+
+    # 5. leitura: vazio, ".", só cabeçalho, HTML
+    def test_leitura_de_ausentes_e_respostas_invalidas(self):
+        self.assertEqual(fontes.ler_fred("observation_date,SOFR\n2018-05-28,\n2018-05-29,.\n2018-05-30,1.75\n"),
+                         [("2018-05-30", 1.75)])
+        with self.assertRaises(ValueError):
+            fontes.ler_fred("observation_date,SOFR\n")
+        with self.assertRaises(ValueError):
+            fontes.ler_fred("<html><body>erro</body></html>")
+
+    def test_html_num_componente_derruba_a_composta(self):
+        def buscar(url):
+            if url.endswith("id=IORB"):
+                return "<html>Too many requests</html>"
+            return busca_falsa()(url)
+        s = col.coletar(CATALOGO, buscar, None, AGORA)
+        b = s["series"]["liq_sofr_iorb"]
+        self.assertEqual(b["status"], "sem dados")
+        self.assertIn("IORB", b["motivo"])
+
+    # 6. falha parcial: atomicidade
+    def test_falha_de_um_componente_mantem_o_bloco_anterior_inteiro(self):
+        anterior = json.loads(json.dumps(self.completa))
+        anterior["series"]["liq_reservas_pib"]["pontos"][-1][1] = 7.77  # marca o bloco antigo
+        s = col.coletar(CATALOGO, busca_falsa(falhar=("id=GDP",)), anterior, AGORA + dt.timedelta(days=1))
+        b = s["series"]["liq_reservas_pib"]
+        self.assertEqual(b["status"], "anterior")
+        self.assertEqual(b["pontos"], anterior["series"]["liq_reservas_pib"]["pontos"])
+        self.assertIn("GDP", b["motivo"])
+        self.assertEqual(b["anterior_desde"], (AGORA + dt.timedelta(days=1)).date().isoformat())
+        self.assertEqual(s["series"]["liq_sofr_iorb"]["status"], "ok")
+        # Voltando a responder, o bloco novo não carrega motivo nem marca.
+        s2 = col.coletar(CATALOGO, busca_falsa(), s, AGORA + dt.timedelta(days=2))
+        self.assertNotIn("motivo", s2["series"]["liq_reservas_pib"])
+        self.assertNotIn("anterior_desde", s2["series"]["liq_reservas_pib"])
+
+    # 7. alinhamento do trimestre
+    def test_semana_do_trimestre_sem_pib_usa_o_ultimo_publicado(self):
+        pib = [("2026-04-01", 32563.030), ("2026-07-01", 33056.203)]
+        r = dict(fontes.razao_trimestral([("2026-09-30", 3000.0), ("2026-10-07", 3000.0), ("2026-06-24", 3000.0)], pib))
+        self.assertAlmostEqual(r["2026-09-30"], 3000 / 33056.203 * 100)   # 3º tri
+        self.assertAlmostEqual(r["2026-10-07"], 3000 / 33056.203 * 100)   # 4º tri ainda não publicado
+        self.assertAlmostEqual(r["2026-06-24"], 3000 / 32563.030 * 100)   # 2º tri
+        self.assertEqual(fontes.razao_trimestral([("2002-12-18", 9.0)], [("2003-01-01", 11174.0)]), [])
+
+    # 8. datas únicas e crescentes, início pelo catálogo, ON RRP semanal com fim de mês
+    def test_datas_e_cortes(self):
+        s = self.completa["series"]
+        for sid in ("liq_reservas_pib", "liq_sofr_iorb", "liq_onrrp"):
+            datas = [p[0] for p in s[sid]["pontos"]]
+            self.assertEqual(datas, sorted(set(datas)), sid)
+            self.assertEqual(s[sid]["status"], "ok", sid)
+        self.assertEqual(s["liq_reservas_pib"]["pontos"][0][0], "2002-12-18")
+        self.assertEqual(s["liq_sofr_iorb"]["pontos"][0][0], "2018-04-03")
+        self.assertNotIn("2018-05-28", [p[0] for p in s["liq_sofr_iorb"]["pontos"]])
+        self.assertGreaterEqual(s["liq_onrrp"]["pontos"][0][0], "2013-09-23")
+        datas_rrp = [dt.date.fromisoformat(p[0]) for p in s["liq_onrrp"]["pontos"]]
+        self.assertTrue(all(d.weekday() == 4 or (d + dt.timedelta(days=1)).month != d.month
+                            or (d + dt.timedelta(days=3)).month != d.month for d in datas_rrp))
+        self.assertIn("2013-09-30", [p[0] for p in s["liq_onrrp"]["pontos"]])  # último dia útil de setembro
+
+    # 9. revisão do PIB: valores mudam, número de pontos não; o aceite não reprova
+    def test_revisao_do_pib_nao_reprova(self):
+        revisado = json.loads(json.dumps(self.completa))
+        for p in revisado["series"]["liq_reservas_pib"]["pontos"]:
+            p[1] = round(p[1] * 1.004, 4)
+        self.assertEqual(aceite.validar(revisado, CATALOGO, HOJE, anterior=self.completa), [])
+
+    # 10. idade do PIB
+    @staticmethod
+    def _busca_pib_com_idade(dias):
+        """GDP cujo último ponto tem `dias` de idade em AGORA; o resto vem da busca falsa."""
+        base = busca_falsa()
+        ultimo = HOJE - dt.timedelta(days=dias)
+
+        def buscar(url):
+            if url.endswith("id=GDP"):
+                return "observation_date,GDP\n2002-10-01,11061.433\n" + f"{ultimo.isoformat()},33056.203\n"
+            return base(url)
+        return buscar
+
+    def test_idade_maxima_do_pib(self):
+        self.assertEqual(self.POR_ID["liq_reservas_pib"]["componentes"][1]["idade_maxima_dias"], 300)
+        for dias, status in ((299, "ok"), (300, "ok"), (301, "sem dados")):
+            b = col.coletar(CATALOGO, self._busca_pib_com_idade(dias), None, AGORA)["series"]["liq_reservas_pib"]
+            self.assertEqual(b["status"], status, dias)
+        self.assertIn("GDP", b["motivo"])
+        # Com arquivo anterior, o PIB velho deixa a série em "anterior" (o aceite continua aprovando).
+        s = col.coletar(CATALOGO, self._busca_pib_com_idade(301), self.completa, AGORA)
+        self.assertEqual(s["series"]["liq_reservas_pib"]["status"], "anterior")
+        self.assertEqual(aceite.validar(s, CATALOGO, HOJE), [])
+
+    def test_trimestre_do_pib_usado_vai_no_bloco(self):
+        b = self.completa["series"]["liq_reservas_pib"]
+        self.assertEqual(b["pib_trimestre_usado"], "2026-07-01")
+        self.assertEqual(list(b)[-1], "pontos")
+        self.assertEqual(fontes.trimestre_usado("2026-10-07", [("2026-04-01", 1), ("2026-07-01", 2)]), "2026-07-01")
+        self.assertNotIn("pib_trimestre_usado", self.completa["series"]["liq_sofr_iorb"])
+
+    def test_componente_parado_ou_incompleto_vira_anterior(self):
+        base = busca_falsa()
+
+        def sofr_parado(url):
+            texto = base(url)
+            if url.endswith("id=SOFR"):
+                texto = "\n".join(l for l in texto.split("\n") if not l.startswith("2026-11"))
+            return texto
+
+        def ioer_truncado(url):
+            texto = base(url)
+            if url.endswith("id=IOER"):
+                texto = "\n".join(l for l in texto.split("\n") if l < "2019-01-01" or l.startswith("obs"))
+            return texto
+        def ioer_cortado_em_2021(url):  # ainda acima de min_pontos, mas encolhe mais de 5%
+            texto = base(url)
+            if url.endswith("id=IOER"):
+                texto = "\n".join(l for l in texto.split("\n") if l < "2021-01-01" or l.startswith("obs"))
+            return texto
+        self.assertEqual(col.MAX_ENCOLHIMENTO, aceite.MAX_ENCOLHIMENTO)
+        for buscar, trecho in ((sofr_parado, "parado"), (ioer_truncado, "mínimo 2000"),
+                               (ioer_cortado_em_2021, "encolheu")):
+            s = col.coletar(CATALOGO, buscar, self.completa, AGORA)
+            b = s["series"]["liq_sofr_iorb"]
+            self.assertEqual(b["status"], "anterior", trecho)
+            self.assertIn(trecho, b["motivo"])
+            self.assertEqual(aceite.validar(s, CATALOGO, HOJE, anterior=self.completa), [], trecho)
+
+    # 11. primeira coleta sem bloco anterior
+    def test_primeira_coleta_com_falha_sai_sem_dados(self):
+        s = col.coletar(CATALOGO, busca_falsa(falhar=("id=SOFR",)), None, AGORA)
+        b = s["series"]["liq_sofr_iorb"]
+        self.assertEqual((b["status"], b["pontos"], b["ultimo_dado"]), ("sem dados", [], None))
+        self.assertIn("SOFR", b["motivo"])
+
+    # contagem de fins de mês (limite configurável no catálogo)
+    def test_contagem_de_fins_de_mes(self):
+        pontos = [("2026-01-30", 9.9), ("2026-02-27", 10), ("2026-03-31", 25), ("2026-04-15", 30)]
+        r = fontes.contar_fins_de_mes(pontos, 10)
+        self.assertEqual(r, {"limite": 10, "desde": "2026-01-30", "ate": "2026-03-31", "meses": 3, "acima": 2})
+        self.assertEqual(fontes.contar_fins_de_mes(pontos, 26)["acima"], 0)
+        self.assertIsNone(fontes.contar_fins_de_mes([("2026-04-15", 30)], 10))
+
+    def test_contagem_vai_no_bloco_do_spread(self):
+        c = self.completa["series"]["liq_sofr_iorb"]["contagem_fim_de_mes"]
+        self.assertEqual(c["limite"], self.POR_ID["liq_sofr_iorb"]["contagem_fim_de_mes"]["limite"])
+        self.assertEqual(c["desde"], "2018-04-03")
+        self.assertEqual(c["acima"], 1)  # só 31/12/2019 (+30 pb) passa de +10 pb nos dados falsos
+        self.assertEqual(c["ate"], "2026-10-30")
+        self.assertNotIn("contagem_fim_de_mes", self.completa["series"]["liq_reservas_pib"])
+
+
+# ---------------------------------------------------------------- conjuntos.json do painel
+
+
+class ConjuntosMercadosTests(unittest.TestCase):
+    CFG = json.loads((Path(__file__).resolve().parents[1] / "monitor" / "mercados" / "conjuntos.json")
+                     .read_text(encoding="utf-8"))
+    IDS = {s["id"] for s in CATALOGO}
+
+    def test_limites_do_painel(self):
+        # A página corta em silêncio o que passar daqui (index.html, LIM_TOTAL e LIM_INICIANTE).
+        for c in self.CFG["conjuntos"]:
+            g = c.get("graficos", [])
+            self.assertLessEqual(len(g), 6, c["id"])
+            self.assertLessEqual(sum(1 for x in g if x.get("iniciante")), 4, c["id"])
+
+    def test_series_dos_graficos_existem_no_catalogo(self):
+        for c in self.CFG["conjuntos"]:
+            for g in c.get("graficos", []):
+                for sid in g.get("series", []) + ([g["serie_alternativa"]] if g.get("serie_alternativa") else []):
+                    self.assertIn(sid, self.IDS, f"{c['id']}/{g['id']}")
+
+    def test_termos_existem_no_glossario(self):
+        glossario = self.CFG.get("glossario", {})
+        for c in self.CFG["conjuntos"]:
+            for g in c.get("graficos", []):
+                for t in g.get("termos", []):
+                    self.assertIn(t, glossario, f"{c['id']}/{g['id']}: termo {t}")
+
+    def test_conjunto_de_liquidez_bancaria(self):
+        c = {x["id"]: x for x in self.CFG["conjuntos"]}["liquidez-bancaria-eua"]
+        series = [g["series"] for g in c["graficos"]]
+        self.assertEqual(series, [["liq_fed_balanco"], ["liq_reservas_pib"], ["liq_onrrp"], ["liq_sofr_iorb"]])
+        self.assertEqual([g["series"][0] for g in c["graficos"] if g.get("iniciante")],
+                         ["liq_fed_balanco", "liq_reservas_pib"])
+        ordem = [x["id"] for x in self.CFG["conjuntos"]]
+        self.assertEqual(ordem.index("liquidez-bancaria-eua"), ordem.index("liquidez-moeda") + 1)
+        palavras_proibidas = (" vai ", " deve ", "sinal", "oportunidade", "barato", " alvo")
+        for g in c["graficos"]:
+            texto = " ".join(g.get(k, "") for k in ("o_que_e", "como_ler", "ja_se_observou")).lower()
+            for p in palavras_proibidas:
+                self.assertNotIn(p, " " + texto + " ", f"{g['id']}: {p!r}")
 
 
 if __name__ == "__main__":

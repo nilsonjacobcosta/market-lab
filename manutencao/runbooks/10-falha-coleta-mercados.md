@@ -2,7 +2,7 @@
 
 > Material educativo. Nada aqui é recomendação de investimento. Não crie tokens nem credenciais.
 
-**Última revisão deste runbook:** 2026-11-17 · **Responsável:** dono do repositório (ou IA em nova sessão)
+**Última revisão deste runbook:** 2026-12-11 · **Responsável:** dono do repositório (ou IA em nova sessão)
 
 ## 1. Objetivo
 Manter o `mercados.json` da branch `dados-mercados` atualizado, ou deixar a página avisando com clareza quando não estiver.
@@ -32,6 +32,7 @@ Manter o `mercados.json` da branch `dados-mercados` atualizado, ou deixar a pág
 3. Coleta com muitas séries "anterior": rode localmente `MERCADOS_SAIDA=/tmp/m.json python3 scripts/mercados/coletar_mercados.py` num computador com acesso às fontes e veja os avisos; ambientes de IA costumam receber 403.
 4. Yahoo bloqueando o Actions (429 ou 403 nas 25 séries do Yahoo): aguardar e rodar de novo pelo botão "Run workflow"; se persistir, registrar e avaliar outra fonte (não contornar bloqueio).
 5. Se uma série foi descontinuada ou mudou de código: corrigir o catálogo, atualizar o campo `verificado` com a data e a evidência, e rodar os testes.
+6. Séries compostas de liquidez bancária (`liq_reservas_pib`, `liq_sofr_iorb`): o campo `motivo` do bloco no `mercados.json` diz qual componente falhou (ex.: "componente GDP: ..."). Uma falha de qualquer componente mantém a série inteira como "anterior"; não há mistura de componente novo com antigo. "componente GDP: último ponto há N dias, máximo 300" indica atraso de divulgação do PIB: confira o calendário do BEA antes de mudar `idade_maxima_dias`. O spread só ganha o dia na coleta das 23h10 UTC (o SOFR sai por volta das 8h de Nova York).
 
 ## 6. Como validar
 ```bash

@@ -1,6 +1,6 @@
 {
   "descricao": "Catálogo de séries do painel Mercados e ciclos. Um item por série; ids fixos, usados pela página.",
-  "atualizado_em": "2026-11-17",
+  "atualizado_em": "2026-12-11",
   "series": [
     {
       "id": "idx_sp500",
@@ -806,6 +806,104 @@
         0,
         300000
       ]
+    },
+    {
+      "id": "liq_reservas_pib",
+      "nome": "Reservas bancárias no Fed em % do PIB (EUA)",
+      "fonte": "composta",
+      "codigo": "WRESBAL ÷ GDP",
+      "url_fonte": "https://fred.stlouisfed.org/series/WRESBAL",
+      "periodicidade": "semanal",
+      "unidade": "% do PIB",
+      "ajuste_sazonal": false,
+      "verificado": "CSVs do FRED lidos entre 09 e 11/12/2026 (cópias armazenadas) e reconferidos por juiz independente: WRESBAL 'Week Average', US$ milhões, sem ajuste sazonal, semanas terminadas na quarta-feira, início 18/12/2002 (9.028); 18/09/2019 = 1.394.122; 29/10/2025 = 2.848.021; 09/12/2026 = 2.992.295. GDP em US$ bilhões, dessazonalizado e anualizado: 4º tri 2002 = 11.061,433; 3º tri 2019 = 21.717,171; 4º tri 2025 = 31.462,523; 3º tri 2026 = 33.056,203 (versão de 25/11/2026). Razões: 0,08%, 6,42%, 9,05% e 9,05%.",
+      "defasagem_max_dias": 14,
+      "inicio": "2002-12-18",
+      "faixa": [
+        0,
+        25
+      ],
+      "min_pontos": 1200,
+      "componentes": [
+        {
+          "fonte": "fred",
+          "codigo": "WRESBAL",
+          "unidade_origem": "US$ milhões",
+          "fator": 0.001
+        },
+        {
+          "fonte": "fred",
+          "codigo": "GDP",
+          "unidade_origem": "US$ bilhões",
+          "fator": 1,
+          "idade_maxima_dias": 300
+        }
+      ],
+      "calculo": "razao_trimestral",
+      "observacao": "Reservas: média semanal até a quarta-feira, sem ajuste sazonal. PIB: trimestral, dessazonalizado e anualizado; cada semana usa o PIB do seu trimestre ou, se ainda não publicado, o do último trimestre publicado (sem interpolação nem projeção). Os valores passados mudam quando o PIB é revisado."
+    },
+    {
+      "id": "liq_onrrp",
+      "nome": "Recompra reversa de um dia do Fed (ON RRP)",
+      "fonte": "fred",
+      "codigo": "RRPONTSYD",
+      "url_fonte": "https://fred.stlouisfed.org/series/RRPONTSYD",
+      "periodicidade": "semanal",
+      "unidade": "US$ bilhões",
+      "ajuste_sazonal": false,
+      "verificado": "CSV do FRED lido entre 09 e 11/12/2026 (cópia armazenada) e reconferido por juiz independente: US$ bilhões, diária; 23/09/2013 = 11,809 (início do exercício de testes da facilidade, NY Fed, declaração de 20/09/2013); 30/12/2022 = 2.553,716; 10/12/2026 = 2,645. Antes de 23/09/2013 a série registra operações tradicionais de enxugamento, que não são a facilidade.",
+      "defasagem_max_dias": 12,
+      "inicio": "2013-09-23",
+      "faixa": [
+        0,
+        3000
+      ],
+      "min_pontos": 650,
+      "reduzir_semanal": true,
+      "manter_fim_de_mes": true,
+      "observacao": "Operações com títulos do Tesouro americano. Série diária reduzida ao último dia útil de cada semana e de cada mês. Começa em 23/09/2013, início dos testes da facilidade; a facilidade passou a instrumento de política em 17/12/2015."
+    },
+    {
+      "id": "liq_sofr_iorb",
+      "nome": "Juro do dinheiro de um dia menos juro sobre reservas (SOFR − IORB)",
+      "fonte": "composta",
+      "codigo": "SOFR − IORB (IOER até 28/07/2021)",
+      "url_fonte": "https://fred.stlouisfed.org/series/SOFR",
+      "periodicidade": "diária",
+      "unidade": "pontos-base",
+      "ajuste_sazonal": false,
+      "verificado": "CSVs do FRED lidos entre 09 e 11/12/2026 (cópias armazenadas) e reconferidos por juiz independente: SOFR começa em 03/04/2018 (1,83); 16/09/2019 = 2,43; 17/09/2019 = 5,25; 09/12/2026 = 3,91. IOER de 09/10/2008 a 28/07/2021 (03/04/2018 = 1,75; 17/09/2019 = 2,10). IORB desde 29/07/2021, sem buraco nem sobreposição com o IOER; 09/12/2026 = 3,90; 10/12/2026 = 4,15. Spreads: +8, +315 e +1 pb.",
+      "defasagem_max_dias": 8,
+      "inicio": "2018-04-03",
+      "faixa": [
+        -100,
+        600
+      ],
+      "min_pontos": 2000,
+      "componentes": [
+        {
+          "fonte": "fred",
+          "codigo": "SOFR",
+          "unidade_origem": "%"
+        },
+        {
+          "fonte": "fred",
+          "codigo": "IOER",
+          "unidade_origem": "%",
+          "ate": "2021-07-28"
+        },
+        {
+          "fonte": "fred",
+          "codigo": "IORB",
+          "unidade_origem": "%",
+          "desde": "2021-07-29"
+        }
+      ],
+      "calculo": "diferenca_pb",
+      "observacao": "SOFR: taxa mediana, ponderada pelo volume, dos empréstimos de um dia garantidos por títulos do Tesouro, publicada no dia útil seguinte. Juro sobre reservas: IOER até 28/07/2021 e IORB desde 29/07/2021. Ponto só nas datas com SOFR, sem preencher dias faltantes; o último ponto costuma ficar um dia útil atrás do IORB.",
+      "contagem_fim_de_mes": {
+        "limite": 10
+      }
     }
   ]
 }

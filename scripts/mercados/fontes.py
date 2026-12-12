@@ -294,6 +294,89 @@ def media_movel(pontos, janela: int = 200) -> list[tuple[str, float]]:
     return saida
 
 
+# ---------------------------------------------------------------- séries compostas (várias leituras de fonte)
+
+
+def inicio_do_trimestre(data_iso: str) -> str:
+    """Primeiro dia do trimestre da data (o FRED data o PIB trimestral por esse dia)."""
+    d = dt.date.fromisoformat(data_iso)
+    return dt.date(d.year, 3 * ((d.month - 1) // 3) + 1, 1).isoformat()
+
+
+def razao_trimestral(numerador, denominador, fator: float = 1.0) -> list[tuple[str, float]]:
+    """Razão de uma série semanal ou diária por uma trimestral, em % (× 100).
+
+    Para cada ponto do numerador usa o denominador do trimestre da data do ponto; se esse
+    trimestre ainda não foi publicado, usa o último trimestre publicado anterior a ele.
+    Sem interpolação nem projeção. `fator` converte a unidade do numerador para a do
+    denominador (ex.: US$ milhões ÷ US$ bilhões → fator 0,001)."""
+    den = _ordenar(denominador)
+    datas_den = [d for d, _ in den]
+    saida = []
+    for d, v in _ordenar(numerador):
+        i = bisect.bisect_right(datas_den, inicio_do_trimestre(d)) - 1
+        if i < 0 or den[i][1] <= 0:
+            continue
+        saida.append((d, v * fator / den[i][1] * 100))
+    return saida
+
+
+def trimestre_usado(data_iso: str, denominador) -> str | None:
+    """Data (dia 1 do trimestre) do ponto do denominador que razao_trimestral usa para data_iso."""
+    datas = [d for d, _ in _ordenar(denominador)]
+    i = bisect.bisect_right(datas, inicio_do_trimestre(data_iso)) - 1
+    return datas[i] if i >= 0 else None
+
+
+def juntar_trechos(trechos) -> list[tuple[str, float]]:
+    """Emenda séries que se sucedem no tempo: [(pontos, desde_iso|None, ate_iso|None)].
+
+    Cada trecho só contribui com as datas dentro de [desde, ate]. Datas cobertas por mais
+    de um trecho são erro de catálogo."""
+    vistos: dict[str, float] = {}
+    for pontos, desde, ate in trechos:
+        for d, v in _ordenar(pontos):
+            if (desde and d < desde) or (ate and d > ate):
+                continue
+            if d in vistos:
+                raise ValueError(f"trechos sobrepostos em {d}")
+            vistos[d] = v
+    return sorted(vistos.items())
+
+
+def diferenca_pb(a, b) -> list[tuple[str, float]]:
+    """(a − b) em pontos-base (× 100), só nas datas em que as duas séries têm ponto.
+
+    Não repete valores para datas sem dado: num dia de mudança de b sem ponto de a, não há
+    ponto (evita misturar a taxa de um dia com a de outro)."""
+    bb = dict(_ordenar(b))
+    return [(d, (v - bb[d]) * 100) for d, v in _ordenar(a) if d in bb]
+
+
+def contar_fins_de_mes(pontos, limite: float) -> dict | None:
+    """Conta em quantos meses o último ponto do mês ficou em `limite` ou acima.
+
+    Usa só meses completos: o mês do último ponto fica de fora (pode estar em andamento).
+    Devolve {"limite", "desde", "ate", "meses", "acima"} ou None se não houver mês completo."""
+    p = _ordenar(pontos)
+    if not p:
+        return None
+    fins = {d[:7]: (d, v) for d, v in p}
+    fins.pop(p[-1][0][:7], None)
+    vals = sorted(fins.values())
+    if not vals:
+        return None
+    return {"limite": limite, "desde": p[0][0], "ate": vals[-1][0], "meses": len(vals),
+            "acima": sum(1 for _, v in vals if v >= limite)}
+
+
+def idade_dias(pontos, hoje_iso: str) -> int | None:
+    """Dias corridos entre o último ponto e hoje (None se não houver pontos)."""
+    if not pontos:
+        return None
+    return (dt.date.fromisoformat(hoje_iso) - dt.date.fromisoformat(_ordenar(pontos)[-1][0])).days
+
+
 def calcular_derivada(calculo: str, bases: list[list]) -> list[tuple[str, float]]:
     """Aplica o cálculo do catálogo às séries-base (na ordem de derivada_de)."""
     bases = [[(d, v) for d, v in b] for b in bases]
