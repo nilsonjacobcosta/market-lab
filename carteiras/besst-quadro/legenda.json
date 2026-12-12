@@ -1,0 +1,101 @@
+{
+  "versao": "2026-12-12",
+  "aviso": "Não é recomendação de investimento (Res. CVM 20/2021). O quadro só organiza as empresas por setor e por tipo de controle; não diz o que comprar, vender ou manter. Dados públicos podem ter erro ou atraso: confira no site de RI da empresa e na CVM.",
+  "nao_diz": [
+    "A posição não é nota nem preferência: a linha de cima não vale mais que a de baixo, e a ordem dentro da casa é alfabética.",
+    "As cores mostram só o setor. Nenhuma cor quer dizer bom ou ruim.",
+    "Na química, a posição prevê propriedades; aqui, não. Empresas vizinhas podem ter resultados opostos.",
+    "Proventos passados não garantem proventos futuros."
+  ],
+  "transparencia": "Página sem anúncios, patrocínio, links de afiliado ou remuneração de empresas listadas ou intermediários.",
+  "analogia": "Na tabela periódica, cada coluna (grupo) reúne elementos com propriedades parecidas e cada linha (período) é uma faixa da tabela; a célula traz o símbolo, o nome e números em lugares fixos. Este quadro pega emprestada só essa forma de ler: a coluna é o setor, a linha é o tipo de controle e a célula traz sempre as mesmas informações nos mesmos lugares.",
+  "como_ler": [
+    "Escolha uma coluna: é o setor da empresa (Bancos, Energia, Seguros, Saneamento ou Telecomunicações, na ordem da sigla BESST).",
+    "Desça até a linha: é o tipo de controle (quem controla a empresa). As linhas estão em ordem alfabética.",
+    "Leia a célula: o código no centro, o nome embaixo, os anos com provento no canto de cima, à esquerda, e a marca de alerta, se houver, à direita.",
+    "Toque na célula para abrir a ficha da empresa, com as classes de ação, os alertas em texto e os links para o Monitor BESST."
+  ],
+  "setores": {
+    "bancos": {"nome": "Bancos", "curto": "Bancos"},
+    "energia": {"nome": "Energia", "curto": "Energia"},
+    "seguros": {"nome": "Seguros", "curto": "Seguros"},
+    "saneamento": {"nome": "Saneamento", "curto": "Saneam."},
+    "telecom": {"nome": "Telecomunicações", "curto": "Telecom"}
+  },
+  "controles": {
+    "estatal_estadual": "Estatal estadual",
+    "estatal_estrangeira": "Estatal estrangeira",
+    "estatal_federal": "Estatal federal",
+    "participacao_estatal_relevante": "Participação estatal relevante",
+    "privada": "Privada",
+    "a_conferir": "Controle a conferir"
+  },
+  "rotulo_linhas": "Tipo de controle (quem controla a empresa). Linhas em ordem alfabética; não indicam qualidade.",
+  "rotulo_colunas": "Setor, na ordem da sigla BESST.",
+  "bloco": {
+    "titulo": "Bloco à parte: sem cotação na fonte usada",
+    "texto": "Como as duas linhas soltas embaixo da tabela periódica, este bloco fica fora da grade principal para ela não ficar comprida demais. Aqui ficam as empresas sem cotação na fonte de preços usada pelo Monitor BESST, ou com a última cotação muito antiga. Isso quer dizer só que faltou o dado: não quer dizer que a empresa saiu da bolsa nem que é pior.",
+    "motivos": {
+      "sem_cotacao": "sem cotação na fonte usada",
+      "cotacao_atrasada": "última cotação com mais de 5 pregões de atraso"
+    }
+  },
+  "marcas": {
+    "grave": {"simbolo": "!!", "texto": "alerta grave"},
+    "atencao": {"simbolo": "!", "texto": "alerta de atenção"},
+    "ok": {"simbolo": "", "texto": "nenhum alerta automático"},
+    "especial": {"simbolo": "※", "texto": "situação especial registrada"}
+  },
+  "elemento_chave": {
+    "codigo": "XXXX3",
+    "nome": "Empresa Exemplo",
+    "anos": "4 de 5",
+    "marca": "!",
+    "partes": [
+      {"onde": "Centro", "o_que": "Código de negociação (como o símbolo do elemento). Se a empresa tem mais de uma classe de ação, aparece a de maior volume negociado em 3 meses; isso não a torna preferível às outras."},
+      {"onde": "Embaixo", "o_que": "Nome da empresa."},
+      {"onde": "Canto de cima, à esquerda", "o_que": "Anos com provento: em quantos dos últimos 5 anos completos houve dividendos ou JCP. Olha o passado."},
+      {"onde": "Canto de cima, à direita", "o_que": "Marca de alerta automático do Monitor BESST: ! atenção, !! grave, ※ situação especial. Sem marca: nenhum alerta automático."},
+      {"onde": "Faixa colorida no topo", "o_que": "Cor do setor, repetida em texto no cabeçalho da coluna."}
+    ]
+  },
+  "anos_sem_dado": "sem dado",
+  "alertas_iniciante": {
+    "tendencia_queda": "Os proventos do último ano caíram bastante em relação à média; o passado pode não se repetir.",
+    "sem_proventos_12m": "Não houve proventos nos últimos 12 meses.",
+    "historico_curto": "Há pouco histórico de proventos.",
+    "baixa_liquidez": "Pouca negociação por dia: pode ser difícil negociar pelo preço mostrado.",
+    "sem_negociacao": "Quase não há negociação; o preço da fonte pode não refletir negócios reais.",
+    "situacao_especial": "Há uma situação especial registrada (por exemplo, OPA ou reestruturação).",
+    "lacuna_proventos": "Há anos sem dados de proventos na fonte.",
+    "ajuste_suspeito": "Os dados de preço ou proventos têm um ajuste que pede verificação.",
+    "dy12m_atipico": "Os proventos dos últimos 12 meses estão fora do padrão histórico.",
+    "dy12m_baixo": "Os proventos dos últimos 12 meses ficaram abaixo da média histórica.",
+    "divergencia_classes": "As classes de ação da mesma empresa têm números muito diferentes no Monitor.",
+    "margem_negativa_extrema": "Alerta ligado ao cálculo do preço-teto; veja no Monitor BESST.",
+    "margem_extrema": "Alerta ligado ao cálculo do preço-teto; veja no Monitor BESST.",
+    "proventos_esporadicos": "Proventos pagos de forma irregular.",
+    "preco_desabou": "O preço caiu muito em pouco tempo.",
+    "extraordinario": "Houve provento extraordinário, que eleva a média."
+  },
+  "situacoes": {
+    "crise_negociacao_restrita": "crise com negociação restrita",
+    "falencia": "falência",
+    "opa_concluida": "OPA concluída",
+    "opa_pendente": "OPA em andamento",
+    "recuperacao_judicial": "recuperação judicial",
+    "rj_encerrada": "recuperação judicial encerrada"
+  },
+  "glossario": {
+    "setor": {"termo": "Setor", "definicao": "Ramo de atividade da empresa: Bancos, Energia, Seguros, Saneamento ou Telecomunicações (a sigla BESST). É a coluna do quadro."},
+    "controle": {"termo": "Tipo de controle", "definicao": "Quem tem o controle da empresa: privada, estatal federal (União), estatal estadual (um estado), estatal estrangeira (governo de outro país) ou participação estatal relevante (o governo tem fatia importante sem controlar). É a linha do quadro. A classificação é feita à mão e revisada periodicamente."},
+    "codigo": {"termo": "Código de negociação", "definicao": "Letras e número usados na B3 para negociar a ação, como XXXX3. O número indica a classe: 3 ordinária (ON), 4, 5 e 6 preferenciais (PN), 11 unit."},
+    "classe": {"termo": "Classe de ação", "definicao": "Uma empresa pode ter ações ordinárias (com voto), preferenciais (prioridade em proventos) e units (pacotes de ações). O quadro mostra uma célula por empresa; a ficha lista todas as classes."},
+    "anos": {"termo": "Anos com provento", "definicao": "Em quantos dos últimos 5 anos completos a classe exibida pagou dividendos ou juros sobre capital próprio, pela fonte usada. Descreve o passado e não garante pagamentos futuros."},
+    "alerta": {"termo": "Alerta automático", "definicao": "Aviso calculado pelo Monitor BESST quando os dados pedem cuidado (por exemplo, pouca negociação, histórico curto, proventos irregulares). Aparece como marca de texto, nunca como cor."},
+    "liquidez": {"termo": "Liquidez", "definicao": "Quanto dinheiro a ação negocia por dia, em média, nos últimos 3 meses. Pouca liquidez pode tornar difícil negociar pelo preço mostrado. Aparece só na ficha do modo Completo."},
+    "bloco": {"termo": "Bloco à parte", "definicao": "Linha separada embaixo do quadro, como as duas linhas soltas da tabela periódica. Reúne as empresas sem cotação na fonte usada ou com cotação muito antiga."},
+    "data": {"termo": "Data do dado", "definicao": "Dia dos preços usados pelo Monitor BESST. Pode ser de fechamento (depois do pregão) ou intradiário (durante o pregão). O quadro avisa em texto quando os dados estão atrasados."}
+  },
+  "fonte_texto": "Preços e proventos: fonte pública de cotações usada pelo Monitor BESST, atualizada uma vez por dia. Controle acionário: pesquisa própria em documentos da CVM e sites de RI, com a fonte de cada empresa no Monitor BESST. Dado público não é dado certo."
+}

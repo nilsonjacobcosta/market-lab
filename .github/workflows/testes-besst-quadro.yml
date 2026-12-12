@@ -1,0 +1,42 @@
+name: Testes da página Quadro do BESST
+
+on:
+  pull_request:
+    paths:
+      - "carteiras/besst-quadro/**"
+      - "carteiras/besst-cotacoes/ordem.js"
+      - "tests/quadro.test.js"
+      - "tests/quadro_pagina.test.js"
+      - "tests/test_besst_quadro.py"
+      - ".github/workflows/testes-besst-quadro.yml"
+      - "manutencao/runbooks/13-*.md"
+  schedule:
+    # Semanal (segunda): pega mudança de formato do painel.json, setor/controle novo e alerta sem texto (RB 13).
+    - cron: "37 11 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CI: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Testes textuais (JSON, HTML e JS, sem rede)
+        run: python3 -m unittest tests/test_besst_quadro.py -v
+      - name: Testes da posição (node)
+        run: node --test tests/quadro.test.js
+      - name: Teste da página em jsdom (executa o JS; sem jsdom no CI é erro)
+        run: |
+          npm install --no-save --no-audit --no-fund jsdom@26
+          node --test tests/quadro_pagina.test.js

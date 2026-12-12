@@ -1,0 +1,131 @@
+// Executa a página Quadro do BESST em jsdom, com fetch simulado.
+// Rodar: npm i --no-save jsdom@26 && node --test tests/quadro_pagina.test.js
+// No CI (variável CI definida), a falta do jsdom é ERRO, não pulo silencioso.
+const test = require("node:test"), assert = require("node:assert/strict"), fs = require("fs"), path = require("path");
+let JSDOM;
+try { ({JSDOM} = require("jsdom")); } catch (e) {
+  if (process.env.CI) { console.error("jsdom ausente no CI: instale antes de rodar"); process.exit(1); }
+  console.log("jsdom ausente: teste ignorado (fora do CI)"); process.exit(0);
+}
+const R = path.join(__dirname, "..");
+const html = fs.readFileSync(path.join(R, "carteiras/besst-quadro/index.html"), "utf8");
+const ordemJs = fs.readFileSync(path.join(R, "carteiras/besst-cotacoes/ordem.js"), "utf8");
+const quadroJs = fs.readFileSync(path.join(R, "carteiras/besst-quadro/quadro.js"), "utf8");
+const leg0 = JSON.parse(fs.readFileSync(path.join(R, "carteiras/besst-quadro/legenda.json"), "utf8"));
+const painel0 = JSON.parse(fs.readFileSync(path.join(R, "dados/besst/painel.json"), "utf8"));
+const estatais0 = {atualizado: "2026-11-02", empresas: []};
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const empresas = new Set(painel0.papeis.map(p => (p.empresa || p.ticker).trim())).size;
+
+async function abrir({painel = painel0, estatais = estatais0, query = "?vista=quadro&modo=iniciante", agora, semModal = false, falhaEstatais = false} = {}) {
+  const erros = [];
+  const dom = new JSDOM(html, {url: "https://x.test/carteiras/besst-quadro/" + query, runScripts: "dangerously", pretendToBeVisual: true,
+    beforeParse(w) {
+      w.fetch = (u) => {
+        if (u.includes("estatais.json") && falhaEstatais) return Promise.resolve({ok: false, status: 404, json: () => Promise.reject(new Error("404"))});
+        const corpo = u.includes("painel.json") ? painel : u.includes("estatais.json") ? estatais : leg0;
+        return Promise.resolve({ok: true, json: () => Promise.resolve(clone(corpo))});
+      };
+      w.matchMedia = () => ({matches: false});
+      const D = w.HTMLDialogElement && w.HTMLDialogElement.prototype;
+      if (D && !semModal) {
+        D.showModal = function () { this.setAttribute("open", ""); };
+        D.close = function () { this.removeAttribute("open"); this.dispatchEvent(new w.Event("close")); };
+      } else if (D) { delete D.showModal; delete D.close; }
+      w.eval(ordemJs); w.eval(quadroJs);
+      if (agora) { const Dt = w.Date; w.Date = class extends Dt { constructor(...a) { super(...(a.length ? a : [agora])); } static now() { return agora; } }; }
+      w.addEventListener("error", (e) => erros.push(e.message));
+      w.console.error = (...a) => erros.push(a.join(" "));
+    }});
+  // As tags <script src> não carregam em jsdom sem recursos; os módulos foram injetados acima.
+  await new Promise(r => setTimeout(r, 200));
+  return {w: dom.window, d: dom.window.document, erros, fechar: () => dom.window.close()};
+}
+const botoes = (d) => [...d.querySelectorAll("#area button.el")];
+
+test("vista Quadro: uma célula por empresa, tabelas semânticas com th scope e caption", async () => {
+  const {d, erros, fechar} = await abrir();
+  assert.deepEqual(erros, []);
+  const b = botoes(d); assert.equal(b.length, empresas);
+  assert.equal(new Set(b.map(x => x.dataset.codigo)).size, b.length);
+  assert.ok(d.querySelectorAll("table.q th[scope=col]").length >= 10);
+  assert.ok(d.querySelectorAll("table.q th[scope=row]").length >= 6);
+  assert.equal(d.querySelectorAll("table.q caption").length, 2);
+  fechar();
+});
+
+test("vista Um setor por vez: mesmas células, uma tabela por setor", async () => {
+  const {d, erros, fechar} = await abrir({query: "?vista=setores"});
+  assert.deepEqual(erros, []);
+  assert.equal(botoes(d).length, empresas); assert.equal(d.querySelectorAll("table.s").length, 5);
+  fechar();
+});
+
+test("Iniciante: nenhum valor em R$ nem preço; Completo traz liquidez só na ficha", async () => {
+  const {d, fechar} = await abrir();
+  botoes(d).find(x => x.dataset.codigo === "BBAS3").click();
+  const visivel = d.querySelector(".wrap").textContent + d.getElementById("ficha").textContent;
+  assert.ok(!visivel.includes("R$"), "Iniciante não mostra R$");
+  fechar();
+  const c = await abrir({query: "?vista=quadro&modo=completo"});
+  assert.ok(!c.d.getElementById("area").textContent.includes("R$"), "o quadro nunca mostra R$");
+  botoes(c.d).find(x => x.dataset.codigo === "BBAS3").click();
+  assert.match(c.d.getElementById("ficha-corpo").textContent, /liquidez média 3 meses: R\$/);
+  assert.ok(!/teto|margem/i.test(c.d.getElementById("ficha-corpo").textContent), "ficha sem preço-teto e margem");
+  c.fechar();
+});
+
+for (const semModal of [false, true]) {
+  test(`ficha ${semModal ? "sem" : "com"} showModal: abre, foco no Fechar, Esc fecha e devolve o foco`, async () => {
+    const {w, d, erros, fechar} = await abrir({semModal});
+    const b = botoes(d)[3]; b.focus(); b.click();
+    const dlg = d.getElementById("ficha");
+    assert.ok(dlg.hasAttribute("open")); assert.equal(d.activeElement.id, "ficha-fechar");
+    assert.match(d.getElementById("ficha-titulo").textContent, new RegExp(b.dataset.codigo));
+    d.dispatchEvent(new w.KeyboardEvent("keydown", {key: "Escape", bubbles: true}));
+    assert.ok(!dlg.hasAttribute("open")); assert.equal(d.activeElement.dataset.codigo, b.dataset.codigo);
+    b.click(); d.getElementById("ficha-fechar").click();
+    assert.ok(!dlg.hasAttribute("open")); assert.equal(d.activeElement.dataset.codigo, b.dataset.codigo);
+    assert.deepEqual(erros, []); fechar();
+  });
+}
+
+test("XSS: dados com HTML não viram elementos", async () => {
+  const p = clone(painel0), x = '<img src=x onerror="window.__pwn=1">';
+  p.papeis.forEach(a => { a.empresa = x + a.ticker; a.alertas_texto = [x]; a.controlador = x; if (a.situacao_especial) a.situacao_especial.descricao = x; });
+  p.gerado_em = x; p.fase = x;
+  const {w, d, erros, fechar} = await abrir({painel: p, query: "?vista=quadro&modo=completo"});
+  botoes(d).forEach(b => { b.click(); d.getElementById("ficha-fechar").click(); });
+  assert.equal(d.querySelectorAll("img").length, 0); assert.equal(w.__pwn, undefined); assert.deepEqual(erros, []);
+  fechar();
+});
+
+test("painel malformado e controle indisponível não quebram a página", async () => {
+  for (const painel of [{}, {papeis: "x"}, {papeis: []}, null]) {
+    const {d, erros, fechar} = await abrir({painel});
+    assert.match(d.getElementById("area").textContent, /formato inesperado|Não foi possível/); assert.deepEqual(erros, []); fechar();
+  }
+  const {d, erros, fechar} = await abrir({falhaEstatais: true});
+  assert.equal(botoes(d).length, empresas); assert.match(d.getElementById("status").textContent, /controle conferido em —/); assert.deepEqual(erros, []);
+  fechar();
+});
+
+test("dados atrasados geram aviso em texto", async () => {
+  const agora = Date.parse("2026-12-18T15:00:00Z");
+  const {d, fechar} = await abrir({agora});
+  const st = d.getElementById("status");
+  assert.ok(st.classList.contains("alerta")); assert.match(st.textContent, /faltam \d+ pregão/);
+  fechar();
+});
+
+test("textos obrigatórios aparecem antes do quadro; localStorage só com prefixo besst-quadro-", async () => {
+  const {w, d, fechar} = await abrir();
+  const corpo = d.querySelector(".wrap").textContent, iq = corpo.indexOf("Quadro inteiro");
+  for (const t of ["Material educativo", "Res. CVM 20/2021", "O que este quadro não diz", "Dados do Monitor BESST", "controle conferido em 02/11/2026"]) {
+    const i = corpo.indexOf(t); assert.ok(i >= 0 && i < iq, t);
+  }
+  d.querySelector("[data-modo=completo]").click(); d.querySelector("[data-vista=setores]").click();
+  for (let i = 0; i < w.localStorage.length; i++) assert.match(w.localStorage.key(i), /^besst-quadro-/);
+  assert.match(w.location.search, /modo=completo/); assert.match(w.location.search, /vista=setores/);
+  fechar();
+});

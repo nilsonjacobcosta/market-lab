@@ -1,0 +1,196 @@
+"""Testes textuais do Quadro do BESST. Só biblioteca padrão, sem rede.
+A posição é testada em tests/quadro.test.js e a página executada em tests/quadro_pagina.test.js (jsdom)."""
+import json
+import re
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+RAIZ = REPO / "carteiras" / "besst-quadro"
+HTML = (RAIZ / "index.html").read_text(encoding="utf-8")
+JS = (RAIZ / "quadro.js").read_text(encoding="utf-8")
+LEG = json.loads((RAIZ / "legenda.json").read_text(encoding="utf-8"))
+README = (RAIZ / "README.md").read_text(encoding="utf-8")
+PAINEL = json.loads((REPO / "dados" / "besst" / "painel.json").read_text(encoding="utf-8"))
+
+# Vocabulário proibido (pareceres J2/E3 de 12/12/2026). "comprar/vender/manter" só no aviso, como negação.
+PROIBIDAS = re.compile(
+    r"\b(barat[oa]s?|car[oa]s?|oportunidade\w*|melhor(es)?|top|destaque\w*|desconto\w*|ranking|p[óo]dio|campe[ãa]\w*|elite|"
+    r"blue chip|alvo|sinal|recomendad[oa]s?|recomendamos|aposta\w*|garantid[oa]s?|renda certa|nobre|est[áa]ve(l|is)|inst[áa]ve(l|is)|"
+    r"reativ[oa]s?|radioativ[oa]s?|primeira linha|valor justo|potencial)\b", re.I)
+OPERAR = re.compile(r"\b(compr(a|as|ar|e|em|o|ou|ando)|vend(a|as|er|e|em|o|eu|endo)|manter|mantenha)\b", re.I)
+
+
+def visivel(html):
+    h = re.sub(r"<style.*?</style>", " ", html, flags=re.S)
+    h = re.sub(r"<script.*?</script>", " ", h, flags=re.S)
+    return re.sub(r"<[^>]+>", " ", h)
+
+
+def textos(x, caminho="leg"):
+    if isinstance(x, str):
+        yield caminho, x
+    elif isinstance(x, dict):
+        for k, v in x.items():
+            yield from textos(v, f"{caminho}.{k}")
+    elif isinstance(x, list):
+        for i, v in enumerate(x):
+            yield from textos(v, f"{caminho}[{i}]")
+
+
+def literais_js(src):
+    """Strings e templates do script da página (o que pode virar texto visível)."""
+    script = "\n".join(re.findall(r"<script>(.*?)</script>", src, flags=re.S))
+    return re.findall(r'"([^"\\]*(?:\\.[^"\\]*)*)"|`([^`]*)`', script)
+
+
+def lum(hexa):
+    h = hexa.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+
+
+def contraste(a, b):
+    la, lb = sorted((lum(a), lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def variaveis(bloco):
+    return dict(re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{6})", bloco))
+
+
+CSS = re.search(r"<style>(.*?)</style>", HTML, flags=re.S).group(1)
+CLARO = variaveis(re.search(r":root\{(.*?)\}", CSS, flags=re.S).group(1))
+ESCURO = {**CLARO, **variaveis(re.search(r"prefers-color-scheme: dark\)\{:root\{(.*?)\}\}", CSS, flags=re.S).group(1))}
+
+
+class TestTextos(unittest.TestCase):
+    def test_sem_vocabulario_proibido(self):
+        for caminho, t in textos(LEG):
+            m = PROIBIDAS.search(t)
+            self.assertIsNone(m, f"{caminho}: {m and m.group(0)}")
+            if caminho != "leg.aviso":
+                m = OPERAR.search(t)
+                self.assertIsNone(m, f"{caminho}: {m and m.group(0)} (só no aviso, como negação)")
+        for fonte in (visivel(HTML), README):
+            m = PROIBIDAS.search(fonte)
+            self.assertIsNone(m, m and m.group(0))
+        for a, b in literais_js(HTML):
+            m = PROIBIDAS.search(a or b)
+            self.assertIsNone(m, f"script: {m and m.group(0)}")
+
+    def test_lista_proibida_pega_variantes_e_poupa_palavras_comuns(self):
+        for ruim in ("ação barata", "Oportunidade", "as melhores", "preço-alvo", "sinal de compra", "empresa estável"):
+            self.assertIsNotNone(PROIBIDAS.search(ruim), ruim)
+        for bom in ("cartão", "carregando", "setor", "conferir", "controle"):
+            self.assertIsNone(PROIBIDAS.search(bom), bom)
+
+    def test_avisos_obrigatorios(self):
+        self.assertIn("Res. CVM 20/2021", LEG["aviso"])
+        self.assertIn("Material educativo", HTML)
+        self.assertGreaterEqual(len(LEG["nao_diz"]), 3)
+        self.assertTrue(any("cores" in t.lower() for t in LEG["nao_diz"]))
+        self.assertTrue(any("alfabética" in t for t in LEG["nao_diz"]))
+        # aviso e "não diz" antes do quadro no HTML
+        self.assertLess(HTML.index('id="aviso"'), HTML.index('id="quadro"'))
+        self.assertLess(HTML.index('id="naodiz"'), HTML.index('id="quadro"'))
+        self.assertLess(HTML.index('id="status"'), HTML.index('id="aviso"'))
+
+    def test_sem_nomes_de_pessoas_nem_servicos(self):
+        for nome in ("Barsi", "AGF", "Bazin", "YouTube", "Suno", "Empiricus"):
+            self.assertNotIn(nome.lower(), (HTML + json.dumps(LEG, ensure_ascii=False) + README).lower(), nome)
+
+
+class TestSeguranca(unittest.TestCase):
+    def test_sem_innerhtml_nem_dominio_externo(self):
+        script = "\n".join(re.findall(r"<script>(.*?)</script>", HTML, flags=re.S))
+        self.assertNotIn("innerHTML", script, "use createElement/textContent")
+        self.assertNotIn("insertAdjacentHTML", script)
+        self.assertNotIn("document.write", script)
+        srcs = re.findall(r'<(?:script|link|img|iframe)[^>]+(?:src|href)="([^"]+)"', HTML)
+        for s in srcs:
+            self.assertFalse(s.startswith("http"), s)
+
+    def test_sem_preco_bruto_nem_teto(self):
+        script = "\n".join(re.findall(r"<script>(.*?)</script>", HTML, flags=re.S))
+        for campo in (".preco_teto", ".margem", ".dy_medio", ".dy_12m", "q.preco)", "p.preco)"):
+            self.assertNotIn(campo, script, campo)
+        usos = re.findall(r".{0,20}\.preco\b(?!_).{0,15}", script)
+        self.assertTrue(usos)
+        for u in usos:
+            self.assertRegex(u, r"typeof \w+\.preco === \"number\"", "preço só pode servir para saber se há cotação: " + u)
+
+    def test_storage_com_prefixo(self):
+        self.assertIn('const PREF = "besst-quadro-"', HTML)
+        self.assertEqual(len(re.findall(r"localStorage\.(?:set|get)Item\(PREF \+", HTML)), 2)
+
+
+class TestAparencia(unittest.TestCase):
+    def test_cores_so_nas_variaveis(self):
+        fora = re.sub(r":root\{.*?\}", "", CSS, flags=re.S)
+        fora = re.sub(r"prefers-color-scheme: dark\)\{:root\{.*?\}\}", "", fora, flags=re.S)
+        self.assertEqual(re.findall(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", fora), [])
+        script = "\n".join(re.findall(r"<script>(.*?)</script>", HTML, flags=re.S))
+        self.assertEqual(re.findall(r"#[0-9a-fA-F]{6}\b", script), [])
+
+    def test_contraste_do_texto(self):
+        for nome, tema in (("claro", CLARO), ("escuro", ESCURO)):
+            for txt in ("txt", "txt-2", "mut"):
+                for fundo in ("bg", "card", "card-2", "pop-bg"):
+                    self.assertGreaterEqual(contraste(tema[txt], tema[fundo]), 4.5, f"{nome}: {txt} sobre {fundo}")
+            self.assertGreaterEqual(contraste(tema["txt"], tema["warn-bg"]), 4.5)
+            self.assertGreaterEqual(contraste(tema["acc"], tema["card"]), 4.5, f"{nome}: link")
+            self.assertGreaterEqual(contraste(tema["on-acc"], tema["acc"]), 4.5)
+
+    def test_faixa_do_setor_visivel(self):
+        """Cor do setor é elemento gráfico: contraste não textual >= 3:1 (WCAG 1.4.11)."""
+        for nome, tema in (("claro", CLARO), ("escuro", ESCURO)):
+            for s in ("bancos", "energia", "seguros", "saneamento", "telecom"):
+                self.assertGreaterEqual(contraste(tema["c-" + s], tema["card"]), 3.0, f"{nome}: {s}")
+
+    def test_nenhuma_cor_verde_ou_vermelha_para_setor(self):
+        for tema in (CLARO, ESCURO):
+            for s in ("bancos", "energia", "seguros", "saneamento", "telecom"):
+                h = tema["c-" + s].lstrip("#")
+                r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+                self.assertFalse(g > r + 40 and g > b + 40, f"{s} parece verde")
+                self.assertFalse(r > g + 90 and r > b + 90, f"{s} parece vermelho")
+
+    def test_alvo_de_toque(self):
+        m = re.search(r"\.el\{[^}]*min-width:(\d+)px;min-height:(\d+)px", CSS)
+        self.assertTrue(m)
+        self.assertGreaterEqual(int(m.group(1)), 44)
+        self.assertGreaterEqual(int(m.group(2)), 44)
+        self.assertIn("min-height:44px", CSS)
+
+    def test_tabela_semantica(self):
+        self.assertIn('scope: "col"', HTML)
+        self.assertIn('scope: "row"', HTML)
+        self.assertIn('h("caption"', HTML)
+        self.assertNotIn('role="grid"', HTML)
+
+
+class TestContrato(unittest.TestCase):
+    def test_carrega_ordem_da_irma_e_quadro(self):
+        self.assertIn('<script src="../besst-cotacoes/ordem.js"></script>', HTML)
+        self.assertIn('<script src="quadro.js"></script>', HTML)
+
+    def test_workflow_dispara_com_ordem_js(self):
+        wf = (REPO / ".github" / "workflows" / "testes-besst-quadro.yml").read_text(encoding="utf-8")
+        for p in ("carteiras/besst-quadro/**", "carteiras/besst-cotacoes/ordem.js", "tests/quadro.test.js", "tests/quadro_pagina.test.js", "tests/test_besst_quadro.py"):
+            self.assertIn(p, wf)
+        self.assertIn("CI: true", wf.replace('"', ""))
+
+    def test_painel_tem_campos_usados(self):
+        p = PAINEL["papeis"][0]
+        for k in ("ticker", "empresa", "setor", "controle"):
+            self.assertIn(k, p)
+
+    def test_home_tem_cartao(self):
+        home = (REPO / "index.html").read_text(encoding="utf-8")
+        self.assertIn('href="carteiras/besst-quadro/"', home)
+
+
+if __name__ == "__main__":
+    unittest.main()
