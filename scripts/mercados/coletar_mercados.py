@@ -11,7 +11,8 @@ Regras:
 - Se uma série falhar, o bloco inteiro do arquivo anterior é reaproveitado com status "anterior";
   sem arquivo anterior, a série sai com status "sem dados" e pontos vazios.
 - Séries derivadas são recalculadas das séries-base do próprio arquivo e herdam "anterior",
-  com anterior_desde igual ao mais antigo das bases "anterior".
+  com anterior_desde igual ao mais antigo das bases "anterior" (ou o dia da coleta, se nenhuma
+  base tiver a data).
 - Séries compostas (fonte "composta") leem vários componentes e calculam o resultado na hora.
   São atômicas: se qualquer componente falhar, o bloco anterior inteiro é mantido ("anterior"),
   nunca uma mistura de componente novo com componente antigo.
