@@ -123,3 +123,7 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 - Três séries novas no catálogo: reservas no Fed em % do PIB e juro de um dia menos juro sobre reservas (séries compostas, atômicas, com campo `motivo` em caso de falha) e recompra reversa de um dia (ON RRP, desde 23/09/2013). Fonte: FRED, sem credenciais. Decisões e pareceres em `docs/monitor-mercados/liquidez-bancaria.md`.
 - Runbook RB 10 ganhou o passo 6 (falha de componente). Teste novo confere os limites de 6 gráficos e 4 no Iniciante por conjunto, que a página aplicava cortando o excesso sem aviso.
 - Achado registrado e não corrigido aqui: as derivadas que herdam "anterior" não gravam `anterior_desde`, e o aviso de 3 dias da página não aparece para elas.
+
+## 12/12/2026 — Liquidez bancária: primeira coleta real e parâmetros confirmados
+- A conferência de 3 pontos das séries `liq_reservas_pib`, `liq_sofr_iorb` e `liq_onrrp` conferiu com o gabarito.
+- O dono manteve `min_pontos` (1.200, 2.000 e 650) e o limite de +10 pb. Detalhes em `docs/monitor-mercados/liquidez-bancaria.md`.

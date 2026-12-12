@@ -74,3 +74,16 @@ Cada juiz avaliou de forma independente, sem participar da construção. Commit 
 **Limites desta rodada**
 - Nesta rodada, os valores do FRED não foram relidos na fonte: o acesso foi negado ao juiz J1 e o FRED recusa a nuvem. Eles tinham sido conferidos na avaliação da proposta.
 - A coleta real ainda não rodou. A conferência formal de 3 pontos (gabarito acima) fica para a primeira coleta depois do merge.
+
+## Primeira coleta real e confirmação dos parâmetros (12/12/2026)
+
+- **Coleta:** feita depois do merge (squash 380e5af), por disparo manual. Resultado: 54 de 55 séries "ok", aceite aprovado, dados em `dados-mercados` (40e59a2).
+- **Conferência de 3 pontos:** todos conferem com o gabarito acima.
+  - Reservas/PIB: 0,08162%, 6,419%, 9,052% e 9,052%.
+  - Spread: +8, +315 e +1 pb.
+  - ON RRP: 16,62 em 27/09/2013 e 2.554 em 30/12/2022.
+- **`min_pontos` mantidos** (decisão do dono, 11/12/2026). As séries reais têm 1.252, 2.170 e 778 pontos, acima dos mínimos de 1.200, 2.000 e 650. A regra de encolhimento de 5% já barra coletas incompletas.
+- **Limite de +10 pb mantido** (decisão do dono, 11/12/2026).
+  - Na primeira coleta, 16 dos 104 fins de mês (de 04/2018 a 11/2026) ficaram em +10 pb ou mais. São 12 entre 06/2018 e 11/2019 e 4 entre 10/2025 e 11/2026; nenhum entre 2020 e 09/2025.
+  - Para comparação: com 0 pb seriam 44 meses; com +5 pb, 25; com +20 pb, 9; com +30 pb, 4.
+  - O limite foi definido antes da coleta e não foi trocado depois de ver o resultado. Uma revisão futura precisa de motivo documentado.
