@@ -142,6 +142,8 @@ def gerar(catalogo: list[dict], agora: dt.datetime = AGORA) -> dict:
         pontos = fontes.calcular_derivada(s["calculo"], [b["pontos"] for b in bases])
         status = "anterior" if any(b["status"] == "anterior" for b in bases) else "ok"
         series[s["id"]] = col.bloco(s, catalogo, fontes.arredondar_pontos(pontos, 4), status, carimbo)
+        if status == "anterior":  # como na coleta real
+            series[s["id"]]["anterior_desde"] = col.desde_herdado(bases, hoje)
     series = {s["id"]: series[s["id"]] for s in catalogo}
     return {
         "amostra_sintetica": True,

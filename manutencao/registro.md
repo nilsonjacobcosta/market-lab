@@ -127,3 +127,6 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 ## 12/12/2026 — Liquidez bancária: primeira coleta real e parâmetros confirmados
 - A conferência de 3 pontos das séries `liq_reservas_pib`, `liq_sofr_iorb` e `liq_onrrp` conferiu com o gabarito.
 - O dono manteve `min_pontos` (1.200, 2.000 e 650) e o limite de +10 pb. Detalhes em `docs/monitor-mercados/liquidez-bancaria.md`.
+
+## 12/12/2026 — Mercados e ciclos: derivadas "anterior" passam a gravar `anterior_desde`
+- Corrige o achado de 11/12/2026: as derivadas que herdavam "anterior" de uma base não gravavam `anterior_desde`, e o aviso de dado antigo da página (3 dias ou mais) nunca aparecia para elas. Agora a derivada usa a data mais antiga entre as bases "anterior" (ou o dia da coleta, se nenhuma base tiver data). Valores das séries não mudam.

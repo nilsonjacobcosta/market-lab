@@ -554,6 +554,44 @@ class ColetaTests(unittest.TestCase):
         s5 = col.coletar(CATALOGO, busca_falsa(), s4, AGORA + dt.timedelta(days=5))
         self.assertNotIn("anterior_desde", s5["series"]["cpi_eua"])
 
+    def test_derivada_herda_anterior_desde_da_base(self):
+        dia1 = AGORA + dt.timedelta(days=1)
+        s1 = col.coletar(CATALOGO, busca_falsa(falhar=("CPIAUCSL",)), self.completa, dia1)
+        d1 = s1["series"]["infl_eua_12m"]
+        self.assertEqual((d1["status"], d1["anterior_desde"]), ("anterior", dia1.date().isoformat()))
+        self.assertNotIn("anterior_desde", s1["series"]["liq_eua_m2_var12m"])  # base ok
+        dia4 = AGORA + dt.timedelta(days=4)
+        s4 = col.coletar(CATALOGO, busca_falsa(falhar=("CPIAUCSL",)), s1, dia4)
+        self.assertEqual(s4["series"]["infl_eua_12m"]["anterior_desde"], dia1.date().isoformat())
+        s5 = col.coletar(CATALOGO, busca_falsa(), s4, AGORA + dt.timedelta(days=5))
+        self.assertEqual(s5["series"]["infl_eua_12m"]["status"], "ok")
+        self.assertNotIn("anterior_desde", s5["series"]["infl_eua_12m"])
+
+    def test_derivada_de_duas_bases_usa_a_data_mais_antiga(self):
+        bases = [{"status": "anterior", "anterior_desde": "2026-12-03"}, {"status": "ok"},
+                 {"status": "anterior", "anterior_desde": "2026-12-01"}]
+        self.assertEqual(col.desde_herdado(bases, HOJE), "2026-12-01")
+        self.assertEqual(col.desde_herdado([{"status": "anterior"}], HOJE), HOJE.isoformat())
+        # Na coleta: a base de 2 dias atrás manda, mesmo com a outra falhando só hoje.
+        dia1, dia3 = AGORA + dt.timedelta(days=1), AGORA + dt.timedelta(days=3)
+        s1 = col.coletar(CATALOGO, busca_falsa(falhar=("sgs.13522/",)), self.completa, dia1)
+        s3 = col.coletar(CATALOGO, busca_falsa(falhar=("sgs.13522/", "sgs.432/")), s1, dia3)
+        b = s3["series"]["juros_br_real"]
+        self.assertEqual((b["status"], b["anterior_desde"]), ("anterior", dia1.date().isoformat()))
+
+    def test_amostra_derivada_de_base_anterior_tem_data(self):
+        original = gerar_amostra.SERIE_ANTERIOR
+        gerar_amostra.SERIE_ANTERIOR = "cpi_eua"  # base com derivada (infl_eua_12m)
+        try:
+            amostra = gerar_amostra.gerar(CATALOGO)
+        finally:
+            gerar_amostra.SERIE_ANTERIOR = original
+        derivadas = {x["id"] for x in CATALOGO if x["fonte"] == "derivada"}
+        herdadas = [sid for sid, b in amostra["series"].items() if sid in derivadas and b["status"] == "anterior"]
+        self.assertTrue(herdadas)  # a amostra tem uma base "anterior" com derivada
+        for sid in herdadas:
+            self.assertRegex(amostra["series"][sid].get("anterior_desde") or "", r"^\d{4}-\d{2}-\d{2}$", sid)
+
     def test_falha_sem_arquivo_anterior_vira_sem_dados(self):
         s = col.coletar(CATALOGO, busca_falsa(falhar=("sgs.432/",)), None, AGORA)
         self.assertEqual(s["series"]["juros_br_selic"]["status"], "sem dados")
