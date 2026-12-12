@@ -28,7 +28,7 @@ Um mapa das empresas do Monitor BESST que pega emprestada da tabela periódica a
 **Cantos da célula**
 - **Código:** no centro.
 - **Nome:** embaixo.
-- **Margem robusta:** logo abaixo do nome, com o sinal do Monitor (+ cotação abaixo do teto, − acima); "—" no bloco à parte. É ela que define a faixa.
+- **Margem robusta:** logo abaixo do nome, com a convenção do Monitor (+ cotação abaixo do teto, − acima); "—" no bloco à parte. É ela que define a faixa.
 - **Anos com provento** ("N de T", com T = anos completos disponíveis, até 5): em cima, à esquerda.
 - **Letra do tipo de controle:** em cima, à direita (P privada, F estatal federal, E estatal estadual, X estatal estrangeira, R participação estatal relevante), seguida de ※ quando há situação especial.
 - **Selos:** no rodapé, um por critério, mostrados separados e **sem somar numa cor**:
