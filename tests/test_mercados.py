@@ -954,7 +954,14 @@ class LiquidezBancariaTests(unittest.TestCase):
             if url.endswith("id=IOER"):
                 texto = "\n".join(l for l in texto.split("\n") if l < "2019-01-01" or l.startswith("obs"))
             return texto
-        for buscar, trecho in ((sofr_parado, "parado"), (ioer_truncado, "mínimo 2000")):
+        def ioer_cortado_em_2021(url):  # ainda acima de min_pontos, mas encolhe mais de 5%
+            texto = base(url)
+            if url.endswith("id=IOER"):
+                texto = "\n".join(l for l in texto.split("\n") if l < "2021-01-01" or l.startswith("obs"))
+            return texto
+        self.assertEqual(col.MAX_ENCOLHIMENTO, aceite.MAX_ENCOLHIMENTO)
+        for buscar, trecho in ((sofr_parado, "parado"), (ioer_truncado, "mínimo 2000"),
+                               (ioer_cortado_em_2021, "encolheu")):
             s = col.coletar(CATALOGO, buscar, self.completa, AGORA)
             b = s["series"]["liq_sofr_iorb"]
             self.assertEqual(b["status"], "anterior", trecho)

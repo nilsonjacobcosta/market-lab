@@ -39,6 +39,7 @@ ANTERIOR = os.environ.get("MERCADOS_ANTERIOR") or SAIDA
 BRT = ZoneInfo("America/Sao_Paulo")
 UA = "Mozilla/5.0 (X11; Linux x86_64) painel-mercados/1.0"
 INICIO_PADRAO = "2000-01-01"
+MAX_ENCOLHIMENTO = 0.05  # mesmo limite do aceite (aceite.py) para séries "ok" que encolhem
 
 # period1/period2 em vez de range=max: com range=max o Yahoo devolve barras mensais ou trimestrais
 # mesmo pedindo interval=1wk (teste real de 16/11/2026). period1 = 01/01/2000 (UTC).
@@ -126,14 +127,16 @@ def coletar_serie(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> lis
     return fontes.arredondar_pontos(pontos, serie.get("algarismos", 4))
 
 
-def coletar_composta(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> tuple[list[list], dict]:
+def coletar_composta(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0,
+                     n_anterior: int = 0) -> tuple[list[list], dict]:
     """Lê cada componente, aplica o fator e calcula a série composta. Devolve (pontos, extras).
 
     Qualquer falha de um componente (rede, formato, sem pontos, ponto mais velho que
     idade_maxima_dias) levanta exceção com o código do componente: a série inteira falha.
     O resultado também falha se tiver menos que min_pontos ou se o último ponto passar de
     defasagem_max_dias: assim um componente que respondeu incompleto ou parado deixa a série
-    em "anterior", em vez de reprovar a publicação inteira no aceite.
+    em "anterior", em vez de reprovar a publicação inteira no aceite. Pelo mesmo motivo, falha
+    se encolher mais que o aceite permite em relação ao bloco anterior (n_anterior pontos).
     extras: campos a mais para o bloco (ex.: pib_trimestre_usado na razão trimestral)."""
     hoje_iso = hoje.isoformat()
     lidos = []
@@ -172,6 +175,9 @@ def coletar_composta(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> 
     minimo = serie.get("min_pontos", 0)
     if len(pontos) < minimo:
         raise ValueError(f"resultado com {len(pontos)} pontos, mínimo {minimo} (componente incompleto?)")
+    if n_anterior and len(pontos) < n_anterior * (1 - MAX_ENCOLHIMENTO):
+        raise ValueError(f"resultado com {len(pontos)} pontos, eram {n_anterior} (encolheu mais de "
+                         f"{MAX_ENCOLHIMENTO:.0%}; componente incompleto?)")
     idade = fontes.idade_dias(pontos, hoje_iso)
     if idade > serie["defasagem_max_dias"]:
         raise ValueError(f"último ponto do resultado há {idade} dias, máximo {serie['defasagem_max_dias']} "
@@ -255,7 +261,9 @@ def coletar(catalogo: list[dict], buscar=baixar, anterior: dict | None = None,
         try:
             extras = {}
             if s["fonte"] == "composta":
-                pontos, extras = coletar_composta(s, buscar, hoje, pausa)
+                velho = ((anterior or {}).get("series") or {}).get(s["id"]) or {}
+                n_ant = len(velho.get("pontos") or []) if velho.get("status") == "ok" else 0
+                pontos, extras = coletar_composta(s, buscar, hoje, pausa, n_ant)
             else:
                 pontos = coletar_serie(s, buscar, hoje, pausa)
             series[s["id"]] = bloco(s, catalogo, pontos, "ok", carimbo, hoje)

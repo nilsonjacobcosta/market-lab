@@ -45,6 +45,32 @@ No painel, o ON RRP é semanal. O ponto de 23/09/2013 (segunda-feira) não apare
 - NY Fed, The Teller Window, 13/04/2026: https://tellerwindow.newyorkfed.org/?p=4768
 - NY Fed, página de referência do SOFR: https://www.newyorkfed.org/markets/reference-rates/sofr
 
-## Pareceres dos juízes sobre o código
+## Pareceres dos juízes sobre o código (PR #40)
 
-A preencher depois da avaliação do PR.
+Cada juiz avaliou de forma independente, sem participar da construção. Commit avaliado: 59cbd9a.
+
+| Juiz | Nota | Veredito | Bloqueantes | Situação |
+|---|---|---|---|---|
+| J1 dados e fontes | 7,0 | Reprovado | 2 | Corrigidos em 2b1f8ac; resolvidos na reconferência |
+| J2 regulatório e comunicação | 7,0 | Reprovado | 4 | Corrigidos em 2b1f8ac; resolvidos na reconferência |
+| J3 engenharia e operabilidade | 8,0 | Aprovado com ressalvas | 0 | Ressalva prioritária R1 tratada (resíduo corrigido no commit seguinte) |
+
+**Bloqueantes e correções**
+- **J1-1.** O trimestre do PIB usado não aparecia. Agora o bloco grava `pib_trimestre_usado` e a nota do gráfico o exibe. O "Como ler" fixo virou a decisão D-L8.
+- **J1-2.** Afirmações sem fonte visível. As notas do conjunto ganharam links para a nota do Fed de 27/02/2020, o Teller Window de 13/04/2026 e a série IORB, e a referência passou a ser a taxa efetiva dos fed funds.
+- **J2-1.** O período de redução do balanço estava em aberto. Foi datado nos dois cartões, conferido no FOMC: outubro de 2017 a julho de 2019 e junho de 2022 a novembro de 2025.
+- **J2-2.** O "não diz" não tinha data e atribuía o texto a quem não o escreveu. Agora diz "Em 13/04/2026, um texto do Fed de Nova York…".
+- **J2-3.** O "não diz" e a nota tinham jargão no Iniciante. Os termos foram explicados, e o que é do modo Avançado foi marcado como tal.
+- **J2-4.** O README dizia "Doze conjuntos", mas a lista tinha 11 itens. O item 8 foi incluído, e a contagem de "Risco e crédito" foi corrigida para 6.
+- **J3-R1.** Um componente incompleto, parado ou encolhido mais de 5% em relação ao bloco anterior agora leva a série composta a "anterior", em vez de reprovar a publicação inteira. Há testes para os três casos.
+
+**Reconferência independente (commit 2b1f8ac): "Bloqueantes resolvidos".**
+- O revisor conferiu na fonte as datas do FOMC (20/09/2017, 31/07/2019, 04/05/2022 e 29/10/2025), o Teller Window (repo acima da EFFR) e a troca de IOER e IORR pelo IORB em 29/07/2021.
+- Ele achou três resíduos não bloqueantes, corrigidos depois pelo coordenador sem nova rodada:
+  - o encolhimento acima de 5% não era conferido na coleta;
+  - o IOER era citado no "não diz" visível no Iniciante;
+  - "taxa média" foi trocada por "taxa efetiva".
+
+**Limites desta rodada**
+- Nesta rodada, os valores do FRED não foram relidos na fonte: o acesso foi negado ao juiz J1 e o FRED recusa a nuvem. Eles tinham sido conferidos na avaliação da proposta.
+- A coleta real ainda não rodou. A conferência formal de 3 pontos (gabarito acima) fica para a primeira coleta depois do merge.
