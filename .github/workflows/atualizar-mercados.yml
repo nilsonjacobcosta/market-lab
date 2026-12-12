@@ -5,7 +5,8 @@ on:
     # Dias úteis às 23h10 UTC: depois do fechamento de Nova York no horário de verão (20h UTC) e no
     # de inverno (21h UTC). A segunda execução (11h10 UTC, terça a sábado) recupera uma execução
     # perdida; o GitHub pode atrasar ou descartar execuções agendadas. As séries são semanais ou
-    # mensais, então uma coleta por dia útil basta.
+    # mensais (o spread SOFR − IORB é diário), então uma coleta por dia útil basta. O SOFR do dia
+    # útil anterior sai por volta das 8h de Nova York, depois da repescagem: quem o traz é a das 23h10.
     - cron: "10 23 * * 1-5"
     - cron: "10 11 * * 2-6"
   workflow_dispatch:

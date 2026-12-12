@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mercados e ciclos · market-lab</title>
-<meta name="description" content="Painel educativo com onze conjuntos de gráficos: ações, juros, inflação, liquidez, risco, câmbio, commodities e Bitcoin. Material educativo, não é recomendação de investimento.">
+<meta name="description" content="Painel educativo com doze conjuntos de gráficos: ações, juros, inflação, liquidez, risco, câmbio, commodities e Bitcoin. Material educativo, não é recomendação de investimento.">
 <style>
 :root{
   --bg:#f2f4f7; --card:#ffffff; --card-2:#e9edf2; --line:#cbd5e0; --txt:#152131; --txt-2:#3d4b5c; --mut:#566577;
@@ -125,7 +125,7 @@ footer p{color:var(--mut);max-width:90ch}
   <header>
     <div class="eyebrow"><a href="../../">market-lab</a> · monitor · mercados</div>
     <h1>Mercados e ciclos</h1>
-    <p>Onze conjuntos de gráficos para aprender a ler ações, juros, inflação, liquidez, risco, câmbio, commodities e Bitcoin. Cada gráfico explica o que é, como ler e o que já se observou.</p>
+    <p>Doze conjuntos de gráficos para aprender a ler ações, juros, inflação, liquidez, risco, câmbio, commodities e Bitcoin. Cada gráfico explica o que é, como ler e o que já se observou.</p>
     <div class="status" id="status" role="status" aria-live="polite">Carregando dados…</div>
     <div class="aviso" id="aviso"><b>Material educativo.</b> Não é recomendação de investimento. Rentabilidade passada não garante resultado futuro.</div>
   </header>
@@ -160,7 +160,7 @@ footer p{color:var(--mut);max-width:90ch}
   <footer>
     <p id="rod-fontes">Fontes: indicadas em cada gráfico, com link.</p>
     <p><b>Widgets do TradingView.</b> Os gráficos de câmbio e de criptoativos marcados como “TradingView” carregam scripts de terceiros (tradingview.com). Segundo a documentação do TradingView, esses widgets registram o endereço da página, o tipo de widget, o símbolo exibido e o endereço IP do visitante, e não gravam cookies. O botão “Gráfico próprio” de cada cartão mostra a série coletada pelo painel, sem scripts de terceiros.</p>
-    <p><b>Atraso das cotações.</b> As séries próprias são semanais ou mensais e são coletadas uma vez por dia útil; a data do último dado aparece em cada gráfico e pode ter semanas de defasagem nas séries mensais. Nos widgets, a documentação do TradingView informa dados em tempo real para forex e criptoativos e dados atrasados para ações.</p>
+    <p><b>Atraso das cotações.</b> As séries próprias são semanais ou mensais (uma é diária: o juro do dinheiro de um dia, no conjunto Liquidez bancária dos EUA) e são coletadas uma vez por dia útil; a data do último dado aparece em cada gráfico e pode ter semanas de defasagem nas séries mensais. Nos widgets, a documentação do TradingView informa dados em tempo real para forex e criptoativos e dados atrasados para ações.</p>
     <p>Metodologia, lista de séries, símbolos e limitações: <a href="README.md">README deste painel</a> · código no <a href="https://github.com/nilsonjacobcosta/market-lab">GitHub</a>.</p>
     <p>Material educativo. Não é recomendação de investimento. Rentabilidade passada não garante resultado futuro.</p>
   </footer>
@@ -595,8 +595,16 @@ function htmlTermos(g) {
   if (!ts.length) return "";
   return `<div class="termos" aria-label="Termos deste gráfico">${ts.map(t => `<button type="button" class="termo" data-termo="${esc(t)}" aria-expanded="false" aria-label="O que é ${esc(G[t].termo)}?">${esc(G[t].termo)}<span class="qm" aria-hidden="true">?</span></button>`).join("")}</div>`;
 }
+function textoContagem(g) {
+  // Frase gerada pelos dados da coleta (contagem_fim_de_mes no bloco da série); sem contagem, nada é exibido.
+  const s = g.contagem_da_serie && estado.dados && estado.dados.series && estado.dados.series[g.contagem_da_serie];
+  const k = s && s.contagem_fim_de_mes;
+  if (!k || !(k.meses > 0)) return "";
+  const lim = fmtValor(k.limite, 0);
+  return ` Entre ${dataBR(k.desde)} e ${dataBR(k.ate)}, no último dia de cada mês com dado, o spread ficou em +${lim} pb ou mais em ${k.acima} dos ${k.meses} meses; nos outros ${k.meses - k.acima}, não ficou. O limite de +${lim} pb é um critério deste painel, não do Fed.`;
+}
 function htmlTextos(g) {
-  const blocos = `<p><b>O que é.</b> ${esc(g.o_que_e)}</p><p><b>Como ler.</b> ${esc(g.como_ler)}</p><p><b>O que já se observou.</b> ${esc(g.ja_se_observou)}</p>`;
+  const blocos = `<p><b>O que é.</b> ${esc(g.o_que_e)}</p><p><b>Como ler.</b> ${esc(g.como_ler)}</p><p><b>O que já se observou.</b> ${esc(g.ja_se_observou)}${esc(textoContagem(g))}</p>`;
   return estado.modo === "iniciante" ? `<div class="txt">${blocos}</div>`
     : `<details><summary>O que é, como ler e o que já se observou</summary><div class="txt">${blocos}</div></details>`;
 }

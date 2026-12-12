@@ -4,7 +4,7 @@
 
 ## O que mostra
 
-Onze conjuntos de gráficos para acompanhar como os mercados se comportam, com um seletor de conjunto e dois modos de leitura.
+Doze conjuntos de gráficos para acompanhar como os mercados se comportam, com um seletor de conjunto e dois modos de leitura.
 
 1. **Visão geral** — Um gráfico de cada grande tema: ações, juros, câmbio e Bitcoin. (6 gráficos; 4 no Iniciante)
 2. **EUA e Europa** — Índices de ações dos Estados Unidos e da Europa, cada um na sua moeda. (6 gráficos; 4 no Iniciante)
@@ -83,6 +83,11 @@ Coleta por `scripts/mercados/coletar_mercados.py`, a partir de `scripts/mercados
 | `liq_br_base_var12m` | Base monetária do Brasil, variação em 12 meses | cálculo do market-lab | `variacao_12m` | mensal | Cálculo do market-lab coberto por tests/test_mercados.py; a verificação das séries-base está nas entradas delas. |
 | `liq_ea_m3_var12m` | M3 da zona do euro, variação em 12 meses | cálculo do market-lab | `variacao_12m` | mensal | Cálculo do market-lab coberto por tests/test_mercados.py; a verificação das séries-base está nas entradas delas. |
 | `liq_bce_balanco_var12m` | Balanço do Eurosistema, variação em 12 meses | cálculo do market-lab | `variacao_12m` | semanal | Cálculo do market-lab coberto por tests/test_mercados.py; a verificação das séries-base está nas entradas delas. |
+| `liq_reservas_pib` | Reservas bancárias no Fed em % do PIB (EUA) | FRED (Fed de St. Louis) — série composta | `WRESBAL ÷ GDP` | semanal | CSVs do FRED lidos em 11/12/2026 (cópias armazenadas) e reconferidos por juiz independente: WRESBAL 'Week Average', US$ milhões, sem ajuste sazonal, semanas terminadas na quarta-feira, início 18/12/2002 (9.028); 18/09/2019 = 1.394.122; 29/10/2025 = 2.848.021; 09/12/2026 = 2.992.295. GDP em US$ bilhões, dessazonalizado e anualizado: 4º tri 2002 = 11.061,433; 3º tri 2019 = 21.717,171; 4º tri 2025 = 31.462,523; 3º tri 2026 = 33.056,203 (versão de 25/11/2026). Razões: 0,08%, 6,42%, 9,05% e 9,05%. |
+| `liq_onrrp` | Recompra reversa de um dia do Fed (ON RRP) | FRED (Fed de St. Louis) | `RRPONTSYD` | semanal | CSV do FRED lido em 11/12/2026 (cópia armazenada) e reconferido por juiz independente: US$ bilhões, diária; 23/09/2013 = 11,809 (início do exercício de testes da facilidade, NY Fed, declaração de 20/09/2013); 30/12/2022 = 2.553,716; 10/12/2026 = 2,645. Antes de 23/09/2013 a série registra operações tradicionais de enxugamento, que não são a facilidade. |
+| `liq_sofr_iorb` | Juro do dinheiro de um dia menos juro sobre reservas (SOFR − IORB) | FRED (Fed de St. Louis) — série composta | `SOFR − IORB (IOER até 28/07/2021)` | diária | CSVs do FRED lidos em 11/12/2026 (cópias armazenadas) e reconferidos por juiz independente: SOFR começa em 03/04/2018 (1,83); 16/09/2019 = 2,43; 17/09/2019 = 5,25; 09/12/2026 = 3,91. IOER de 09/10/2008 a 28/07/2021 (03/04/2018 = 1,75; 17/09/2019 = 2,10). IORB desde 29/07/2021, sem buraco nem sobreposição com o IOER; 09/12/2026 = 3,90; 10/12/2026 = 4,15. Spreads: +8, +315 e +1 pb. |
+
+**Séries compostas** (`fonte: "composta"` no catálogo): leem vários componentes do FRED e calculam o resultado na coleta. Reservas em % do PIB = `WRESBAL` (US$ milhões × 0,001) ÷ `GDP` (US$ bilhões) × 100, com o PIB do trimestre da semana ou, se ainda não publicado, o do último trimestre publicado (sem interpolação nem projeção); o componente `GDP` é recusado se o último trimestre tiver mais de 300 dias. Juro de um dia menos juro sobre reservas = (`SOFR` − `IOER` até 28/07/2021 ou `IORB` desde 29/07/2021) × 100, em pontos-base, só nas datas com SOFR. São atômicas: se um componente falhar, o bloco anterior inteiro é mantido com a etiqueta "anterior" e o campo `motivo`. O bloco do spread traz `contagem_fim_de_mes` (limite em `contagem_fim_de_mes.limite` no catálogo, hoje +10 pb, critério do painel), usada na frase gerada do cartão. Decisões e pareceres: `docs/monitor-mercados/liquidez-bancaria.md`.
 
 Endereços das APIs: BCB `https://api.bcb.gov.br/dados/serie/bcdata.sgs.{codigo}/dados?formato=json`; FRED `https://fred.stlouisfed.org/graph/fredgraph.csv?id={codigo}`; Eurostat `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr`; BCE `https://data-api.ecb.europa.eu/service/data/{chave}?format=csvdata`; Yahoo Finance, endpoint `chart`, como nos outros painéis.
 
@@ -90,7 +95,7 @@ Halvings do Bitcoin: datas em `scripts/mercados/eventos.json`, copiadas para `co
 
 ## Atualização e travas
 
-- Workflow `.github/workflows/atualizar-mercados.yml`: dias úteis às 23h10 UTC, com repescagem às 11h10 UTC. O GitHub pode atrasar ou pular execuções.
+- Workflow `.github/workflows/atualizar-mercados.yml`: dias úteis às 23h10 UTC, com repescagem às 11h10 UTC. O GitHub pode atrasar ou pular execuções. O SOFR do dia útil anterior é publicado por volta das 8h de Nova York, depois da repescagem; quem traz o dia é a coleta das 23h10 (a `defasagem_max_dias` do spread, 8 dias corridos, já conta com isso).
 - Ordem: testes (`tests/test_mercados.py`) → coleta → aceite (`scripts/mercados/aceite.py`) → publicação de `mercados.json` na branch `dados-mercados`. Se os testes ou o aceite reprovarem, nada é publicado e o arquivo anterior fica no ar.
 - Se uma série falhar, o painel mantém o último bloco e marca **anterior**. Série nunca coletada aparece como **sem dados**.
 - A página avisa em texto quando a coleta tem mais de 4 dias.

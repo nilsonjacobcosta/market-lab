@@ -810,6 +810,107 @@
       "dessazonalizado"
      ]
     }
+   ],
+   "notas": [
+    {
+     "texto": "Reservas dos bancos no Fed, recompra reversa de um dia e o juro do dinheiro de um dia nos EUA estão no conjunto Liquidez bancária dos EUA.",
+     "link_rotulo": "Abrir o conjunto Liquidez bancária dos EUA",
+     "link_url": "?conjunto=liquidez-bancaria-eua"
+    }
+   ]
+  },
+  {
+   "id": "liquidez-bancaria-eua",
+   "nome": "Liquidez bancária dos EUA",
+   "subtitulo": "O caixa que os bancos americanos mantêm no Fed e o custo do dinheiro emprestado por um dia.",
+   "nao_diz": "Não existe linha de referência oficial para as reservas em % do PIB: o Fed descreveu sua avaliação com base em juros e volumes do mercado de dinheiro de curto prazo, pesquisas e conversas com participantes do mercado. A razão muda quando o PIB é revisado; as reservas são publicadas sem retirar os efeitos da época do ano, e o PIB, com esse ajuste. Um saldo de recompra reversa perto de zero, sozinho, não mostra falta de reservas nos bancos. O gráfico do juro de um dia não mostra a causa de cada pico (pagamento de títulos novos do governo, impostos, fim de trimestre) nem antecipa movimentos de juros. Os níveis do spread de anos diferentes não se comparam diretamente, porque a quantidade de reservas no sistema mudou muito de um período para outro. Estes gráficos não explicam sozinhos o preço de ações, do dólar ou do Bitcoin.",
+   "notas": [
+    {
+     "texto": "As séries de liquidez bancária vêm do FRED (Federal Reserve Bank of St. Louis). Unidades: bilhão = 10⁹ (em Portugal, mil milhões); trilhão = 10¹² (em Portugal, bilião). O juro de um dia é diário; os outros gráficos deste conjunto são semanais.",
+     "link_rotulo": "Página da série de reservas no FRED",
+     "link_url": "https://fred.stlouisfed.org/series/WRESBAL"
+    }
+   ],
+   "graficos": [
+    {
+     "id": "lb-fed",
+     "titulo": "Balanço do Federal Reserve (nível), para comparação",
+     "tipo": "proprio",
+     "series": [
+      "liq_fed_balanco"
+     ],
+     "escala": "linear",
+     "janela_padrao": "tudo",
+     "iniciante": true,
+     "o_que_e": "Total de ativos do Federal Reserve (Fed), o banco central dos EUA, em dólares, publicado toda semana. É o mesmo gráfico do conjunto Liquidez e moeda, repetido aqui para comparação com as reservas dos bancos.",
+     "como_ler": "O eixo mostra o valor em dólares, na unidade indicada acima do gráfico. Compare com o gráfico seguinte: o balanço inclui outras contas além das reservas dos bancos, como o dinheiro em circulação e a conta do Tesouro americano no Fed. Por isso um balanço grande não é o mesmo que muito caixa nos bancos.",
+     "ja_se_observou": "O balanço cresceu em degraus depois de 2008 e de novo em 2020, e encolheu entre 2018 e 2019 e a partir de 2022. Poucos ciclos, cada um com contexto próprio, que podem não se repetir.",
+     "termos": [
+      "balanco_bc",
+      "reservas_bancarias"
+     ]
+    },
+    {
+     "id": "lb-reservas-pib",
+     "titulo": "Reservas dos bancos no Fed em % do PIB",
+     "tipo": "proprio",
+     "series": [
+      "liq_reservas_pib"
+     ],
+     "escala": "linear",
+     "janela_padrao": "tudo",
+     "iniciante": true,
+     "o_que_e": "O dinheiro que os bancos mantêm depositado no banco central dos Estados Unidos (Fed), dividido pelo valor de tudo o que a economia americana produz em um ano (PIB). As reservas são a média de cada semana; o PIB é o do trimestre da semana ou, se ainda não foi publicado, o do último trimestre publicado.",
+     "como_ler": "Um valor de 9% quer dizer que, para cada US$ 100 produzidos pela economia americana em um ano, os bancos mantinham US$ 9 depositados no Fed. A nota abaixo do gráfico e a lista de fontes trazem a data do último dado.",
+     "ja_se_observou": "Na média da semana encerrada em 18/09/2019, a razão estava em cerca de 6,4%. Em 17/09/2019, o juro dos empréstimos de um dia entre instituições financeiras, com garantia de títulos do governo americano, subiu para 5,25%, contra 2,43% no dia anterior. Uma nota de economistas do Fed apontou vários motivos ao mesmo tempo, entre eles o pagamento de impostos de empresas, o pagamento de uma grande leva de títulos novos do governo e a queda das reservas. Entre setembro e dezembro de 2025, o Fed de Nova York registrou o juro desses empréstimos acima do juro de referência dos empréstimos entre bancos, com a razão perto de 9%. Nas duas ocorrências, a razão estava em níveis diferentes: cerca de 6,4% e perto de 9%.",
+     "termos": [
+      "reservas_bancarias",
+      "pib",
+      "dessazonalizado"
+     ]
+    },
+    {
+     "id": "lb-onrrp",
+     "titulo": "Recompra reversa de um dia do Fed (ON RRP)",
+     "tipo": "proprio",
+     "series": [
+      "liq_onrrp"
+     ],
+     "escala": "linear",
+     "janela_padrao": "tudo",
+     "iniciante": false,
+     "o_que_e": "O total que fundos do mercado monetário e outras instituições autorizadas aplicaram no Fed por um dia, em operações com títulos do Tesouro americano (recompra reversa de um dia, ON RRP). A série diária aparece reduzida ao último dia útil de cada semana e de cada mês.",
+     "como_ler": "A linha mostra, em US$ bilhões, o total aplicado no último dia útil de cada semana e de cada mês. Entre 30/12/2022 e 10/12/2026, o saldo caiu de US$ 2,55 trilhões para US$ 2,6 bilhões.",
+     "ja_se_observou": "Os testes da facilidade começaram em 23/09/2013; como a série aparece semanal, o primeiro ponto exibido é o de 27/09/2013. A facilidade passou a instrumento de política em 17/12/2015. Em 30/12/2022, o saldo registrado foi de US$ 2.553,7 bilhões. Um único ciclo de alta e queda dessa dimensão, com contexto próprio, que pode não se repetir.",
+     "termos": [
+      "on_rrp",
+      "fundo_monetario",
+      "repo",
+      "bilhao_trilhao"
+     ]
+    },
+    {
+     "id": "lb-sofr-iorb",
+     "titulo": "Juro do dinheiro de um dia menos juro sobre reservas (SOFR − IORB)",
+     "tipo": "proprio",
+     "series": [
+      "liq_sofr_iorb"
+     ],
+     "escala": "linear",
+     "janela_padrao": "tudo",
+     "iniciante": false,
+     "contagem_da_serie": "liq_sofr_iorb",
+     "o_que_e": "A diferença, em pontos-base (0,01 ponto percentual), entre o SOFR e o IORB. O SOFR é a taxa mediana, ponderada pelo volume, dos empréstimos de um dia garantidos por títulos do Tesouro americano. O IORB é o juro que o Fed paga aos bancos sobre o dinheiro depositado nele. Até 28/07/2021, usa-se o IOER, juro que o IORB substituiu.",
+     "como_ler": "Cada ponto é um dia útil; os outros gráficos do conjunto são semanais. Acima de zero, o dinheiro de um dia custou mais do que o Fed pagava sobre as reservas naquele dia. O último ponto fica, normalmente, um dia útil atrás, porque o SOFR é publicado no dia útil seguinte.",
+     "ja_se_observou": "Em 17/09/2019, o spread foi de +315 pb (contra o IOER). Em 09/12/2026, foi de +1 pb.",
+     "termos": [
+      "sofr",
+      "iorb",
+      "ponto_base",
+      "repo",
+      "spread"
+     ]
+    }
    ]
   },
   {
@@ -1314,7 +1415,7 @@
   },
   "spread": {
    "termo": "Spread",
-   "definicao": "Diferença entre duas taxas ou dois preços. Neste painel: a diferença entre os juros de 10 e de 2 anos do Tesouro dos EUA."
+   "definicao": "Diferença entre duas taxas ou dois preços. Neste painel: a diferença entre os juros de 10 e de 2 anos do Tesouro dos EUA e, no conjunto Liquidez bancária dos EUA, a diferença entre o SOFR e o IORB."
   },
   "selic": {
    "termo": "Selic",
@@ -1403,6 +1504,42 @@
   "opcoes": {
    "termo": "Opções",
    "definicao": "Contratos que dão o direito, sem a obrigação, de comprar ou vender um ativo a um preço combinado até uma data. O preço desses contratos é a base do cálculo do VIX."
+  },
+  "reservas_bancarias": {
+   "termo": "Reservas bancárias",
+   "definicao": "Dinheiro que os bancos mantêm depositado no banco central. Nos EUA, são depósitos dos bancos no Federal Reserve (Fed), o banco central americano; fazem parte da base monetária."
+  },
+  "pib": {
+   "termo": "PIB",
+   "definicao": "Produto interno bruto: valor de tudo o que uma economia produz num período. Nos EUA, o dado trimestral é publicado em taxa anual (o valor de um trimestre multiplicado para representar um ano) e com ajuste sazonal."
+  },
+  "repo": {
+   "termo": "Repo (operação compromissada)",
+   "definicao": "Empréstimo de curto prazo, muitas vezes de um dia, com garantia de títulos: quem toma o dinheiro vende títulos e se compromete a recomprá-los no dia seguinte, a um preço um pouco maior. No Brasil, operação compromissada; em Portugal, acordo de recompra."
+  },
+  "sofr": {
+   "termo": "SOFR",
+   "definicao": "Secured Overnight Financing Rate: taxa mediana, ponderada pelo volume, dos empréstimos de um dia garantidos por títulos do Tesouro americano. É calculada pelo Fed de Nova York e publicada no dia útil seguinte."
+  },
+  "iorb": {
+   "termo": "IORB",
+   "definicao": "Interest on Reserve Balances: juro que o Fed paga aos bancos sobre o dinheiro depositado nele. Substituiu o IOER (juro sobre o excesso de reservas) em 29/07/2021."
+  },
+  "on_rrp": {
+   "termo": "ON RRP (recompra reversa de um dia)",
+   "definicao": "Operação em que o Fed toma dinheiro por um dia de fundos do mercado monetário e de outras instituições autorizadas, dando títulos do Tesouro como garantia. É o inverso de um repo do ponto de vista do Fed."
+  },
+  "fundo_monetario": {
+   "termo": "Fundo do mercado monetário",
+   "definicao": "Fundo de investimento que aplica em títulos de curtíssimo prazo e baixo risco, como títulos do Tesouro de poucos meses e operações compromissadas."
+  },
+  "ponto_base": {
+   "termo": "Ponto-base (pb)",
+   "definicao": "Centésimo de ponto percentual: 1 pb = 0,01 ponto percentual; 100 pb = 1 ponto percentual. Em Portugal, ponto base."
+  },
+  "bilhao_trilhao": {
+   "termo": "Bilhão e trilhão",
+   "definicao": "Neste painel, bilhão = 10⁹ (mil milhões, em Portugal) e trilhão = 10¹² (bilião, em Portugal)."
   }
  }
 }

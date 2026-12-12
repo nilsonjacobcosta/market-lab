@@ -11,6 +11,10 @@ Regras:
 - Se uma série falhar, o bloco inteiro do arquivo anterior é reaproveitado com status "anterior";
   sem arquivo anterior, a série sai com status "sem dados" e pontos vazios.
 - Séries derivadas são recalculadas das séries-base do próprio arquivo e herdam "anterior".
+- Séries compostas (fonte "composta") leem vários componentes e calculam o resultado na hora.
+  São atômicas: se qualquer componente falhar, o bloco anterior inteiro é mantido ("anterior"),
+  nunca uma mistura de componente novo com componente antigo.
+- O motivo da falha fica gravado no bloco (campo "motivo") além de ir para o stderr.
 - Se TODAS as séries coletadas falharem, o arquivo não é regravado e o código de saída é 1.
 """
 from __future__ import annotations
@@ -52,6 +56,7 @@ NOME_FONTE = {
     "bcb": "Banco Central do Brasil (SGS {codigo})",
     "eurostat": "Eurostat (prc_hicp_minr, geo={geo})",
     "bce": "Banco Central Europeu ({codigo})",
+    "composta": "FRED, Federal Reserve Bank of St. Louis ({codigo})",
 }
 CAMPOS_BLOCO = ("nome", "url_fonte", "codigo", "periodicidade", "unidade", "ajuste_sazonal")
 
@@ -88,6 +93,8 @@ def enderecos(serie: dict, hoje: dt.date) -> list[str]:
         return [URL_EUROSTAT.format(serie["geo"])]
     if fonte == "bce":
         return [URL_BCE.format(serie["caminho"])]
+    if fonte == "composta":
+        return [u for c in serie["componentes"] for u in enderecos(c, hoje)]
     if fonte == "bcb":
         base = URL_BCB.format(codigo)
         anos = serie.get("janela_anos")
@@ -119,6 +126,47 @@ def coletar_serie(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> lis
     return fontes.arredondar_pontos(pontos, serie.get("algarismos", 4))
 
 
+def coletar_composta(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> list[list]:
+    """Lê cada componente, aplica o fator e calcula a série composta.
+
+    Qualquer falha de um componente (rede, formato, sem pontos, ponto mais velho que
+    idade_maxima_dias) levanta exceção com o código do componente: a série inteira falha."""
+    hoje_iso = hoje.isoformat()
+    lidos = []
+    for comp in serie["componentes"]:
+        try:
+            pontos = []
+            for url in enderecos(comp, hoje):
+                pontos.extend(fontes.LEITORES[comp["fonte"]](buscar(url)))
+                if pausa:
+                    time.sleep(pausa)
+            pontos = fontes.limpar(pontos, hoje_iso)
+            if not pontos:
+                raise ValueError("nenhum ponto válido")
+            idade_max = comp.get("idade_maxima_dias")
+            idade = fontes.idade_dias(pontos, hoje_iso)
+            if idade_max and idade > idade_max:
+                raise ValueError(f"último ponto há {idade} dias, máximo {idade_max}")
+        except Exception as e:  # noqa: BLE001 - qualquer falha do componente derruba a série inteira
+            raise ValueError(f"componente {comp['codigo']}: {type(e).__name__}: {e}") from e
+        fator = comp.get("fator", 1)
+        lidos.append([(d, v * fator) for d, v in pontos])
+    calculo = serie["calculo"]
+    if calculo == "razao_trimestral":
+        pontos = fontes.razao_trimestral(lidos[0], lidos[1])
+    elif calculo == "diferenca_pb":
+        trechos = [(lidos[i], c.get("desde"), c.get("ate")) for i, c in enumerate(serie["componentes"]) if i > 0]
+        pontos = fontes.diferenca_pb(lidos[0], fontes.juntar_trechos(trechos))
+    else:
+        raise ValueError(f"cálculo composto desconhecido: {calculo}")
+    pontos = fontes.limpar(pontos, hoje_iso, serie.get("inicio"))
+    if serie.get("reduzir_semanal"):
+        pontos = fontes.reduzir_semanal(pontos, bool(serie.get("manter_fim_de_mes")))
+    if not pontos:
+        raise ValueError("nenhum ponto depois do cálculo")
+    return fontes.arredondar_pontos(pontos, serie.get("algarismos", 4))
+
+
 def nome_fonte(serie: dict, catalogo: list[dict]) -> str:
     if serie["fonte"] == "derivada":
         nomes = {s["id"]: s["nome"] for s in catalogo}
@@ -143,23 +191,37 @@ def bloco(serie: dict, catalogo: list[dict], pontos: list[list], status: str, co
         b["ultimo_parcial"] = bool(hoje and pontos and semana_corrente(pontos[-1][0], hoje))
     if serie.get("observacao"):
         b["nota"] = serie["observacao"]
+    contagem = serie.get("contagem_fim_de_mes")
+    if contagem and pontos:
+        resumo = fontes.contar_fins_de_mes([tuple(p) for p in pontos], contagem["limite"])
+        if resumo:
+            b["contagem_fim_de_mes"] = resumo
     b["pontos"] = pontos
     return b
 
 
-def _reaproveitar(serie: dict, catalogo: list[dict], anterior: dict | None, hoje: dt.date | None = None) -> dict:
-    """Bloco do arquivo anterior com status "anterior"; sem anterior, bloco vazio "sem dados"."""
+def _reaproveitar(serie: dict, catalogo: list[dict], anterior: dict | None, hoje: dt.date | None = None,
+                  motivo: str | None = None) -> dict:
+    """Bloco do arquivo anterior com status "anterior"; sem anterior, bloco vazio "sem dados".
+
+    Com motivo, grava o motivo da falha no bloco (campo "motivo")."""
     antigo = ((anterior or {}).get("series") or {}).get(serie["id"])
     if antigo and antigo.get("pontos"):
         novo = dict(antigo)
         novo["status"] = "anterior"
+        novo.pop("motivo", None)
+        if motivo:
+            novo["motivo"] = motivo
         # Dia da primeira falha seguida: mantido enquanto a série seguir em "anterior".
         desde = antigo.get("anterior_desde") if antigo.get("status") == "anterior" else None
         novo["anterior_desde"] = desde or (hoje.isoformat() if hoje else None)
         if "ultimo_parcial" in novo:
             novo["ultimo_parcial"] = bool(hoje and semana_corrente(novo.get("ultimo_dado"), hoje))
         return novo
-    return bloco(serie, catalogo, [], "sem dados", None)
+    vazio = bloco(serie, catalogo, [], "sem dados", None)
+    if motivo:
+        vazio["motivo"] = motivo
+    return vazio
 
 
 def coletar(catalogo: list[dict], buscar=baixar, anterior: dict | None = None,
@@ -177,11 +239,14 @@ def coletar(catalogo: list[dict], buscar=baixar, anterior: dict | None = None,
             continue
         tentadas += 1
         try:
-            series[s["id"]] = bloco(s, catalogo, coletar_serie(s, buscar, hoje, pausa), "ok", carimbo, hoje)
+            pontos = (coletar_composta(s, buscar, hoje, pausa) if s["fonte"] == "composta"
+                      else coletar_serie(s, buscar, hoje, pausa))
+            series[s["id"]] = bloco(s, catalogo, pontos, "ok", carimbo, hoje)
             obtidas += 1
         except Exception as e:  # noqa: BLE001 - falha de rede/formato vira "anterior" ou "sem dados"
-            print(f"[aviso] {s['id']} ({s['fonte']} {s['codigo']}): {type(e).__name__}: {e}", file=sys.stderr)
-            series[s["id"]] = _reaproveitar(s, catalogo, anterior, hoje)
+            motivo = f"{type(e).__name__}: {e}"
+            print(f"[aviso] {s['id']} ({s['fonte']} {s['codigo']}): {motivo}", file=sys.stderr)
+            series[s["id"]] = _reaproveitar(s, catalogo, anterior, hoje, motivo[:300])
     if tentadas and obtidas == 0:
         return None
     for s in catalogo:

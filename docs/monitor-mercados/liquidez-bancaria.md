@@ -1,0 +1,49 @@
+# Mercados e ciclos — conjunto "Liquidez bancária dos EUA"
+
+Material educativo. Nada aqui é recomendação de investimento.
+
+Data: 11/12/2026. Branch: `liquidez-bancaria`.
+
+## Origem e etapas
+
+1. **Proposta.** Três séries para separar liquidez técnica (o caixa dos bancos no Fed e o custo do dinheiro de um dia) de orientação monetária (juros):
+   - reservas bancárias no Fed em % do PIB;
+   - recompra reversa de um dia do Fed (ON RRP);
+   - juro do dinheiro de um dia menos juro sobre reservas (SOFR − IORB).
+2. **Juízes J1, J2 e J3 sobre a proposta.** Rodada 1 com 8 bloqueantes, corrigidos nas versões 2 e 3. Uma reconferência independente concluiu "Bloqueantes resolvidos".
+3. **Decisões, com quatro especialistas independentes** (Mercados, Macro e dados, Didática e Engenharia):
+
+| # | Decisão |
+|---|---|
+| D-L1 | Conjunto novo, logo depois de "Liquidez e moeda", que estava cheio (6 gráficos, 4 no Iniciante). Quatro gráficos: balanço do Fed (repetido, para comparação), reservas/PIB, ON RRP e spread. Iniciante: balanço do Fed e reservas/PIB. |
+| D-L2 | Uso da facilidade de repo do Fed (SRF): adiado. As séries candidatas do FRED (`RPONTTLD`, `RPONTSYD`) se referem a operações temporárias e não citam a facilidade. |
+| D-L3 | Spread desde 03/04/2018, para incluir setembro de 2019. |
+| D-L4 | Contagem de fins de mês com spread de +10 pb ou mais. O limite é um parâmetro do catálogo e o texto diz que o critério é do painel. |
+| D-L5 | Sem API do FRED com chave: a regra do projeto proíbe criar credenciais. |
+| D-L6 | Spread diário; ON RRP semanal com o último dia útil de cada mês. Com redução semanal, o pico de terça-feira 17/09/2019 sumiria. |
+| D-L7 | Derivadas atuais sem mudança. As séries novas entram como fonte composta, atômica por construção. |
+
+## Gabarito para a conferência de 3 pontos
+
+Valores lidos dos CSVs do FRED entre 09 e 11/12/2026 e reconferidos por juiz independente. A conferência formal é feita depois da primeira coleta real; para reservas/PIB, aceita-se diferença de até ±0,05 ponto percentual por revisão do PIB.
+
+| Série | Primeiro | Controle | Último |
+|---|---|---|---|
+| Reservas/PIB | 18/12/2002: 0,08% | 18/09/2019: 6,42%; 29/10/2025: 9,05% | 09/12/2026: 9,05% (PIB do 3º tri de 2026, versão de 25/11/2026) |
+| SOFR − IORB | 03/04/2018: +8 pb (SOFR 1,83 − IOER 1,75) | 17/09/2019: +315 pb (5,25 − 2,10) | 09/12/2026: +1 pb (3,91 − 3,90) |
+| ON RRP | 23/09/2013: US$ 11,809 bi (dado diário) | 30/12/2022: US$ 2.553,716 bi | 10/12/2026: US$ 2,645 bi |
+
+No painel, o ON RRP é semanal. O ponto de 23/09/2013 (segunda-feira) não aparece no gráfico; o primeiro ponto exibido é o de 27/09/2013.
+
+## Fontes
+
+- FRED, séries `WRESBAL`, `GDP`, `SOFR`, `IOER`, `IORB` e `RRPONTSYD`.
+- NY Fed, "Statement Regarding Overnight Fixed-Rate Reverse Repurchase Agreement Operational Exercise", 20/09/2013: https://www.newyorkfed.org/markets/opolicy/operating_policy_130920
+- Federal Reserve, nota de implementação de 16/12/2015 (ON RRP como instrumento desde 17/12/2015): https://www.federalreserve.gov/newsevents/pressreleases/20151216a1.htm
+- Federal Reserve, FEDS Notes, "What Happened in Money Markets in September 2019?", 27/02/2020: https://www.federalreserve.gov/econres/notes/feds-notes/what-happened-in-money-markets-in-september-2019-20200227.html
+- NY Fed, The Teller Window, 13/04/2026: https://tellerwindow.newyorkfed.org/?p=4768
+- NY Fed, página de referência do SOFR: https://www.newyorkfed.org/markets/reference-rates/sofr
+
+## Pareceres dos juízes sobre o código
+
+A preencher depois da avaliação do PR.

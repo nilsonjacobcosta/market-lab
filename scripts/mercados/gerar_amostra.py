@@ -6,7 +6,8 @@ Padrão: monitor/mercados/_amostra/mercados.json
 Os valores são um passeio aleatório com semente fixa: NÃO são dados reais e não devem ser
 publicados. O arquivo leva o campo "amostra_sintetica": true. Uma série sai com status
 "anterior" (idx_psi) e uma com "sem dados" (risco_hy), para testar os avisos da página.
-As séries derivadas são calculadas pelas mesmas funções da coleta real.
+As séries derivadas são calculadas pelas mesmas funções da coleta real. As séries compostas
+(fonte "composta") são geradas já prontas, como as demais séries de fonte.
 """
 from __future__ import annotations
 
@@ -52,6 +53,8 @@ PERFIS = {
     "risco_hy": (3.2, 0.15, "taxa", 2.5, 20), "infl_br_12m": (4.6, 0.35, "taxa", 1.8, 17),
     "juros_br_selic": (13.75, 0.12, "taxa", 2, 26.5), "infl_ea_12m": (4.0, 0.2, "taxa", -0.6, 10.6),
     "infl_pt_12m": (3.9, 0.25, "taxa", -1.8, 10.6),
+    "liq_reservas_pib": (9.05, 0.12, "taxa", 5, 18), "liq_onrrp": (2.6, 60, "taxa", 0, 2600),
+    "liq_sofr_iorb": (1, 1.2, "taxa", -12, 40),
 }
 INICIO_PROPRIO = {"btc_usd": "2014-09-15", "eth_btc": "2017-11-06", "idx_psi": "2013-04-29",
                   "idx_eurostoxx50": "2007-03-26", "fx_usdbrl": "2003-12-01", "com_ouro": "2000-08-28", "liq_fed_balanco": "2002-12-18",
@@ -71,8 +74,16 @@ def datas_da_serie(serie: dict, hoje: dt.date) -> list[dt.date]:
             datas.append(d.replace(day=calendar.monthrange(d.year, d.month)[1]) if serie["fonte"] == "bce" else d)
             d = dt.date(d.year + (d.month == 12), d.month % 12 + 1, 1)
         return datas
-    # Semanal: Yahoo data a barra pela segunda-feira; as demais fontes, pelo último dia útil da semana.
-    alvo = 0 if serie["fonte"] == "yahoo" else (2 if serie["id"] == "liq_fed_balanco" else 4)
+    if serie["periodicidade"] == "diária":  # dias úteis (segunda a sexta), sem feriados
+        datas, d = [], inicio
+        while d < hoje:
+            if d.weekday() < 5:
+                datas.append(d)
+            d += dt.timedelta(days=1)
+        return datas
+    # Semanal: Yahoo data a barra pela segunda-feira; as demais fontes, pelo último dia útil da semana;
+    # balanço do Fed e reservas, pela quarta-feira.
+    alvo = 0 if serie["fonte"] == "yahoo" else (2 if serie["id"] in ("liq_fed_balanco", "liq_reservas_pib") else 4)
     d = inicio + dt.timedelta(days=(alvo - inicio.weekday()) % 7)
     datas = []
     while d <= hoje:
