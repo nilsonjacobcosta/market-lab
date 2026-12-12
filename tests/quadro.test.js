@@ -73,7 +73,9 @@ test("mutação: teto, margem, status, DY, nível de alerta, proventos e nota n�
 });
 
 test("o código-fonte da posição não lê campos fora da lista permitida", () => {
-  const src = [Q.posicionar, Q.porLiquidez].map(f => f.toString()).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
+  /* Todo o arquivo, menos a função de texto anosComProvento (que não entra na posição): pega também helpers novos. */
+  const todo = fs.readFileSync(path.join(R, "carteiras/besst-quadro/quadro.js"), "utf8");
+  const src = todo.replace(Q.anosComProvento.toString(), "").replace(/\/\*[\s\S]*?\*\//g, "");
   for (const proibido of ["status", "margem", "preco_teto", "dy_", "nivel_alerta", "nota", "anos_com_provento", "alertas", "situacao_especial", "document", "window", "Date", "localeCompare", "Math.random"]) {
     assert.ok(!src.includes(proibido), proibido);
   }

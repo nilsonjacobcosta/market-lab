@@ -139,7 +139,8 @@ test("Completo: nenhuma ficha fala de preço-teto, margem ou nome de método; co
   const {d, erros, fechar} = await abrir({query: "?vista=quadro&modo=completo"});
   for (const b of botoes(d)) {
     b.click(); const t = d.getElementById("ficha-corpo").textContent;
-    assert.ok(!/teto|margem|baz[i]n|pechincha/i.test(t), b.dataset.codigo + ": " + (t.match(/.{0,40}(teto|margem|baz[i]n|pechincha).{0,20}/i) || [""])[0]);
+    const RE = /teto|margem|baz[i]n|pechincha|pre[çc]o mostrado|cota[çc][ãa]o exibida|comprar ou vender/i;
+    assert.ok(!RE.test(t), b.dataset.codigo + ": " + (t.match(new RegExp(".{0,40}(" + RE.source + ").{0,20}", "i")) || [""])[0]);
     assert.ok(!/controlador: verificar/i.test(t), b.dataset.codigo);
     assert.ok(!/(\d) de (\d)/.test(t) || (([, n, m]) => +n <= +m)(t.match(/(\d) de (\d)/)), b.dataset.codigo + ": anos impossíveis");
     d.getElementById("ficha-fechar").click();

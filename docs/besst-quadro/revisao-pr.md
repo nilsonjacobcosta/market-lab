@@ -44,3 +44,9 @@ Opcionais também aplicados:
 ## Pendente com o dono
 - Celular real, leitor de tela (VoiceOver ou TalkBack) e teste rápido com 2 ou 3 leigos.
 - A conclusão jurídica cabe a advogado (ressalva do J2).
+
+## 2ª rodada (commit 2d7c407)
+- **J1 — 9,0, aprovado.** Confirmou AURE3 3 de 3, CXSE3 e FIQE3 4 de 4 e as contagens do fase0. Os 38 papéis com "sem dado" não têm `proventos_ano`: não é regressão.
+- **J2 — 8,0, uma pendência.** No modo Completo, 26 fichas ainda traziam o texto do Monitor com "pelo preço mostrado" ou "cotação exibida". **Aplicado:** `baixa_liquidez` e `sem_negociacao` entraram em `alertas_so_legenda`, e `RE_SO_MONITOR` passou a cobrir esses termos. O teste que abre as 82 fichas no modo Completo também verifica esse padrão agora. Com isso, fica atendida exatamente a correção que o J2 pediu.
+- **J3 — 9,0, aprovado.** Largura de 360 px confirmada nas oito combinações (2 vistas × 2 temas × 2 modos). O workflow e a alternativa sem `showModal` estão ok.
+- **Opcional aplicado:** o teste do código-fonte da posição agora lê todo o `quadro.js`, menos a função de texto `anosComProvento`. Assim, um helper novo que leia um campo proibido também é pego.

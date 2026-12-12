@@ -199,7 +199,7 @@ const O = window.OrdemBESST, Q = window.QuadroBESST;
 const LEG_URL = "./legenda.json", PAINEL_URL = "../../dados/besst/painel.json", ESTATAIS_URL = "../../dados/besst/estatais.json";
 const MODOS = ["iniciante", "completo"], VISTAS = ["quadro", "setores"];
 const PREF = "besst-quadro-";
-const RE_SO_MONITOR = /teto|margem|baz[i]n|pechincha|mercado v[êe]/i;
+const RE_SO_MONITOR = /teto|margem|baz[i]n|pechincha|mercado v[êe]|pre[çc]o mostrado|cota[çc][ãa]o exibida|comprar ou vender/i;
 const $ = (id) => document.getElementById(id);
 const guardar = (k, v) => { try { localStorage.setItem(PREF + k, v); } catch (e) {} };
 const ler = (k) => { try { return localStorage.getItem(PREF + k); } catch (e) { return null; } };
