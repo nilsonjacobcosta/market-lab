@@ -28,6 +28,7 @@ Um mapa das empresas do Monitor BESST que pega emprestada da tabela periódica a
 **Cantos da célula**
 - **Código:** no centro.
 - **Nome:** embaixo.
+- **Margem robusta:** logo abaixo do nome, com o sinal do Monitor (+ cotação abaixo do teto, − acima); "—" no bloco à parte. É ela que define a faixa.
 - **Anos com provento** ("N de T", com T = anos completos disponíveis, até 5): em cima, à esquerda.
 - **Letra do tipo de controle:** em cima, à direita (P privada, F estatal federal, E estatal estadual, X estatal estrangeira, R participação estatal relevante), seguida de ※ quando há situação especial.
 - **Selos:** no rodapé, um por critério, mostrados separados e **sem somar numa cor**:
@@ -56,10 +57,12 @@ Nos modos:
 - **Iniciante:** textos simples, sem valores em R$.
 - **Completo:** acrescenta preço-teto robusto, margem robusta, liquidez e data do preço de cada classe, nota de qualidade (com "provisória" quando for o caso) e o texto completo dos alertas do Monitor. Ficam fora só os textos de alerta que citam nome de método, juízo sobre o preço ou "preço mostrado" (`alertas_so_legenda`); nesses casos a ficha usa o texto simples da legenda.
 
+**Sem coluna de rótulos:** cada faixa é um grupo de linhas com o título numa linha própria, de largura total, acima das células (`th scope="rowgroup"`); o leitor de tela ouve a faixa e a margem também no nome de cada célula.
+
 **Exibição:** "Quadro inteiro" (tabela única, padrão a partir de 900 px) ou "Um setor por vez" (uma tabela por setor, sem rolagem lateral, padrão no celular).
 
 ## Limites mantidos
-- **Sem cotação bruta.** A página não mostra a cotação em lugar nenhum. Teto e margem são derivados e aparecem só na ficha Completa.
+- **Sem cotação bruta.** A página não mostra a cotação em lugar nenhum. A margem robusta (derivada, em %) aparece na célula; o teto robusto em R$ aparece só na ficha Completa.
 - **Sem marca que some critérios.** Nenhuma célula tem fundo próprio, e nenhuma cor é verde ou vermelha. Os selos ficam separados (decisão do dono de 12/12/2026, entre "selos", "fundo verde" e "os dois").
 - **Sem filtro nem ordenação escolhida pelo leitor.**
 - **Posição limitada.** A posição só lê `CAMPOS_POSICAO`: ticker, empresa, setor, preco, data, liquidez_mil, status_robusto, margem_robusta e preco_teto_robusto. Alerta, nota, DY, proventos e controle não mudam a posição; um teste de mutação confere isso.

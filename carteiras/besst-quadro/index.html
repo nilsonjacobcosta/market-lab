@@ -57,11 +57,12 @@ button:focus-visible,a:focus-visible,.rolar:focus-visible,[tabindex="-1"]:focus-
 .chave dt{font-weight:600;color:var(--txt)}
 .chave dd{margin:0 0 2px;color:var(--txt-2)}
 /* célula ("elemento") */
-.el{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:88px;min-width:44px;min-height:92px;padding:16px 4px 4px;
+.el{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:88px;min-width:44px;min-height:104px;padding:16px 4px 4px;
   font:inherit;color:var(--txt);background:var(--card);border:1px solid var(--line);border-top:5px solid var(--cor,var(--line));border-radius:6px;cursor:pointer;text-align:center}
 .el:hover{background:var(--card-2)}
 .el .sim{font-family:var(--f-mono);font-weight:600;font-size:.92rem;line-height:1.1}
 .el .nome{display:block;max-width:100%;font-size:.66rem;line-height:1.2;color:var(--txt-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.el .margem{display:block;margin-top:1px;font-family:var(--f-mono);font-size:.74rem;font-weight:600;line-height:1.2;color:var(--txt)}
 .el .anos{position:absolute;top:2px;left:4px;font-size:.62rem;color:var(--txt-2);font-family:var(--f-mono)}
 .el .marca{position:absolute;top:2px;right:4px;font-size:.66rem;font-weight:700;color:var(--txt);font-family:var(--f-mono)}
 .el .selos{display:block;margin-top:2px;font-family:var(--f-mono);font-size:.72rem;line-height:1.25;letter-spacing:0;color:var(--txt);white-space:pre;text-align:center}
@@ -77,25 +78,26 @@ ul.casa{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .mt4{margin-top:4px}
 /* quadro inteiro */
 .rolar{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card-2);-webkit-overflow-scrolling:touch}
-table.q{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;table-layout:fixed;font-size:.84rem}
+table.q{border-collapse:separate;border-spacing:0;width:100%;min-width:760px;table-layout:fixed;font-size:.84rem}
 table.q caption{text-align:left;padding:10px 12px 6px;color:var(--txt-2);font-size:.84rem;caption-side:top}
 table.q th,table.q td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}
 table.q thead th{background:var(--card);color:var(--txt);font-size:.86rem;border-top:5px solid var(--cor,var(--line))}
-table.q th[scope="row"]{position:sticky;left:0;z-index:1;background:var(--card);color:var(--txt);font-weight:600;font-size:.8rem;width:140px;min-width:120px}
-table.q thead th:first-child{position:sticky;left:0;z-index:2;color:var(--mut);font-weight:600;font-size:.74rem}
+table.q th[scope="rowgroup"],table.s th[scope="rowgroup"]{background:var(--card);color:var(--txt);font-weight:600;font-size:.8rem;padding:5px 10px;border-right:0}
+table.q th[scope="rowgroup"] span,table.s th[scope="rowgroup"] span{position:sticky;left:10px}
 table.q tr:last-child > *{border-bottom:0}
 .bloco-cab{margin:18px 0 6px}
 .titulo{display:flex;align-items:center;gap:6px;margin:0 0 6px}
 .titulo h2{margin:0}
-table.q.bloco{min-width:900px}
+table.q.bloco{min-width:760px}
 /* um setor por vez */
 .setores{display:flex;flex-direction:column;gap:16px}
 .setor{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--cor);border-radius:8px;padding:10px 10px 4px}
 table.s{border-collapse:collapse;width:100%;font-size:.84rem}
 table.s caption{text-align:left;font-weight:700;font-size:1rem;color:var(--txt);padding:0 0 6px}
-table.s th,table.s td{padding:8px 4px;border-top:1px solid var(--line);vertical-align:top;text-align:left}
-table.s th[scope="row"]{width:25%;font-size:.78rem;color:var(--txt);font-weight:600;padding-right:8px}
-table.s tr.sep > *{border-top:2px dashed var(--line)}
+table.s th,table.s td{padding:4px 2px 8px;vertical-align:top;text-align:left}
+table.s th{border-top:1px solid var(--line)}
+table.s th[scope="rowgroup"]{padding:6px 2px 2px;background:transparent}
+table.s tbody.sep th{border-top:2px dashed var(--line)}
 .ajuda{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;margin-left:4px;border-radius:50%;border:1px solid var(--mut);font-size:.72rem;font-weight:700;color:var(--txt);text-decoration:none;vertical-align:middle}
 .fora ul{margin:6px 0 0;padding-left:18px;font-size:.84rem}
 .vazio{border:1px dashed var(--line);border-radius:8px;padding:18px 12px;text-align:center;color:var(--mut);font-size:.88rem}
@@ -232,6 +234,15 @@ function anosTexto(p) {
   const a = Q.anosComProvento(p, estado.anoRef);
   return a && a.n <= a.t ? `${a.n} de ${a.t}` : estado.leg.anos_sem_dado;
 }
+function margemTexto(p) {
+  const m = p.margem_robusta;
+  if (typeof m !== "number" || !isFinite(m) || typeof p.preco_teto_robusto !== "number") return null;
+  return (m > 0 ? "+" : m < 0 ? "−" : "") + fmtPct(Math.abs(m)) + "%";
+}
+function margemFala(p) {
+  const m = p.margem_robusta;
+  return `margem robusta ${fmtPct(Math.abs(m))}% ${m >= 0 ? "(cotação abaixo do teto)" : "(cotação acima do teto)"}`;
+}
 function selosDe(c) { return Q.selos(principal(c), estado.fund[c.codigo], estado.limLiq); }
 const SIMB = {sim: "✓", nao: "·", sem_dado: "?"};
 function selosTexto(sl) { const t = (k) => SIMB[sl[k]] + k + (k === "Q" && sl.provisoria ? "*" : ""); return `${t("T")} ${t("A")}\n${t("L")} ${t("Q")}`; }
@@ -245,13 +256,15 @@ function outrasFaixas(c) {
 function celula(c) {
   const i = estado.r.celulas.indexOf(c), L = estado.leg, mais = !Q.BLOCOS.includes(c.lugar) && outrasFaixas(c);
   const p = principal(c), anos = anosTexto(p), sl = selosDe(c), esp = p.situacao_especial ? " ※" : "";
+  const mg = Q.BLOCOS.includes(c.lugar) ? null : margemTexto(p);
   const lugar = tem(L.linhas, c.lugar) ? L.linhas[c.lugar] : L.blocos[c.lugar];
-  const rotulo = `${c.codigo}, ${c.empresa}. ${L.setores[c.setor].nome}. ${lugar}. ${L.controles_letra[letraControle(p)]}. ${anos === L.anos_sem_dado ? "Anos com provento: sem dado" : anos + " anos com provento"}. ${selosFala(sl)}${esp ? ". Situação especial registrada" : ""}${mais ? ". " + L.selos.outras_faixas : ""}. Abrir ficha.`;
+  const rotulo = `${c.codigo}, ${c.empresa}. ${L.setores[c.setor].nome}. ${lugar}${mg ? ", " + margemFala(p) : ""}. ${L.controles_letra[letraControle(p)]}. ${anos === L.anos_sem_dado ? "Anos com provento: sem dado" : anos + " anos com provento"}. ${selosFala(sl)}${esp ? ". Situação especial registrada" : ""}${mais ? ". " + L.selos.outras_faixas : ""}. Abrir ficha.`;
   return h("li", null, h("button", {type: "button", class: `el s-${c.setor}`, "data-codigo": c.codigo, "data-i": i, "aria-label": rotulo},
     h("span", {class: "anos", "aria-hidden": "true", text: anos === L.anos_sem_dado ? "–" : anos}),
     h("span", {class: "marca", "aria-hidden": "true", text: letraControle(p) + esp}),
     h("span", {class: "sim", "aria-hidden": "true", text: c.codigo + (mais ? "+" : "")}),
     h("span", {class: "nome", "aria-hidden": "true", text: c.empresa}),
+    h("span", {class: "margem", "aria-hidden": "true", text: mg || "—"}),
     h("span", {class: "selos", "aria-hidden": "true", text: selosTexto(sl)})));
 }
 function casa(cels) {
@@ -261,20 +274,24 @@ function casa(cels) {
 function ajuda(id, termo) { return h("a", {class: "ajuda", href: "#g-" + id, "aria-label": "O que é " + termo + "? (glossário)", text: "?"}); }
 
 /* ---------- vistas ---------- */
-const LARGURAS = {bancos: "21%", energia: "31%", seguros: "13%", saneamento: "13%", telecom: "13%"};
-function colunas() { return h("colgroup", null, h("col", {style: "width:140px"}), estado.r.setores.map(s => h("col", {style: "width:" + (LARGURAS[s] || "13%")}))); }
-function cabecalhoSetores(primeira) {
-  return h("thead", null, h("tr", null, h("th", {scope: "col", text: primeira}),
-    estado.r.setores.map(s => h("th", {scope: "col", class: "s-" + s, text: estado.leg.setores[s].nome}))));
+const LARGURAS = {bancos: "24%", energia: "34%", seguros: "14%", saneamento: "14%", telecom: "14%"};
+function colunas() { return h("colgroup", null, estado.r.setores.map(s => h("col", {style: "width:" + (LARGURAS[s] || "14%")}))); }
+function cabecalhoSetores() {
+  return h("thead", null, h("tr", null, estado.r.setores.map(s => h("th", {scope: "col", class: "s-" + s, text: estado.leg.setores[s].nome}))));
+}
+/* Cada faixa é um grupo de linhas: título em linha própria (largura toda) e as células logo abaixo. Sem coluna de rótulos. */
+function grupo(rotulo, celulasPorSetor, classe) {
+  return h("tbody", {class: classe || null},
+    h("tr", null, h("th", {scope: "rowgroup", colspan: String(celulasPorSetor.length)}, h("span", {text: rotulo}))),
+    h("tr", null, celulasPorSetor.map(cels => h("td", null, casa(cels)))));
 }
 function nBloco() { const r = estado.r; return r.setores.reduce((a, s) => a + r.blocos.reduce((b, k) => b + r.blocoAParte[s][k].length, 0), 0); }
 function vistaQuadro() {
   const L = estado.leg, r = estado.r, nb = nBloco(), n = r.celulas.length - nb;
-  const corpo = h("tbody", null, r.linhas.map(l => h("tr", null, h("th", {scope: "row", text: L.linhas[l]}),
-    r.setores.map(s => h("td", null, casa(r.grade[s][l]))))));
-  const t = h("table", {class: "q"}, h("caption", null, `${L.rotulo_colunas} ${L.rotulo_linhas} ${n} empresas na grade.`), colunas(), cabecalhoSetores("Faixa ↓ · Setor →"), corpo);
-  const tb = h("table", {class: "q bloco"}, h("caption", null, `${L.bloco.titulo}: ${nb} empresas.`), colunas(), cabecalhoSetores("Bloco"),
-    h("tbody", null, r.blocos.map(b => h("tr", null, h("th", {scope: "row", text: L.blocos[b]}), r.setores.map(s => h("td", null, casa(r.blocoAParte[s][b])))))));
+  const t = h("table", {class: "q"}, h("caption", null, `${L.rotulo_colunas} ${L.rotulo_linhas} ${n} empresas na grade.`), colunas(), cabecalhoSetores(),
+    r.linhas.map(l => grupo(L.linhas[l], r.setores.map(s => r.grade[s][l]))));
+  const tb = h("table", {class: "q bloco"}, h("caption", null, `${L.bloco.titulo}: ${nb} empresas.`), colunas(), cabecalhoSetores(),
+    r.blocos.map(b => grupo(L.blocos[b], r.setores.map(s => r.blocoAParte[s][b]))));
   return [h("div", {class: "titulo"}, h("h2", {text: "Quadro inteiro"}), ajuda("faixa", "faixa de distância até o teto")),
     h("div", {class: "rolar", tabindex: "0", role: "region", "aria-label": "Quadro (role para os lados no celular)"}, t),
     h("div", {class: "titulo bloco-cab"}, h("h2", {text: L.bloco.titulo}), ajuda("bloco", "bloco à parte")), h("p", {class: "sub", text: L.bloco.texto}),
@@ -283,17 +300,17 @@ function vistaQuadro() {
 function vistaSetores() {
   const L = estado.leg, r = estado.r;
   const secoes = r.setores.map(s => {
-    const linhas = r.linhas.filter(l => r.grade[s][l].length).map(l => h("tr", null, h("th", {scope: "row", text: L.linhas[l]}), h("td", null, casa(r.grade[s][l]))));
+    const linhas = r.linhas.filter(l => r.grade[s][l].length).map(l => grupo(L.linhas[l], [r.grade[s][l]]));
     let total = r.linhas.reduce((a, l) => a + r.grade[s][l].length, 0), primeiro = true;
     for (const b of r.blocos) {
       const cels = r.blocoAParte[s][b]; if (!cels.length) continue;
       total += cels.length;
-      linhas.push(h("tr", {class: primeiro ? "sep" : null}, h("th", {scope: "row", text: "Bloco à parte: " + L.blocos[b].toLowerCase()}), h("td", null, casa(cels))));
+      linhas.push(grupo("Bloco à parte: " + L.blocos[b].toLowerCase(), [cels], primeiro ? "sep" : null));
       primeiro = false;
     }
     const omitidas = r.linhas.filter(l => !r.grade[s][l].length).map(l => L.linhas[l].toLowerCase());
     return h("div", {class: `setor s-${s}`},
-      h("table", {class: "s"}, h("caption", null, `${L.setores[s].nome} · ${total} empresas`), h("tbody", null, linhas)),
+      h("table", {class: "s"}, h("caption", null, `${L.setores[s].nome} · ${total} empresas`), linhas),
       omitidas.length ? h("p", {class: "vaz", style: "margin:4px 0 6px", text: "Sem empresas: " + omitidas.join("; ") + "."}) : null);
   });
   return [h("div", {class: "titulo"}, h("h2", {text: "Um setor por vez"}), ajuda("faixa", "faixa de distância até o teto")), h("p", {class: "sub", text: L.rotulo_linhas + " " + L.bloco.texto_setores}), h("div", {class: "setores"}, secoes)];
@@ -412,7 +429,7 @@ function desenharTextos() {
   $("txt-passos").replaceChildren(...L.como_ler.map(t => h("li", {text: t})));
   const k = L.elemento_chave;
   $("chave-el").replaceChildren(h("div", {class: "el grande s-energia"}, h("span", {class: "anos", text: k.anos}), h("span", {class: "marca", text: k.marca}),
-    h("span", {class: "sim", text: k.codigo + "+"}), h("span", {class: "nome", text: k.nome}), h("span", {class: "selos", text: k.selos})));
+    h("span", {class: "sim", text: k.codigo + "+"}), h("span", {class: "nome", text: k.nome}), h("span", {class: "margem", text: k.margem}), h("span", {class: "selos", text: k.selos})));
   $("chave-dl").replaceChildren(h("dt", {text: "Célula-chave (empresa fictícia)"}), h("dd", {text: "Use este exemplo para saber o que está em cada lugar da célula."}),
     ...k.partes.flatMap(x => [h("dt", {text: x.onde}), h("dd", {text: x.o_que})]));
   $("gloss").replaceChildren(...Object.entries(L.glossario).map(([id, d]) => h("div", {id: "g-" + id}, h("dt", {text: d.termo}), h("dd", {text: d.definicao}))));

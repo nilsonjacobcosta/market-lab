@@ -69,3 +69,8 @@ Os selos "sim" entre as 37 empresas da grade, cada critério contado separadamen
   - teste do Completo conferindo o teto exato do painel;
   - título do RB 13 atualizado.
 - **Conferência:** 360 px sem rolagem lateral nas duas vistas e nos dois temas. Aviso e "não diz" acima da dobra (617 px a 360×640). Nenhum erro no console. Testes: Python 18/18, posição 15/15, jsdom 12/12.
+
+## Ajuste pedido pelo dono (12/12/2026, manhã)
+- A **margem robusta** passou a aparecer dentro de cada célula, logo abaixo do nome, com o sinal do Monitor (+ abaixo do teto, − acima).
+- A **coluna branca de rótulos à esquerda** foi retirada. Cada faixa virou um grupo de linhas, com o título numa linha própria de largura total (`th scope="rowgroup"`), e o nome acessível da célula também traz a faixa e a margem.
+- **Efeitos:** o quadro ganha largura (mínimo de 760 px no "Quadro inteiro") e, no celular, cabem 3 a 4 células por linha. Os testes foram atualizados: margem da célula igual ao painel (BBAS3 +46,7%; SBSP3 com sinal −) e nenhuma coluna de rótulos.

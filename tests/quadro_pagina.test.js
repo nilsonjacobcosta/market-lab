@@ -51,7 +51,9 @@ test("vista Quadro: uma célula por empresa, tabelas semânticas com th scope e 
   const b = botoes(d); assert.equal(b.length, empresas);
   assert.equal(new Set(b.map(x => x.dataset.codigo)).size, b.length);
   assert.ok(d.querySelectorAll("table.q th[scope=col]").length >= 10);
-  assert.equal(d.querySelectorAll("table.q th[scope=row]").length, 7, "5 faixas + 2 linhas do bloco");
+  assert.equal(d.querySelectorAll("table.q th[scope=rowgroup]").length, 7, "5 faixas + 2 linhas do bloco, como títulos de grupo");
+  assert.equal(d.querySelectorAll("table.q th[scope=row]").length, 0, "sem coluna de rótulos à esquerda");
+  assert.equal(d.querySelectorAll("table.q thead th").length, 10, "só os 5 setores em cada tabela");
   assert.equal(d.querySelectorAll("table.q caption").length, 2);
   fechar();
 });
@@ -164,6 +166,11 @@ test("selos e letra de controle na célula; sem fundamentos, Q fica '?' e a pág
   const b = botoes(d).find(x => x.dataset.codigo === "BBDC4");
   assert.match(b.querySelector(".selos").textContent, /^[✓·?]T [✓·?]A\n[✓·?]L [✓·?]Q\*?$/);
   assert.match(b.querySelector(".marca").textContent, /^[PFEXR?]( ※)?$/);
+  // margem robusta na célula, igual ao painel, com o sinal do Monitor (+ abaixo do teto)
+  const bb = painel0.papeis.find(p => p.ticker === "BBAS3"), cel = botoes(d).find(x => x.dataset.codigo === "BBAS3");
+  const esperado = (bb.margem_robusta > 0 ? "+" : "−") + Math.abs(bb.margem_robusta).toLocaleString("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1}) + "%";
+  assert.equal(cel.querySelector(".margem").textContent, esperado); assert.match(cel.getAttribute("aria-label"), /margem robusta/);
+  const sb = botoes(d).find(x => x.dataset.codigo === "SBSP3"); if (sb) assert.match(sb.querySelector(".margem").textContent, /^−/);
   assert.match(b.getAttribute("aria-label"), /Abaixo do teto robusto: (sim|não|sem dado)/);
   for (const x of botoes(d)) assert.ok(!/background/.test(x.getAttribute("style") || ""), "nenhuma célula com fundo próprio");
   fechar();

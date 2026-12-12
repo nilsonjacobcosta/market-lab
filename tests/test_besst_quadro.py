@@ -176,7 +176,8 @@ class TestAparencia(unittest.TestCase):
 
     def test_tabela_semantica(self):
         self.assertIn('scope: "col"', HTML)
-        self.assertIn('scope: "row"', HTML)
+        self.assertIn('scope: "rowgroup"', HTML)
+        self.assertNotIn('scope: "row"}', HTML)
         self.assertIn('h("caption"', HTML)
         self.assertNotIn('role="grid"', HTML)
 

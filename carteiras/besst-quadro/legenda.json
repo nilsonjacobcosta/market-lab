@@ -12,7 +12,7 @@
   "como_ler": [
     "Escolha uma coluna: é o setor da empresa (Bancos, Energia, Seguros, Saneamento ou Telecomunicações, na ordem da sigla BESST).",
     "Veja a linha: é a distância entre a cotação e o preço-teto robusto. Em cima, 30% ou mais abaixo do teto; depois 10% a 30%, até 10%, acima do teto e, por último, cálculo a conferir. Dentro da casa, a empresa com mais negociação vem primeiro.",
-    "Leia a célula: código no centro, nome embaixo, anos com provento no canto de cima à esquerda, letra do tipo de controle à direita e, no rodapé, os quatro selos.",
+    "Leia a célula: código no centro, nome e margem robusta embaixo, anos com provento no canto de cima à esquerda, letra do tipo de controle à direita e, no rodapé, os quatro selos.",
     "Toque na célula para abrir a ficha: faixa, selos explicados, classes de ação, alertas e links para o Monitor BESST. No modo Completo aparecem o preço-teto robusto, a margem, a liquidez e a nota de qualidade."
   ],
   "setores": {
@@ -64,6 +64,10 @@
         "o_que": "Nome da empresa."
       },
       {
+        "onde": "Abaixo do nome",
+        "o_que": "Margem robusta, a mesma do Monitor: + quando a cotação está abaixo do preço-teto robusto, − quando está acima. É a distância que define a faixa (linha) da célula; \"—\" quando o teto não se aplica ou não há cotação recente."
+      },
+      {
         "onde": "Canto de cima, à esquerda",
         "o_que": "Anos com provento: em quantos dos anos completos disponíveis (até 5) houve dividendos ou JCP. \"4 de 5\" não é nota: olha só o passado."
       },
@@ -80,7 +84,8 @@
         "o_que": "Cor do setor, repetida em texto no cabeçalho da coluna."
       }
     ],
-    "selos": "✓T ✓A\n·L ?Q"
+    "selos": "✓T ✓A\n·L ?Q",
+    "margem": "+35,2%"
   },
   "anos_sem_dado": "sem dado",
   "alertas_iniciante": {
@@ -121,6 +126,10 @@
     "teto": {
       "termo": "Preço-teto robusto",
       "definicao": "Conta do Monitor BESST: média dos proventos por ação dos últimos 5 anos completos sem o maior e o menor ano (com só 3 ou 4 anos válidos, a mediana), dividida por 6%. Mostra quanto se pagaria para receber 6% ao ano se os proventos repetissem o passado. Não é previsão nem preço justo."
+    },
+    "margem": {
+      "termo": "Margem robusta",
+      "definicao": "Distância entre a cotação e o preço-teto robusto, em porcentagem do teto, como no Monitor BESST. Positiva (+) quando a cotação está abaixo do teto; negativa (−) quando está acima. É uma conta com proventos passados, não indicação."
     },
     "selos": {
       "termo": "Selos",
