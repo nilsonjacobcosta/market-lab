@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quadro do BESST · market-lab</title>
+<meta name="description" content="Mapa didático das empresas do Monitor BESST inspirado na forma de ler a tabela periódica: cada setor é um bloco de células encostadas, na ordem da distância até o preço-teto robusto. Não é recomendação de investimento.">
+<style>
+:root{
+  --bg:#f2f4f7; --card:#ffffff; --card-2:#e9edf2; --line:#cbd5e0; --txt:#152131; --txt-2:#3d4b5c; --mut:#566577;
+  --acc:#0b6e66; --on-acc:#ffffff; --warn:#7a4f00; --warn-bg:#fff3d6; --warn-bd:#d9bb70;
+  --pop-bg:#ffffff; --sombra:rgba(21,33,49,.20); --vazio:#ffffff;
+  --calor-1:#C77700; --calor-2:#B35F00; --calor-3:#9E4A00; --calor-4:#873A00; --calor-5:#6E2C00;
+  --c-bancos:#0072B2; --c-energia:#B35900; --c-seguros:#A33E7E; --c-saneamento:#8A7B00; --c-telecom:#5B4FA8;
+  --f:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0b0d10; --card:#14181d; --card-2:#1a2027; --line:#28313b; --txt:#e6edf3; --txt-2:#b6c2cf; --mut:#93a1af;
+  --acc:#4fd1c5; --on-acc:#04201d; --warn:#f0b429; --warn-bg:#2b2210; --warn-bd:#5a4514;
+  --pop-bg:#202833; --sombra:rgba(0,0,0,.55); --vazio:#14181d;
+  --calor-1:#FFE08A; --calor-2:#FFC857; --calor-3:#FFAA45; --calor-4:#FF9437; --calor-5:#F7812D;
+  --c-bancos:#56B4E9; --c-energia:#E69F00; --c-seguros:#CC79A7; --c-saneamento:#F0E442; --c-telecom:#A99BEB;
+  color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 var(--f)}
+.wrap{max-width:1280px;margin:0 auto;padding:16px max(14px,env(safe-area-inset-right,0px)) 56px max(14px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:16px}
+a{color:var(--acc)}
+h1{font-size:clamp(1.4rem,4.4vw,2rem);margin:2px 0 4px;line-height:1.15;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:0 0 6px}
+h3{font-size:1rem;margin:0;line-height:1.3}
+p{margin:0;color:var(--txt-2)}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+.eyebrow a{color:inherit}
+.sub{font-size:.9rem}
+.status{font-size:.82rem;color:var(--mut);margin:4px 0 0}
+.status.alerta{color:var(--txt);background:var(--warn-bg);border:1px solid var(--warn-bd);border-radius:6px;padding:6px 10px}
+.aviso{margin-top:8px;border-left:3px solid var(--warn);background:var(--card);padding:7px 11px;font-size:.84rem;color:var(--txt);border-radius:0 6px 6px 0}
+.naodiz{margin-top:8px;background:var(--card-2);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:0 8px 8px 0;padding:7px 11px;font-size:.84rem;color:var(--txt-2)}
+.naodiz b{color:var(--txt)}
+.naodiz ul{margin:2px 0 0;padding-left:16px}
+.naodiz li{margin:1px 0}
+.painel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.controles{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end}
+.lbl{font-size:.78rem;color:var(--mut);display:block;margin-bottom:4px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card-2);max-width:100%}
+.seg button{font:inherit;font-size:.84rem;color:var(--txt-2);background:transparent;border:0;border-right:1px solid var(--line);padding:6px 12px;cursor:pointer;min-height:44px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--txt);color:var(--bg);font-weight:600}
+button:focus-visible,a:focus-visible,.rolar:focus-visible,[tabindex="-1"]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pular{font-size:.84rem}
+.txt{display:flex;flex-direction:column;gap:8px;font-size:.88rem}
+.txt ol{margin:0;padding-left:20px}
+.txt li{margin:3px 0}
+.chave{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.chave dl{margin:0;display:grid;gap:6px;flex:1 1 260px;font-size:.84rem}
+.chave dt{font-weight:600;color:var(--txt)}
+.chave dd{margin:0 0 2px;color:var(--txt-2)}
+/* célula ("elemento") */
+.el{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:88px;min-width:44px;min-height:94px;padding:16px 4px 4px;
+  font:inherit;color:var(--txt);background:var(--card);background:color-mix(in srgb,var(--cor,var(--line)) 9%,var(--card));border:1px solid var(--line);border-top:3px solid var(--cor,var(--line));border-radius:0;cursor:pointer;text-align:center}
+.el:hover{background:var(--card-2)}
+.el:focus-visible{position:relative;z-index:2}
+.el .sim{font-family:var(--f-mono);font-weight:600;font-size:.92rem;line-height:1.1}
+.el .nome{display:block;max-width:100%;font-size:.66rem;line-height:1.2;color:var(--txt-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.el .margem{display:block;margin-top:1px;font-family:var(--f-mono);font-size:.74rem;font-weight:600;line-height:1.2;color:var(--txt)}
+.el .anos{position:absolute;top:2px;left:4px;font-size:.62rem;color:var(--txt-2);font-family:var(--f-mono)}
+.el .marca{position:absolute;top:2px;right:4px;font-size:.66rem;font-weight:700;color:var(--txt);font-family:var(--f-mono)}
+.el .margem.txt{font-family:var(--f);font-size:.7rem;font-weight:500;color:var(--txt-2)}
+.calor{display:inline-flex;gap:2px;align-items:center;height:1.2em;vertical-align:middle}
+.calor i{display:block;width:8px;height:9px;border:1px solid var(--txt-2);background:transparent}
+.calor i.on{border-color:var(--cor-calor)}
+.calor.n1{--cor-calor:var(--calor-1)} .calor.n2{--cor-calor:var(--calor-2)} .calor.n3{--cor-calor:var(--calor-3)} .calor.n4{--cor-calor:var(--calor-4)} .calor.n5{--cor-calor:var(--calor-5)}
+.calor i.on{background:var(--cor-calor)}
+.el .margem .calor{margin-top:1px}
+.chave-calor{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:.8rem;color:var(--txt-2);margin:0 0 6px}
+.chave-calor span.item{display:inline-flex;gap:5px;align-items:center}
+.el .dy{display:block;margin-top:2px;font-family:var(--f-mono);font-size:.7rem;line-height:1.2;color:var(--txt-2)}
+.el.grande{width:160px;min-height:130px;padding:30px 8px 10px;cursor:default}
+.el.grande .dy{font-size:.86rem;margin-top:4px}
+.el.grande .margem{font-size:.92rem}
+.el.grande .sim{font-size:1.5rem}
+.el.grande .nome{font-size:.86rem}
+.el.grande .anos{font-size:.8rem;top:5px;left:8px}
+.el.grande .marca{font-size:1rem;top:3px;right:8px}
+.s-bancos{--cor:var(--c-bancos)} .s-energia{--cor:var(--c-energia)} .s-seguros{--cor:var(--c-seguros)} .s-saneamento{--cor:var(--c-saneamento)} .s-telecom{--cor:var(--c-telecom)}
+ul.casa{list-style:none;margin:0;padding:0 1px 1px 0;display:flex;flex-wrap:wrap;gap:0}
+ul.casa > li{margin:0 -1px -1px 0}
+.vaz{color:var(--mut);font-size:.8rem}
+.mt4{margin-top:4px}
+/* quadro inteiro: blocos de setor encostados, como na tabela periódica */
+.legenda-setores{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--txt)}
+.legenda-setores li{display:flex;align-items:center;gap:6px}
+.legenda-setores .amostra{display:inline-block;width:18px;height:14px;background:color-mix(in srgb,var(--cor) 9%,var(--card));border:1px solid var(--line);border-top:3px solid var(--cor)}
+.periodica{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 0;padding:12px 0 2px}
+.bloco-setor{position:relative;margin:0 -2px -2px 0;border:2px solid var(--cor);padding:0}
+.bloco-setor ul.casa{display:grid;grid-template-columns:repeat(var(--cols,1),var(--cel,88px));padding:0;gap:0}
+.bloco-setor ul.casa > li{margin:0 -1px -1px 0}
+.bloco-setor .el{width:calc(var(--cel,88px) + 1px)}
+.bloco-nome{position:absolute;top:-10px;left:4px;z-index:1;max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis;font-size:.7rem;line-height:1.2;font-weight:700;letter-spacing:0;text-transform:uppercase;color:var(--txt);background:var(--bg);padding:0 3px;white-space:nowrap}
+.periodica-cab{display:flex;align-items:center;gap:6px;margin:18px 0 4px}
+.periodica-cab h2{margin:0}
+@media(max-width:420px){.periodica{--cel:76px}}
+
+.rolar{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card-2);-webkit-overflow-scrolling:touch}
+table.q{border-collapse:separate;border-spacing:0;width:100%;min-width:760px;table-layout:fixed;font-size:.84rem}
+table.q caption{text-align:left;padding:10px 12px 6px;color:var(--txt-2);font-size:.84rem;caption-side:top}
+table.q th,table.q td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}
+table.q thead th{background:var(--card);color:var(--txt);font-size:.86rem;border-top:5px solid var(--cor,var(--line))}
+
+table.q tr:last-child > *{border-bottom:0}
+.bloco-cab{margin:18px 0 6px}
+.titulo{display:flex;align-items:center;gap:6px;margin:0 0 6px}
+.titulo h2{margin:0}
+table.q.bloco{min-width:760px}
+/* um setor por vez */
+.setores{display:flex;flex-direction:column;gap:16px}
+.setor{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--cor);border-radius:8px;padding:10px 10px 4px}
+table.s{border-collapse:collapse;width:100%;font-size:.84rem}
+table.s caption{text-align:left;font-weight:700;font-size:1rem;color:var(--txt);padding:0 0 6px}
+table.s th,table.s td{padding:4px 2px 8px;vertical-align:top;text-align:left}
+table.s th[scope="rowgroup"]{padding:8px 2px 4px;background:transparent;font-size:.78rem;color:var(--txt-2);font-weight:600;border-top:2px dashed var(--line)}
+.ajuda{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;margin-left:4px;border-radius:50%;border:1px solid var(--mut);font-size:.72rem;font-weight:700;color:var(--txt);text-decoration:none;vertical-align:middle}
+.fora ul{margin:6px 0 0;padding-left:18px;font-size:.84rem}
+.vazio{border:1px dashed var(--line);border-radius:8px;padding:18px 12px;text-align:center;color:var(--mut);font-size:.88rem}
+/* ficha */
+dialog{max-width:min(560px,calc(100vw - 20px));width:100%;max-height:calc(100vh - 30px);overflow:auto;background:var(--pop-bg);color:var(--txt);border:1px solid var(--line);border-top:6px solid var(--cor,var(--line));border-radius:10px;padding:16px 16px 14px;box-shadow:0 12px 30px var(--sombra)}
+dialog:not([open]){display:none}
+dialog::backdrop{background:var(--sombra)}
+dialog.sem-modal[open]{position:fixed;inset:12px;margin:auto;height:fit-content;z-index:50}
+.ficha-cab{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ficha dl{margin:10px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;font-size:.88rem}
+.ficha dt{font-size:.74rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.ficha dd{margin:1px 0 0;color:var(--txt)}
+.ficha ul{margin:2px 0 0;padding-left:18px}
+.ficha .links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:.88rem}
+.btn{font:inherit;font-size:.86rem;color:var(--txt);background:var(--card-2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:44px;cursor:pointer}
+.gloss dl{margin:8px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gloss dl > div{background:var(--card-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.gloss dt{font-weight:600}
+.gloss dd{margin:2px 0 0;font-size:.86rem;color:var(--txt-2)}
+.gloss :target{outline:2px solid var(--acc)}
+@media(max-width:699px){.gloss dl{grid-template-columns:minmax(0,1fr)}}
+footer{font-size:.8rem;color:var(--mut);display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+footer p{color:var(--mut);max-width:90ch}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+@media(max-width:420px){.el{width:76px}.el .sim{font-size:.86rem}}
+@media (forced-colors: active){.calor i.on{forced-color-adjust:none;background:CanvasText;border-color:CanvasText}.calor i{border-color:CanvasText}.el{border-top-width:5px}.el .marca{forced-color-adjust:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow"><a href="../../">market-lab</a> · carteiras de dividendos · <a href="../monitor-besst/">Monitor BESST</a></div>
+    <h1>Quadro do BESST</h1>
+    <p class="status" id="status" role="status">Carregando dados do Monitor BESST…</p>
+    <div class="aviso" id="aviso"><b>Material educativo.</b> <span id="aviso-txt"></span></div>
+    <div class="naodiz" id="naodiz"><b>O que este quadro não diz</b><ul id="naodiz-lista"></ul></div>
+    <p class="sub" style="margin-top:8px">Um mapa das empresas do <a href="../monitor-besst/">Monitor BESST</a> inspirado na forma de ler a tabela periódica: cada setor é um bloco de células encostadas, na ordem da distância até o preço-teto robusto calculado pelo Monitor. <a class="pular" href="#quadro">Pular para o quadro</a></p>
+  </header>
+
+  <section class="painel" aria-labelledby="h-como">
+    <h2 id="h-como">Como ler</h2>
+    <div class="txt">
+      <p id="txt-analogia"></p>
+      <ol id="txt-passos"></ol>
+      <div class="chave" aria-labelledby="h-chave">
+        <h3 id="h-chave" class="sr">Célula-chave (empresa fictícia)</h3>
+        <div id="chave-el" aria-hidden="true"></div>
+        <dl id="chave-dl"></dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="painel controles" aria-label="Controles do quadro">
+    <div>
+      <span class="lbl" id="lbl-modo">Modo da ficha</span>
+      <div class="seg" role="group" aria-labelledby="lbl-modo">
+        <button type="button" data-modo="iniciante" aria-pressed="true">Iniciante</button>
+        <button type="button" data-modo="completo" aria-pressed="false">Completo</button>
+      </div>
+    </div>
+    <div>
+      <span class="lbl" id="lbl-vista">Exibição</span>
+      <div class="seg" role="group" aria-labelledby="lbl-vista">
+        <button type="button" data-vista="quadro" aria-pressed="false">Quadro inteiro</button>
+        <button type="button" data-vista="setores" aria-pressed="true">Um setor por vez</button>
+      </div>
+    </div>
+    <p class="nota" id="nota-modo" style="font-size:.8rem;color:var(--mut);flex:1 1 260px"></p>
+  </section>
+
+  <main id="quadro" tabindex="-1" aria-label="Quadro do BESST">
+    <noscript><div class="vazio">Esta página precisa de JavaScript para montar o quadro.</div></noscript>
+    <div id="area"><div class="vazio">Carregando dados do Monitor BESST…</div></div>
+  </main>
+
+  <section class="painel gloss" aria-labelledby="h-gloss">
+    <h2 id="h-gloss">Glossário</h2>
+    <dl id="gloss"></dl>
+  </section>
+
+  <footer>
+    <p id="txt-transp"></p>
+    <p id="txt-fonte"></p>
+    <p>Metodologia e manutenção: <a href="README.md">README desta página</a> · código no <a href="https://github.com/nilsonjacobcosta/market-lab">GitHub</a>.</p>
+    <p>Material educativo. Não é recomendação de investimento. Rentabilidade passada não garante resultado futuro.</p>
+  </footer>
+</div>
+
+<dialog id="ficha" class="ficha" aria-labelledby="ficha-titulo">
+  <div class="ficha-cab">
+    <div><div class="eyebrow" id="ficha-setor"></div><h2 id="ficha-titulo" tabindex="-1"></h2></div>
+    <button type="button" class="btn" id="ficha-fechar">Fechar</button>
+  </div>
+  <div id="ficha-corpo"></div>
+</dialog>
+
+<script src="../besst-cotacoes/ordem.js"></script>
+<script src="quadro.js"></script>
+<script>
+"use strict";
+const O = window.OrdemBESST, Q = window.QuadroBESST;
+const LEG_URL = "./legenda.json", PAINEL_URL = "../../dados/besst/painel.json", ESTATAIS_URL = "../../dados/besst/estatais.json", FUND_URL = "../../dados/besst/fundamentos.json";
+const MODOS = ["iniciante", "completo"], VISTAS = ["quadro", "setores"];
+const PREF = "besst-quadro-";
+const RE_SO_MONITOR = /teto|margem|baz[i]n|pechincha|mercado v[êe]|pre[çc]o mostrado|cota[çc][ãa]o exibida|comprar ou vender/i;
+const $ = (id) => document.getElementById(id);
+const guardar = (k, v) => { try { localStorage.setItem(PREF + k, v); } catch (e) {} };
+const ler = (k) => { try { return localStorage.getItem(PREF + k); } catch (e) { return null; } };
+const ehData = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}/.test(s);
+const dbr = (s) => (ehData(s) ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : "—");
+const lista = (x) => (Array.isArray(x) ? x : []);
+const tem = (o, k) => o !== null && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, k);
+const fmtPct = (x) => (typeof x === "number" && isFinite(x) ? x.toLocaleString("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1}) : "—");
+const fmtRs = (x) => (typeof x === "number" && isFinite(x) ? x.toLocaleString("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2}) : "—");
+const fmtInt = (x) => (typeof x === "number" && isFinite(x) ? Math.round(x).toLocaleString("pt-BR") : "—");
+const estado = {leg: null, painel: null, papeis: [], porTicker: new Map(), r: null, modo: "iniciante", vista: "setores", dataPreco: null, anoRef: null, sit: null, controleEm: null, aberto: null, fund: {}, limLiq: null};
+
+/* Monta elementos com createElement: dados do JSON entram só como texto, nunca como HTML. */
+function h(tag, attrs, ...filhos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const f of filhos.flat()) if (f !== null && f !== undefined && f !== false) e.append(f instanceof Node ? f : String(f));
+  return e;
+}
+
+/* ---------- célula ---------- */
+function principal(c) { return estado.porTicker.get(c.codigo) || {}; }
+function letraControle(p) { return tem(Q.CONTROLES, p.controle) ? Q.CONTROLES[p.controle] : "?"; }
+function anosTexto(p) {
+  const a = Q.anosComProvento(p, estado.anoRef);
+  return a && a.n <= a.t ? `${a.n} de ${a.t}` : estado.leg.anos_sem_dado;
+}
+function margemTexto(p) {
+  const m = p.margem_robusta;
+  if (typeof m !== "number" || !isFinite(m) || typeof p.preco_teto_robusto !== "number") return null;
+  return (m > 0 ? "+" : m < 0 ? "−" : "") + fmtPct(Math.abs(m)) + "%";
+}
+function margemFala(p) {
+  const m = p.margem_robusta;
+  return `margem robusta ${fmtPct(Math.abs(m))}% ${m >= 0 ? "(cotação abaixo do teto)" : "(cotação acima do teto)"}`;
+}
+const NIVEIS_CALOR = ["", "até 10% acima do teto", "10% a 30% acima do teto", "30% a 60% acima do teto", "60% a 100% acima do teto", "mais de 100% acima do teto"];
+function barraCalor(n, rotulo) {
+  return h("span", {class: `calor n${n}`, role: rotulo ? "img" : null, "aria-label": rotulo || null, "aria-hidden": rotulo ? null : "true"},
+    [1, 2, 3, 4, 5].map(k => h("i", {class: k <= n ? "on" : null})));
+}
+function chaveCalor() {
+  const L = estado.leg;
+  return h("div", {class: "chave-calor", role: "group", "aria-label": "Barrinha de calor"}, h("span", {text: L.calor.titulo}),
+    [1, 2, 3, 4, 5].map(n => h("span", {class: "item"}, barraCalor(n), NIVEIS_CALOR[n].replace(" acima do teto", ""))), h("span", {text: L.calor.nota}));
+}
+function dyTexto(p) { return typeof p.dy_medio === "number" && isFinite(p.dy_medio) ? fmtPct(p.dy_medio) + "%" : null; }
+function selosDe(c) { return Q.selos(principal(c), estado.fund[c.codigo], estado.limLiq); }
+const SIMB = {sim: "✓", nao: "·", sem_dado: "?"};
+function outrasFaixas(c) {
+  return c.classes.some(t => { const q = estado.porTicker.get(t); return t !== c.codigo && q && typeof q.preco === "number" && Q.faixaDe(q) !== c.lugar; });
+}
+function celula(c) {
+  const i = estado.r.celulas.indexOf(c), L = estado.leg, mais = !Q.BLOCOS.includes(c.lugar) && outrasFaixas(c);
+  const p = principal(c), anos = anosTexto(p), esp = p.situacao_especial ? " ※" : "";
+  const noBloco = Q.BLOCOS.includes(c.lugar), mg = noBloco ? null : margemTexto(p), dy = dyTexto(p);
+  const lugar = tem(L.linhas, c.lugar) ? L.linhas[c.lugar] : L.blocos[c.lugar];
+  const rotulo = `${c.codigo}, ${c.empresa}. ${L.setores[c.setor].nome}. ${lugar}${mg ? ", " + margemFala(p) + (Q.nivelCalor(p.margem_robusta) ? ", barra de calor " + Q.nivelCalor(p.margem_robusta) + " de 5" : "") : ""}. ${L.controles_letra[letraControle(p)]}. ${anos === L.anos_sem_dado ? "Anos com provento: sem dado" : anos + " anos com provento"}. ${dy ? "DY médio (até 5 anos): " + dy : "DY médio: sem dado"}${esp ? ". Situação especial registrada" : ""}${mais ? ". " + L.selos.outras_faixas : ""}. Abrir ficha.`;
+  return h("li", null, h("button", {type: "button", class: `el s-${c.setor}`, "data-codigo": c.codigo, "data-i": i, "aria-label": rotulo},
+    h("span", {class: "anos", "aria-hidden": "true", text: anos === L.anos_sem_dado ? "–" : anos}),
+    h("span", {class: "marca", "aria-hidden": "true", text: letraControle(p) + esp}),
+    h("span", {class: "sim", "aria-hidden": "true", text: c.codigo + (mais ? "+" : "")}),
+    h("span", {class: "nome", "aria-hidden": "true", text: c.empresa}),
+    (!noBloco && Q.nivelCalor(p.margem_robusta) > 0)
+      ? h("span", {class: "margem", "aria-hidden": "true"}, barraCalor(Q.nivelCalor(p.margem_robusta)))
+      : h("span", {class: noBloco ? "margem txt" : "margem", "aria-hidden": "true", text: noBloco ? L.bloco.curto[c.lugar] : mg ? mg + (c.lugar === "conferir" ? " ?" : "") : "—"}),
+    h("span", {class: "dy", "aria-hidden": "true", text: "DY " + (dy || "—")})));
+}
+function casa(cels) {
+  if (!cels.length) return [h("span", {class: "vaz", "aria-hidden": "true", text: "—"}), h("span", {class: "sr", text: "nenhuma empresa"})];
+  return [h("span", {class: "sr", text: cels.length === 1 ? "1 empresa" : `${cels.length} empresas`}), h("ul", {class: "casa"}, cels.map(celula))];
+}
+function ajuda(id, termo) { return h("a", {class: "ajuda", href: "#g-" + id, "aria-label": "O que é " + termo + "? (glossário)", text: "?"}); }
+
+/* ---------- vistas ---------- */
+function nBloco() { const r = estado.r; return r.setores.reduce((a, s) => a + Q.sequenciaBloco(r, s).length, 0); }
+const CEL = () => { try { return window.matchMedia("(max-width: 420px)").matches ? 76 : 88; } catch (e) { return 88; } };
+function larguraEmCelulas() {
+  const w = $("area").clientWidth || 0;
+  /* cada célula ocupa CEL px (bordas sobrepostas); cada bloco soma ~2 px de borda: folga de 16 px */
+  return w > 0 ? Math.max(1, Math.floor((w - 16) / CEL())) : 14;
+}
+function legendaSetores(contar) {
+  const L = estado.leg, r = estado.r;
+  return h("ul", {class: "legenda-setores", "aria-label": "Cores dos setores"}, r.setores.map(s =>
+    h("li", {class: "s-" + s}, h("span", {class: "amostra", "aria-hidden": "true"}), `${L.setores[s].nome} (${contar(s)})`)));
+}
+/* Um bloco por setor, com o número de colunas do arranjo compacto (Q.arranjo). O nome do setor fica numa etiqueta
+   pequena sobre a borda do bloco, e não numa faixa de título. */
+function periodica(listas, rotulo) {
+  const L = estado.leg, r = estado.r, ar = Q.arranjo(r.setores.map(s => listas[s].length), larguraEmCelulas());
+  const blocos = r.setores.map((s, i) => {
+    if (!listas[s].length) return null;
+    return h("section", {class: `bloco-setor s-${s}`, style: `--cols:${ar.colunas[i]}`, "aria-label": `${L.setores[s].nome}, ${listas[s].length} ${listas[s].length === 1 ? "empresa" : "empresas"}`},
+      h("span", {class: "bloco-nome", "aria-hidden": "true", text: ar.colunas[i] > 1 ? L.setores[s].nome : L.setores[s].curto}), casa(listas[s]));
+  });
+  return h("div", {class: "periodica", role: "group", "aria-label": rotulo}, blocos);
+}
+function vistaQuadro() {
+  const L = estado.leg, r = estado.r, nb = nBloco(), n = r.celulas.length - nb;
+  const grade = {}, bloco = {};
+  for (const s of r.setores) { grade[s] = Q.sequencia(r, s); bloco[s] = Q.sequenciaBloco(r, s); }
+  return [h("div", {class: "titulo"}, h("h2", {text: "Quadro inteiro"}), ajuda("faixa", "ordem das células")),
+    h("p", {class: "sub", text: `${L.rotulo_colunas} ${L.rotulo_linhas} ${n} empresas na grade.`}),
+    legendaSetores(s => grade[s].length),
+    chaveCalor(),
+    periodica(grade, "Grade do quadro, por setor"),
+    h("div", {class: "periodica-cab"}, h("h2", {text: L.bloco.titulo}), ajuda("bloco", "bloco à parte")), h("p", {class: "sub", text: L.bloco.texto}),
+    periodica(bloco, L.bloco.titulo)];
+}
+function vistaSetores() {
+  const L = estado.leg, r = estado.r;
+  const secoes = r.setores.map(s => {
+    const g = Q.sequencia(r, s), b = Q.sequenciaBloco(r, s);
+    const corpo = [h("tbody", null, h("tr", null, h("td", null, casa(g))))];
+    if (b.length) corpo.push(h("tbody", null, h("tr", null, h("th", {scope: "rowgroup", text: L.bloco.titulo_setor})), h("tr", null, h("td", null, casa(b)))));
+    return h("div", {class: `setor s-${s}`}, h("table", {class: "s"}, h("caption", null, `${L.setores[s].nome} · ${g.length + b.length} empresas`), corpo));
+  });
+  return [h("div", {class: "titulo"}, h("h2", {text: "Um setor por vez"}), ajuda("faixa", "ordem das células")), h("p", {class: "sub", text: L.rotulo_linhas + " " + L.bloco.texto_setores}), chaveCalor(), h("div", {class: "setores"}, secoes)];
+}
+function foraDoQuadro() {
+  const f = estado.r.foraDoQuadro; if (!f.length) return null;
+  return h("details", {class: "fora painel"}, h("summary", {text: `Fora do quadro (${f.length} papéis com setor não reconhecido)`}),
+    h("ul", null, f.map(x => h("li", {text: `${x.ticker} ${x.empresa}`}))));
+}
+function desenhar() {
+  if (estado.vista === "quadro") larguraAnterior = larguraEmCelulas();
+  document.querySelectorAll("[data-modo]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.modo === estado.modo)));
+  document.querySelectorAll("[data-vista]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.vista === estado.vista)));
+  $("nota-modo").textContent = estado.modo === "iniciante" ? "A ficha mostra a faixa, os critérios do Monitor e os fatos básicos, sem valores em reais. O modo Completo acrescenta preço-teto robusto, margem, liquidez e nota de qualidade."
+    : "Ficha completa: preço-teto robusto, margem, liquidez, nota de qualidade (beta) e texto completo dos alertas. A cotação em si fica no Monitor BESST.";
+  $("area").replaceChildren(...(estado.vista === "quadro" ? vistaQuadro() : vistaSetores()), foraDoQuadro() || "");
+}
+
+/* ---------- ficha ---------- */
+function item(dt, ...dd) { return [h("dt", {text: dt}), h("dd", null, ...dd)]; }
+function abrirFicha(i, origem) {
+  const L = estado.leg, c = estado.r.celulas[i]; if (!c) return;
+  const p = principal(c), dlg = $("ficha"), comp = estado.modo === "completo";
+  dlg.className = `ficha s-${c.setor}`;
+  const lugar = tem(L.linhas, c.lugar) ? L.linhas[c.lugar] : L.blocos[c.lugar];
+  $("ficha-setor").textContent = `${L.setores[c.setor].nome} · ${lugar}`;
+  $("ficha-titulo").textContent = `${c.empresa} (${c.codigo})`;
+  const dl = h("dl");
+  const add = (...x) => dl.append(...item(...x));
+  const sl = selosDe(c), S = L.selos, f = estado.fund[c.codigo] || {};
+  let faixaTxt = `${lugar}. ${tem(L.faixa_explica, c.lugar) ? L.faixa_explica[c.lugar] : ""}`;
+  const nc = Q.nivelCalor(p.margem_robusta);
+  if (nc) faixaTxt += ` Barrinha de calor: ${nc} de 5 (${NIVEIS_CALOR[nc]}).`;
+  if (comp && typeof p.preco_teto_robusto === "number" && typeof p.margem_robusta === "number")
+    faixaTxt += ` Preço-teto robusto: R$ ${fmtRs(p.preco_teto_robusto)}; margem robusta: ${fmtPct(p.margem_robusta)}% (positiva = cotação abaixo do teto).`;
+  add("Distância até o preço-teto robusto", faixaTxt, h("p", {class: "mt4 vaz", text: L.teto_aviso}));
+  add("DY médio (até 5 anos)", dyTexto(p) ? `${dyTexto(p)} ao ano: média dos proventos de cada ano completo sobre o preço médio daquele ano. Olha o passado.` : "Sem dado na fonte usada.");
+  add("Critérios do Monitor (um por um, não somados)", h("ul", null, ["T", "A", "L", "Q"].map(k => {
+    let t = `${SIMB[sl[k]]} ${S[k].longo}: ${(S[k].valores || S.valores)[sl[k]]}`;
+    if (k === "L" && comp && typeof p.liquidez_mil === "number") t += ` (média 3 meses: R$ ${fmtInt(p.liquidez_mil)} mil por dia)`;
+    if (k === "Q" && Number.isInteger(f.nota)) t += ` (nota ${f.nota} de 3${sl.provisoria ? ", provisória" : ""}; beta)`;
+    return h("li", {text: t});
+  })), h("span", {class: "vaz", text: S.aviso}));
+  const ctl = typeof p.controlador === "string" && p.controlador.trim() ? (/^\s*verificar/i.test(p.controlador) ? "a conferir" : p.controlador) : "";
+  add("Tipo de controle", `${L.controles_letra[letraControle(p)]} (${letraControle(p)})${ctl ? " · controlador: " + ctl : ""}. Classificação conferida em ${dbr(estado.controleEm)}.`);
+  if (c.motivo) add("Cotação", L.bloco.motivos[c.motivo] + ". " + (p.situacao_especial ? L.bloco.ficha_com_situacao : L.bloco.ficha));
+  const classes = c.classes.map(t => {
+    const q = estado.porTicker.get(t) || {}, cot = typeof q.preco === "number";
+    let txt = t + (t === c.codigo ? " (exibida no quadro)" : "");
+    if (!cot) txt += " · sem cotação na fonte usada";
+    else {
+      const fx = Q.faixaDe(q);
+      txt += " · " + (tem(L.linhas, fx) ? L.linhas[fx] : L.blocos[fx]).toLowerCase();
+      if (comp) txt += ` · preço de ${dbr(q.data)} · liquidez média 3 meses: R$ ${fmtInt(q.liquidez_mil)} mil por dia${q.baixa_liquidez ? " (baixa)" : ""}`;
+    }
+    return h("li", {text: txt});
+  });
+  add(c.classes.length > 1 ? "Classes de ação" : "Classe de ação", h("ul", null, classes),
+    c.classes.length > 1 ? h("span", {class: "vaz", text: "No quadro aparece a classe com maior volume negociado em 3 meses, e a ordem da célula segue a margem dela; isso não a torna preferível às outras."}) : null);
+  const anos = anosTexto(p);
+  add("Anos com provento", anos === L.anos_sem_dado ? "Sem dado na fonte usada." : `${anos} anos completos com dividendos ou JCP (classe ${c.codigo}). Olha o passado; não garante pagamentos futuros.`);
+  const alertas = lista(p.alertas);
+  let txtAl;
+  const simples = (a) => (tem(L.alertas_iniciante, a) ? L.alertas_iniciante[a] : "Alerta de dados; veja o Monitor BESST.");
+  const textos = lista(p.alertas_texto);
+  /* No Completo usa o texto do Monitor, exceto os alertas que citam método, juízo sobre o preço ou "preço mostrado" (esta página não mostra cotação). */
+  if (comp) txtAl = [...new Set(alertas.map((a, i) => { const t = textos[i]; return typeof t === "string" && !L.alertas_so_legenda.includes(a) && !RE_SO_MONITOR.test(t) ? t : simples(a); }))];
+  else txtAl = [...new Set(alertas.map(simples))];
+  add("Alertas automáticos (classe exibida)", `${p.nivel_alerta === "grave" ? "Grave" : p.nivel_alerta === "atencao" ? "Atenção" : p.nivel_alerta === "ok" ? "Nenhum alerta automático" : "Sem avaliação (sem dados suficientes)"}.`,
+    txtAl.length ? h("ul", null, txtAl.map(t => h("li", {text: t}))) : null);
+  if (p.situacao_especial && typeof p.situacao_especial === "object") {
+    const s = p.situacao_especial, tipo = tem(L.situacoes, s.tipo) ? L.situacoes[s.tipo] : "situação especial";
+    add("Situação especial", `Registrada: ${tipo}${ehData(s.data) ? " (desde " + dbr(s.data) + ")" : ""}.`, comp && s.descricao ? h("p", {class: "mt4", text: String(s.descricao)}) : null);
+  }
+  if (c.divergencia) add("A conferir", "As classes desta empresa estão em setores diferentes no Monitor; o quadro usa o da classe exibida.");
+  const links = h("div", {class: "links"},
+    h("a", {href: "../monitor-besst/", text: "Abrir o Monitor BESST"}),
+    h("a", {href: `../besst-cotacoes/?setor=${encodeURIComponent(c.setor)}`, text: "Ver o setor em Cotações do BESST"}));
+  $("ficha-corpo").replaceChildren(dl, links);
+  estado.aberto = origem || null;
+  if (typeof dlg.showModal === "function") { try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } }
+  else { dlg.classList.add("sem-modal"); dlg.setAttribute("open", ""); }
+  $("ficha-fechar").focus();
+}
+function fecharFicha() {
+  const dlg = $("ficha");
+  if (typeof dlg.close === "function" && dlg.open) { try { dlg.close(); } catch (e) { dlg.removeAttribute("open"); } } else dlg.removeAttribute("open");
+}
+$("ficha").addEventListener("close", () => devolverFoco());
+function devolverFoco() {
+  /* se a tela mudou de largura com a ficha aberta, refaz o arranjo antes de devolver o foco */
+  if (estado.r && estado.vista === "quadro" && larguraEmCelulas() !== larguraAnterior) { larguraAnterior = larguraEmCelulas(); desenhar(); }
+  const cod = estado.aberto; estado.aberto = null;
+  if (!cod) return;
+  const b = document.querySelector(`#area button.el[data-i="${String(Number(cod))}"]`);
+  if (b) b.focus();
+}
+$("ficha-fechar").addEventListener("click", () => { fecharFicha(); devolverFoco(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("ficha").hasAttribute("open")) { e.preventDefault(); fecharFicha(); devolverFoco(); } });
+let larguraAnterior = null, espera = null;
+window.addEventListener("resize", () => {
+  clearTimeout(espera);
+  espera = setTimeout(() => { if (estado.r && estado.vista === "quadro" && !$("ficha").hasAttribute("open")) { const c = larguraEmCelulas(); if (c !== larguraAnterior) { larguraAnterior = c; desenhar(); } } }, 150);
+});
+/* ---------- estado e URL ---------- */
+function lerURL() { const p = new URLSearchParams(location.search); return {modo: p.get("modo"), vista: p.get("vista")}; }
+function vistaPadrao() { return "quadro"; }
+function gravarURL() {
+  const p = new URLSearchParams(location.search); p.set("modo", estado.modo); p.set("vista", estado.vista);
+  history.replaceState(null, "", location.pathname + "?" + p.toString());
+  guardar("modo", estado.modo); guardar("vista", estado.vista);
+}
+document.addEventListener("click", (e) => {
+  if (!estado.r) return;
+  const m = e.target.closest("[data-modo]"), v = e.target.closest("[data-vista]"), el = e.target.closest("#area button.el");
+  if (m && MODOS.includes(m.dataset.modo)) { estado.modo = m.dataset.modo; gravarURL(); desenhar(); }
+  else if (v && VISTAS.includes(v.dataset.vista)) { estado.vista = v.dataset.vista; gravarURL(); desenhar(); }
+  else if (el) abrirFicha(Number(el.dataset.i), el.dataset.i);
+});
+
+/* ---------- textos fixos ---------- */
+function desenharTextos() {
+  const L = estado.leg;
+  $("aviso-txt").textContent = L.aviso;
+  $("naodiz-lista").replaceChildren(...L.nao_diz.map(t => h("li", {text: t})));
+  $("txt-analogia").textContent = L.analogia;
+  $("txt-passos").replaceChildren(...L.como_ler.map(t => h("li", {text: t})));
+  const k = L.elemento_chave;
+  $("chave-el").replaceChildren(h("div", {class: "el grande s-energia"}, h("span", {class: "anos", text: k.anos}), h("span", {class: "marca", text: k.marca}),
+    h("span", {class: "sim", text: k.codigo + "+"}), h("span", {class: "nome", text: k.nome}), h("span", {class: "margem", text: k.margem}), h("span", {class: "dy", text: k.dy})));
+  $("chave-dl").replaceChildren(h("dt", {text: "Célula-chave (empresa fictícia)"}), h("dd", {text: "Use este exemplo para saber o que está em cada lugar da célula."}),
+    ...k.partes.flatMap(x => [h("dt", {text: x.onde}), h("dd", {text: x.o_que})]));
+  $("gloss").replaceChildren(...Object.entries(L.glossario).map(([id, d]) => h("div", {id: "g-" + id}, h("dt", {text: d.termo}), h("dd", {text: d.definicao}))));
+  $("txt-transp").textContent = L.transparencia;
+  $("txt-fonte").textContent = L.fonte_texto;
+}
+function desenharStatus() {
+  const p = estado.painel, sit = estado.sit, fase = p.fase === "intradiario" ? "preços intradiários" : "fechamento";
+  const hora = p.fase === "intradiario" && typeof p.gerado_em === "string" && /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(p.gerado_em) ? ` (às ${p.gerado_em.slice(11, 16)})` : "";
+  let t = `Dados do Monitor BESST: ${fase} de ${dbr(estado.dataPreco)}${hora} · controle conferido em ${dbr(estado.controleEm)}.`;
+  const el = $("status"); el.className = "status";
+  if (sit.estado === "invalido") { t += " Atenção: a data dos preços não pôde ser lida."; el.classList.add("alerta"); }
+  if (sit.estado === "atrasado" || sit.estado === "muito_atrasado") { t += ` Atenção: faltam ${sit.atraso} pregão(ões) de atualização; o quadro usa os últimos dados disponíveis.`; el.classList.add("alerta"); }
+  el.textContent = t;
+}
+
+/* ---------- carga ---------- */
+const buscar = (url) => fetch(url + "?t=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+Promise.allSettled([buscar(LEG_URL), buscar(PAINEL_URL), buscar(ESTATAIS_URL), buscar(FUND_URL)]).then(([leg, pai, est, fund]) => {
+  const falhar = (msg) => { $("area").replaceChildren(h("div", {class: "vazio"}, msg + " ", h("a", {href: "../monitor-besst/", text: "Abrir o Monitor BESST"}))); $("status").textContent = msg; };
+  if (leg.status !== "fulfilled" || pai.status !== "fulfilled") return falhar("Não foi possível carregar os dados (rede ou arquivo). Tente mais tarde.");
+  try {
+    const v = O.validar(pai.value);
+    if (!v.ok) return falhar("Os dados do Monitor BESST vieram em formato inesperado.");
+    estado.leg = leg.value; estado.painel = pai.value; estado.papeis = v.papeis;
+    estado.porTicker = new Map(v.papeis.map(p => [p.ticker, p]));
+    estado.controleEm = est.status === "fulfilled" && est.value && ehData(est.value.atualizado) ? est.value.atualizado.slice(0, 10) : null;
+    estado.dataPreco = O.dataPredominante(v.papeis) || (ehData(pai.value.pregao_referencia) ? pai.value.pregao_referencia.slice(0, 10) : null);
+    estado.sit = O.situacao(estado.dataPreco, Date.now());
+    const fp = fund.status === "fulfilled" && fund.value && typeof fund.value.papeis === "object" && fund.value.papeis !== null && !Array.isArray(fund.value.papeis) ? fund.value.papeis : {};
+    estado.fund = Object.create(null); for (const k of Object.keys(fp)) estado.fund[k] = fp[k];
+    const met = pai.value && typeof pai.value.metodo === "object" && pai.value.metodo !== null ? pai.value.metodo : {};
+    estado.limLiq = typeof met.liquidez_minima_mil === "number" ? met.liquidez_minima_mil : null;
+    estado.anoRef = ehData(estado.dataPreco) ? Number(estado.dataPreco.slice(0, 4)) : null;
+    const ref = estado.dataPreco;
+    estado.r = Q.posicionar(v.papeis, {atraso: (d) => Q.contarPregoes(d, ref, O.pregaoAnterior), limiteAtraso: O.ATRASO_MAX_PREGOES});
+    const u = lerURL();
+    estado.modo = MODOS.includes(u.modo) ? u.modo : MODOS.includes(ler("modo")) ? ler("modo") : "iniciante";
+    estado.vista = VISTAS.includes(u.vista) ? u.vista : VISTAS.includes(ler("vista")) ? ler("vista") : vistaPadrao();
+    gravarURL(); desenharTextos(); desenharStatus(); desenhar();
+  } catch (e) {
+    console.error(e);
+    falhar("Erro ao montar o quadro (detalhes no console do navegador).");
+  }
+});
+</script>
+</body>
+</html>

@@ -46,6 +46,7 @@ consiga repetir a manutenção **sem depender da memória de conversas anteriore
 | [runbooks/10-falha-coleta-mercados.md](runbooks/10-falha-coleta-mercados.md) | Falha na coleta ou no aceite do painel Mercados e ciclos | quando o workflow falhar ou a página avisar atraso | Rotina diária automática |
 | [runbooks/12-cotacoes-besst.md](runbooks/12-cotacoes-besst.md) | Página Cotações do BESST: símbolos, universo, feriados e termos do TradingView | quando o universo mudar e todo trimestre | Teste automático semanal |
 | [runbooks/11-simbolos-e-contratos-tempo-real.md](runbooks/11-simbolos-e-contratos-tempo-real.md) | Símbolos e contratos DI do painel Mercados em tempo real | mensal (teste automático) e todo setembro | Teste mensal automático |
+| [runbooks/13-besst-quadro.md](runbooks/13-besst-quadro.md) | Página Quadro do BESST: rótulos de setor, controle, alertas e situações; dependência do `ordem.js` | junto do RB 01 e quando o teste semanal falhar | Teste automático semanal |
 
 ## Mapa rápido do sistema (o que é automático e o que não é)
 

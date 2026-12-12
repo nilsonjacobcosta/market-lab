@@ -1,0 +1,99 @@
+# Quadro do BESST
+
+> Página didática. Material educativo. Não é recomendação de investimento (Res. CVM 20/2021).
+
+Página: `carteiras/besst-quadro/`.
+Dados lidos:
+- `dados/besst/painel.json`;
+- `dados/besst/fundamentos.json` (só a nota de qualidade, beta);
+- `dados/besst/estatais.json` (só a data `atualizado`).
+
+Decisões e pareceres: `docs/besst-quadro/`. Manutenção: `manutencao/runbooks/13-besst-quadro.md`.
+
+## O que é
+Um mapa das empresas do Monitor BESST que pega emprestada da tabela periódica a **forma de ler**: colunas, linhas, uma célula com as mesmas informações nos mesmos lugares, uma célula-chave que explica cada canto e um bloco à parte embaixo. O objetivo é representar visualmente o que o Monitor BESST já calcula (decisão do dono de 12/12/2026).
+
+**Grade** (células encostadas, como na tabela periódica; decisão do dono de 12/12/2026)
+- **Blocos de setor encostados**, na ordem da sigla (Bancos, Energia, Seguros, Saneamento, Telecomunicações), sem faixa de títulos: cada setor é um bloco retangular com borda e cor próprias (faixa fina no topo e fundo leve `color-mix` 9% em cada célula) e o nome pequeno sobre a borda. Uma legenda de cores fica acima do quadro. O número de colunas de cada bloco vem de `Q.arranjo`, que escolhe a forma mais compacta para a largura da tela (14 células lado a lado num desktop de 1280 px dá Bancos 4, Energia 6, Seguros 2, Saneamento 1 e Telecom 1 colunas); os blocos quebram de linha quando não cabem, sem rolagem lateral.
+- **Ordem dentro do setor** (`Q.sequencia`): as faixas de distância até o preço-teto robusto do Monitor, as mesmas de Cotações do BESST (30% ou mais abaixo · 10% a 30% · até 10% · acima do teto · cálculo a conferir) e, dentro da faixa, maior liquidez média de 3 meses primeiro (empate pelo código). Leitura da esquerda para a direita, de cima para baixo. Não há linhas de título de faixa: a margem está em cada célula.
+- **Célula = empresa**, uma por nome de empresa no `painel.json`, não por papel. Empresas sucessoras com nomes distintos no painel (como Omega/Serena e AES/Auren) aparecem separadas até o universo ser revisto no RB 03.
+- **Classe exibida:** a cotada e em dia com maior liquidez, e a faixa é a dela (nunca a de margem mais favorável). Um "+" depois do código indica outras classes da empresa em outra faixa; a ficha lista todas.
+
+**Cantos da célula**
+- **Código** no centro e **nome** embaixo.
+- **Margem robusta** abaixo do nome: número quando a cotação está abaixo do teto (+); quando está acima (margem negativa), o número dá lugar a uma **barrinha de calor** de 5 partes (`Q.nivelCalor`: até 10%, 10–30%, 30–60%, 60–100% e mais de 100% acima), com tons quentes que escurecem a cada nível e uma legenda acima do quadro (decisão do dono de 12/12/2026). O valor exato fica na ficha e no nome acessível da célula. " ?" depois da margem quando o cálculo está a conferir. No bloco à parte, o motivo ("teto não se aplica" ou "sem cotação").
+- **DY médio (até 5 anos)** no rodapé (proventos de cada ano completo sobre o preço médio daquele ano, em média). Substituiu os selos T/A/L/Q, que pesavam a leitura (decisão do dono); os quatro critérios continuam na ficha, um por um.
+- **Anos com provento** ("N de T", com T = anos completos disponíveis, até 5) em cima, à esquerda.
+- **Letra do tipo de controle** em cima, à direita (P privada, F estatal federal, E estatal estadual, X estatal estrangeira, R participação estatal relevante), seguida de ※ quando há situação especial.
+
+**Bloco à parte**, como as duas linhas soltas da tabela periódica, com as células também encostadas: em cada setor, primeiro "teto não se aplica" (alerta grave, sem proventos ou histórico curto) e depois "sem cotação recente" (nenhuma classe cotada, ou última cotação mais de 5 pregões atrás da data predominante do painel; hoje, a Oi).
+
+**Ficha** (toque ou Enter na célula). Traz:
+- faixa, com a explicação do teto robusto;
+- DY médio (até 5 anos);
+- critérios do Monitor, um por um (abaixo do teto, alerta, liquidez, qualidade beta), sem somar;
+- controle e controlador, com a data da classificação. Quando o Monitor ainda marca o controlador como "verificar", a ficha mostra "a conferir". Quando o controlador é pessoa física, o nome aparece porque é dado público de controle, o mesmo do Monitor;
+- classes de ação;
+- anos com provento;
+- alertas e situação especial;
+- links para o Monitor e para Cotações do BESST.
+
+Nos modos:
+- **Iniciante:** textos simples, sem valores em R$.
+- **Completo:** acrescenta preço-teto robusto, margem robusta, liquidez e data do preço de cada classe, nota de qualidade (com "provisória" quando for o caso) e o texto completo dos alertas do Monitor. Ficam fora só os textos de alerta que citam nome de método, juízo sobre o preço ou "preço mostrado" (`alertas_so_legenda`); nesses casos a ficha usa o texto simples da legenda.
+
+**Exibição:** "Quadro inteiro" (blocos encostados; padrão em qualquer largura, refeito ao girar ou redimensionar a tela) ou "Um setor por vez" (uma tabela por setor).
+
+## Limites mantidos
+- **Sem cotação bruta.** A página não mostra a cotação em lugar nenhum. A margem robusta (derivada, em %) aparece na célula; o teto robusto em R$ aparece só na ficha Completa.
+- **Sem marca que some critérios.** O fundo da célula é só a cor leve do setor; nenhuma cor é verde ou vermelha. Os critérios do Monitor aparecem só na ficha, um por um.
+- **Sem filtro nem ordenação escolhida pelo leitor.**
+- **Posição limitada.** A posição só lê `CAMPOS_POSICAO`: ticker, empresa, setor, preco, data, liquidez_mil, status_robusto, margem_robusta e preco_teto_robusto. Alerta, nota, DY, proventos e controle não mudam a posição; um teste de mutação confere isso.
+- **Aviso visível.** "O que este quadro não diz" fica acima da dobra a 360×640: as primeiras células de cada setor não são indicação, o teto olha o passado, margem e DY não são nota e as cores mostram só o setor.
+
+## Como funciona
+- `quadro.js` reúne funções puras, sem DOM e sem relógio:
+  - `posicionar(papeis, {atraso, limiteAtraso})`, `faixaDe(papel)`, `sequencia(r, setor)`, `sequenciaBloco(r, setor)`, `arranjo(contagens, largura)` e `selos(papel, fundamento, limiteLiquidez)` (critérios da ficha);
+  - `anosComProvento(papel, anoRef)` e `contarPregoes(data, ref, pregaoAnterior)`.
+- A página carrega `../besst-cotacoes/ordem.js`, que faz a validação do painel, calcula a data predominante, traz o calendário de pregões da B3 e gera o aviso de atraso. As faixas são as mesmas da função `faixa` de lá, e um teste confere isso. Mudança nesse arquivo dispara os testes desta página.
+- Textos, rótulos, glossário e a célula-chave fictícia (`XXXX3`) ficam em `legenda.json`.
+- Sem `innerHTML`: os dados entram na página só como texto.
+- O navegador guarda só o modo e a exibição, nas chaves `besst-quadro-modo` e `besst-quadro-vista`.
+- Sem coleta própria: a página acompanha a atualização diária do Monitor BESST.
+
+## Contagens
+`node scripts/quadro/contagem.js` monta a tabela setor × faixa com a mesma função da página.
+
+Painel de 11/12/2026, com preços intradiários:
+- 141 papéis e 82 nomes de empresa;
+- 37 empresas na grade (13 de 25 casas vazias);
+- 26 em "teto não se aplica" e 19 em "sem cotação recente";
+- critérios "sim" na grade, cada um separado: abaixo do teto 15, sem alerta 12, liquidez 32, qualidade 29.
+
+## Testes
+- `python3 -m unittest tests/test_besst_quadro.py`: teste textual. Cobre vocabulário proibido, avisos, cores só no `:root` e nunca verde ou vermelho para setor, contraste calculado nos dois temas, ausência de `innerHTML`, ausência de domínio externo e ausência de cotação bruta.
+- `node --test tests/quadro.test.js`: teste da posição. Cobre:
+  - cada empresa aparece uma vez, e embaralhar a entrada não muda nada;
+  - faixas iguais às de Cotações e ordem por liquidez;
+  - mutação, com controle positivo pela margem;
+  - classe exibida pela liquidez;
+  - bloco à parte;
+  - sequência de leitura e critérios da ficha;
+  - contrato com `ordem.js`.
+- `node --test tests/quadro_pagina.test.js`: página em jsdom. Cobre:
+  - ficha com e sem `showModal`, foco e Esc;
+  - XSS, painel malformado e fundamentos ausentes;
+  - aviso de atraso;
+  - ausência de R$ no Iniciante;
+  - teto e margem no Completo;
+  - célula com letra de controle, margem e DY médio iguais ao painel, sem selos;
+  - ordem de leitura de cada setor igual a `Q.sequencia`.
+  
+  Precisa de `npm i --no-save jsdom@26.1.0`. No CI, a falta do jsdom é erro.
+- Workflow `.github/workflows/testes-besst-quadro.yml`: roda em PR, semanalmente e manualmente.
+
+## Conferência manual pendente
+- Celular real a 360 px, leitor de tela (VoiceOver ou TalkBack) e temas claro e escuro.
+- Teste rápido com 2 ou 3 pessoas leigas. Perguntar: "as primeiras células de cada setor são uma indicação para negociar?" e "o que quer dizer o DY da célula?". Passa se todos responderem que a ordem não é indicação e que o DY é do passado.
+
+Material educativo. Não é recomendação de investimento.
