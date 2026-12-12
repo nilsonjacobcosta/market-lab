@@ -96,6 +96,9 @@ class TestTextos(unittest.TestCase):
             if caminho.startswith("leg.selos") or caminho.startswith("leg.glossario.selos"):
                 continue
             self.assertNotRegex(t, r"\bselo A\b|linha de cima|a linha é a dela", caminho)
+        for frase in ("coluna = setor", "coluna é o setor", "linha = distância", "linha é a distância"):
+            self.assertNotIn(frase, HTML, frase)
+            self.assertNotIn(frase, json.dumps(LEG, ensure_ascii=False), frase)
         self.assertTrue(any("não são nota" in t for t in LEG["nao_diz"]))
         self.assertIn("não transforma a ação em recomendação", LEG["selos"]["aviso"])
         # aviso e "não diz" antes do quadro no HTML
@@ -173,7 +176,7 @@ class TestAparencia(unittest.TestCase):
 
     def test_rodape_legivel(self):
         """DY no rodapé e margem: no mínimo 0,7rem (11,2 px) em qualquer largura."""
-        for seletor in (r"\.el \.dy\{", r"\.el \.margem\{", r"\.el \.margem\.txt\{"):
+        for seletor in (r"\.el \.dy\{", r"\.el \.margem\{", r"\.el \.margem\.txt\{", r"\.bloco-nome\{"):
             tamanhos = re.findall(seletor + r"[^}]*font-size:([\d.]+)rem", CSS)
             self.assertTrue(tamanhos, seletor)
             for t in tamanhos:

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quadro do BESST · market-lab</title>
-<meta name="description" content="Mapa didático das empresas do Monitor BESST inspirado na forma de ler a tabela periódica: coluna = setor; em cada setor, células na ordem da distância até o preço-teto robusto. Não é recomendação de investimento.">
+<meta name="description" content="Mapa didático das empresas do Monitor BESST inspirado na forma de ler a tabela periódica: cada setor é um bloco de células encostadas, na ordem da distância até o preço-teto robusto. Não é recomendação de investimento.">
 <style>
 :root{
   --bg:#f2f4f7; --card:#ffffff; --card-2:#e9edf2; --line:#cbd5e0; --txt:#152131; --txt-2:#3d4b5c; --mut:#566577;
@@ -84,12 +84,12 @@ ul.casa > li{margin:0 -1px -1px 0}
 .legenda-setores{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--txt)}
 .legenda-setores li{display:flex;align-items:center;gap:6px}
 .legenda-setores .amostra{display:inline-block;width:18px;height:14px;background:color-mix(in srgb,var(--cor) 9%,var(--card));border:1px solid var(--line);border-top:3px solid var(--cor)}
-.periodica{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0;padding:12px 0 2px}
+.periodica{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 0;padding:12px 0 2px}
 .bloco-setor{position:relative;margin:0 -2px -2px 0;border:2px solid var(--cor);padding:0}
 .bloco-setor ul.casa{display:grid;grid-template-columns:repeat(var(--cols,1),var(--cel,88px));padding:0;gap:0}
 .bloco-setor ul.casa > li{margin:0 -1px -1px 0}
 .bloco-setor .el{width:calc(var(--cel,88px) + 1px)}
-.bloco-nome{position:absolute;top:-9px;left:4px;z-index:1;font-size:.62rem;line-height:1.2;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--txt);background:var(--bg);padding:0 4px;white-space:nowrap}
+.bloco-nome{position:absolute;top:-10px;left:4px;z-index:1;max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis;font-size:.7rem;line-height:1.2;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--txt);background:var(--bg);padding:0 4px;white-space:nowrap}
 .periodica-cab{display:flex;align-items:center;gap:6px;margin:18px 0 4px}
 .periodica-cab h2{margin:0}
 @media(max-width:420px){.periodica{--cel:76px}}
@@ -149,7 +149,7 @@ footer p{color:var(--mut);max-width:90ch}
     <p class="status" id="status" role="status">Carregando dados do Monitor BESST…</p>
     <div class="aviso" id="aviso"><b>Material educativo.</b> <span id="aviso-txt"></span></div>
     <div class="naodiz" id="naodiz"><b>O que este quadro não diz</b><ul id="naodiz-lista"></ul></div>
-    <p class="sub" style="margin-top:8px">Um mapa das empresas do <a href="../monitor-besst/">Monitor BESST</a> inspirado na forma de ler a tabela periódica: coluna é o setor; em cada setor, as células seguem a distância até o preço-teto robusto calculado pelo Monitor. <a class="pular" href="#quadro">Pular para o quadro</a></p>
+    <p class="sub" style="margin-top:8px">Um mapa das empresas do <a href="../monitor-besst/">Monitor BESST</a> inspirado na forma de ler a tabela periódica: cada setor é um bloco de células encostadas, na ordem da distância até o preço-teto robusto calculado pelo Monitor. <a class="pular" href="#quadro">Pular para o quadro</a></p>
   </header>
 
   <section class="painel" aria-labelledby="h-como">
@@ -334,6 +334,7 @@ function foraDoQuadro() {
     h("ul", null, f.map(x => h("li", {text: `${x.ticker} ${x.empresa}`}))));
 }
 function desenhar() {
+  if (estado.vista === "quadro") larguraAnterior = larguraEmCelulas();
   document.querySelectorAll("[data-modo]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.modo === estado.modo)));
   document.querySelectorAll("[data-vista]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.vista === estado.vista)));
   $("nota-modo").textContent = estado.modo === "iniciante" ? "A ficha mostra a faixa, os critérios do Monitor e os fatos básicos, sem valores em reais. O modo Completo acrescenta preço-teto robusto, margem, liquidez e nota de qualidade."
@@ -411,6 +412,8 @@ function fecharFicha() {
 }
 $("ficha").addEventListener("close", () => devolverFoco());
 function devolverFoco() {
+  /* se a tela mudou de largura com a ficha aberta, refaz o arranjo antes de devolver o foco */
+  if (estado.r && estado.vista === "quadro" && larguraEmCelulas() !== larguraAnterior) { larguraAnterior = larguraEmCelulas(); desenhar(); }
   const cod = estado.aberto; estado.aberto = null;
   if (!cod) return;
   const b = document.querySelector(`#area button.el[data-i="${String(Number(cod))}"]`);

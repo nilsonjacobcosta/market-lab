@@ -97,3 +97,7 @@ Os selos "sim" entre as 37 empresas da grade, cada critério contado separadamen
   - Celular de 360 px: 4 células por linha, com os blocos um abaixo do outro.
 - Uma **legenda de cores** acima do quadro dá nome a cada cor. A cor não é o único sinal do setor: cada bloco também tem nome na borda, rótulo acessível ("Bancos, 12 empresas") e posição fixa na ordem BESST.
 - "Quadro inteiro" passou a ser a vista padrão também no celular, porque não há mais rolagem lateral: a largura rolável é igual à da tela em 1280, 1024, 768, 412 e 360 px.
+- **Revisão dos juízes (commit 6c63c61):** J1 deu 9,0 e aprovou. J2 e J3 deram 7,5 cada, com correções obrigatórias, todas aplicadas:
+  - **J2:** dois textos ainda diziam "coluna = setor" (descrição da página e subtítulo). Foram trocados, e um teste agora barra essas frases.
+  - **J3:** com a ficha aberta durante um redimensionamento, o arranjo não era refeito ao fechá-la. Agora é refeito antes de devolver o foco. Conferido no Playwright: 1024 px com a ficha aberta → 360 px → Esc deixa a largura rolável em 360 e o foco volta para a célula.
+  - **Também aplicados:** etiqueta do setor com 0,7rem e reticências quando o bloco é estreito, e 8 px de espaço entre as linhas de blocos.
