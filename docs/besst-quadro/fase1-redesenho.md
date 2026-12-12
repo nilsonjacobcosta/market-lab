@@ -1,0 +1,54 @@
+# Quadro do BESST — fase 1: redesenho pedido pelo dono (12/12/2026)
+
+## Pedido
+O dono revisou a versão da fase 0, em que as linhas eram o tipo de controle. Ele explicou que o quadro deve ser uma **representação visual fiel do que o Monitor BESST já mostra**.
+
+O pedido:
+- o tipo de controle vira uma anotação;
+- a linha passa a mostrar a distância até o preço-teto, com quem está mais abaixo do teto mais ao topo;
+- as ações com bons indicadores ganham destaque.
+
+## Pontos levantados antes de construir
+1. **O Monitor não calcula teto "projetivo".** Os dois tetos dele, o clássico e o robusto, usam proventos passados ÷ 6%.
+2. **Destaque somando critérios.** Um fundo verde que junte vários indicadores numa marca automática fica perto do que o Ofício-Circular CVM/SIN 02/2019 descreve como algoritmo que indica oportunidades. Foi por esse motivo que o Monitor bloqueou a ordenação por qualidade. Com os dados de 11/12, o critério estrito (abaixo do teto, sem alerta, liquidez ≥ R$ 500 mil/dia e qualidade ≥ 2) marcaria 10 papéis de 7 empresas.
+3. **Precedente:** a página Cotações do BESST já ordena por "abaixo do teto robusto primeiro" e já usa faixas de margem (decisão do dono de 19/11/2026).
+
+## Decisões do dono
+| Tema | Decisão |
+|---|---|
+| Teto | **Robusto**, o mesmo de Cotações do BESST |
+| Linhas | **Faixas de margem**: 30% ou mais abaixo · 10% a 30% · até 10% · acima do teto · cálculo a conferir. Dentro da casa, maior liquidez primeiro |
+| Destaque | **Selos por critério** (T teto, A alerta, L liquidez, Q qualidade), sem somar numa cor |
+| Controle | **Letra no canto** da célula (P, F, E, X, R), com legenda |
+
+## O que se manteve da fase 0
+- Uma célula por empresa, com a classe exibida pela liquidez (nunca pela margem mais favorável).
+- Coluna = setor e cor só por setor.
+- Célula-chave fictícia, bloco à parte e "O que este quadro não diz" acima da dobra.
+- Ficha nos modos Iniciante e Completo; a página não mostra cotação bruta.
+- Sem coleta nova; a página reaproveita `besst-cotacoes/ordem.js`.
+
+## Contagem (gerada por `node scripts/quadro/contagem.js`)
+Painel de 11/12/2026, com preços intradiários das 13h19.
+
+| Faixa | Bancos | Energia | Seguros | Saneamento | Telecomunicações | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| 30% ou mais abaixo do teto | 2 | 4 | 0 | 0 | 0 | 6 |
+| 10% a 30% abaixo do teto | 5 | 1 | 2 | 0 | 0 | 8 |
+| Até 10% abaixo do teto | 1 | 0 | 0 | 0 | 0 | 1 |
+| Acima do teto | 4 | 9 | 2 | 3 | 2 | 20 |
+| Abaixo do teto, cálculo a conferir | 0 | 2 | 0 | 0 | 0 | 2 |
+| **Grade (soma)** | 12 | 16 | 4 | 3 | 2 | 37 |
+| Bloco à parte: teto não se aplica | 7 | 12 | 0 | 3 | 4 | 26 |
+| Bloco à parte: sem cotação recente | 2 | 12 | 3 | 1 | 1 | 19 |
+
+Os selos "sim" entre as 37 empresas da grade, cada critério contado separadamente: T 15 · A 12 · L 32 · Q 29.
+
+## Riscos que permanecem (registrados para os juízes)
+- **A posição agora segue um cálculo de preço.** O texto "O que este quadro não diz" afirma que a linha de cima não é indicação e que o preço pode ter caído por um problema que a conta não vê.
+- **Selos lado a lado podem ser lidos como um "4 de 4".** Por isso o aviso dos selos e o glossário dizem que eles não são somados.
+- **A conclusão jurídica cabe a advogado.** O dono assume a decisão de publicar, como fez no Monitor Portugal.
+
+## Fontes
+- Ofício-Circular CVM/SIN 02/2019 e Res. CVM 20/2021: os mesmos da fase 0 [referência não verificada quanto à redação literal].
+- Dados: `dados/besst/painel.json`, `fundamentos.json` e `estatais.json`, contados pelo script versionado. Dado público não é dado certo.

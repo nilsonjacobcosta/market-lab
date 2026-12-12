@@ -7,6 +7,8 @@ on:
       - "carteiras/besst-cotacoes/ordem.js"
       - "index.html"
       - "dados/besst/estatais.json"
+      - "dados/besst/fundamentos.json"
+      - "scripts/quadro/**"
       - "tests/quadro.test.js"
       - "tests/quadro_pagina.test.js"
       - "tests/test_besst_quadro.py"

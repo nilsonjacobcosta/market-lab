@@ -1,14 +1,17 @@
 /* Quadro do BESST: posição de cada empresa no quadro. Função pura: sem DOM, sem relógio, sem comparação por idioma.
    Usada pela página e testada com `node --test tests/quadro.test.js`.
 
-   Regra (decisão dos juízes, 12/12/2026):
+   Regra (decisão do dono de 12/12/2026, revista pelos juízes):
    - uma célula por EMPRESA (campo `empresa`), nunca por papel;
-   - coluna = setor (ordem B-E-S-S-T da sigla); linha = tipo de controle (ordem alfabética do rótulo);
-   - dentro da casa, ordem alfabética pelo código exibido;
-   - bloco à parte (como as duas linhas soltas da tabela periódica): empresa sem nenhuma classe com cotação na fonte usada,
-     ou cuja cotação mais recente está mais de `limiteAtraso` pregões atrás da data predominante do painel.
-   A posição NÃO lê preço-teto, margem, status, DY, nota de qualidade nem nível de alerta. O nível de alerta só vira
-   uma marca de texto dentro da célula. Um teste confere isso por mutação. */
+   - coluna = setor (ordem B-E-S-S-T da sigla);
+   - linha = faixa de distância até o preço-teto ROBUSTO do Monitor BESST (mesmas faixas de Cotações do BESST):
+     30% ou mais abaixo · 10% a 30% abaixo · até 10% abaixo · acima do teto · abaixo do teto com dados a conferir;
+   - dentro da casa: maior liquidez primeiro; empate pelo código;
+   - classe exibida: a cotada e em dia com maior liquidez (nunca a de margem mais favorável);
+   - bloco à parte: "teto não se aplica" (alerta grave, sem proventos, histórico curto ou sem teto) e "sem cotação recente"
+     (nenhuma classe cotada, ou última cotação mais de `limiteAtraso` pregões atrás da data predominante).
+   A posição NÃO lê nível de alerta, nota de qualidade, DY nem anos com provento: esses viram selos de texto na célula
+   (função `selos`), um por critério, sem somar numa cor. Um teste confere isso por mutação. */
 (function (root) {
   "use strict";
   const SETORES = [
@@ -18,26 +21,38 @@
     {id: "saneamento", setor: "Saneamento", letra: "S"},
     {id: "telecom", setor: "Telecomunicações", letra: "T"},
   ];
-  /* Ordem alfabética do rótulo exibido (o teste confere que está alfabética). */
-  const CONTROLES = ["estatal_estadual", "estatal_estrangeira", "estatal_federal", "participacao_estatal_relevante", "privada"];
-  const A_CONFERIR = "a_conferir";
+  const LINHAS = ["mais30", "10a30", "ate10", "acima", "conferir"];
+  const BLOCOS = ["sem_teto", "sem_cotacao"];
+  const CONTROLES = {privada: "P", estatal_federal: "F", estatal_estadual: "E", estatal_estrangeira: "X", participacao_estatal_relevante: "R"};
   const LIMITE_ATRASO = 5;
-  /* Campos que a POSIÇÃO pode ler. Os demais só aparecem como texto na ficha. */
-  const CAMPOS_POSICAO = ["ticker", "empresa", "setor", "controle", "preco", "data", "liquidez_mil"];
+  /* Campos que a POSIÇÃO pode ler. Os demais só aparecem como texto (selos e ficha). */
+  const CAMPOS_POSICAO = ["ticker", "empresa", "setor", "preco", "data", "liquidez_mil", "status_robusto", "margem_robusta", "preco_teto_robusto"];
 
   const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
   const num = (x) => (typeof x === "number" && isFinite(x) ? x : null);
   const ehData = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
-  /* Classe exibida: a de maior liquidez entre as cotadas e em dia; empate (inclusive liquidez nula ou zero) pelo código. */
+  /* Maior liquidez primeiro; liquidez nula no fim; empate pelo código. */
   function porLiquidez(a, b) {
     const la = num(a.liquidez_mil), lb = num(b.liquidez_mil);
     if (la !== lb) { if (la === null) return 1; if (lb === null) return -1; return lb - la; }
     return cmp(a.ticker, b.ticker);
   }
 
+  /* Faixa de um papel cotado: a linha do quadro, ou "sem_teto". Mesmos cortes de Cotações do BESST (ordem.js faixa). */
+  function faixaDe(p) {
+    const s = p.status_robusto, m = num(p.margem_robusta);
+    if (s === "abaixo_teto_conferir") return "conferir";
+    if (num(p.preco_teto_robusto) === null || m === null) return "sem_teto";
+    if (s === "acima_teto") return "acima";
+    if (s !== "abaixo_teto") return "sem_teto";
+    if (m >= 30) return "mais30";
+    if (m >= 10) return "10a30";
+    return "ate10";
+  }
+
   /* papeis: lista do painel.json (já validada). opcoes.atraso(data) devolve quantos pregões a data está atrás da
-     referência (inteiro) ou null se não der para calcular. Sem a função, ninguém é considerado atrasado. */
+     referência (inteiro) ou null. Sem a função, ninguém é considerado atrasado. */
   function posicionar(papeis, opcoes) {
     const o = opcoes || {}, atraso = typeof o.atraso === "function" ? o.atraso : () => 0;
     const limite = Number.isInteger(o.limiteAtraso) ? o.limiteAtraso : LIMITE_ATRASO;
@@ -55,33 +70,44 @@
       const ordenadas = classes.slice().sort((a, b) => cmp(a.ticker, b.ticker));
       const cotadas = ordenadas.filter(p => num(p.preco) !== null && ehData(p.data));
       const emDia = cotadas.filter(p => { const a = atraso(p.data); return a === null || a <= limite; });
-      let principal, bloco = null;
-      if (emDia.length) principal = emDia.slice().sort(porLiquidez)[0];
-      else if (cotadas.length) { principal = cotadas.slice().sort(porLiquidez)[0]; bloco = "cotacao_atrasada"; }
-      else { principal = ordenadas[0]; bloco = "sem_cotacao"; }
-      const setor = porSetor.get(principal.setor);
-      const controle = CONTROLES.includes(principal.controle) ? principal.controle : A_CONFERIR;
+      let principal, lugar, motivo = null;
+      if (emDia.length) { principal = emDia.slice().sort(porLiquidez)[0]; lugar = faixaDe(principal); }
+      else if (cotadas.length) { principal = cotadas.slice().sort(porLiquidez)[0]; lugar = "sem_cotacao"; motivo = "cotacao_atrasada"; }
+      else { principal = ordenadas[0]; lugar = "sem_cotacao"; motivo = "sem_cotacao"; }
       const setoresDif = new Set(ordenadas.map(p => p.setor)).size > 1;
-      const controlesDif = new Set(ordenadas.map(p => p.controle)).size > 1;
       celulas.push({
-        empresa, setor: setor.id, controle, bloco, codigo: principal.ticker,
-        classes: ordenadas.map(p => p.ticker),
-        divergencia: setoresDif || controlesDif ? (setoresDif ? "setor" : "controle") : null,
+        empresa, setor: porSetor.get(principal.setor).id, lugar, motivo, codigo: principal.ticker,
+        liquidez: num(principal.liquidez_mil), classes: ordenadas.map(p => p.ticker), divergencia: setoresDif ? "setor" : null,
       });
     }
-    celulas.sort((a, b) => cmp(a.codigo, b.codigo));
+    celulas.sort((a, b) => porLiquidez({liquidez_mil: a.liquidez, ticker: a.codigo}, {liquidez_mil: b.liquidez, ticker: b.codigo}));
     const grade = {}, blocoAParte = {};
-    const linhas = CONTROLES.slice();
-    if (celulas.some(c => !c.bloco && c.controle === A_CONFERIR)) linhas.push(A_CONFERIR);
     for (const s of SETORES) {
-      grade[s.id] = {}; blocoAParte[s.id] = [];
-      for (const l of linhas) grade[s.id][l] = [];
+      grade[s.id] = {}; blocoAParte[s.id] = {};
+      for (const l of LINHAS) grade[s.id][l] = [];
+      for (const b of BLOCOS) blocoAParte[s.id][b] = [];
     }
     for (const c of celulas) {
-      if (c.bloco) blocoAParte[c.setor].push(c); else grade[c.setor][c.controle].push(c);
+      if (BLOCOS.includes(c.lugar)) blocoAParte[c.setor][c.lugar].push(c); else grade[c.setor][c.lugar].push(c);
     }
     foraDoQuadro.sort((a, b) => cmp(a.ticker, b.ticker));
-    return {setores: SETORES.map(s => s.id), linhas, grade, blocoAParte, celulas, foraDoQuadro};
+    return {setores: SETORES.map(s => s.id), linhas: LINHAS.slice(), blocos: BLOCOS.slice(), grade, blocoAParte, celulas, foraDoQuadro};
+  }
+
+  /* Selos: um por critério, cada um "sim", "nao" ou "sem_dado". Não mudam a posição e não são somados.
+     T = abaixo do teto robusto (status do Monitor); A = nenhum alerta automático; L = liquidez média 3 meses >= limite
+     do Monitor (liquidez_minima_mil); Q = nota de qualidade financeira (BETA) >= 2. */
+  function selos(p, fundamento, limiteLiquidez) {
+    const lim = num(limiteLiquidez);
+    const s = p && p.status_robusto, liq = num(p && p.liquidez_mil), al = p && p.nivel_alerta;
+    const nota = fundamento && Number.isInteger(fundamento.nota) ? fundamento.nota : null;
+    return {
+      T: s === "abaixo_teto" ? "sim" : s === "acima_teto" ? "nao" : "sem_dado",
+      A: al === "ok" ? "sim" : (al === "atencao" || al === "grave") ? "nao" : "sem_dado",
+      L: liq === null || lim === null ? "sem_dado" : liq >= lim ? "sim" : "nao",
+      Q: nota === null ? "sem_dado" : nota >= 2 ? "sim" : "nao",
+      provisoria: !!(fundamento && fundamento.nota_provisoria === true && nota !== null),
+    };
   }
 
   /* Quantos pregões separam `data` de `ref` (ref mais recente), dado um passo pregaoAnterior. Puro e limitado. */
@@ -105,6 +131,6 @@
     return {n, t};
   }
 
-  const API = {SETORES, CONTROLES, A_CONFERIR, LIMITE_ATRASO, CAMPOS_POSICAO, posicionar, contarPregoes, porLiquidez, anosComProvento};
+  const API = {SETORES, LINHAS, BLOCOS, CONTROLES, LIMITE_ATRASO, CAMPOS_POSICAO, posicionar, faixaDe, selos, contarPregoes, porLiquidez, anosComProvento};
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.QuadroBESST = API;
 })(typeof self !== "undefined" ? self : this);

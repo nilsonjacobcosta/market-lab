@@ -14,16 +14,17 @@ const quadroJs = fs.readFileSync(path.join(R, "carteiras/besst-quadro/quadro.js"
 const leg0 = JSON.parse(fs.readFileSync(path.join(R, "carteiras/besst-quadro/legenda.json"), "utf8"));
 const painel0 = JSON.parse(fs.readFileSync(path.join(R, "dados/besst/painel.json"), "utf8"));
 const estatais0 = {atualizado: "2026-11-02", empresas: []};
+const fund0 = JSON.parse(fs.readFileSync(path.join(R, "dados/besst/fundamentos.json"), "utf8"));
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const empresas = new Set(painel0.papeis.map(p => (p.empresa || p.ticker).trim())).size;
 
-async function abrir({painel = painel0, estatais = estatais0, query = "?vista=quadro&modo=iniciante", agora, semModal = false, falhaEstatais = false} = {}) {
+async function abrir({painel = painel0, estatais = estatais0, fund = fund0, query = "?vista=quadro&modo=iniciante", agora, semModal = false, falhaEstatais = false, falhaFund = false} = {}) {
   const erros = [];
   const dom = new JSDOM(html, {url: "https://x.test/carteiras/besst-quadro/" + query, runScripts: "dangerously", pretendToBeVisual: true,
     beforeParse(w) {
       w.fetch = (u) => {
-        if (u.includes("estatais.json") && falhaEstatais) return Promise.resolve({ok: false, status: 404, json: () => Promise.reject(new Error("404"))});
-        const corpo = u.includes("painel.json") ? painel : u.includes("estatais.json") ? estatais : leg0;
+        if ((u.includes("estatais.json") && falhaEstatais) || (u.includes("fundamentos.json") && falhaFund)) return Promise.resolve({ok: false, status: 404, json: () => Promise.reject(new Error("404"))});
+        const corpo = u.includes("painel.json") ? painel : u.includes("estatais.json") ? estatais : u.includes("fundamentos.json") ? fund : leg0;
         return Promise.resolve({ok: true, json: () => Promise.resolve(clone(corpo))});
       };
       w.matchMedia = () => ({matches: false});
@@ -49,7 +50,7 @@ test("vista Quadro: uma célula por empresa, tabelas semânticas com th scope e 
   const b = botoes(d); assert.equal(b.length, empresas);
   assert.equal(new Set(b.map(x => x.dataset.codigo)).size, b.length);
   assert.ok(d.querySelectorAll("table.q th[scope=col]").length >= 10);
-  assert.ok(d.querySelectorAll("table.q th[scope=row]").length >= 6);
+  assert.equal(d.querySelectorAll("table.q th[scope=row]").length, 7, "5 faixas + 2 linhas do bloco");
   assert.equal(d.querySelectorAll("table.q caption").length, 2);
   fechar();
 });
@@ -61,7 +62,7 @@ test("vista Um setor por vez: mesmas células, uma tabela por setor", async () =
   fechar();
 });
 
-test("Iniciante: nenhum valor em R$ nem preço; Completo traz liquidez só na ficha", async () => {
+test("Iniciante: nenhum valor em R$; Completo traz teto robusto, margem e liquidez só na ficha", async () => {
   const {d, fechar} = await abrir();
   botoes(d).find(x => x.dataset.codigo === "BBAS3").click();
   const visivel = d.querySelector(".wrap").textContent + d.getElementById("ficha").textContent;
@@ -70,8 +71,9 @@ test("Iniciante: nenhum valor em R$ nem preço; Completo traz liquidez só na fi
   const c = await abrir({query: "?vista=quadro&modo=completo"});
   assert.ok(!c.d.getElementById("area").textContent.includes("R$"), "o quadro nunca mostra R$");
   botoes(c.d).find(x => x.dataset.codigo === "BBAS3").click();
-  assert.match(c.d.getElementById("ficha-corpo").textContent, /liquidez média 3 meses: R\$/);
-  assert.ok(!/teto|margem/i.test(c.d.getElementById("ficha-corpo").textContent), "ficha sem preço-teto e margem");
+  const fc = c.d.getElementById("ficha-corpo").textContent;
+  assert.match(fc, /liquidez média 3 meses: R\$/); assert.match(fc, /Preço-teto robusto: R\$ [\d.,]+; margem robusta: -?[\d.,]+%/);
+  assert.match(fc, /nota \d de 3/);
   c.fechar();
 });
 
@@ -135,11 +137,11 @@ test("textos obrigatórios aparecem antes do quadro; localStorage só com prefix
   fechar();
 });
 
-test("Completo: nenhuma ficha fala de preço-teto, margem ou nome de método; controlador 'verificar' vira 'a conferir'", async () => {
+test("Completo: nenhuma ficha cita nome de método, juízo sobre o preço ou 'preço mostrado'; controlador 'verificar' vira 'a conferir'", async () => {
   const {d, erros, fechar} = await abrir({query: "?vista=quadro&modo=completo"});
   for (const b of botoes(d)) {
     b.click(); const t = d.getElementById("ficha-corpo").textContent;
-    const RE = /teto|margem|baz[i]n|pechincha|pre[çc]o mostrado|cota[çc][ãa]o exibida|comprar ou vender/i;
+    const RE = /baz[i]n|pechincha|pre[çc]o mostrado|cota[çc][ãa]o exibida|comprar ou vender/i;
     assert.ok(!RE.test(t), b.dataset.codigo + ": " + (t.match(new RegExp(".{0,40}(" + RE.source + ").{0,20}", "i")) || [""])[0]);
     assert.ok(!/controlador: verificar/i.test(t), b.dataset.codigo);
     assert.ok(!/(\d) de (\d)/.test(t) || (([, n, m]) => +n <= +m)(t.match(/(\d) de (\d)/)), b.dataset.codigo + ": anos impossíveis");
@@ -152,4 +154,17 @@ test("células nunca mostram contagem impossível de anos", async () => {
   const {d, fechar} = await abrir();
   for (const b of botoes(d)) { const m = b.querySelector(".anos").textContent.match(/^(\d) de (\d)$/); if (m) assert.ok(+m[1] <= +m[2], b.dataset.codigo); }
   fechar();
+});
+
+test("selos e letra de controle na célula; sem fundamentos, Q fica '?' e a página segue", async () => {
+  const {d, erros, fechar} = await abrir();
+  const b = botoes(d).find(x => x.dataset.codigo === "BBDC4");
+  assert.match(b.querySelector(".selos").textContent, /^[✓·?]T [✓·?]A [✓·?]L [✓·?]Q$/);
+  assert.match(b.querySelector(".marca").textContent, /^[PFEXR?]( ※)?$/);
+  assert.match(b.getAttribute("aria-label"), /Abaixo do teto robusto: (sim|não|sem dado)/);
+  for (const x of botoes(d)) assert.ok(!/background/.test(x.getAttribute("style") || ""), "nenhuma célula com fundo próprio");
+  fechar();
+  const s = await abrir({falhaFund: true});
+  for (const x of botoes(s.d)) assert.match(x.querySelector(".selos").textContent, /\?Q$/);
+  assert.deepEqual(s.erros, []); s.fechar();
 });

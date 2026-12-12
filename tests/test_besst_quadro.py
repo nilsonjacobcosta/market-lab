@@ -91,7 +91,9 @@ class TestTextos(unittest.TestCase):
         self.assertIn("Material educativo", HTML)
         self.assertGreaterEqual(len(LEG["nao_diz"]), 3)
         self.assertTrue(any("cores" in t.lower() for t in LEG["nao_diz"]))
-        self.assertTrue(any("alfabética" in t for t in LEG["nao_diz"]))
+        self.assertTrue(any("não é indicação" in t for t in LEG["nao_diz"]))
+        self.assertTrue(any("selos" in t.lower() and "não os soma" in t for t in LEG["nao_diz"]))
+        self.assertIn("não transforma a ação em recomendação", LEG["selos"]["aviso"])
         # aviso e "não diz" antes do quadro no HTML
         self.assertLess(HTML.index('id="aviso"'), HTML.index('id="quadro"'))
         self.assertLess(HTML.index('id="naodiz"'), HTML.index('id="quadro"'))
@@ -112,9 +114,10 @@ class TestSeguranca(unittest.TestCase):
         for s in srcs:
             self.assertFalse(s.startswith("http"), s)
 
-    def test_sem_preco_bruto_nem_teto(self):
+    def test_sem_cotacao_bruta(self):
+        """Teto robusto e margem robusta (derivados) podem aparecer na ficha Completa; a cotação bruta, nunca."""
         script = "\n".join(re.findall(r"<script>(.*?)</script>", HTML, flags=re.S))
-        for campo in (".preco_teto", ".margem", ".dy_medio", ".dy_12m", "q.preco)", "p.preco)"):
+        for campo in (".preco_teto)", ".preco_teto ", ".margem)", ".margem ", ".dy_medio", ".dy_12m", "q.preco)", "p.preco)"):
             self.assertNotIn(campo, script, campo)
         usos = re.findall(r".{0,20}\.preco\b(?!_).{0,15}", script)
         self.assertTrue(usos)

@@ -57,14 +57,16 @@ button:focus-visible,a:focus-visible,.rolar:focus-visible,[tabindex="-1"]:focus-
 .chave dt{font-weight:600;color:var(--txt)}
 .chave dd{margin:0 0 2px;color:var(--txt-2)}
 /* célula ("elemento") */
-.el{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:86px;min-width:44px;min-height:66px;padding:15px 4px 5px;
+.el{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:88px;min-width:44px;min-height:78px;padding:16px 4px 4px;
   font:inherit;color:var(--txt);background:var(--card);border:1px solid var(--line);border-top:5px solid var(--cor,var(--line));border-radius:6px;cursor:pointer;text-align:center}
 .el:hover{background:var(--card-2)}
 .el .sim{font-family:var(--f-mono);font-weight:600;font-size:.92rem;line-height:1.1}
 .el .nome{display:block;max-width:100%;font-size:.66rem;line-height:1.2;color:var(--txt-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .el .anos{position:absolute;top:2px;left:4px;font-size:.62rem;color:var(--txt-2);font-family:var(--f-mono)}
-.el .marca{position:absolute;top:1px;right:4px;font-size:.72rem;font-weight:700;color:var(--txt)}
-.el.grande{width:150px;min-height:118px;padding:28px 8px 10px;cursor:default}
+.el .marca{position:absolute;top:2px;right:4px;font-size:.66rem;font-weight:700;color:var(--txt);font-family:var(--f-mono)}
+.el .selos{display:block;margin-top:2px;font-family:var(--f-mono);font-size:.64rem;letter-spacing:.02em;color:var(--txt-2);white-space:nowrap}
+.el.grande{width:160px;min-height:130px;padding:30px 8px 10px;cursor:default}
+.el.grande .selos{font-size:.8rem;margin-top:6px}
 .el.grande .sim{font-size:1.5rem}
 .el.grande .nome{font-size:.86rem}
 .el.grande .anos{font-size:.8rem;top:5px;left:8px}
@@ -119,7 +121,7 @@ footer{font-size:.8rem;color:var(--mut);display:flex;flex-direction:column;gap:8
 footer p{color:var(--mut);max-width:90ch}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 [hidden]{display:none!important}
-@media(max-width:420px){.el{width:73px}.el .sim{font-size:.86rem}}
+@media(max-width:420px){.el{width:76px}.el .sim{font-size:.86rem}.el .selos{font-size:.56rem}}
 @media (forced-colors: active){.el{border-top-width:5px}.el .marca{forced-color-adjust:auto}}
 </style>
 </head>
@@ -131,7 +133,7 @@ footer p{color:var(--mut);max-width:90ch}
     <p class="status" id="status" role="status">Carregando dados do Monitor BESST…</p>
     <div class="aviso" id="aviso"><b>Material educativo.</b> <span id="aviso-txt"></span></div>
     <div class="naodiz" id="naodiz"><b>O que este quadro não diz</b><ul id="naodiz-lista"></ul></div>
-    <p class="sub" style="margin-top:8px">Um mapa das empresas do <a href="../monitor-besst/">Monitor BESST</a> inspirado na forma de ler a tabela periódica: coluna é o setor, linha é o tipo de controle. <a class="pular" href="#quadro">Pular para o quadro</a></p>
+    <p class="sub" style="margin-top:8px">Um mapa das empresas do <a href="../monitor-besst/">Monitor BESST</a> inspirado na forma de ler a tabela periódica: coluna é o setor; linha é a distância até o preço-teto robusto calculado pelo Monitor. <a class="pular" href="#quadro">Pular para o quadro</a></p>
   </header>
 
   <section class="painel" aria-labelledby="h-como">
@@ -196,7 +198,7 @@ footer p{color:var(--mut);max-width:90ch}
 <script>
 "use strict";
 const O = window.OrdemBESST, Q = window.QuadroBESST;
-const LEG_URL = "./legenda.json", PAINEL_URL = "../../dados/besst/painel.json", ESTATAIS_URL = "../../dados/besst/estatais.json";
+const LEG_URL = "./legenda.json", PAINEL_URL = "../../dados/besst/painel.json", ESTATAIS_URL = "../../dados/besst/estatais.json", FUND_URL = "../../dados/besst/fundamentos.json";
 const MODOS = ["iniciante", "completo"], VISTAS = ["quadro", "setores"];
 const PREF = "besst-quadro-";
 const RE_SO_MONITOR = /teto|margem|baz[i]n|pechincha|mercado v[êe]|pre[çc]o mostrado|cota[çc][ãa]o exibida|comprar ou vender/i;
@@ -207,8 +209,10 @@ const ehData = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}/.test(s);
 const dbr = (s) => (ehData(s) ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : "—");
 const lista = (x) => (Array.isArray(x) ? x : []);
 const tem = (o, k) => o !== null && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, k);
+const fmtPct = (x) => (typeof x === "number" && isFinite(x) ? x.toLocaleString("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1}) : "—");
+const fmtRs = (x) => (typeof x === "number" && isFinite(x) ? x.toLocaleString("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2}) : "—");
 const fmtInt = (x) => (typeof x === "number" && isFinite(x) ? Math.round(x).toLocaleString("pt-BR") : "—");
-const estado = {leg: null, painel: null, papeis: [], porTicker: new Map(), r: null, modo: "iniciante", vista: "setores", dataPreco: null, anoRef: null, sit: null, controleEm: null, aberto: null};
+const estado = {leg: null, painel: null, papeis: [], porTicker: new Map(), r: null, modo: "iniciante", vista: "setores", dataPreco: null, anoRef: null, sit: null, controleEm: null, aberto: null, fund: {}, limLiq: null};
 
 /* Monta elementos com createElement: dados do JSON entram só como texto, nunca como HTML. */
 function h(tag, attrs, ...filhos) {
@@ -223,26 +227,29 @@ function h(tag, attrs, ...filhos) {
 
 /* ---------- célula ---------- */
 function principal(c) { return estado.porTicker.get(c.codigo) || {}; }
-function marcaDe(p) {
-  const M = estado.leg.marcas;
-  if (p.situacao_especial) return M.especial;
-  if (p.nivel_alerta === "grave") return M.grave;
-  if (p.nivel_alerta === "atencao") return M.atencao;
-  return M.ok;
-}
+function letraControle(p) { return tem(Q.CONTROLES, p.controle) ? Q.CONTROLES[p.controle] : "?"; }
 function anosTexto(p) {
   const a = Q.anosComProvento(p, estado.anoRef);
   return a && a.n <= a.t ? `${a.n} de ${a.t}` : estado.leg.anos_sem_dado;
 }
+function selosDe(c) { return Q.selos(principal(c), estado.fund[c.codigo], estado.limLiq); }
+const SIMB = {sim: "✓", nao: "·", sem_dado: "?"};
+function selosTexto(sl) { return ["T", "A", "L", "Q"].map(k => SIMB[sl[k]] + k).join(" "); }
+function selosFala(sl) {
+  const S = estado.leg.selos;
+  return ["T", "A", "L", "Q"].map(k => `${S[k].curto}: ${S.valores[sl[k]]}`).join(". ");
+}
 function celula(c) {
-  const i = estado.r.celulas.indexOf(c);
-  const p = principal(c), m = marcaDe(p), anos = anosTexto(p), setor = estado.leg.setores[c.setor].nome;
-  const rotulo = `${c.codigo}, ${c.empresa}. ${setor}. ${anos === estado.leg.anos_sem_dado ? "Anos com provento: sem dado" : anos + " anos com provento"}. ${m.texto}${c.bloco ? ". " + estado.leg.bloco.motivos[c.bloco] : ""}. Abrir ficha.`;
+  const i = estado.r.celulas.indexOf(c), L = estado.leg;
+  const p = principal(c), anos = anosTexto(p), sl = selosDe(c), esp = p.situacao_especial ? " ※" : "";
+  const lugar = tem(L.linhas, c.lugar) ? L.linhas[c.lugar] : L.blocos[c.lugar];
+  const rotulo = `${c.codigo}, ${c.empresa}. ${L.setores[c.setor].nome}. ${lugar}. ${L.controles_letra[letraControle(p)]}. ${anos === L.anos_sem_dado ? "Anos com provento: sem dado" : anos + " anos com provento"}. ${selosFala(sl)}${esp ? ". Situação especial registrada" : ""}. Abrir ficha.`;
   return h("li", null, h("button", {type: "button", class: `el s-${c.setor}`, "data-codigo": c.codigo, "data-i": i, "aria-label": rotulo},
-    h("span", {class: "anos", "aria-hidden": "true", text: anos === estado.leg.anos_sem_dado ? "–" : anos}),
-    m.simbolo ? h("span", {class: "marca", "aria-hidden": "true", text: m.simbolo}) : null,
+    h("span", {class: "anos", "aria-hidden": "true", text: anos === L.anos_sem_dado ? "–" : anos}),
+    h("span", {class: "marca", "aria-hidden": "true", text: letraControle(p) + esp}),
     h("span", {class: "sim", "aria-hidden": "true", text: c.codigo}),
-    h("span", {class: "nome", "aria-hidden": "true", text: c.empresa})));
+    h("span", {class: "nome", "aria-hidden": "true", text: c.empresa}),
+    h("span", {class: "selos", "aria-hidden": "true", text: selosTexto(sl)})));
 }
 function casa(cels) {
   if (!cels.length) return [h("span", {class: "vaz", "aria-hidden": "true", text: "—"}), h("span", {class: "sr", text: "nenhuma empresa"})];
@@ -257,15 +264,15 @@ function cabecalhoSetores(primeira) {
   return h("thead", null, h("tr", null, h("th", {scope: "col", text: primeira}),
     estado.r.setores.map(s => h("th", {scope: "col", class: "s-" + s, text: estado.leg.setores[s].nome}))));
 }
+function nBloco() { const r = estado.r; return r.setores.reduce((a, s) => a + r.blocos.reduce((b, k) => b + r.blocoAParte[s][k].length, 0), 0); }
 function vistaQuadro() {
-  const L = estado.leg, r = estado.r, n = r.celulas.length - Object.values(r.blocoAParte).flat().length;
-  const corpo = h("tbody", null, r.linhas.map(l => h("tr", null, h("th", {scope: "row", text: L.controles[l]}),
+  const L = estado.leg, r = estado.r, nb = nBloco(), n = r.celulas.length - nb;
+  const corpo = h("tbody", null, r.linhas.map(l => h("tr", null, h("th", {scope: "row", text: L.linhas[l]}),
     r.setores.map(s => h("td", null, casa(r.grade[s][l]))))));
-  const t = h("table", {class: "q"}, h("caption", null, `${L.rotulo_colunas} ${L.rotulo_linhas} ${n} empresas na grade.`), colunas(), cabecalhoSetores("Controle ↓ · Setor →"), corpo);
-  const nb = Object.values(r.blocoAParte).flat().length;
+  const t = h("table", {class: "q"}, h("caption", null, `${L.rotulo_colunas} ${L.rotulo_linhas} ${n} empresas na grade.`), colunas(), cabecalhoSetores("Faixa ↓ · Setor →"), corpo);
   const tb = h("table", {class: "q bloco"}, h("caption", null, `${L.bloco.titulo}: ${nb} empresas.`), colunas(), cabecalhoSetores("Bloco"),
-    h("tbody", null, h("tr", null, h("th", {scope: "row", text: L.bloco.rotulo_linha}), r.setores.map(s => h("td", null, casa(r.blocoAParte[s]))))));
-  return [h("div", {class: "titulo"}, h("h2", {text: "Quadro inteiro"}), ajuda("controle", "tipo de controle")),
+    h("tbody", null, r.blocos.map(b => h("tr", null, h("th", {scope: "row", text: L.blocos[b]}), r.setores.map(s => h("td", null, casa(r.blocoAParte[s][b])))))));
+  return [h("div", {class: "titulo"}, h("h2", {text: "Quadro inteiro"}), ajuda("faixa", "faixa de distância até o teto")),
     h("div", {class: "rolar", tabindex: "0", role: "region", "aria-label": "Quadro (role para os lados no celular)"}, t),
     h("div", {class: "titulo bloco-cab"}, h("h2", {text: L.bloco.titulo}), ajuda("bloco", "bloco à parte")), h("p", {class: "sub", text: L.bloco.texto}),
     h("div", {class: "rolar", tabindex: "0", role: "region", "aria-label": L.bloco.titulo}, tb)];
@@ -273,15 +280,20 @@ function vistaQuadro() {
 function vistaSetores() {
   const L = estado.leg, r = estado.r;
   const secoes = r.setores.map(s => {
-    const linhas = r.linhas.filter(l => r.grade[s][l].length).map(l => h("tr", null, h("th", {scope: "row", text: L.controles[l]}), h("td", null, casa(r.grade[s][l]))));
-    const nGrade = r.linhas.reduce((a, l) => a + r.grade[s][l].length, 0), nb = r.blocoAParte[s].length;
-    if (nb) linhas.push(h("tr", {class: "sep"}, h("th", {scope: "row", text: "Bloco à parte: " + L.bloco.rotulo_linha.toLowerCase()}), h("td", null, casa(r.blocoAParte[s]))));
-    const omitidas = r.linhas.filter(l => !r.grade[s][l].length).map(l => L.controles[l]);
+    const linhas = r.linhas.filter(l => r.grade[s][l].length).map(l => h("tr", null, h("th", {scope: "row", text: L.linhas[l]}), h("td", null, casa(r.grade[s][l]))));
+    let total = r.linhas.reduce((a, l) => a + r.grade[s][l].length, 0), primeiro = true;
+    for (const b of r.blocos) {
+      const cels = r.blocoAParte[s][b]; if (!cels.length) continue;
+      total += cels.length;
+      linhas.push(h("tr", {class: primeiro ? "sep" : null}, h("th", {scope: "row", text: "Bloco à parte: " + L.blocos[b].toLowerCase()}), h("td", null, casa(cels))));
+      primeiro = false;
+    }
+    const omitidas = r.linhas.filter(l => !r.grade[s][l].length).map(l => L.linhas[l].toLowerCase());
     return h("div", {class: `setor s-${s}`},
-      h("table", {class: "s"}, h("caption", null, `${L.setores[s].nome} · ${nGrade + nb} empresas`), h("tbody", null, linhas)),
-      omitidas.length ? h("p", {class: "vaz", style: "margin:4px 0 6px", text: "Sem empresas: " + omitidas.join(", ") + "."}) : null);
+      h("table", {class: "s"}, h("caption", null, `${L.setores[s].nome} · ${total} empresas`), h("tbody", null, linhas)),
+      omitidas.length ? h("p", {class: "vaz", style: "margin:4px 0 6px", text: "Sem empresas: " + omitidas.join("; ") + "."}) : null);
   });
-  return [h("div", {class: "titulo"}, h("h2", {text: "Um setor por vez"}), ajuda("controle", "tipo de controle")), h("p", {class: "sub", text: L.rotulo_linhas + " " + L.bloco.texto_setores}), h("div", {class: "setores"}, secoes)];
+  return [h("div", {class: "titulo"}, h("h2", {text: "Um setor por vez"}), ajuda("faixa", "faixa de distância até o teto")), h("p", {class: "sub", text: L.rotulo_linhas + " " + L.bloco.texto_setores}), h("div", {class: "setores"}, secoes)];
 }
 function foraDoQuadro() {
   const f = estado.r.foraDoQuadro; if (!f.length) return null;
@@ -291,8 +303,8 @@ function foraDoQuadro() {
 function desenhar() {
   document.querySelectorAll("[data-modo]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.modo === estado.modo)));
   document.querySelectorAll("[data-vista]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.vista === estado.vista)));
-  $("nota-modo").textContent = estado.modo === "iniciante" ? "A ficha mostra os fatos básicos. O modo Completo acrescenta liquidez, data do preço de cada classe e o texto completo dos alertas."
-    : "Ficha completa: liquidez, data do preço de cada classe e texto completo dos alertas. Preço-teto e margem ficam só no Monitor BESST.";
+  $("nota-modo").textContent = estado.modo === "iniciante" ? "A ficha mostra a faixa, os selos e os fatos básicos, sem valores em reais. O modo Completo acrescenta preço-teto robusto, margem, liquidez e nota de qualidade."
+    : "Ficha completa: preço-teto robusto, margem, liquidez, nota de qualidade (beta) e texto completo dos alertas. A cotação em si fica no Monitor BESST.";
   $("area").replaceChildren(...(estado.vista === "quadro" ? vistaQuadro() : vistaSetores()), foraDoQuadro() || "");
 }
 
@@ -302,38 +314,54 @@ function abrirFicha(i, origem) {
   const L = estado.leg, c = estado.r.celulas[i]; if (!c) return;
   const p = principal(c), dlg = $("ficha"), comp = estado.modo === "completo";
   dlg.className = `ficha s-${c.setor}`;
-  $("ficha-setor").textContent = `${L.setores[c.setor].nome} · ${L.controles[c.controle]}`;
+  const lugar = tem(L.linhas, c.lugar) ? L.linhas[c.lugar] : L.blocos[c.lugar];
+  $("ficha-setor").textContent = `${L.setores[c.setor].nome} · ${lugar}`;
   $("ficha-titulo").textContent = `${c.empresa} (${c.codigo})`;
   const dl = h("dl");
   const add = (...x) => dl.append(...item(...x));
+  const sl = selosDe(c), S = L.selos, f = estado.fund[c.codigo] || {};
+  let faixaTxt = `${lugar}. ${tem(L.faixa_explica, c.lugar) ? L.faixa_explica[c.lugar] : ""}`;
+  if (comp && typeof p.preco_teto_robusto === "number" && typeof p.margem_robusta === "number")
+    faixaTxt += ` Preço-teto robusto: R$ ${fmtRs(p.preco_teto_robusto)}; margem robusta: ${fmtPct(p.margem_robusta)}% (positiva = cotação abaixo do teto).`;
+  add("Distância até o preço-teto robusto", faixaTxt, h("p", {class: "mt4 vaz", text: L.teto_aviso}));
+  add("Selos (um por critério, não somados)", h("ul", null, ["T", "A", "L", "Q"].map(k => {
+    let t = `${SIMB[sl[k]]} ${S[k].longo}: ${S.valores[sl[k]]}`;
+    if (k === "L" && comp && typeof p.liquidez_mil === "number") t += ` (média 3 meses: R$ ${fmtInt(p.liquidez_mil)} mil por dia)`;
+    if (k === "Q" && Number.isInteger(f.nota)) t += ` (nota ${f.nota} de 3${sl.provisoria ? ", provisória" : ""}; beta)`;
+    return h("li", {text: t});
+  })), h("span", {class: "vaz", text: S.aviso}));
   const ctl = typeof p.controlador === "string" && p.controlador.trim() ? (/^\s*verificar/i.test(p.controlador) ? "a conferir" : p.controlador) : "";
-  add("Tipo de controle", `${L.controles[c.controle]}${ctl ? " · controlador: " + ctl : ""}. Classificação conferida em ${dbr(estado.controleEm)}.`);
-  if (c.bloco) add("Cotação", L.bloco.motivos[c.bloco] + ". " + (p.situacao_especial ? L.bloco.ficha_com_situacao : L.bloco.ficha));
+  add("Tipo de controle", `${L.controles_letra[letraControle(p)]} (${letraControle(p)})${ctl ? " · controlador: " + ctl : ""}. Classificação conferida em ${dbr(estado.controleEm)}.`);
+  if (c.motivo) add("Cotação", L.bloco.motivos[c.motivo] + ". " + (p.situacao_especial ? L.bloco.ficha_com_situacao : L.bloco.ficha));
   const classes = c.classes.map(t => {
     const q = estado.porTicker.get(t) || {}, cot = typeof q.preco === "number";
     let txt = t + (t === c.codigo ? " (exibida no quadro)" : "");
     if (!cot) txt += " · sem cotação na fonte usada";
-    else if (comp) txt += ` · preço de ${dbr(q.data)} · liquidez média 3 meses: R$ ${fmtInt(q.liquidez_mil)} mil por dia${q.baixa_liquidez ? " (baixa)" : ""}`;
+    else {
+      const fx = Q.faixaDe(q);
+      txt += " · " + (tem(L.linhas, fx) ? L.linhas[fx] : L.blocos[fx]).toLowerCase();
+      if (comp) txt += ` · preço de ${dbr(q.data)} · liquidez média 3 meses: R$ ${fmtInt(q.liquidez_mil)} mil por dia${q.baixa_liquidez ? " (baixa)" : ""}`;
+    }
     return h("li", {text: txt});
   });
   add(c.classes.length > 1 ? "Classes de ação" : "Classe de ação", h("ul", null, classes),
-    c.classes.length > 1 ? h("span", {class: "vaz", text: "No quadro aparece a classe com maior volume negociado em 3 meses; isso não a torna preferível às outras."}) : null);
+    c.classes.length > 1 ? h("span", {class: "vaz", text: "No quadro aparece a classe com maior volume negociado em 3 meses, e a linha é a dela; isso não a torna preferível às outras."}) : null);
   const anos = anosTexto(p);
   add("Anos com provento", anos === L.anos_sem_dado ? "Sem dado na fonte usada." : `${anos} anos completos com dividendos ou JCP (classe ${c.codigo}). Olha o passado; não garante pagamentos futuros.`);
-  const m = marcaDe(p), alertas = lista(p.alertas);
+  const alertas = lista(p.alertas);
   let txtAl;
   const simples = (a) => (tem(L.alertas_iniciante, a) ? L.alertas_iniciante[a] : "Alerta de dados; veja o Monitor BESST.");
   const textos = lista(p.alertas_texto);
-  /* No Completo usa o texto do Monitor, exceto quando ele fala de preço-teto ou margem (que esta página não mostra). */
+  /* No Completo usa o texto do Monitor, exceto os alertas que citam método, juízo sobre o preço ou "preço mostrado" (esta página não mostra cotação). */
   if (comp) txtAl = [...new Set(alertas.map((a, i) => { const t = textos[i]; return typeof t === "string" && !L.alertas_so_legenda.includes(a) && !RE_SO_MONITOR.test(t) ? t : simples(a); }))];
   else txtAl = [...new Set(alertas.map(simples))];
-  add("Alertas automáticos (classe exibida)", `${m.simbolo ? m.simbolo + " " : ""}${p.nivel_alerta === "grave" ? "Grave" : p.nivel_alerta === "atencao" ? "Atenção" : p.nivel_alerta === "ok" ? "Nenhum alerta automático" : "Sem avaliação (sem dados suficientes)"}.`,
+  add("Alertas automáticos (classe exibida)", `${p.nivel_alerta === "grave" ? "Grave" : p.nivel_alerta === "atencao" ? "Atenção" : p.nivel_alerta === "ok" ? "Nenhum alerta automático" : "Sem avaliação (sem dados suficientes)"}.`,
     txtAl.length ? h("ul", null, txtAl.map(t => h("li", {text: t}))) : null);
   if (p.situacao_especial && typeof p.situacao_especial === "object") {
     const s = p.situacao_especial, tipo = tem(L.situacoes, s.tipo) ? L.situacoes[s.tipo] : "situação especial";
     add("Situação especial", `Registrada: ${tipo}${ehData(s.data) ? " (desde " + dbr(s.data) + ")" : ""}.`, comp && s.descricao ? h("p", {class: "mt4", text: String(s.descricao)}) : null);
   }
-  if (c.divergencia) add("A conferir", `As classes desta empresa estão com ${c.divergencia} diferente no Monitor; o quadro usa o da classe exibida.`);
+  if (c.divergencia) add("A conferir", "As classes desta empresa estão em setores diferentes no Monitor; o quadro usa o da classe exibida.");
   const links = h("div", {class: "links"},
     h("a", {href: "../monitor-besst/", text: "Abrir o Monitor BESST"}),
     h("a", {href: `../besst-cotacoes/?setor=${encodeURIComponent(c.setor)}`, text: "Ver o setor em Cotações do BESST"}));
@@ -381,7 +409,7 @@ function desenharTextos() {
   $("txt-passos").replaceChildren(...L.como_ler.map(t => h("li", {text: t})));
   const k = L.elemento_chave;
   $("chave-el").replaceChildren(h("div", {class: "el grande s-energia"}, h("span", {class: "anos", text: k.anos}), h("span", {class: "marca", text: k.marca}),
-    h("span", {class: "sim", text: k.codigo}), h("span", {class: "nome", text: k.nome})));
+    h("span", {class: "sim", text: k.codigo}), h("span", {class: "nome", text: k.nome}), h("span", {class: "selos", text: k.selos})));
   $("chave-dl").replaceChildren(h("dt", {text: "Célula-chave (empresa fictícia)"}), h("dd", {text: "Use este exemplo para saber o que está em cada lugar da célula."}),
     ...k.partes.flatMap(x => [h("dt", {text: x.onde}), h("dd", {text: x.o_que})]));
   $("gloss").replaceChildren(...Object.entries(L.glossario).map(([id, d]) => h("div", {id: "g-" + id}, h("dt", {text: d.termo}), h("dd", {text: d.definicao}))));
@@ -400,7 +428,7 @@ function desenharStatus() {
 
 /* ---------- carga ---------- */
 const buscar = (url) => fetch(url + "?t=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-Promise.allSettled([buscar(LEG_URL), buscar(PAINEL_URL), buscar(ESTATAIS_URL)]).then(([leg, pai, est]) => {
+Promise.allSettled([buscar(LEG_URL), buscar(PAINEL_URL), buscar(ESTATAIS_URL), buscar(FUND_URL)]).then(([leg, pai, est, fund]) => {
   const falhar = (msg) => { $("area").replaceChildren(h("div", {class: "vazio"}, msg + " ", h("a", {href: "../monitor-besst/", text: "Abrir o Monitor BESST"}))); $("status").textContent = msg; };
   if (leg.status !== "fulfilled" || pai.status !== "fulfilled") return falhar("Não foi possível carregar os dados (rede ou arquivo). Tente mais tarde.");
   try {
@@ -411,6 +439,10 @@ Promise.allSettled([buscar(LEG_URL), buscar(PAINEL_URL), buscar(ESTATAIS_URL)]).
     estado.controleEm = est.status === "fulfilled" && est.value && ehData(est.value.atualizado) ? est.value.atualizado.slice(0, 10) : null;
     estado.dataPreco = O.dataPredominante(v.papeis) || (ehData(pai.value.pregao_referencia) ? pai.value.pregao_referencia.slice(0, 10) : null);
     estado.sit = O.situacao(estado.dataPreco, Date.now());
+    const fp = fund.status === "fulfilled" && fund.value && typeof fund.value.papeis === "object" && fund.value.papeis !== null && !Array.isArray(fund.value.papeis) ? fund.value.papeis : {};
+    estado.fund = Object.create(null); for (const k of Object.keys(fp)) estado.fund[k] = fp[k];
+    const met = pai.value && typeof pai.value.metodo === "object" && pai.value.metodo !== null ? pai.value.metodo : {};
+    estado.limLiq = typeof met.liquidez_minima_mil === "number" ? met.liquidez_minima_mil : null;
     estado.anoRef = ehData(estado.dataPreco) ? Number(estado.dataPreco.slice(0, 4)) : null;
     const ref = estado.dataPreco;
     estado.r = Q.posicionar(v.papeis, {atraso: (d) => Q.contarPregoes(d, ref, O.pregaoAnterior), limiteAtraso: O.ATRASO_MAX_PREGOES});
