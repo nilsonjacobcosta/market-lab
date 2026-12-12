@@ -14,7 +14,7 @@ Decisões e pareceres: `docs/besst-quadro/`. Manutenção: `manutencao/runbooks/
 Um mapa das empresas do Monitor BESST que pega emprestada da tabela periódica a **forma de ler**: colunas, linhas, uma célula com as mesmas informações nos mesmos lugares, uma célula-chave que explica cada canto e um bloco à parte embaixo. O objetivo é representar visualmente o que o Monitor BESST já calcula (decisão do dono de 12/12/2026).
 
 **Grade** (células encostadas, como na tabela periódica; decisão do dono de 12/12/2026)
-- **Coluna = setor**, na ordem da sigla (Bancos, Energia, Seguros, Saneamento, Telecomunicações), com a cor do setor na faixa fina do topo e no fundo leve de cada célula (`color-mix` 9%).
+- **Blocos de setor encostados**, na ordem da sigla (Bancos, Energia, Seguros, Saneamento, Telecomunicações), sem faixa de títulos: cada setor é um bloco retangular com borda e cor próprias (faixa fina no topo e fundo leve `color-mix` 9% em cada célula) e o nome pequeno sobre a borda. Uma legenda de cores fica acima do quadro. O número de colunas de cada bloco vem de `Q.arranjo`, que escolhe a forma mais compacta para a largura da tela (14 células lado a lado num desktop de 1280 px dá Bancos 4, Energia 6, Seguros 2, Saneamento 1 e Telecom 1 colunas); os blocos quebram de linha quando não cabem, sem rolagem lateral.
 - **Ordem dentro do setor** (`Q.sequencia`): as faixas de distância até o preço-teto robusto do Monitor, as mesmas de Cotações do BESST (30% ou mais abaixo · 10% a 30% · até 10% · acima do teto · cálculo a conferir) e, dentro da faixa, maior liquidez média de 3 meses primeiro (empate pelo código). Leitura da esquerda para a direita, de cima para baixo. Não há linhas de título de faixa: a margem está em cada célula.
 - **Célula = empresa**, uma por nome de empresa no `painel.json`, não por papel. Empresas sucessoras com nomes distintos no painel (como Omega/Serena e AES/Auren) aparecem separadas até o universo ser revisto no RB 03.
 - **Classe exibida:** a cotada e em dia com maior liquidez, e a faixa é a dela (nunca a de margem mais favorável). Um "+" depois do código indica outras classes da empresa em outra faixa; a ficha lista todas.
@@ -42,7 +42,7 @@ Nos modos:
 - **Iniciante:** textos simples, sem valores em R$.
 - **Completo:** acrescenta preço-teto robusto, margem robusta, liquidez e data do preço de cada classe, nota de qualidade (com "provisória" quando for o caso) e o texto completo dos alertas do Monitor. Ficam fora só os textos de alerta que citam nome de método, juízo sobre o preço ou "preço mostrado" (`alertas_so_legenda`); nesses casos a ficha usa o texto simples da legenda.
 
-**Exibição:** "Quadro inteiro" (tabela única, padrão a partir de 900 px) ou "Um setor por vez" (uma tabela por setor, sem rolagem lateral, padrão no celular).
+**Exibição:** "Quadro inteiro" (blocos encostados; padrão em qualquer largura, refeito ao girar ou redimensionar a tela) ou "Um setor por vez" (uma tabela por setor).
 
 ## Limites mantidos
 - **Sem cotação bruta.** A página não mostra a cotação em lugar nenhum. A margem robusta (derivada, em %) aparece na célula; o teto robusto em R$ aparece só na ficha Completa.
@@ -53,7 +53,7 @@ Nos modos:
 
 ## Como funciona
 - `quadro.js` reúne funções puras, sem DOM e sem relógio:
-  - `posicionar(papeis, {atraso, limiteAtraso})`, `faixaDe(papel)`, `sequencia(r, setor)`, `sequenciaBloco(r, setor)` e `selos(papel, fundamento, limiteLiquidez)` (critérios da ficha);
+  - `posicionar(papeis, {atraso, limiteAtraso})`, `faixaDe(papel)`, `sequencia(r, setor)`, `sequenciaBloco(r, setor)`, `arranjo(contagens, largura)` e `selos(papel, fundamento, limiteLiquidez)` (critérios da ficha);
   - `anosComProvento(papel, anoRef)` e `contarPregoes(data, ref, pregaoAnterior)`.
 - A página carrega `../besst-cotacoes/ordem.js`, que faz a validação do painel, calcula a data predominante, traz o calendário de pregões da B3 e gera o aviso de atraso. As faixas são as mesmas da função `faixa` de lá, e um teste confere isso. Mudança nesse arquivo dispara os testes desta página.
 - Textos, rótulos, glossário e a célula-chave fictícia (`XXXX3`) ficam em `legenda.json`.

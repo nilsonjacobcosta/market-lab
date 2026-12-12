@@ -89,3 +89,11 @@ Os selos "sim" entre as 37 empresas da grade, cada critério contado separadamen
     - o DY passou a "até 5 anos";
     - `.margem.txt` subiu para 0,7rem;
     - um teste novo impede os textos antigos.
+
+## Terceiro ajuste pedido pelo dono (12/12/2026): arranjo de tabela periódica
+- Saiu a faixa fixa com o nome dos setores no alto das colunas. Cada setor virou um **bloco retangular de células encostadas**, com borda e cor próprias e o nome pequeno sobre a borda. Os blocos ficam lado a lado na ordem B-E-S-S-T, como os blocos da tabela periódica.
+- `Q.arranjo(contagens, largura)` (função pura, testada) escolhe quantas colunas cada bloco tem para que o conjunto fique o mais compacto possível na largura da tela.
+  - Desktop de 1280 px: blocos de 4, 6, 2, 1 e 1 colunas, com 3 linhas de altura.
+  - Celular de 360 px: 4 células por linha, com os blocos um abaixo do outro.
+- Uma **legenda de cores** acima do quadro dá nome a cada cor. A cor não é o único sinal do setor: cada bloco também tem nome na borda, rótulo acessível ("Bancos, 12 empresas") e posição fixa na ordem BESST.
+- "Quadro inteiro" passou a ser a vista padrão também no celular, porque não há mais rolagem lateral: a largura rolável é igual à da tela em 1280, 1024, 768, 412 e 360 px.

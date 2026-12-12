@@ -45,16 +45,24 @@ async function abrir({painel = painel0, estatais = estatais0, fund = fund0, quer
 const botoes = (d) => [...d.querySelectorAll("#area button.el")];
 const d0 = (o) => o.d;
 
-test("vista Quadro: uma célula por empresa, tabelas semânticas com th scope e caption", async () => {
+test("vista Quadro: blocos de setor encostados (tabela periódica), sem faixa de títulos; uma célula por empresa", async () => {
   const {d, erros, fechar} = await abrir();
   assert.deepEqual(erros, []);
   const b = botoes(d); assert.equal(b.length, empresas);
   assert.equal(new Set(b.map(x => x.dataset.codigo)).size, b.length);
-  assert.ok(d.querySelectorAll("table.q th[scope=col]").length >= 10);
-  assert.equal(d.querySelectorAll("table.q th[scope=rowgroup], table.q th[scope=row]").length, 0, "células encostadas: sem linhas de título de faixa nem coluna de rótulos");
-  assert.equal(d.querySelectorAll("table.q tbody td").length, 10, "uma casa por setor em cada tabela");
-  assert.equal(d.querySelectorAll("table.q thead th").length, 10, "só os 5 setores em cada tabela");
-  assert.equal(d.querySelectorAll("table.q caption").length, 2);
+  assert.equal(d.querySelectorAll("#area table, #area thead").length, 0, "sem tabela com cabeçalho fixo de setores");
+  assert.equal(d.querySelectorAll(".periodica").length, 2, "grade e bloco à parte");
+  const grade = d.querySelectorAll(".periodica")[0], blocos = [...grade.querySelectorAll("section.bloco-setor")];
+  assert.ok(blocos.length >= 1 && blocos.length <= 5);
+  for (const bl of blocos) {
+    assert.match(bl.getAttribute("aria-label"), /^(Bancos|Energia|Seguros|Saneamento|Telecomunicações), \d+ empresas?$/);
+    assert.match(bl.getAttribute("style"), /--cols:\d+/);
+    assert.ok(bl.querySelector(".bloco-nome").textContent.length > 0, "nome do setor na borda do bloco");
+  }
+  const ordem = blocos.map(bl => bl.getAttribute("aria-label").split(",")[0]);
+  const BESST = ["Bancos", "Energia", "Seguros", "Saneamento", "Telecomunicações"];
+  assert.deepEqual(ordem, BESST.filter(x => ordem.includes(x)), "blocos na ordem B-E-S-S-T");
+  assert.equal(d.querySelectorAll(".legenda-setores li").length, 5, "legenda de cores com os 5 setores");
   fechar();
 });
 

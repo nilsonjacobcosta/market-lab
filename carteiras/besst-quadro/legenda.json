@@ -8,9 +8,9 @@
     "As cores mostram só o setor. Na química, a posição prevê propriedades; aqui, não."
   ],
   "transparencia": "Página sem anúncios, patrocínio, links de afiliado ou remuneração de empresas listadas ou intermediários.",
-  "analogia": "Na tabela periódica, cada coluna (grupo) reúne elementos com propriedades parecidas, cada linha é um período, e a célula traz o símbolo, o nome e números em lugares fixos. Este quadro pega emprestada essa forma de ler: a coluna é o setor; as células de cada setor ficam encostadas na ordem da distância entre a cotação e o preço-teto robusto calculado pelo Monitor BESST, com quem está mais abaixo do teto em cima; e a célula traz sempre as mesmas informações nos mesmos lugares. O que não vale da química: lá, a posição prevê propriedades; aqui, a ordem é só o resultado de uma conta com proventos passados.",
+  "analogia": "Na tabela periódica, cada coluna (grupo) reúne elementos com propriedades parecidas, cada linha é um período, e a célula traz o símbolo, o nome e números em lugares fixos. Este quadro pega emprestada essa forma de ler: cada setor é um bloco de células encostadas, como os blocos de elementos, e as células na ordem da distância entre a cotação e o preço-teto robusto calculado pelo Monitor BESST, com quem está mais abaixo do teto em cima; e a célula traz sempre as mesmas informações nos mesmos lugares. O que não vale da química: lá, a posição prevê propriedades; aqui, a ordem é só o resultado de uma conta com proventos passados.",
   "como_ler": [
-    "Escolha uma coluna: é o setor da empresa (Bancos, Energia, Seguros, Saneamento ou Telecomunicações, na ordem da sigla BESST), com a sua cor.",
+    "Encontre o setor pelo bloco: os setores vêm encostados, na ordem da sigla BESST (Bancos, Energia, Seguros, Saneamento, Telecomunicações), cada um com sua cor, uma borda e o nome pequeno no canto. A legenda acima do quadro mostra as cores.",
     "Leia as células da esquerda para a direita, de cima para baixo: primeiro as que estão mais abaixo do preço-teto robusto (30% ou mais, depois 10% a 30%, até 10%), depois as acima do teto e, por último, as de cálculo a conferir. Dentro de cada faixa, a de maior negociação vem primeiro.",
     "Leia a célula: código no centro, nome e margem robusta embaixo, DY médio (até 5 anos) no rodapé, anos com provento no canto de cima à esquerda e letra do tipo de controle à direita.",
     "Toque na célula para abrir a ficha: faixa, critérios do Monitor um por um, classes de ação, alertas e links para o Monitor BESST. No modo Completo aparecem o preço-teto robusto, a margem, a liquidez e a nota de qualidade."
@@ -30,14 +30,14 @@
     },
     "saneamento": {
       "nome": "Saneamento",
-      "curto": "Saneam."
+      "curto": "Saneamento"
     },
     "telecom": {
       "nome": "Telecomunicações",
       "curto": "Telecom"
     }
   },
-  "rotulo_colunas": "Coluna: setor, na ordem da sigla BESST.",
+  "rotulo_colunas": "Os setores ficam em blocos encostados, na ordem da sigla BESST (Bancos, Energia, Seguros, Saneamento, Telecomunicações), cada um com sua cor e o nome na borda.",
   "bloco": {
     "titulo": "Bloco à parte: teto não se aplica ou sem cotação recente",
     "texto": "Como as duas linhas soltas embaixo da tabela periódica, este bloco fica separado da grade. Em cada setor vêm primeiro as empresas para as quais o Monitor BESST não calcula o preço-teto robusto (alerta grave, sem proventos ou histórico curto) e depois as sem cotação recente na fonte usada; a célula diz qual é o caso. Estar aqui, por si só, não afirma que a empresa saiu da bolsa nem diz nada sobre ela; a ficha mostra a situação especial quando houver.",
@@ -86,7 +86,7 @@
       },
       {
         "onde": "Faixa colorida no topo",
-        "o_que": "Cor do setor (faixa no topo e fundo leve da célula), repetida em texto no cabeçalho da coluna."
+        "o_que": "Cor do setor (faixa fina no topo, fundo leve e borda do bloco). O nome do setor aparece na borda do bloco e na legenda."
       }
     ],
     "margem": "+35,2%",
@@ -122,7 +122,7 @@
   "glossario": {
     "setor": {
       "termo": "Setor",
-      "definicao": "Ramo de atividade da empresa: Bancos, Energia, Seguros, Saneamento ou Telecomunicações (a sigla BESST). É a coluna do quadro."
+      "definicao": "Ramo de atividade da empresa: Bancos, Energia, Seguros, Saneamento ou Telecomunicações (a sigla BESST). No quadro, cada setor é um bloco de células com sua cor, borda e nome; os blocos vêm na ordem da sigla."
     },
     "faixa": {
       "termo": "Ordem das células",

@@ -193,8 +193,9 @@ class TestAparencia(unittest.TestCase):
                 for txt in ("txt", "txt-2"):
                     self.assertGreaterEqual(contraste(tema[txt], fundo), 4.5, f"{nome}: {txt} sobre {s_}")
 
-    def test_tabela_semantica(self):
-        self.assertIn('scope: "col"', HTML)
+    def test_estrutura_acessivel(self):
+        self.assertIn("class: `bloco-setor", HTML)
+        self.assertIn("Q.arranjo(", HTML)
         self.assertNotIn('scope: "row"}', HTML)
         self.assertNotIn('h("th", {scope: "rowgroup", colspan', HTML, "sem linhas de título de faixa no quadro")
         self.assertIn('h("caption"', HTML)

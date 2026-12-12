@@ -80,7 +80,20 @@ ul.casa{list-style:none;margin:0;padding:0 1px 1px 0;display:flex;flex-wrap:wrap
 ul.casa > li{margin:0 -1px -1px 0}
 .vaz{color:var(--mut);font-size:.8rem}
 .mt4{margin-top:4px}
-/* quadro inteiro */
+/* quadro inteiro: blocos de setor encostados, como na tabela periódica */
+.legenda-setores{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--txt)}
+.legenda-setores li{display:flex;align-items:center;gap:6px}
+.legenda-setores .amostra{display:inline-block;width:18px;height:14px;background:color-mix(in srgb,var(--cor) 9%,var(--card));border:1px solid var(--line);border-top:3px solid var(--cor)}
+.periodica{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0;padding:12px 0 2px}
+.bloco-setor{position:relative;margin:0 -2px -2px 0;border:2px solid var(--cor);padding:0}
+.bloco-setor ul.casa{display:grid;grid-template-columns:repeat(var(--cols,1),var(--cel,88px));padding:0;gap:0}
+.bloco-setor ul.casa > li{margin:0 -1px -1px 0}
+.bloco-setor .el{width:calc(var(--cel,88px) + 1px)}
+.bloco-nome{position:absolute;top:-9px;left:4px;z-index:1;font-size:.62rem;line-height:1.2;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--txt);background:var(--bg);padding:0 4px;white-space:nowrap}
+.periodica-cab{display:flex;align-items:center;gap:6px;margin:18px 0 4px}
+.periodica-cab h2{margin:0}
+@media(max-width:420px){.periodica{--cel:76px}}
+
 .rolar{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card-2);-webkit-overflow-scrolling:touch}
 table.q{border-collapse:separate;border-spacing:0;width:100%;min-width:760px;table-layout:fixed;font-size:.84rem}
 table.q caption{text-align:left;padding:10px 12px 6px;color:var(--txt-2);font-size:.84rem;caption-side:top}
@@ -271,24 +284,39 @@ function casa(cels) {
 function ajuda(id, termo) { return h("a", {class: "ajuda", href: "#g-" + id, "aria-label": "O que é " + termo + "? (glossário)", text: "?"}); }
 
 /* ---------- vistas ---------- */
-const LARGURAS = {bancos: "24%", energia: "34%", seguros: "14%", saneamento: "14%", telecom: "14%"};
-function colunas() { return h("colgroup", null, estado.r.setores.map(s => h("col", {style: "width:" + (LARGURAS[s] || "14%")}))); }
-function cabecalhoSetores() {
-  return h("thead", null, h("tr", null, estado.r.setores.map(s => h("th", {scope: "col", class: "s-" + s, text: estado.leg.setores[s].nome}))));
-}
-/* Células encostadas, como na tabela periódica: em cada setor, faixas na ordem (mais abaixo do teto primeiro) e,
-   dentro da faixa, maior liquidez primeiro (Q.sequencia). Sem linhas de título de faixa: a margem está em cada célula. */
 function nBloco() { const r = estado.r; return r.setores.reduce((a, s) => a + Q.sequenciaBloco(r, s).length, 0); }
+const CEL = () => { try { return window.matchMedia("(max-width: 420px)").matches ? 76 : 88; } catch (e) { return 88; } };
+function larguraEmCelulas() {
+  const w = $("area").clientWidth || 0;
+  /* cada célula ocupa CEL px (bordas sobrepostas); cada bloco soma ~2 px de borda: folga de 16 px */
+  return w > 0 ? Math.max(1, Math.floor((w - 16) / CEL())) : 14;
+}
+function legendaSetores(contar) {
+  const L = estado.leg, r = estado.r;
+  return h("ul", {class: "legenda-setores", "aria-label": "Cores dos setores"}, r.setores.map(s =>
+    h("li", {class: "s-" + s}, h("span", {class: "amostra", "aria-hidden": "true"}), `${L.setores[s].nome} (${contar(s)})`)));
+}
+/* Um bloco por setor, com o número de colunas do arranjo compacto (Q.arranjo). O nome do setor fica numa etiqueta
+   pequena sobre a borda do bloco, e não numa faixa de título. */
+function periodica(listas, rotulo) {
+  const L = estado.leg, r = estado.r, ar = Q.arranjo(r.setores.map(s => listas[s].length), larguraEmCelulas());
+  const blocos = r.setores.map((s, i) => {
+    if (!listas[s].length) return null;
+    return h("section", {class: `bloco-setor s-${s}`, style: `--cols:${ar.colunas[i]}`, "aria-label": `${L.setores[s].nome}, ${listas[s].length} ${listas[s].length === 1 ? "empresa" : "empresas"}`},
+      h("span", {class: "bloco-nome", "aria-hidden": "true", text: ar.colunas[i] > 1 ? L.setores[s].nome : L.setores[s].curto}), casa(listas[s]));
+  });
+  return h("div", {class: "periodica", role: "group", "aria-label": rotulo}, blocos);
+}
 function vistaQuadro() {
   const L = estado.leg, r = estado.r, nb = nBloco(), n = r.celulas.length - nb;
-  const t = h("table", {class: "q"}, h("caption", null, `${L.rotulo_colunas} ${L.rotulo_linhas} ${n} empresas na grade.`), colunas(), cabecalhoSetores(),
-    h("tbody", null, h("tr", null, r.setores.map(s => h("td", null, casa(Q.sequencia(r, s)))))));
-  const tb = h("table", {class: "q bloco"}, h("caption", null, `${L.bloco.titulo}: ${nb} empresas.`), colunas(), cabecalhoSetores(),
-    h("tbody", null, h("tr", null, r.setores.map(s => h("td", null, casa(Q.sequenciaBloco(r, s)))))));
+  const grade = {}, bloco = {};
+  for (const s of r.setores) { grade[s] = Q.sequencia(r, s); bloco[s] = Q.sequenciaBloco(r, s); }
   return [h("div", {class: "titulo"}, h("h2", {text: "Quadro inteiro"}), ajuda("faixa", "ordem das células")),
-    h("div", {class: "rolar", tabindex: "0", role: "region", "aria-label": "Quadro (role para os lados no celular)"}, t),
-    h("div", {class: "titulo bloco-cab"}, h("h2", {text: L.bloco.titulo}), ajuda("bloco", "bloco à parte")), h("p", {class: "sub", text: L.bloco.texto}),
-    h("div", {class: "rolar", tabindex: "0", role: "region", "aria-label": L.bloco.titulo}, tb)];
+    h("p", {class: "sub", text: `${L.rotulo_colunas} ${L.rotulo_linhas} ${n} empresas na grade.`}),
+    legendaSetores(s => grade[s].length),
+    periodica(grade, "Grade do quadro, por setor"),
+    h("div", {class: "periodica-cab"}, h("h2", {text: L.bloco.titulo}), ajuda("bloco", "bloco à parte")), h("p", {class: "sub", text: L.bloco.texto}),
+    periodica(bloco, L.bloco.titulo)];
 }
 function vistaSetores() {
   const L = estado.leg, r = estado.r;
@@ -390,9 +418,14 @@ function devolverFoco() {
 }
 $("ficha-fechar").addEventListener("click", () => { fecharFicha(); devolverFoco(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("ficha").hasAttribute("open")) { e.preventDefault(); fecharFicha(); devolverFoco(); } });
+let larguraAnterior = null, espera = null;
+window.addEventListener("resize", () => {
+  clearTimeout(espera);
+  espera = setTimeout(() => { if (estado.r && estado.vista === "quadro" && !$("ficha").hasAttribute("open")) { const c = larguraEmCelulas(); if (c !== larguraAnterior) { larguraAnterior = c; desenhar(); } } }, 150);
+});
 /* ---------- estado e URL ---------- */
 function lerURL() { const p = new URLSearchParams(location.search); return {modo: p.get("modo"), vista: p.get("vista")}; }
-function vistaPadrao() { try { return window.matchMedia("(max-width: 899px)").matches ? "setores" : "quadro"; } catch (e) { return "setores"; } }
+function vistaPadrao() { return "quadro"; }
 function gravarURL() {
   const p = new URLSearchParams(location.search); p.set("modo", estado.modo); p.set("vista", estado.vista);
   history.replaceState(null, "", location.pathname + "?" + p.toString());

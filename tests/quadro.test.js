@@ -185,3 +185,15 @@ test("sequência de leitura: faixas na ordem de LINHAS e, dentro da faixa, a ord
     assert.deepEqual(Q.sequenciaBloco(r, s).map(c => c.lugar), [...r.blocoAParte[s].sem_teto, ...r.blocoAParte[s].sem_cotacao].map(c => c.lugar));
   }
 });
+
+test("arranjo compacto: cabe na largura, comporta todas as células e é determinístico", () => {
+  const r = posicionar(papeis()), ns = r.setores.map(s => Q.sequencia(r, s).length);
+  for (const C of [1, 2, 3, 4, 6, 10, 14, 20, 40]) {
+    const a = Q.arranjo(ns, C);
+    a.colunas.forEach((c, i) => { assert.ok(c <= C, `C=${C}`); if (ns[i]) assert.ok(c >= 1 && Math.ceil(ns[i] / c) * c >= ns[i]); else assert.equal(c, 0); });
+    assert.deepEqual(Q.arranjo(ns, C), a);
+  }
+  assert.deepEqual(Q.arranjo([12, 16, 4, 3, 2], 14).colunas, [4, 6, 2, 1, 1], "referência de 11/12/2026 numa tela de 14 células");
+  assert.deepEqual(Q.arranjo([0, 0, 0, 0, 0], 5).colunas, [0, 0, 0, 0, 0]);
+  assert.deepEqual(Q.arranjo([3], 0).colunas, [1], "largura inválida vira 1");
+});

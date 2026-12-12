@@ -100,6 +100,31 @@
   /* Bloco à parte do setor: primeiro "teto não se aplica", depois "sem cotação recente". */
   function sequenciaBloco(r, setor) { return r.blocos.flatMap(b => r.blocoAParte[setor][b]); }
 
+  /* Arranjo compacto, como na tabela periódica: cada setor vira um bloco retangular de células encostadas, e os blocos
+     ficam lado a lado na ordem B-E-S-S-T, quebrando de "prateleira" quando não cabem. `contagens` = células por setor;
+     `largura` = quantas células cabem lado a lado. Escolhe o número de linhas por bloco que dá a menor altura total
+     (empate: menos células vazias). Puro e determinístico. Devolve {linhas, colunas: [por setor], altura}. */
+  function arranjo(contagens, largura) {
+    const C = Number.isInteger(largura) && largura > 0 ? largura : 1;
+    const ns = contagens.map(n => (Number.isInteger(n) && n > 0 ? n : 0));
+    const maxN = Math.max(1, ...ns);
+    let melhor = null;
+    for (let R = 1; R <= maxN; R++) {
+      const cols = ns.map(n => (n ? Math.min(C, Math.ceil(n / R)) : 0));
+      let altura = 0, usado = 0, prat = 0, vazias = 0;
+      ns.forEach((n, i) => {
+        if (!n) return;
+        const h = Math.ceil(n / cols[i]);
+        vazias += cols[i] * h - n;
+        if (usado + cols[i] > C) { altura += prat; usado = 0; prat = 0; }
+        usado += cols[i]; prat = Math.max(prat, h);
+      });
+      altura += prat;
+      if (!melhor || altura < melhor.altura || (altura === melhor.altura && vazias < melhor.vazias)) melhor = {linhas: R, colunas: cols, altura, vazias};
+    }
+    return {linhas: melhor.linhas, colunas: melhor.colunas, altura: melhor.altura};
+  }
+
   /* Selos: um por critério, cada um "sim", "nao" ou "sem_dado". Não mudam a posição e não são somados.
      T = abaixo do teto robusto (status do Monitor); A = nenhum alerta automático; L = liquidez média 3 meses >= limite
      do Monitor (liquidez_minima_mil); Q = nota de qualidade financeira (BETA) >= 2. */
@@ -137,6 +162,6 @@
     return {n, t};
   }
 
-  const API = {SETORES, LINHAS, BLOCOS, CONTROLES, LIMITE_ATRASO, CAMPOS_POSICAO, posicionar, faixaDe, sequencia, sequenciaBloco, selos, contarPregoes, porLiquidez, anosComProvento};
+  const API = {SETORES, LINHAS, BLOCOS, CONTROLES, LIMITE_ATRASO, CAMPOS_POSICAO, posicionar, faixaDe, sequencia, sequenciaBloco, arranjo, selos, contarPregoes, porLiquidez, anosComProvento};
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.QuadroBESST = API;
 })(typeof self !== "undefined" ? self : this);
