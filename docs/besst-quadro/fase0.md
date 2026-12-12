@@ -10,10 +10,10 @@ Conclusão dos times: o quadro usa **só a forma de ler** (coluna, linha, célul
 ## 2. Decisões (especialistas E1–E4 e juízes J1–J3)
 | Tema | Decisão | Por quê |
 |---|---|---|
-| Unidade | Uma célula por empresa (82) | 141 papéis repetiriam ~59 empresas. A classe exibida é a de maior liquidez, com desempate pelo código, e as outras ficam na ficha. |
+| Unidade | Uma célula por empresa (82 nomes de empresa do painel) | Com 141 células, as 39 empresas que têm mais de uma classe ocupariam 59 células a mais. A classe exibida é a de maior liquidez, com desempate pelo código, e as outras ficam na ficha. |
 | Coluna | Setor, na ordem da sigla BESST | Empresas do mesmo setor dividem regulação e modelo de negócio: é o paralelo honesto com "propriedades semelhantes". |
 | Linha | Tipo de controle, em ordem alfabética | Fato categórico e estável (`estatais.json`, conferido em 02/11/2026). |
-| Linha por liquidez | Rejeitada (J1, J2, J3) | Os cortes de 50 e 500 mil por dia são os limiares de alerta: a faixa de baixo seria 100% "grave" por construção, e "P1 no topo" seria lido como "melhor". Além disso, 4 de 64 empresas mudaram de faixa entre 02/11 e 11/12. |
+| Linha por liquidez | Rejeitada (J1, J2, J3) | Os cortes de 50 e 500 mil por dia são os limiares de alerta: a faixa de baixo seria 100% "grave" por construção, e "P1 no topo" seria lido como "melhor". Além disso, 4 de 64 empresas mudaram de faixa entre 02/11 e 11/12 (recontagem do J1 na fase 0, comparando o arquivo bruto de 02/11 com o painel de 11/12; não gerada pelo script). |
 | Ordem na casa | Alfabética pelo código | É o "número atômico" do quadro, declarado arbitrário. Não há numeração global. |
 | Cor | Só setor, sem verde nem vermelho | Uma cor ligada ao teto ou ao alerta viraria um semáforo de compra. |
 | Preço | Não exibido; teto e margem só no Monitor | Os termos da fonte de cotações proíbem redistribuir dados (README de Cotações do BESST, opção b). Também reduz a leitura como recomendação. |
@@ -36,7 +36,8 @@ Painel de 11/12/2026, preços intradiários, gerado às 13h19. São 141 papéis 
 
 - 9 de 25 casas vazias, que aparecem com "—".
 - O bloco à parte tem 18 empresas sem nenhuma classe cotada, mais a Oi (última cotação em 28/09/2026).
-- Correções de J1 aos números da proposta: o bloco tem 19 empresas (e não 18); as empresas com classes em faixas de liquidez diferentes são 16 (e não 17); "sem_cotacao" está no campo `status`, e não em `status_robusto`.
+- Correções de J1 aos números da proposta: o bloco tem 19 empresas (e não 18); as empresas com classes em faixas de liquidez diferentes são 12 a 14, conforme se contem ou não as classes sem cotação (a proposta dizia 17); "sem_cotacao" está no campo `status`, e não em `status_robusto`.
+- "82" conta nomes de empresa do `painel.json`. O próprio `estatais.json` registra sucessões que o painel mantém com nomes distintos (Omega → Serena; AES incorporada pela Auren). Juntar essas linhas é tarefa do universo (RB 03), não do quadro.
 
 ## 4. Fora da v1 (possível v2, decisão do dono)
 - Modo com preço-teto e margem na ficha.

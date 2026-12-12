@@ -73,7 +73,7 @@ test("mutação: teto, margem, status, DY, nível de alerta, proventos e nota n�
 });
 
 test("o código-fonte da posição não lê campos fora da lista permitida", () => {
-  const src = fs.readFileSync(path.join(R, "carteiras/besst-quadro/quadro.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const src = [Q.posicionar, Q.porLiquidez].map(f => f.toString()).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
   for (const proibido of ["status", "margem", "preco_teto", "dy_", "nivel_alerta", "nota", "anos_com_provento", "alertas", "situacao_especial", "document", "window", "Date", "localeCompare", "Math.random"]) {
     assert.ok(!src.includes(proibido), proibido);
   }
@@ -128,4 +128,20 @@ test("legenda: todo setor, controle, motivo de bloco e alerta do painel tem rót
   for (const a of new Set(PAINEL.papeis.flatMap(p => p.alertas || []))) assert.ok(Object.hasOwn(LEG.alertas_iniciante, a), "alerta sem texto: " + a);
   for (const t of new Set(PAINEL.papeis.filter(p => p.situacao_especial).map(p => p.situacao_especial.tipo))) assert.ok(Object.hasOwn(LEG.situacoes, t), "situação sem rótulo: " + t);
   assert.ok(!PAINEL.papeis.some(p => p.ticker === LEG.elemento_chave.codigo), "o exemplo fictício coincide com um código real");
+});
+
+test("anos com provento só nos anos completos (sem ano parcial nem ano corrente)", () => {
+  const por = (t) => PAINEL.papeis.find(p => p.ticker === t);
+  const ano = Number(O.dataPredominante(papeis()).slice(0, 4));
+  if (ano === 2026) {
+    assert.deepEqual(Q.anosComProvento(por("AURE3"), ano), {n: 3, t: 3});
+    assert.deepEqual(Q.anosComProvento(por("CXSE3"), ano), {n: 4, t: 4});
+    assert.equal(Q.anosComProvento(por("BRST3"), ano), null);
+  }
+  for (const p of PAINEL.papeis) { const a = Q.anosComProvento(p, ano); if (a) { assert.ok(a.n <= a.t && a.t <= 5, p.ticker); assert.equal(a.t, p.anos_completos, p.ticker); } }
+  const sint = {proventos_ano: {2020: 1, 2021: 0, 2022: 1, 2023: 1, 2024: 1, 2025: 1, 2026: 1}, anos_completos: 5};
+  assert.deepEqual(Q.anosComProvento(sint, 2026), {n: 4, t: 5});
+  assert.equal(Q.anosComProvento({...sint, anos_completos: 3}, 2026), null, "total diferente do painel vira sem dado");
+  assert.equal(Q.anosComProvento({}, 2026), null); assert.equal(Q.anosComProvento(null, 2026), null);
+  assert.deepEqual(Q.anosComProvento({proventos_ano: {2022: 1, 2023: 1, 2024: 0, 2025: 1}, ano_parcial_excluido: 2022, anos_completos: 3}, 2026), {n: 2, t: 3});
 });

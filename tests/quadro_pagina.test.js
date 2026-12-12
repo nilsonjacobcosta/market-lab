@@ -1,5 +1,5 @@
 // Executa a página Quadro do BESST em jsdom, com fetch simulado.
-// Rodar: npm i --no-save jsdom@26 && node --test tests/quadro_pagina.test.js
+// Rodar: npm i --no-save jsdom@26.1.0 && node --test tests/quadro_pagina.test.js
 // No CI (variável CI definida), a falta do jsdom é ERRO, não pulo silencioso.
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("fs"), path = require("path");
 let JSDOM;
@@ -30,8 +30,8 @@ async function abrir({painel = painel0, estatais = estatais0, query = "?vista=qu
       const D = w.HTMLDialogElement && w.HTMLDialogElement.prototype;
       if (D && !semModal) {
         D.showModal = function () { this.setAttribute("open", ""); };
-        D.close = function () { this.removeAttribute("open"); this.dispatchEvent(new w.Event("close")); };
-      } else if (D) { delete D.showModal; delete D.close; }
+        D.close = function () { this.removeAttribute("open"); setTimeout(() => this.dispatchEvent(new w.Event("close")), 0); };
+      } else if (D) { delete D.showModal; delete D.close; delete w.Object.hasOwn; /* navegador antigo: sem dialog nem Object.hasOwn */ }
       w.eval(ordemJs); w.eval(quadroJs);
       if (agora) { const Dt = w.Date; w.Date = class extends Dt { constructor(...a) { super(...(a.length ? a : [agora])); } static now() { return agora; } }; }
       w.addEventListener("error", (e) => erros.push(e.message));
@@ -83,9 +83,14 @@ for (const semModal of [false, true]) {
     assert.ok(dlg.hasAttribute("open")); assert.equal(d.activeElement.id, "ficha-fechar");
     assert.match(d.getElementById("ficha-titulo").textContent, new RegExp(b.dataset.codigo));
     d.dispatchEvent(new w.KeyboardEvent("keydown", {key: "Escape", bubbles: true}));
+    await new Promise(r => setTimeout(r, 10));
     assert.ok(!dlg.hasAttribute("open")); assert.equal(d.activeElement.dataset.codigo, b.dataset.codigo);
     b.click(); d.getElementById("ficha-fechar").click();
+    await new Promise(r => setTimeout(r, 10));
     assert.ok(!dlg.hasAttribute("open")); assert.equal(d.activeElement.dataset.codigo, b.dataset.codigo);
+    // célula com alerta e situação especial (usa os textos da legenda)
+    const esp = botoes(d).find(x => x.dataset.codigo === "BSLI3"); esp.click();
+    assert.match(d.getElementById("ficha-corpo").textContent, /Situação especial/); d.getElementById("ficha-fechar").click();
     assert.deepEqual(erros, []); fechar();
   });
 }
@@ -120,12 +125,30 @@ test("dados atrasados geram aviso em texto", async () => {
 
 test("textos obrigatórios aparecem antes do quadro; localStorage só com prefixo besst-quadro-", async () => {
   const {w, d, fechar} = await abrir();
-  const corpo = d.querySelector(".wrap").textContent, iq = corpo.indexOf("Quadro inteiro");
-  for (const t of ["Material educativo", "Res. CVM 20/2021", "O que este quadro não diz", "Dados do Monitor BESST", "controle conferido em 02/11/2026"]) {
-    const i = corpo.indexOf(t); assert.ok(i >= 0 && i < iq, t);
+  const quadro = d.getElementById("quadro"), antes = (el) => !!(el.compareDocumentPosition(quadro) & w.Node.DOCUMENT_POSITION_FOLLOWING);
+  for (const [id, t] of [["aviso", "Res. CVM 20/2021"], ["aviso", "Material educativo"], ["naodiz", "O que este quadro não diz"], ["status", "Dados do Monitor BESST"], ["status", "controle conferido em 02/11/2026"]]) {
+    const el = d.getElementById(id); assert.ok(el.textContent.includes(t), t); assert.ok(antes(el), id + " antes do quadro");
   }
   d.querySelector("[data-modo=completo]").click(); d.querySelector("[data-vista=setores]").click();
   for (let i = 0; i < w.localStorage.length; i++) assert.match(w.localStorage.key(i), /^besst-quadro-/);
   assert.match(w.location.search, /modo=completo/); assert.match(w.location.search, /vista=setores/);
+  fechar();
+});
+
+test("Completo: nenhuma ficha fala de preço-teto, margem ou nome de método; controlador 'verificar' vira 'a conferir'", async () => {
+  const {d, erros, fechar} = await abrir({query: "?vista=quadro&modo=completo"});
+  for (const b of botoes(d)) {
+    b.click(); const t = d.getElementById("ficha-corpo").textContent;
+    assert.ok(!/teto|margem|baz[i]n|pechincha/i.test(t), b.dataset.codigo + ": " + (t.match(/.{0,40}(teto|margem|baz[i]n|pechincha).{0,20}/i) || [""])[0]);
+    assert.ok(!/controlador: verificar/i.test(t), b.dataset.codigo);
+    assert.ok(!/(\d) de (\d)/.test(t) || (([, n, m]) => +n <= +m)(t.match(/(\d) de (\d)/)), b.dataset.codigo + ": anos impossíveis");
+    d.getElementById("ficha-fechar").click();
+  }
+  assert.deepEqual(erros, []); fechar();
+});
+
+test("células nunca mostram contagem impossível de anos", async () => {
+  const {d, fechar} = await abrir();
+  for (const b of botoes(d)) { const m = b.querySelector(".anos").textContent.match(/^(\d) de (\d)$/); if (m) assert.ok(+m[1] <= +m[2], b.dataset.codigo); }
   fechar();
 });

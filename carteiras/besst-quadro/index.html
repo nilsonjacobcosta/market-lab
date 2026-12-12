@@ -74,7 +74,7 @@ ul.casa{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .vaz{color:var(--mut);font-size:.8rem}
 .mt4{margin-top:4px}
 /* quadro inteiro */
-.rolar{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card-2);-webkit-overflow-scrolling:touch}
+.rolar{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card-2);-webkit-overflow-scrolling:touch}
 table.q{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;table-layout:fixed;font-size:.84rem}
 table.q caption{text-align:left;padding:10px 12px 6px;color:var(--txt-2);font-size:.84rem;caption-side:top}
 table.q th,table.q td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}
@@ -83,6 +83,8 @@ table.q th[scope="row"]{position:sticky;left:0;z-index:1;background:var(--card);
 table.q thead th:first-child{position:sticky;left:0;z-index:2;color:var(--mut);font-weight:600;font-size:.74rem}
 table.q tr:last-child > *{border-bottom:0}
 .bloco-cab{margin:18px 0 6px}
+.titulo{display:flex;align-items:center;gap:6px;margin:0 0 6px}
+.titulo h2{margin:0}
 table.q.bloco{min-width:900px}
 /* um setor por vez */
 .setores{display:flex;flex-direction:column;gap:16px}
@@ -97,6 +99,7 @@ table.s tr.sep > *{border-top:2px dashed var(--line)}
 .vazio{border:1px dashed var(--line);border-radius:8px;padding:18px 12px;text-align:center;color:var(--mut);font-size:.88rem}
 /* ficha */
 dialog{max-width:min(560px,calc(100vw - 20px));width:100%;max-height:calc(100vh - 30px);overflow:auto;background:var(--pop-bg);color:var(--txt);border:1px solid var(--line);border-top:6px solid var(--cor,var(--line));border-radius:10px;padding:16px 16px 14px;box-shadow:0 12px 30px var(--sombra)}
+dialog:not([open]){display:none}
 dialog::backdrop{background:var(--sombra)}
 dialog.sem-modal[open]{position:fixed;inset:12px;margin:auto;height:fit-content;z-index:50}
 .ficha-cab{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
@@ -114,7 +117,7 @@ dialog.sem-modal[open]{position:fixed;inset:12px;margin:auto;height:fit-content;
 @media(max-width:699px){.gloss dl{grid-template-columns:minmax(0,1fr)}}
 footer{font-size:.8rem;color:var(--mut);display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px}
 footer p{color:var(--mut);max-width:90ch}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 [hidden]{display:none!important}
 @media(max-width:420px){.el{width:73px}.el .sim{font-size:.86rem}}
 @media (forced-colors: active){.el{border-top-width:5px}.el .marca{forced-color-adjust:auto}}
@@ -196,14 +199,16 @@ const O = window.OrdemBESST, Q = window.QuadroBESST;
 const LEG_URL = "./legenda.json", PAINEL_URL = "../../dados/besst/painel.json", ESTATAIS_URL = "../../dados/besst/estatais.json";
 const MODOS = ["iniciante", "completo"], VISTAS = ["quadro", "setores"];
 const PREF = "besst-quadro-";
+const RE_SO_MONITOR = /teto|margem|baz[i]n|pechincha|mercado v[êe]/i;
 const $ = (id) => document.getElementById(id);
 const guardar = (k, v) => { try { localStorage.setItem(PREF + k, v); } catch (e) {} };
 const ler = (k) => { try { return localStorage.getItem(PREF + k); } catch (e) { return null; } };
 const ehData = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}/.test(s);
 const dbr = (s) => (ehData(s) ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : "—");
 const lista = (x) => (Array.isArray(x) ? x : []);
+const tem = (o, k) => o !== null && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, k);
 const fmtInt = (x) => (typeof x === "number" && isFinite(x) ? Math.round(x).toLocaleString("pt-BR") : "—");
-const estado = {leg: null, painel: null, papeis: [], porTicker: new Map(), r: null, modo: "iniciante", vista: "setores", dataPreco: null, sit: null, controleEm: null, aberto: null};
+const estado = {leg: null, painel: null, papeis: [], porTicker: new Map(), r: null, modo: "iniciante", vista: "setores", dataPreco: null, anoRef: null, sit: null, controleEm: null, aberto: null};
 
 /* Monta elementos com createElement: dados do JSON entram só como texto, nunca como HTML. */
 function h(tag, attrs, ...filhos) {
@@ -226,13 +231,14 @@ function marcaDe(p) {
   return M.ok;
 }
 function anosTexto(p) {
-  const n = p.anos_com_provento, t = p.anos_completos;
-  return Number.isInteger(n) && Number.isInteger(t) && t > 0 ? `${n} de ${t}` : estado.leg.anos_sem_dado;
+  const a = Q.anosComProvento(p, estado.anoRef);
+  return a && a.n <= a.t ? `${a.n} de ${a.t}` : estado.leg.anos_sem_dado;
 }
 function celula(c) {
+  const i = estado.r.celulas.indexOf(c);
   const p = principal(c), m = marcaDe(p), anos = anosTexto(p), setor = estado.leg.setores[c.setor].nome;
   const rotulo = `${c.codigo}, ${c.empresa}. ${setor}. ${anos === estado.leg.anos_sem_dado ? "Anos com provento: sem dado" : anos + " anos com provento"}. ${m.texto}${c.bloco ? ". " + estado.leg.bloco.motivos[c.bloco] : ""}. Abrir ficha.`;
-  return h("li", null, h("button", {type: "button", class: `el s-${c.setor}`, "data-codigo": c.codigo, "aria-label": rotulo},
+  return h("li", null, h("button", {type: "button", class: `el s-${c.setor}`, "data-codigo": c.codigo, "data-i": i, "aria-label": rotulo},
     h("span", {class: "anos", "aria-hidden": "true", text: anos === estado.leg.anos_sem_dado ? "–" : anos}),
     m.simbolo ? h("span", {class: "marca", "aria-hidden": "true", text: m.simbolo}) : null,
     h("span", {class: "sim", "aria-hidden": "true", text: c.codigo}),
@@ -258,10 +264,10 @@ function vistaQuadro() {
   const t = h("table", {class: "q"}, h("caption", null, `${L.rotulo_colunas} ${L.rotulo_linhas} ${n} empresas na grade.`), colunas(), cabecalhoSetores("Controle ↓ · Setor →"), corpo);
   const nb = Object.values(r.blocoAParte).flat().length;
   const tb = h("table", {class: "q bloco"}, h("caption", null, `${L.bloco.titulo}: ${nb} empresas.`), colunas(), cabecalhoSetores("Bloco"),
-    h("tbody", null, h("tr", null, h("th", {scope: "row", text: "Sem cotação"}), r.setores.map(s => h("td", null, casa(r.blocoAParte[s]))))));
-  return [h("h2", {text: "Quadro inteiro"}, ajuda("controle", "tipo de controle")),
+    h("tbody", null, h("tr", null, h("th", {scope: "row", text: L.bloco.rotulo_linha}), r.setores.map(s => h("td", null, casa(r.blocoAParte[s]))))));
+  return [h("div", {class: "titulo"}, h("h2", {text: "Quadro inteiro"}), ajuda("controle", "tipo de controle")),
     h("div", {class: "rolar", tabindex: "0", role: "region", "aria-label": "Quadro (role para os lados no celular)"}, t),
-    h("h2", {class: "bloco-cab", text: L.bloco.titulo}, ajuda("bloco", "bloco à parte")), h("p", {class: "sub", text: L.bloco.texto}),
+    h("div", {class: "titulo bloco-cab"}, h("h2", {text: L.bloco.titulo}), ajuda("bloco", "bloco à parte")), h("p", {class: "sub", text: L.bloco.texto}),
     h("div", {class: "rolar", tabindex: "0", role: "region", "aria-label": L.bloco.titulo}, tb)];
 }
 function vistaSetores() {
@@ -269,13 +275,13 @@ function vistaSetores() {
   const secoes = r.setores.map(s => {
     const linhas = r.linhas.filter(l => r.grade[s][l].length).map(l => h("tr", null, h("th", {scope: "row", text: L.controles[l]}), h("td", null, casa(r.grade[s][l]))));
     const nGrade = r.linhas.reduce((a, l) => a + r.grade[s][l].length, 0), nb = r.blocoAParte[s].length;
-    if (nb) linhas.push(h("tr", {class: "sep"}, h("th", {scope: "row", text: "Bloco à parte: sem cotação"}), h("td", null, casa(r.blocoAParte[s]))));
+    if (nb) linhas.push(h("tr", {class: "sep"}, h("th", {scope: "row", text: "Bloco à parte: " + L.bloco.rotulo_linha.toLowerCase()}), h("td", null, casa(r.blocoAParte[s]))));
     const omitidas = r.linhas.filter(l => !r.grade[s][l].length).map(l => L.controles[l]);
-    return h("section", {class: `setor s-${s}`, "aria-label": L.setores[s].nome},
+    return h("div", {class: `setor s-${s}`},
       h("table", {class: "s"}, h("caption", null, `${L.setores[s].nome} · ${nGrade + nb} empresas`), h("tbody", null, linhas)),
       omitidas.length ? h("p", {class: "vaz", style: "margin:4px 0 6px", text: "Sem empresas: " + omitidas.join(", ") + "."}) : null);
   });
-  return [h("h2", {text: "Um setor por vez"}, ajuda("controle", "tipo de controle")), h("p", {class: "sub", text: L.rotulo_linhas + " " + L.bloco.texto}), h("div", {class: "setores"}, secoes)];
+  return [h("div", {class: "titulo"}, h("h2", {text: "Um setor por vez"}), ajuda("controle", "tipo de controle")), h("p", {class: "sub", text: L.rotulo_linhas + " " + L.bloco.texto_setores}), h("div", {class: "setores"}, secoes)];
 }
 function foraDoQuadro() {
   const f = estado.r.foraDoQuadro; if (!f.length) return null;
@@ -292,16 +298,17 @@ function desenhar() {
 
 /* ---------- ficha ---------- */
 function item(dt, ...dd) { return [h("dt", {text: dt}), h("dd", null, ...dd)]; }
-function abrirFicha(codigo, origem) {
-  const L = estado.leg, c = estado.r.celulas.find(x => x.codigo === codigo); if (!c) return;
+function abrirFicha(i, origem) {
+  const L = estado.leg, c = estado.r.celulas[i]; if (!c) return;
   const p = principal(c), dlg = $("ficha"), comp = estado.modo === "completo";
   dlg.className = `ficha s-${c.setor}`;
   $("ficha-setor").textContent = `${L.setores[c.setor].nome} · ${L.controles[c.controle]}`;
   $("ficha-titulo").textContent = `${c.empresa} (${c.codigo})`;
   const dl = h("dl");
   const add = (...x) => dl.append(...item(...x));
-  add("Tipo de controle", `${L.controles[c.controle]}${p.controlador ? " · controlador: " + p.controlador : ""}. Classificação conferida em ${dbr(estado.controleEm)}.`);
-  if (c.bloco) add("Cotação", L.bloco.motivos[c.bloco] + ". Isso quer dizer só que faltou o dado.");
+  const ctl = typeof p.controlador === "string" && p.controlador.trim() ? (/^\s*verificar/i.test(p.controlador) ? "a conferir" : p.controlador) : "";
+  add("Tipo de controle", `${L.controles[c.controle]}${ctl ? " · controlador: " + ctl : ""}. Classificação conferida em ${dbr(estado.controleEm)}.`);
+  if (c.bloco) add("Cotação", L.bloco.motivos[c.bloco] + ". " + (p.situacao_especial ? L.bloco.ficha_com_situacao : L.bloco.ficha));
   const classes = c.classes.map(t => {
     const q = estado.porTicker.get(t) || {}, cot = typeof q.preco === "number";
     let txt = t + (t === c.codigo ? " (exibida no quadro)" : "");
@@ -315,12 +322,15 @@ function abrirFicha(codigo, origem) {
   add("Anos com provento", anos === L.anos_sem_dado ? "Sem dado na fonte usada." : `${anos} anos completos com dividendos ou JCP (classe ${c.codigo}). Olha o passado; não garante pagamentos futuros.`);
   const m = marcaDe(p), alertas = lista(p.alertas);
   let txtAl;
-  if (comp) txtAl = lista(p.alertas_texto).map(String);
-  else txtAl = [...new Set(alertas.map(a => (Object.hasOwn(L.alertas_iniciante, a) ? L.alertas_iniciante[a] : "Alerta de dados; veja o Monitor BESST.")))];
+  const simples = (a) => (tem(L.alertas_iniciante, a) ? L.alertas_iniciante[a] : "Alerta de dados; veja o Monitor BESST.");
+  const textos = lista(p.alertas_texto);
+  /* No Completo usa o texto do Monitor, exceto quando ele fala de preço-teto ou margem (que esta página não mostra). */
+  if (comp) txtAl = [...new Set(alertas.map((a, i) => { const t = textos[i]; return typeof t === "string" && !L.alertas_so_legenda.includes(a) && !RE_SO_MONITOR.test(t) ? t : simples(a); }))];
+  else txtAl = [...new Set(alertas.map(simples))];
   add("Alertas automáticos (classe exibida)", `${m.simbolo ? m.simbolo + " " : ""}${p.nivel_alerta === "grave" ? "Grave" : p.nivel_alerta === "atencao" ? "Atenção" : p.nivel_alerta === "ok" ? "Nenhum alerta automático" : "Sem avaliação (sem dados suficientes)"}.`,
     txtAl.length ? h("ul", null, txtAl.map(t => h("li", {text: t}))) : null);
   if (p.situacao_especial && typeof p.situacao_especial === "object") {
-    const s = p.situacao_especial, tipo = Object.hasOwn(L.situacoes, s.tipo) ? L.situacoes[s.tipo] : "situação especial";
+    const s = p.situacao_especial, tipo = tem(L.situacoes, s.tipo) ? L.situacoes[s.tipo] : "situação especial";
     add("Situação especial", `Registrada: ${tipo}${ehData(s.data) ? " (desde " + dbr(s.data) + ")" : ""}.`, comp && s.descricao ? h("p", {class: "mt4", text: String(s.descricao)}) : null);
   }
   if (c.divergencia) add("A conferir", `As classes desta empresa estão com ${c.divergencia} diferente no Monitor; o quadro usa o da classe exibida.`);
@@ -341,7 +351,7 @@ $("ficha").addEventListener("close", () => devolverFoco());
 function devolverFoco() {
   const cod = estado.aberto; estado.aberto = null;
   if (!cod) return;
-  const b = document.querySelector(`#area button.el[data-codigo="${typeof CSS !== "undefined" && CSS.escape ? CSS.escape(cod) : cod}"]`);
+  const b = document.querySelector(`#area button.el[data-i="${String(Number(cod))}"]`);
   if (b) b.focus();
 }
 $("ficha-fechar").addEventListener("click", () => { fecharFicha(); devolverFoco(); });
@@ -359,7 +369,7 @@ document.addEventListener("click", (e) => {
   const m = e.target.closest("[data-modo]"), v = e.target.closest("[data-vista]"), el = e.target.closest("#area button.el");
   if (m && MODOS.includes(m.dataset.modo)) { estado.modo = m.dataset.modo; gravarURL(); desenhar(); }
   else if (v && VISTAS.includes(v.dataset.vista)) { estado.vista = v.dataset.vista; gravarURL(); desenhar(); }
-  else if (el) abrirFicha(el.dataset.codigo, el.dataset.codigo);
+  else if (el) abrirFicha(Number(el.dataset.i), el.dataset.i);
 });
 
 /* ---------- textos fixos ---------- */
@@ -380,7 +390,8 @@ function desenharTextos() {
 }
 function desenharStatus() {
   const p = estado.painel, sit = estado.sit, fase = p.fase === "intradiario" ? "preços intradiários" : "fechamento";
-  let t = `Dados do Monitor BESST: ${fase} de ${dbr(estado.dataPreco)} · controle conferido em ${dbr(estado.controleEm)}.`;
+  const hora = p.fase === "intradiario" && typeof p.gerado_em === "string" && /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(p.gerado_em) ? ` (às ${p.gerado_em.slice(11, 16)})` : "";
+  let t = `Dados do Monitor BESST: ${fase} de ${dbr(estado.dataPreco)}${hora} · controle conferido em ${dbr(estado.controleEm)}.`;
   const el = $("status"); el.className = "status";
   if (sit.estado === "invalido") { t += " Atenção: a data dos preços não pôde ser lida."; el.classList.add("alerta"); }
   if (sit.estado === "atrasado" || sit.estado === "muito_atrasado") { t += ` Atenção: faltam ${sit.atraso} pregão(ões) de atualização; o quadro usa os últimos dados disponíveis.`; el.classList.add("alerta"); }
@@ -400,6 +411,7 @@ Promise.allSettled([buscar(LEG_URL), buscar(PAINEL_URL), buscar(ESTATAIS_URL)]).
     estado.controleEm = est.status === "fulfilled" && est.value && ehData(est.value.atualizado) ? est.value.atualizado.slice(0, 10) : null;
     estado.dataPreco = O.dataPredominante(v.papeis) || (ehData(pai.value.pregao_referencia) ? pai.value.pregao_referencia.slice(0, 10) : null);
     estado.sit = O.situacao(estado.dataPreco, Date.now());
+    estado.anoRef = ehData(estado.dataPreco) ? Number(estado.dataPreco.slice(0, 4)) : null;
     const ref = estado.dataPreco;
     estado.r = Q.posicionar(v.papeis, {atraso: (d) => Q.contarPregoes(d, ref, O.pregaoAnterior), limiteAtraso: O.ATRASO_MAX_PREGOES});
     const u = lerURL();

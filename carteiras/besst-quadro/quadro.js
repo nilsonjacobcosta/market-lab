@@ -92,6 +92,19 @@
     return n;
   }
 
-  const API = {SETORES, CONTROLES, A_CONFERIR, LIMITE_ATRASO, CAMPOS_POSICAO, posicionar, contarPregoes, porLiquidez};
+  /* Anos com provento só nos anos completos: os anos antes de `anoRef` (ano dos preços), sem o ano parcial de listagem,
+     até 5. Devolve {n, t} ou null quando o total não confere com `anos_completos` do painel (então a página diz "sem dado").
+     Só texto da célula e da ficha: não entra na posição. */
+  function anosComProvento(p, anoRef) {
+    if (!p || typeof p.proventos_ano !== "object" || p.proventos_ano === null || !Number.isInteger(anoRef)) return null;
+    const parcial = p.ano_parcial_excluido === undefined || p.ano_parcial_excluido === null ? null : String(p.ano_parcial_excluido);
+    const anos = Object.keys(p.proventos_ano).filter(a => /^\d{4}$/.test(a) && Number(a) < anoRef && a !== parcial).sort().slice(-5);
+    const t = anos.length;
+    if (!t || (Number.isInteger(p.anos_completos) && p.anos_completos !== t)) return null;
+    const n = anos.filter(a => num(p.proventos_ano[a]) !== null && p.proventos_ano[a] > 0).length;
+    return {n, t};
+  }
+
+  const API = {SETORES, CONTROLES, A_CONFERIR, LIMITE_ATRASO, CAMPOS_POSICAO, posicionar, contarPregoes, porLiquidez, anosComProvento};
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.QuadroBESST = API;
 })(typeof self !== "undefined" ? self : this);

@@ -5,6 +5,8 @@ on:
     paths:
       - "carteiras/besst-quadro/**"
       - "carteiras/besst-cotacoes/ordem.js"
+      - "index.html"
+      - "dados/besst/estatais.json"
       - "tests/quadro.test.js"
       - "tests/quadro_pagina.test.js"
       - "tests/test_besst_quadro.py"
@@ -38,5 +40,5 @@ jobs:
         run: node --test tests/quadro.test.js
       - name: Teste da página em jsdom (executa o JS; sem jsdom no CI é erro)
         run: |
-          npm install --no-save --no-audit --no-fund jsdom@26
+          npm install --no-save --no-audit --no-fund jsdom@26.1.0
           node --test tests/quadro_pagina.test.js
