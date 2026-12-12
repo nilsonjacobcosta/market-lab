@@ -129,6 +129,8 @@ def gerar(catalogo: list[dict], agora: dt.datetime = AGORA) -> dict:
                                           s.get("algarismos", 4))
         if s["id"] == SERIE_ANTERIOR:
             series[s["id"]] = col.bloco(s, catalogo, pontos, "anterior", antigo, hoje)
+            # Como na coleta real (_reaproveitar): a base "anterior" traz o início da falha.
+            series[s["id"]]["anterior_desde"] = (hoje - dt.timedelta(days=3)).isoformat()
         else:
             series[s["id"]] = col.bloco(s, catalogo, pontos, "ok", carimbo, hoje)
             if s.get("calculo") == "razao_trimestral":  # como na coleta real: trimestre do PIB do último ponto
@@ -142,6 +144,8 @@ def gerar(catalogo: list[dict], agora: dt.datetime = AGORA) -> dict:
         pontos = fontes.calcular_derivada(s["calculo"], [b["pontos"] for b in bases])
         status = "anterior" if any(b["status"] == "anterior" for b in bases) else "ok"
         series[s["id"]] = col.bloco(s, catalogo, fontes.arredondar_pontos(pontos, 4), status, carimbo)
+        if status == "anterior":  # como na coleta real
+            series[s["id"]]["anterior_desde"] = col.desde_herdado(bases, hoje)
     series = {s["id"]: series[s["id"]] for s in catalogo}
     return {
         "amostra_sintetica": True,

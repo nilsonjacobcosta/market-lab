@@ -10,7 +10,9 @@ Regras:
 - Séries diárias são reduzidas a um ponto por semana (último valor da semana ISO).
 - Se uma série falhar, o bloco inteiro do arquivo anterior é reaproveitado com status "anterior";
   sem arquivo anterior, a série sai com status "sem dados" e pontos vazios.
-- Séries derivadas são recalculadas das séries-base do próprio arquivo e herdam "anterior".
+- Séries derivadas são recalculadas das séries-base do próprio arquivo e herdam "anterior",
+  com anterior_desde igual ao mais antigo das bases "anterior" (ou o dia da coleta, se nenhuma
+  base tiver a data).
 - Séries compostas (fonte "composta") leem vários componentes e calculam o resultado na hora.
   São atômicas: se qualquer componente falhar, o bloco anterior inteiro é mantido ("anterior"),
   nunca uma mistura de componente novo com componente antigo.
@@ -244,6 +246,14 @@ def _reaproveitar(serie: dict, catalogo: list[dict], anterior: dict | None, hoje
     return vazio
 
 
+def desde_herdado(bases: list[dict], hoje: dt.date | None) -> str | None:
+    """Início do status "anterior" de uma derivada: o mais antigo entre as bases "anterior".
+
+    Sem data nas bases, usa o dia da coleta (como _reaproveitar faz na primeira falha)."""
+    datas = [b["anterior_desde"] for b in bases if b.get("status") == "anterior" and b.get("anterior_desde")]
+    return min(datas) if datas else (hoje.isoformat() if hoje else None)
+
+
 def coletar(catalogo: list[dict], buscar=baixar, anterior: dict | None = None,
             agora_utc: dt.datetime | None = None, pausa: float = 0.0) -> dict | None:
     """Monta o conteúdo de mercados.json. Devolve None se todas as séries coletadas falharem."""
@@ -297,6 +307,8 @@ def coletar(catalogo: list[dict], buscar=baixar, anterior: dict | None = None,
         herdado = "anterior" if any(b["status"] == "anterior" for b in bases) else "ok"
         coletado = min((b["coletado_utc"] for b in bases if b.get("coletado_utc")), default=carimbo)
         series[s["id"]] = bloco(s, catalogo, fontes.arredondar_pontos(pontos, 4), herdado, coletado)
+        if herdado == "anterior":  # alimenta o aviso de dado antigo da página (3 dias ou mais)
+            series[s["id"]]["anterior_desde"] = desde_herdado(bases, hoje)
     ordenadas = {s["id"]: series[s["id"]] for s in catalogo}
     return {
         "gerado_utc": carimbo,
