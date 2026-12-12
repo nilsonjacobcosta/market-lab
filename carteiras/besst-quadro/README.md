@@ -21,7 +21,7 @@ Um mapa das empresas do Monitor BESST que pega emprestada da tabela periódica a
 
 **Cantos da célula**
 - **Código** no centro e **nome** embaixo.
-- **Margem robusta** abaixo do nome, com a convenção do Monitor (+ cotação abaixo do teto, − acima); " ?" depois da margem quando o cálculo está a conferir. No bloco à parte, o motivo ("teto não se aplica" ou "sem cotação").
+- **Margem robusta** abaixo do nome: número quando a cotação está abaixo do teto (+); quando está acima (margem negativa), o número dá lugar a uma **barrinha de calor** de 5 partes (`Q.nivelCalor`: até 10%, 10–30%, 30–60%, 60–100% e mais de 100% acima), com tons quentes que escurecem a cada nível e uma legenda acima do quadro (decisão do dono de 12/12/2026). O valor exato fica na ficha e no nome acessível da célula. " ?" depois da margem quando o cálculo está a conferir. No bloco à parte, o motivo ("teto não se aplica" ou "sem cotação").
 - **DY médio (até 5 anos)** no rodapé (proventos de cada ano completo sobre o preço médio daquele ano, em média). Substituiu os selos T/A/L/Q, que pesavam a leitura (decisão do dono); os quatro critérios continuam na ficha, um por um.
 - **Anos com provento** ("N de T", com T = anos completos disponíveis, até 5) em cima, à esquerda.
 - **Letra do tipo de controle** em cima, à direita (P privada, F estatal federal, E estatal estadual, X estatal estrangeira, R participação estatal relevante), seguida de ※ quando há situação especial.

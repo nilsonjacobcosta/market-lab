@@ -86,7 +86,7 @@ test("mutação: alerta, nota, DY, proventos, controle e situação especial nã
 test("o código da posição não lê campos fora da lista permitida", () => {
   /* Todo o arquivo, menos as funções de texto (selos e anosComProvento), que não entram na posição. */
   let src = fs.readFileSync(path.join(R, "carteiras/besst-quadro/quadro.js"), "utf8");
-  for (const f of [Q.selos, Q.anosComProvento]) { assert.ok(src.includes(f.toString())); src = src.replace(f.toString(), ""); }
+  for (const f of [Q.selos, Q.anosComProvento, Q.nivelCalor]) { assert.ok(src.includes(f.toString())); src = src.replace(f.toString(), ""); }
   src = src.replace(/\/\*[\s\S]*?\*\//g, "");
   for (const proibido of ["nivel_alerta", "nota", "dy_", "anos_com_provento", "alertas", "situacao_especial", ".controle", "document", "window", "Date", "localeCompare", "Math.random"]) {
     assert.ok(!src.includes(proibido), proibido);
@@ -196,4 +196,11 @@ test("arranjo compacto: cabe na largura, comporta todas as células e é determi
   assert.deepEqual(Q.arranjo([12, 16, 4, 3, 2], 14).colunas, [4, 6, 2, 1, 1], "referência de 11/12/2026 numa tela de 14 células");
   assert.deepEqual(Q.arranjo([0, 0, 0, 0, 0], 5).colunas, [0, 0, 0, 0, 0]);
   assert.deepEqual(Q.arranjo([3], 0).colunas, [1], "largura inválida vira 1");
+});
+
+test("barrinha de calor: nível 1 a 5 só para margem negativa", () => {
+  assert.equal(Q.nivelCalor(5), 0); assert.equal(Q.nivelCalor(0), 0); assert.equal(Q.nivelCalor(null), 0); assert.equal(Q.nivelCalor(NaN), 0);
+  assert.equal(Q.nivelCalor(-0.1), 1); assert.equal(Q.nivelCalor(-9.99), 1); assert.equal(Q.nivelCalor(-10), 2); assert.equal(Q.nivelCalor(-29.9), 2);
+  assert.equal(Q.nivelCalor(-30), 3); assert.equal(Q.nivelCalor(-60), 4); assert.equal(Q.nivelCalor(-99.9), 4); assert.equal(Q.nivelCalor(-100), 5); assert.equal(Q.nivelCalor(-601.6), 5);
+  assert.deepEqual(Q.CORTES_CALOR, [10, 30, 60, 100]);
 });

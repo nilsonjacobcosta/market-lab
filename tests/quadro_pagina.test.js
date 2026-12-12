@@ -180,7 +180,24 @@ test("célula: letra de controle, margem e DY médio (sem selos); sem fundamento
   const bb = painel0.papeis.find(p => p.ticker === "BBAS3"), cel = botoes(d).find(x => x.dataset.codigo === "BBAS3");
   const esperado = (bb.margem_robusta > 0 ? "+" : "−") + Math.abs(bb.margem_robusta).toLocaleString("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1}) + "%";
   assert.equal(cel.querySelector(".margem").textContent, esperado); assert.match(cel.getAttribute("aria-label"), /margem robusta/);
-  const sb = botoes(d).find(x => x.dataset.codigo === "SBSP3"); if (sb) assert.match(sb.querySelector(".margem").textContent, /^−/);
+  // margem negativa vira barrinha de calor (sem número); positiva continua número
+  const Qw = d.defaultView.QuadroBESST;
+  let negativas = 0;
+  for (const x of botoes(d)) {
+    const p = painel0.papeis.find(q => q.ticker === x.dataset.codigo), mg = x.querySelector(".margem"), n = Qw.nivelCalor(p.margem_robusta);
+    if (x.closest(".periodica") !== d.querySelectorAll(".periodica")[0]) continue; // bloco à parte mostra o motivo
+    if (n > 0) {
+      negativas++;
+      assert.equal(mg.querySelector(".calor").className, "calor n" + n, x.dataset.codigo);
+      assert.equal(mg.querySelectorAll(".calor i.on").length, n, x.dataset.codigo);
+      assert.ok(!/−|-\d/.test(mg.textContent), x.dataset.codigo + ": sem número negativo");
+      assert.match(x.getAttribute("aria-label"), new RegExp("barra de calor " + n + " de 5"));
+    } else assert.equal(mg.querySelector(".calor"), null, x.dataset.codigo);
+  }
+  assert.ok(negativas > 0, "há células acima do teto no painel");
+  const sb = botoes(d).find(x => x.dataset.codigo === "SBSP3");
+  assert.ok(sb, "SBSP3 na grade"); assert.equal(sb.querySelectorAll(".margem .calor i.on").length, 5, "SBSP3 −601,6% → nível 5");
+  assert.equal(d.querySelectorAll(".chave-calor .item").length, 5, "legenda da barrinha com 5 níveis");
   assert.match(b.getAttribute("aria-label"), /DY médio \(até 5 anos\): /);
   for (const x of botoes(d)) assert.ok(!/background/.test(x.getAttribute("style") || ""), "nenhuma célula com fundo próprio");
   fechar();

@@ -159,6 +159,19 @@ class TestAparencia(unittest.TestCase):
             for s in ("bancos", "energia", "seguros", "saneamento", "telecom"):
                 self.assertGreaterEqual(contraste(tema["c-" + s], tema["card"]), 3.0, f"{nome}: {s}")
 
+    def test_barrinha_de_calor_visivel(self):
+        """Partes preenchidas da barrinha: contraste não textual >= 3:1 com o fundo da célula (WCAG 1.4.11); tons quentes em ordem."""
+        for nome, tema in (("claro", CLARO), ("escuro", ESCURO)):
+            lums = []
+            for n in range(1, 6):
+                cor = tema[f"calor-{n}"]
+                self.assertGreaterEqual(contraste(cor, tema["card"]), 3.0, f"{nome}: calor-{n}")
+                h = cor.lstrip("#"); r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+                self.assertFalse(g > r + 40 and g > b + 40, f"{nome}: calor-{n} parece verde")
+                lums.append(lum(cor))
+            # claro: cada nível mais escuro; escuro: cada nível mais saturado/escuro também (luminância decrescente)
+            self.assertEqual(lums, sorted(lums, reverse=True), nome)
+
     def test_nenhuma_cor_verde_ou_vermelha_para_setor(self):
         for tema in (CLARO, ESCURO):
             for s in ("bancos", "energia", "seguros", "saneamento", "telecom"):

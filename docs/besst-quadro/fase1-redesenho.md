@@ -101,3 +101,12 @@ Os selos "sim" entre as 37 empresas da grade, cada critério contado separadamen
   - **J2:** dois textos ainda diziam "coluna = setor" (descrição da página e subtítulo). Foram trocados, e um teste agora barra essas frases.
   - **J3:** com a ficha aberta durante um redimensionamento, o arranjo não era refeito ao fechá-la. Agora é refeito antes de devolver o foco. Conferido no Playwright: 1024 px com a ficha aberta → 360 px → Esc deixa a largura rolável em 360 e o foco volta para a célula.
   - **Também aplicados:** etiqueta do setor com 0,7rem e reticências quando o bloco é estreito, e 8 px de espaço entre as linhas de blocos.
+
+## Quarto ajuste pedido pelo dono (12/12/2026): barrinha de calor
+- Quando a margem é negativa (cotação acima do teto robusto), a célula mostra uma barrinha de 5 partes no lugar do número.
+- Níveis (`Q.nivelCalor`): até 10% · 10–30% · 30–60% · 60–100% · mais de 100% acima do teto.
+- A informação não depende só da cor: o nível está no número de partes preenchidas, e os tons quentes escurecem a cada nível.
+  - Teste: contraste ≥ 3:1 com o fundo da célula nos dois temas; nenhum tom verde.
+- Uma legenda da barrinha fica acima do quadro, com a nota: "mostra só quanto a cotação passa do teto calculado; não é indicação".
+- O valor exato continua na ficha (modo Completo) e no nome acessível da célula ("barra de calor N de 5").
+- Com o painel de 11/12/2026: 20 empresas da grade estão acima do teto. A SBSP3 (−601,6%) fica no nível 5, e a CXSE3 (−6,1%) no nível 1.

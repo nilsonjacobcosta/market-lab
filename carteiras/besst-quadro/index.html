@@ -10,6 +10,7 @@
   --bg:#f2f4f7; --card:#ffffff; --card-2:#e9edf2; --line:#cbd5e0; --txt:#152131; --txt-2:#3d4b5c; --mut:#566577;
   --acc:#0b6e66; --on-acc:#ffffff; --warn:#7a4f00; --warn-bg:#fff3d6; --warn-bd:#d9bb70;
   --pop-bg:#ffffff; --sombra:rgba(21,33,49,.20); --vazio:#ffffff;
+  --calor-1:#C77700; --calor-2:#B35F00; --calor-3:#9E4A00; --calor-4:#873A00; --calor-5:#6E2C00;
   --c-bancos:#0072B2; --c-energia:#B35900; --c-seguros:#A33E7E; --c-saneamento:#8A7B00; --c-telecom:#5B4FA8;
   --f:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --f-mono:ui-monospace,Menlo,Consolas,monospace;
@@ -19,6 +20,7 @@
   --bg:#0b0d10; --card:#14181d; --card-2:#1a2027; --line:#28313b; --txt:#e6edf3; --txt-2:#b6c2cf; --mut:#93a1af;
   --acc:#4fd1c5; --on-acc:#04201d; --warn:#f0b429; --warn-bg:#2b2210; --warn-bd:#5a4514;
   --pop-bg:#202833; --sombra:rgba(0,0,0,.55); --vazio:#14181d;
+  --calor-1:#FFE08A; --calor-2:#FFC857; --calor-3:#FFAA45; --calor-4:#FF9437; --calor-5:#F7812D;
   --c-bancos:#56B4E9; --c-energia:#E69F00; --c-seguros:#CC79A7; --c-saneamento:#F0E442; --c-telecom:#A99BEB;
   color-scheme:dark}}
 *{box-sizing:border-box}
@@ -67,6 +69,14 @@ button:focus-visible,a:focus-visible,.rolar:focus-visible,[tabindex="-1"]:focus-
 .el .anos{position:absolute;top:2px;left:4px;font-size:.62rem;color:var(--txt-2);font-family:var(--f-mono)}
 .el .marca{position:absolute;top:2px;right:4px;font-size:.66rem;font-weight:700;color:var(--txt);font-family:var(--f-mono)}
 .el .margem.txt{font-family:var(--f);font-size:.7rem;font-weight:500;color:var(--txt-2)}
+.calor{display:inline-flex;gap:2px;align-items:center;height:1.2em;vertical-align:middle}
+.calor i{display:block;width:8px;height:9px;border:1px solid var(--txt-2);background:transparent}
+.calor i.on{border-color:var(--cor-calor)}
+.calor.n1{--cor-calor:var(--calor-1)} .calor.n2{--cor-calor:var(--calor-2)} .calor.n3{--cor-calor:var(--calor-3)} .calor.n4{--cor-calor:var(--calor-4)} .calor.n5{--cor-calor:var(--calor-5)}
+.calor i.on{background:var(--cor-calor)}
+.el .margem .calor{margin-top:1px}
+.chave-calor{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:.8rem;color:var(--txt-2);margin:0 0 6px}
+.chave-calor span.item{display:inline-flex;gap:5px;align-items:center}
 .el .dy{display:block;margin-top:2px;font-family:var(--f-mono);font-size:.7rem;line-height:1.2;color:var(--txt-2)}
 .el.grande{width:160px;min-height:130px;padding:30px 8px 10px;cursor:default}
 .el.grande .dy{font-size:.86rem;margin-top:4px}
@@ -257,6 +267,11 @@ function margemFala(p) {
   const m = p.margem_robusta;
   return `margem robusta ${fmtPct(Math.abs(m))}% ${m >= 0 ? "(cotação abaixo do teto)" : "(cotação acima do teto)"}`;
 }
+const NIVEIS_CALOR = ["", "até 10% acima do teto", "10% a 30% acima do teto", "30% a 60% acima do teto", "60% a 100% acima do teto", "mais de 100% acima do teto"];
+function barraCalor(n, rotulo) {
+  return h("span", {class: `calor n${n}`, role: rotulo ? "img" : null, "aria-label": rotulo || null, "aria-hidden": rotulo ? null : "true"},
+    [1, 2, 3, 4, 5].map(k => h("i", {class: k <= n ? "on" : null})));
+}
 function dyTexto(p) { return typeof p.dy_medio === "number" && isFinite(p.dy_medio) ? fmtPct(p.dy_medio) + "%" : null; }
 function selosDe(c) { return Q.selos(principal(c), estado.fund[c.codigo], estado.limLiq); }
 const SIMB = {sim: "✓", nao: "·", sem_dado: "?"};
@@ -268,13 +283,15 @@ function celula(c) {
   const p = principal(c), anos = anosTexto(p), esp = p.situacao_especial ? " ※" : "";
   const noBloco = Q.BLOCOS.includes(c.lugar), mg = noBloco ? null : margemTexto(p), dy = dyTexto(p);
   const lugar = tem(L.linhas, c.lugar) ? L.linhas[c.lugar] : L.blocos[c.lugar];
-  const rotulo = `${c.codigo}, ${c.empresa}. ${L.setores[c.setor].nome}. ${lugar}${mg ? ", " + margemFala(p) : ""}. ${L.controles_letra[letraControle(p)]}. ${anos === L.anos_sem_dado ? "Anos com provento: sem dado" : anos + " anos com provento"}. ${dy ? "DY médio (até 5 anos): " + dy : "DY médio: sem dado"}${esp ? ". Situação especial registrada" : ""}${mais ? ". " + L.selos.outras_faixas : ""}. Abrir ficha.`;
+  const rotulo = `${c.codigo}, ${c.empresa}. ${L.setores[c.setor].nome}. ${lugar}${mg ? ", " + margemFala(p) + (Q.nivelCalor(p.margem_robusta) ? ", barra de calor " + Q.nivelCalor(p.margem_robusta) + " de 5" : "") : ""}. ${L.controles_letra[letraControle(p)]}. ${anos === L.anos_sem_dado ? "Anos com provento: sem dado" : anos + " anos com provento"}. ${dy ? "DY médio (até 5 anos): " + dy : "DY médio: sem dado"}${esp ? ". Situação especial registrada" : ""}${mais ? ". " + L.selos.outras_faixas : ""}. Abrir ficha.`;
   return h("li", null, h("button", {type: "button", class: `el s-${c.setor}`, "data-codigo": c.codigo, "data-i": i, "aria-label": rotulo},
     h("span", {class: "anos", "aria-hidden": "true", text: anos === L.anos_sem_dado ? "–" : anos}),
     h("span", {class: "marca", "aria-hidden": "true", text: letraControle(p) + esp}),
     h("span", {class: "sim", "aria-hidden": "true", text: c.codigo + (mais ? "+" : "")}),
     h("span", {class: "nome", "aria-hidden": "true", text: c.empresa}),
-    h("span", {class: noBloco ? "margem txt" : "margem", "aria-hidden": "true", text: noBloco ? L.bloco.curto[c.lugar] : mg ? mg + (c.lugar === "conferir" ? " ?" : "") : "—"}),
+    (!noBloco && Q.nivelCalor(p.margem_robusta) > 0)
+      ? h("span", {class: "margem", "aria-hidden": "true"}, barraCalor(Q.nivelCalor(p.margem_robusta)))
+      : h("span", {class: noBloco ? "margem txt" : "margem", "aria-hidden": "true", text: noBloco ? L.bloco.curto[c.lugar] : mg ? mg + (c.lugar === "conferir" ? " ?" : "") : "—"}),
     h("span", {class: "dy", "aria-hidden": "true", text: "DY " + (dy || "—")})));
 }
 function casa(cels) {
@@ -314,6 +331,8 @@ function vistaQuadro() {
   return [h("div", {class: "titulo"}, h("h2", {text: "Quadro inteiro"}), ajuda("faixa", "ordem das células")),
     h("p", {class: "sub", text: `${L.rotulo_colunas} ${L.rotulo_linhas} ${n} empresas na grade.`}),
     legendaSetores(s => grade[s].length),
+    h("div", {class: "chave-calor", role: "group", "aria-label": "Barrinha de calor"}, h("span", {text: L.calor.titulo}),
+      [1, 2, 3, 4, 5].map(n => h("span", {class: "item"}, barraCalor(n), NIVEIS_CALOR[n].replace(" acima do teto", ""))), h("span", {text: L.calor.nota})),
     periodica(grade, "Grade do quadro, por setor"),
     h("div", {class: "periodica-cab"}, h("h2", {text: L.bloco.titulo}), ajuda("bloco", "bloco à parte")), h("p", {class: "sub", text: L.bloco.texto}),
     periodica(bloco, L.bloco.titulo)];
@@ -355,6 +374,8 @@ function abrirFicha(i, origem) {
   const add = (...x) => dl.append(...item(...x));
   const sl = selosDe(c), S = L.selos, f = estado.fund[c.codigo] || {};
   let faixaTxt = `${lugar}. ${tem(L.faixa_explica, c.lugar) ? L.faixa_explica[c.lugar] : ""}`;
+  const nc = Q.nivelCalor(p.margem_robusta);
+  if (nc) faixaTxt += ` Barrinha de calor: ${nc} de 5 (${NIVEIS_CALOR[nc]}).`;
   if (comp && typeof p.preco_teto_robusto === "number" && typeof p.margem_robusta === "number")
     faixaTxt += ` Preço-teto robusto: R$ ${fmtRs(p.preco_teto_robusto)}; margem robusta: ${fmtPct(p.margem_robusta)}% (positiva = cotação abaixo do teto).`;
   add("Distância até o preço-teto robusto", faixaTxt, h("p", {class: "mt4 vaz", text: L.teto_aviso}));

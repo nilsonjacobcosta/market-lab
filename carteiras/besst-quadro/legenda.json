@@ -12,7 +12,7 @@
   "como_ler": [
     "Encontre o setor pelo bloco: os setores vêm encostados, na ordem da sigla BESST (Bancos, Energia, Seguros, Saneamento, Telecomunicações), cada um com sua cor, uma borda e o nome pequeno no canto. A legenda acima do quadro mostra as cores.",
     "Leia as células da esquerda para a direita, de cima para baixo: primeiro as que estão mais abaixo do preço-teto robusto (30% ou mais, depois 10% a 30%, até 10%), depois as acima do teto e, por último, as de cálculo a conferir. Dentro de cada faixa, a de maior negociação vem primeiro.",
-    "Leia a célula: código no centro, nome e margem robusta embaixo, DY médio (até 5 anos) no rodapé, anos com provento no canto de cima à esquerda e letra do tipo de controle à direita.",
+    "Leia a célula: código no centro, nome embaixo e, abaixo do nome, a margem robusta (número quando a cotação está abaixo do teto; barrinha de calor quando está acima), DY médio no rodapé, anos com provento no canto de cima à esquerda e letra do tipo de controle à direita.",
     "Toque na célula para abrir a ficha: faixa, critérios do Monitor um por um, classes de ação, alertas e links para o Monitor BESST. No modo Completo aparecem o preço-teto robusto, a margem, a liquidez e a nota de qualidade."
   ],
   "setores": {
@@ -70,7 +70,7 @@
       },
       {
         "onde": "Abaixo do nome",
-        "o_que": "Margem robusta, a mesma do Monitor: + quando a cotação está abaixo do preço-teto robusto, − quando está acima. É ela que define a ordem da célula no setor; no bloco à parte aparece o motivo (teto não se aplica ou sem cotação). Um ? depois da margem indica cálculo a conferir (há anos com proventos zerados na fonte)."
+        "o_que": "Margem robusta, a mesma do Monitor, quando a cotação está abaixo do preço-teto robusto (+). Quando está acima do teto, o número dá lugar a uma barrinha de calor de 5 partes: quanto mais partes preenchidas e mais quente a cor, mais a cotação passa do teto (até 10%, 10–30%, 30–60%, 60–100%, mais de 100%). Um ? depois da margem indica cálculo a conferir. No bloco à parte aparece o motivo (teto não se aplica ou sem cotação)."
       },
       {
         "onde": "Rodapé",
@@ -134,7 +134,7 @@
     },
     "margem": {
       "termo": "Margem robusta",
-      "definicao": "Distância entre a cotação e o preço-teto robusto, em porcentagem do teto, como no Monitor BESST. Positiva (+) quando a cotação está abaixo do teto; negativa (−) quando está acima. É uma conta com proventos passados, não indicação."
+      "definicao": "Distância entre a cotação e o preço-teto robusto, em porcentagem do teto, como no Monitor BESST. Positiva (+) quando a cotação está abaixo do teto e aparece como número na célula; negativa quando está acima e aparece como barrinha de calor de 1 a 5 partes (até 10%, 10–30%, 30–60%, 60–100%, mais de 100% acima). É uma conta com proventos passados, não indicação."
     },
     "dy": {
       "termo": "DY médio (até 5 anos)",
@@ -250,5 +250,9 @@
     },
     "aviso": "Cada selo é um critério do Monitor, mostrado separado e sem peso. Ter os quatro não transforma a ação em recomendação, e faltar um não quer dizer que ela deva ser evitada.",
     "outras_faixas": "outras classes desta empresa estão em outra faixa; veja a ficha"
+  },
+  "calor": {
+    "titulo": "Acima do teto, no lugar da margem negativa:",
+    "nota": "Mostra só quanto a cotação passa do teto calculado; não é indicação. O valor exato está na ficha."
   }
 }

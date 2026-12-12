@@ -125,6 +125,18 @@
     return {linhas: melhor.linhas, colunas: melhor.colunas, altura: melhor.altura};
   }
 
+  /* Barrinha de calor para margem negativa (cotação acima do teto robusto): nível 1 a 5 pela distância.
+     1: até 10% acima · 2: 10% a 30% · 3: 30% a 60% · 4: 60% a 100% · 5: mais de 100%. 0 = não se aplica
+     (margem nula, zero ou positiva). Só texto/visual da célula: não entra na posição. */
+  const CORTES_CALOR = [10, 30, 60, 100];
+  function nivelCalor(margem) {
+    if (typeof margem !== "number" || !isFinite(margem) || margem >= 0) return 0;
+    const d = -margem;
+    let n = 1;
+    for (const c of CORTES_CALOR) if (d >= c) n++;
+    return n;
+  }
+
   /* Selos: um por critério, cada um "sim", "nao" ou "sem_dado". Não mudam a posição e não são somados.
      T = abaixo do teto robusto (status do Monitor); A = nenhum alerta automático; L = liquidez média 3 meses >= limite
      do Monitor (liquidez_minima_mil); Q = nota de qualidade financeira (BETA) >= 2. */
@@ -162,6 +174,6 @@
     return {n, t};
   }
 
-  const API = {SETORES, LINHAS, BLOCOS, CONTROLES, LIMITE_ATRASO, CAMPOS_POSICAO, posicionar, faixaDe, sequencia, sequenciaBloco, arranjo, selos, contarPregoes, porLiquidez, anosComProvento};
+  const API = {SETORES, LINHAS, BLOCOS, CONTROLES, LIMITE_ATRASO, CAMPOS_POSICAO, posicionar, faixaDe, sequencia, sequenciaBloco, arranjo, nivelCalor, CORTES_CALOR, selos, contarPregoes, porLiquidez, anosComProvento};
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.QuadroBESST = API;
 })(typeof self !== "undefined" ? self : this);
