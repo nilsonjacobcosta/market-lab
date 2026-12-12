@@ -13,10 +13,11 @@ Doze conjuntos de gráficos para acompanhar como os mercados se comportam, com u
 5. **Juros Brasil** — A taxa Selic, a inflação e o juro real brasileiro. (3 gráficos; 3 no Iniciante)
 6. **Inflação** — Variação dos preços ao consumidor em 12 meses no Brasil, nos EUA, na zona do euro e em Portugal. (4 gráficos; 3 no Iniciante)
 7. **Liquidez e moeda** — A chamada “impressão de moeda” em três camadas: balanço do banco central, base monetária e M2/M3. (6 gráficos; 4 no Iniciante)
-8. **Risco e crédito** — Indicadores acompanhados juntos para descrever o apetite por risco: o VIX, a curva de juros americana, o dólar e o ouro. (5 gráficos; 4 no Iniciante)
-9. **Forex** — Câmbio: quanto vale uma moeda em relação a outra. (6 gráficos; 4 no Iniciante)
-10. **Commodities** — Matérias-primas negociadas no mundo todo: ouro, prata, petróleo e cobre. (4 gráficos; 4 no Iniciante)
-11. **Bitcoin e ciclos** — O preço do Bitcoin em escala logarítmica, com as datas dos halvings marcadas. (5 gráficos; 3 no Iniciante)
+8. **Liquidez bancária dos EUA** — O caixa que os bancos americanos mantêm no Fed e o custo do dinheiro emprestado por um dia. (4 gráficos; 2 no Iniciante)
+9. **Risco e crédito** — Indicadores acompanhados juntos para descrever o apetite por risco: o VIX, a curva de juros americana, o dólar e o ouro. (6 gráficos; 4 no Iniciante)
+10. **Forex** — Câmbio: quanto vale uma moeda em relação a outra. (6 gráficos; 4 no Iniciante)
+11. **Commodities** — Matérias-primas negociadas no mundo todo: ouro, prata, petróleo e cobre. (4 gráficos; 4 no Iniciante)
+12. **Bitcoin e ciclos** — O preço do Bitcoin em escala logarítmica, com as datas dos halvings marcadas. (5 gráficos; 3 no Iniciante)
 
 - **Modo Iniciante** (padrão): até 4 gráficos por conjunto, cada um com "O que é", "Como ler" e "O que já se observou", e uma caixa "O que este conjunto não diz" antes dos gráficos.
 - **Modo Avançado**: até 6 gráficos, seletor de janela (1, 5, 10 anos, tudo), escala linear ou logarítmica e médias móveis de 10 e 40 semanas nos gráficos de preço. As médias são descritas pelo cálculo e não são sinal de compra ou venda.

@@ -816,7 +816,7 @@
       "periodicidade": "semanal",
       "unidade": "% do PIB",
       "ajuste_sazonal": false,
-      "verificado": "CSVs do FRED lidos em 11/12/2026 (cópias armazenadas) e reconferidos por juiz independente: WRESBAL 'Week Average', US$ milhões, sem ajuste sazonal, semanas terminadas na quarta-feira, início 18/12/2002 (9.028); 18/09/2019 = 1.394.122; 29/10/2025 = 2.848.021; 09/12/2026 = 2.992.295. GDP em US$ bilhões, dessazonalizado e anualizado: 4º tri 2002 = 11.061,433; 3º tri 2019 = 21.717,171; 4º tri 2025 = 31.462,523; 3º tri 2026 = 33.056,203 (versão de 25/11/2026). Razões: 0,08%, 6,42%, 9,05% e 9,05%.",
+      "verificado": "CSVs do FRED lidos entre 09 e 11/12/2026 (cópias armazenadas) e reconferidos por juiz independente: WRESBAL 'Week Average', US$ milhões, sem ajuste sazonal, semanas terminadas na quarta-feira, início 18/12/2002 (9.028); 18/09/2019 = 1.394.122; 29/10/2025 = 2.848.021; 09/12/2026 = 2.992.295. GDP em US$ bilhões, dessazonalizado e anualizado: 4º tri 2002 = 11.061,433; 3º tri 2019 = 21.717,171; 4º tri 2025 = 31.462,523; 3º tri 2026 = 33.056,203 (versão de 25/11/2026). Razões: 0,08%, 6,42%, 9,05% e 9,05%.",
       "defasagem_max_dias": 14,
       "inicio": "2002-12-18",
       "faixa": [
@@ -851,7 +851,7 @@
       "periodicidade": "semanal",
       "unidade": "US$ bilhões",
       "ajuste_sazonal": false,
-      "verificado": "CSV do FRED lido em 11/12/2026 (cópia armazenada) e reconferido por juiz independente: US$ bilhões, diária; 23/09/2013 = 11,809 (início do exercício de testes da facilidade, NY Fed, declaração de 20/09/2013); 30/12/2022 = 2.553,716; 10/12/2026 = 2,645. Antes de 23/09/2013 a série registra operações tradicionais de enxugamento, que não são a facilidade.",
+      "verificado": "CSV do FRED lido entre 09 e 11/12/2026 (cópia armazenada) e reconferido por juiz independente: US$ bilhões, diária; 23/09/2013 = 11,809 (início do exercício de testes da facilidade, NY Fed, declaração de 20/09/2013); 30/12/2022 = 2.553,716; 10/12/2026 = 2,645. Antes de 23/09/2013 a série registra operações tradicionais de enxugamento, que não são a facilidade.",
       "defasagem_max_dias": 12,
       "inicio": "2013-09-23",
       "faixa": [
@@ -872,7 +872,7 @@
       "periodicidade": "diária",
       "unidade": "pontos-base",
       "ajuste_sazonal": false,
-      "verificado": "CSVs do FRED lidos em 11/12/2026 (cópias armazenadas) e reconferidos por juiz independente: SOFR começa em 03/04/2018 (1,83); 16/09/2019 = 2,43; 17/09/2019 = 5,25; 09/12/2026 = 3,91. IOER de 09/10/2008 a 28/07/2021 (03/04/2018 = 1,75; 17/09/2019 = 2,10). IORB desde 29/07/2021, sem buraco nem sobreposição com o IOER; 09/12/2026 = 3,90; 10/12/2026 = 4,15. Spreads: +8, +315 e +1 pb.",
+      "verificado": "CSVs do FRED lidos entre 09 e 11/12/2026 (cópias armazenadas) e reconferidos por juiz independente: SOFR começa em 03/04/2018 (1,83); 16/09/2019 = 2,43; 17/09/2019 = 5,25; 09/12/2026 = 3,91. IOER de 09/10/2008 a 28/07/2021 (03/04/2018 = 1,75; 17/09/2019 = 2,10). IORB desde 29/07/2021, sem buraco nem sobreposição com o IOER; 09/12/2026 = 3,90; 10/12/2026 = 4,15. Spreads: +8, +315 e +1 pb.",
       "defasagem_max_dias": 8,
       "inicio": "2018-04-03",
       "faixa": [

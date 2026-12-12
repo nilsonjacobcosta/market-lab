@@ -126,11 +126,15 @@ def coletar_serie(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> lis
     return fontes.arredondar_pontos(pontos, serie.get("algarismos", 4))
 
 
-def coletar_composta(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> list[list]:
-    """Lê cada componente, aplica o fator e calcula a série composta.
+def coletar_composta(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> tuple[list[list], dict]:
+    """Lê cada componente, aplica o fator e calcula a série composta. Devolve (pontos, extras).
 
     Qualquer falha de um componente (rede, formato, sem pontos, ponto mais velho que
-    idade_maxima_dias) levanta exceção com o código do componente: a série inteira falha."""
+    idade_maxima_dias) levanta exceção com o código do componente: a série inteira falha.
+    O resultado também falha se tiver menos que min_pontos ou se o último ponto passar de
+    defasagem_max_dias: assim um componente que respondeu incompleto ou parado deixa a série
+    em "anterior", em vez de reprovar a publicação inteira no aceite.
+    extras: campos a mais para o bloco (ex.: pib_trimestre_usado na razão trimestral)."""
     hoje_iso = hoje.isoformat()
     lidos = []
     for comp in serie["componentes"]:
@@ -152,6 +156,7 @@ def coletar_composta(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> 
         fator = comp.get("fator", 1)
         lidos.append([(d, v * fator) for d, v in pontos])
     calculo = serie["calculo"]
+    extras = {}
     if calculo == "razao_trimestral":
         pontos = fontes.razao_trimestral(lidos[0], lidos[1])
     elif calculo == "diferenca_pb":
@@ -164,7 +169,16 @@ def coletar_composta(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> 
         pontos = fontes.reduzir_semanal(pontos, bool(serie.get("manter_fim_de_mes")))
     if not pontos:
         raise ValueError("nenhum ponto depois do cálculo")
-    return fontes.arredondar_pontos(pontos, serie.get("algarismos", 4))
+    minimo = serie.get("min_pontos", 0)
+    if len(pontos) < minimo:
+        raise ValueError(f"resultado com {len(pontos)} pontos, mínimo {minimo} (componente incompleto?)")
+    idade = fontes.idade_dias(pontos, hoje_iso)
+    if idade > serie["defasagem_max_dias"]:
+        raise ValueError(f"último ponto do resultado há {idade} dias, máximo {serie['defasagem_max_dias']} "
+                         "(componente parado?)")
+    if calculo == "razao_trimestral":
+        extras["pib_trimestre_usado"] = fontes.trimestre_usado(pontos[-1][0], lidos[1])
+    return fontes.arredondar_pontos(pontos, serie.get("algarismos", 4)), extras
 
 
 def nome_fonte(serie: dict, catalogo: list[dict]) -> str:
@@ -239,9 +253,16 @@ def coletar(catalogo: list[dict], buscar=baixar, anterior: dict | None = None,
             continue
         tentadas += 1
         try:
-            pontos = (coletar_composta(s, buscar, hoje, pausa) if s["fonte"] == "composta"
-                      else coletar_serie(s, buscar, hoje, pausa))
+            extras = {}
+            if s["fonte"] == "composta":
+                pontos, extras = coletar_composta(s, buscar, hoje, pausa)
+            else:
+                pontos = coletar_serie(s, buscar, hoje, pausa)
             series[s["id"]] = bloco(s, catalogo, pontos, "ok", carimbo, hoje)
+            if extras:
+                pts = series[s["id"]].pop("pontos")
+                series[s["id"]].update(extras)
+                series[s["id"]]["pontos"] = pts  # "pontos" fica por último no bloco
             obtidas += 1
         except Exception as e:  # noqa: BLE001 - falha de rede/formato vira "anterior" ou "sem dados"
             motivo = f"{type(e).__name__}: {e}"

@@ -22,6 +22,7 @@ Data: 11/12/2026. Branch: `liquidez-bancaria`.
 | D-L5 | Sem API do FRED com chave: a regra do projeto proíbe criar credenciais. |
 | D-L6 | Spread diário; ON RRP semanal com o último dia útil de cada mês. Com redução semanal, o pico de terça-feira 17/09/2019 sumiria. |
 | D-L7 | Derivadas atuais sem mudança. As séries novas entram como fonte composta, atômica por construção. |
+| D-L8 | Na construção: o "Como ler" das reservas/PIB ficou com um exemplo fixo ("Um valor de 9% quer dizer…") em vez da frase gerada a cada coleta prevista na v3. Motivo (parecer de Didática): frase e linha nunca divergem. O trimestre do PIB usado no último ponto vem da coleta (`pib_trimestre_usado`) e aparece na nota do gráfico. |
 
 ## Gabarito para a conferência de 3 pontos
 

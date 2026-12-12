@@ -381,7 +381,8 @@ def fred_liquidez(cod):
     if cod == "SOFR":  # dias úteis desde 03/04/2018, com um feriado vazio e o pico de 17/09/2019
         linhas = []
         for d in dias_uteis(dt.date(2018, 4, 3), HOJE - dt.timedelta(days=1)):
-            v = 5.25 if d == dt.date(2019, 9, 17) else (2.12 if d < dt.date(2021, 7, 29) else 3.91)
+            v = {dt.date(2019, 9, 17): 5.25, dt.date(2019, 12, 31): 2.40}.get(
+                d, 2.12 if d < dt.date(2021, 7, 29) else 3.91)
             linhas.append(f"{d.isoformat()}," + ("" if d == dt.date(2018, 5, 28) else f"{v}"))
         return linhas
     if cod == "IOER":  # diária (todos os dias), até 28/07/2021
@@ -909,19 +910,56 @@ class LiquidezBancariaTests(unittest.TestCase):
         self.assertEqual(aceite.validar(revisado, CATALOGO, HOJE, anterior=self.completa), [])
 
     # 10. idade do PIB
-    def test_idade_maxima_do_pib(self):
-        comp = self.POR_ID["liq_reservas_pib"]["componentes"][1]
-        self.assertEqual(comp["idade_maxima_dias"], 300)
-        ultimo = dt.date(2026, 7, 1)
+    @staticmethod
+    def _busca_pib_com_idade(dias):
+        """GDP cujo último ponto tem `dias` de idade em AGORA; o resto vem da busca falsa."""
+        base = busca_falsa()
+        ultimo = HOJE - dt.timedelta(days=dias)
 
-        def buscar_com_idade(dias):
-            hoje = ultimo + dt.timedelta(days=dias)
-            agora = dt.datetime.combine(hoje, dt.time(23, 10), dt.timezone.utc)
-            return col.coletar(CATALOGO, busca_falsa(), None, agora)["series"]["liq_reservas_pib"]
-        self.assertEqual(buscar_com_idade(299)["status"], "ok")
-        b = buscar_com_idade(301)
-        self.assertEqual(b["status"], "sem dados")
+        def buscar(url):
+            if url.endswith("id=GDP"):
+                return "observation_date,GDP\n2002-10-01,11061.433\n" + f"{ultimo.isoformat()},33056.203\n"
+            return base(url)
+        return buscar
+
+    def test_idade_maxima_do_pib(self):
+        self.assertEqual(self.POR_ID["liq_reservas_pib"]["componentes"][1]["idade_maxima_dias"], 300)
+        for dias, status in ((299, "ok"), (300, "ok"), (301, "sem dados")):
+            b = col.coletar(CATALOGO, self._busca_pib_com_idade(dias), None, AGORA)["series"]["liq_reservas_pib"]
+            self.assertEqual(b["status"], status, dias)
         self.assertIn("GDP", b["motivo"])
+        # Com arquivo anterior, o PIB velho deixa a série em "anterior" (o aceite continua aprovando).
+        s = col.coletar(CATALOGO, self._busca_pib_com_idade(301), self.completa, AGORA)
+        self.assertEqual(s["series"]["liq_reservas_pib"]["status"], "anterior")
+        self.assertEqual(aceite.validar(s, CATALOGO, HOJE), [])
+
+    def test_trimestre_do_pib_usado_vai_no_bloco(self):
+        b = self.completa["series"]["liq_reservas_pib"]
+        self.assertEqual(b["pib_trimestre_usado"], "2026-07-01")
+        self.assertEqual(list(b)[-1], "pontos")
+        self.assertEqual(fontes.trimestre_usado("2026-10-07", [("2026-04-01", 1), ("2026-07-01", 2)]), "2026-07-01")
+        self.assertNotIn("pib_trimestre_usado", self.completa["series"]["liq_sofr_iorb"])
+
+    def test_componente_parado_ou_incompleto_vira_anterior(self):
+        base = busca_falsa()
+
+        def sofr_parado(url):
+            texto = base(url)
+            if url.endswith("id=SOFR"):
+                texto = "\n".join(l for l in texto.split("\n") if not l.startswith("2026-11"))
+            return texto
+
+        def ioer_truncado(url):
+            texto = base(url)
+            if url.endswith("id=IOER"):
+                texto = "\n".join(l for l in texto.split("\n") if l < "2019-01-01" or l.startswith("obs"))
+            return texto
+        for buscar, trecho in ((sofr_parado, "parado"), (ioer_truncado, "mínimo 2000")):
+            s = col.coletar(CATALOGO, buscar, self.completa, AGORA)
+            b = s["series"]["liq_sofr_iorb"]
+            self.assertEqual(b["status"], "anterior", trecho)
+            self.assertIn(trecho, b["motivo"])
+            self.assertEqual(aceite.validar(s, CATALOGO, HOJE, anterior=self.completa), [], trecho)
 
     # 11. primeira coleta sem bloco anterior
     def test_primeira_coleta_com_falha_sai_sem_dados(self):
@@ -942,7 +980,8 @@ class LiquidezBancariaTests(unittest.TestCase):
         c = self.completa["series"]["liq_sofr_iorb"]["contagem_fim_de_mes"]
         self.assertEqual(c["limite"], self.POR_ID["liq_sofr_iorb"]["contagem_fim_de_mes"]["limite"])
         self.assertEqual(c["desde"], "2018-04-03")
-        self.assertLessEqual(c["acima"], c["meses"])
+        self.assertEqual(c["acima"], 1)  # só 31/12/2019 (+30 pb) passa de +10 pb nos dados falsos
+        self.assertEqual(c["ate"], "2026-10-30")
         self.assertNotIn("contagem_fim_de_mes", self.completa["series"]["liq_reservas_pib"])
 
 

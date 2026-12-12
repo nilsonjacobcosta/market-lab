@@ -131,6 +131,10 @@ def gerar(catalogo: list[dict], agora: dt.datetime = AGORA) -> dict:
             series[s["id"]] = col.bloco(s, catalogo, pontos, "anterior", antigo, hoje)
         else:
             series[s["id"]] = col.bloco(s, catalogo, pontos, "ok", carimbo, hoje)
+            if s.get("calculo") == "razao_trimestral":  # como na coleta real: trimestre do PIB do último ponto
+                pts = series[s["id"]].pop("pontos")
+                series[s["id"]]["pib_trimestre_usado"] = "2026-07-01"
+                series[s["id"]]["pontos"] = pts
     for s in catalogo:
         if s["fonte"] != "derivada":
             continue

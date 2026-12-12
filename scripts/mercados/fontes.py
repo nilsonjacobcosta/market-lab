@@ -321,6 +321,13 @@ def razao_trimestral(numerador, denominador, fator: float = 1.0) -> list[tuple[s
     return saida
 
 
+def trimestre_usado(data_iso: str, denominador) -> str | None:
+    """Data (dia 1 do trimestre) do ponto do denominador que razao_trimestral usa para data_iso."""
+    datas = [d for d, _ in _ordenar(denominador)]
+    i = bisect.bisect_right(datas, inicio_do_trimestre(data_iso)) - 1
+    return datas[i] if i >= 0 else None
+
+
 def juntar_trechos(trechos) -> list[tuple[str, float]]:
     """Emenda séries que se sucedem no tempo: [(pontos, desde_iso|None, ate_iso|None)].
 

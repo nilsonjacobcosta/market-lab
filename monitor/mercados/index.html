@@ -484,6 +484,10 @@ function criarGrafico(host, g, ids) {
         + (halv.verificado ? `Fonte das datas: ${halv.url_fonte ? `<a href="${esc(halv.url_fonte)}" rel="noopener">${esc(halv.fonte)}</a>` : esc(halv.fonte)}.` : "Datas ainda não conferidas em fonte primária.")); }
     if (fora.length) notas.push(`<span class="nota alerta">Não exibidas por terem unidade diferente de “${esc(unidade)}”: ${esc(fora.map(x => x.s.nome || x.id).join(", "))}.</span>`);
     if (faltam.length) notas.push(`Ainda sem dados na coleta: ${esc(faltam.join(", "))}.`);
+    vis.forEach(x => {   // série composta com PIB: informa o trimestre usado no último ponto
+      const q = x.s.pib_trimestre_usado;
+      if (/^\d{4}-\d{2}-01$/.test(q || "")) notas.push(`PIB usado no último ponto: ${Math.floor((+q.slice(5, 7) - 1) / 3) + 1}º trimestre de ${q.slice(0, 4)}, na versão disponível na coleta de ${dataBR(x.s.coletado_utc)}. Quando sair um trimestre novo ou uma revisão, os valores mudam.`);
+    });
     const velhas = vis.filter(x => x.s.status === "anterior" && /^\d{4}-\d{2}-\d{2}$/.test(x.s.anterior_desde || "") && (Date.now() - Date.parse(x.s.anterior_desde)) / 864e5 >= 3);
     if (velhas.length) notas.push(`<span class="nota alerta">Sem atualização da fonte há 3 dias ou mais (valor da última coleta bem-sucedida): ${esc(velhas.map(x => x.s.nome || x.id).join(", "))}.</span>`);
     R("notas").innerHTML = notas.map(n => `<div>${n}</div>`).join(""); R("notas").hidden = !notas.length;
@@ -601,7 +605,7 @@ function textoContagem(g) {
   const k = s && s.contagem_fim_de_mes;
   if (!k || !(k.meses > 0)) return "";
   const lim = fmtValor(k.limite, 0);
-  return ` Entre ${dataBR(k.desde)} e ${dataBR(k.ate)}, no último dia de cada mês com dado, o spread ficou em +${lim} pb ou mais em ${k.acima} dos ${k.meses} meses; nos outros ${k.meses - k.acima}, não ficou. O limite de +${lim} pb é um critério deste painel, não do Fed.`;
+  return ` Entre ${dataBR(k.desde)} e ${dataBR(k.ate)}, no último dia útil com dado de cada mês, a diferença ficou em +${lim} pb ou mais em ${k.acima} dos ${k.meses} meses; nos outros ${k.meses - k.acima}, não ficou. Os meses somados vêm de períodos com quantidades de reservas muito diferentes. O limite de +${lim} pb é um critério deste painel, não do Fed.`;
 }
 function htmlTextos(g) {
   const blocos = `<p><b>O que é.</b> ${esc(g.o_que_e)}</p><p><b>Como ler.</b> ${esc(g.como_ler)}</p><p><b>O que já se observou.</b> ${esc(g.ja_se_observou)}${esc(textoContagem(g))}</p>`;

@@ -769,7 +769,7 @@
      "iniciante": true,
      "o_que_e": "Total de ativos do Federal Reserve, o banco central dos EUA, em dólares, publicado toda semana.",
      "como_ler": "O eixo mostra o valor em dólares, na unidade indicada acima do gráfico. Nos períodos de subida mais rápida houve compras de títulos pelo Fed, entre outras operações, como empréstimos a bancos; nos de descida, o Fed deixou títulos vencerem sem repor.",
-     "ja_se_observou": "O balanço cresceu em degraus depois de 2008 e de novo em 2020, e encolheu entre 2018 e 2019 e a partir de 2022. Poucos ciclos, cada um com contexto próprio, que podem não se repetir.",
+     "ja_se_observou": "O balanço cresceu em degraus depois de 2008 e de novo em 2020. O Fed reduziu os títulos em carteira entre outubro de 2017 e julho de 2019 e entre junho de 2022 e novembro de 2025 (a redução terminou em 01/12/2025, por decisão do comitê de política monetária de 29/10/2025). Foram duas fases de alta forte e duas de redução, cada uma com contexto próprio, que podem não se repetir.",
      "termos": [
       "balanco_bc"
      ]
@@ -823,12 +823,27 @@
    "id": "liquidez-bancaria-eua",
    "nome": "Liquidez bancária dos EUA",
    "subtitulo": "O caixa que os bancos americanos mantêm no Fed e o custo do dinheiro emprestado por um dia.",
-   "nao_diz": "Não existe linha de referência oficial para as reservas em % do PIB: o Fed descreveu sua avaliação com base em juros e volumes do mercado de dinheiro de curto prazo, pesquisas e conversas com participantes do mercado. A razão muda quando o PIB é revisado; as reservas são publicadas sem retirar os efeitos da época do ano, e o PIB, com esse ajuste. Um saldo de recompra reversa perto de zero, sozinho, não mostra falta de reservas nos bancos. O gráfico do juro de um dia não mostra a causa de cada pico (pagamento de títulos novos do governo, impostos, fim de trimestre) nem antecipa movimentos de juros. Os níveis do spread de anos diferentes não se comparam diretamente, porque a quantidade de reservas no sistema mudou muito de um período para outro. Estes gráficos não explicam sozinhos o preço de ações, do dólar ou do Bitcoin.",
+   "nao_diz": "Não existe linha de referência oficial para as reservas em % do PIB. Em 13/04/2026, um texto do Fed de Nova York descreveu a avaliação das reservas com base em juros e volumes do mercado de dinheiro de curto prazo, pesquisas e conversas com participantes do mercado, sem citar uma razão em % do PIB. A razão muda quando o PIB é revisado; as reservas são publicadas sem retirar os efeitos da época do ano, e o PIB, com esse ajuste. No modo Avançado: um saldo perto de zero na recompra reversa de um dia (dinheiro que fundos aplicam no Fed por um dia) não mostra, sozinho, falta de reservas nos bancos; o gráfico da diferença entre o juro do dinheiro de um dia e o juro sobre reservas não mostra a causa de cada pico (pagamento de títulos novos do governo, impostos, fim de trimestre) nem antecipa movimentos de juros, e os valores dessa diferença em anos diferentes vêm de períodos com quantidades de reservas muito diferentes e com juros de referência diferentes (o IOER até 28/07/2021 e o IORB depois). Estes gráficos não explicam sozinhos o preço de ações, do dólar ou do Bitcoin.",
    "notas": [
     {
-     "texto": "As séries de liquidez bancária vêm do FRED (Federal Reserve Bank of St. Louis). Unidades: bilhão = 10⁹ (em Portugal, mil milhões); trilhão = 10¹² (em Portugal, bilião). O juro de um dia é diário; os outros gráficos deste conjunto são semanais.",
+     "texto": "Dados do FRED (Federal Reserve Bank of St. Louis). Unidades: bilhão = 10⁹ (em Portugal, mil milhões); trilhão = 10¹² (em Portugal, bilião). No modo Avançado, o gráfico da diferença de juros tem um ponto por dia útil; os outros gráficos deste conjunto têm um ponto por semana.",
      "link_rotulo": "Página da série de reservas no FRED",
      "link_url": "https://fred.stlouisfed.org/series/WRESBAL"
+    },
+    {
+     "texto": "Episódio de setembro de 2019 citado no cartão das reservas: nota de economistas do Fed de 27/02/2020.",
+     "link_rotulo": "What Happened in Money Markets in September 2019? (Federal Reserve)",
+     "link_url": "https://www.federalreserve.gov/econres/notes/feds-notes/what-happened-in-money-markets-in-september-2019-20200227.html"
+    },
+    {
+     "texto": "Pressão nos juros entre setembro e dezembro de 2025 e a avaliação das reservas: texto do Fed de Nova York de 13/04/2026.",
+     "link_rotulo": "The Federal Reserve's Transition to Ample Reserves (The Teller Window)",
+     "link_url": "https://tellerwindow.newyorkfed.org/?p=4768"
+    },
+    {
+     "texto": "Juro sobre reservas (IORB) usado no gráfico da diferença de juros, no modo Avançado.",
+     "link_rotulo": "Página da série IORB no FRED",
+     "link_url": "https://fred.stlouisfed.org/series/IORB"
     }
    ],
    "graficos": [
@@ -844,7 +859,7 @@
      "iniciante": true,
      "o_que_e": "Total de ativos do Federal Reserve (Fed), o banco central dos EUA, em dólares, publicado toda semana. É o mesmo gráfico do conjunto Liquidez e moeda, repetido aqui para comparação com as reservas dos bancos.",
      "como_ler": "O eixo mostra o valor em dólares, na unidade indicada acima do gráfico. Compare com o gráfico seguinte: o balanço inclui outras contas além das reservas dos bancos, como o dinheiro em circulação e a conta do Tesouro americano no Fed. Por isso um balanço grande não é o mesmo que muito caixa nos bancos.",
-     "ja_se_observou": "O balanço cresceu em degraus depois de 2008 e de novo em 2020, e encolheu entre 2018 e 2019 e a partir de 2022. Poucos ciclos, cada um com contexto próprio, que podem não se repetir.",
+     "ja_se_observou": "O balanço cresceu em degraus depois de 2008 e de novo em 2020. O Fed reduziu os títulos em carteira entre outubro de 2017 e julho de 2019 e entre junho de 2022 e novembro de 2025 (a redução terminou em 01/12/2025, por decisão do comitê de política monetária de 29/10/2025). Foram duas fases de alta forte e duas de redução, cada uma com contexto próprio, que podem não se repetir.",
      "termos": [
       "balanco_bc",
       "reservas_bancarias"
@@ -861,8 +876,8 @@
      "janela_padrao": "tudo",
      "iniciante": true,
      "o_que_e": "O dinheiro que os bancos mantêm depositado no banco central dos Estados Unidos (Fed), dividido pelo valor de tudo o que a economia americana produz em um ano (PIB). As reservas são a média de cada semana; o PIB é o do trimestre da semana ou, se ainda não foi publicado, o do último trimestre publicado.",
-     "como_ler": "Um valor de 9% quer dizer que, para cada US$ 100 produzidos pela economia americana em um ano, os bancos mantinham US$ 9 depositados no Fed. A nota abaixo do gráfico e a lista de fontes trazem a data do último dado.",
-     "ja_se_observou": "Na média da semana encerrada em 18/09/2019, a razão estava em cerca de 6,4%. Em 17/09/2019, o juro dos empréstimos de um dia entre instituições financeiras, com garantia de títulos do governo americano, subiu para 5,25%, contra 2,43% no dia anterior. Uma nota de economistas do Fed apontou vários motivos ao mesmo tempo, entre eles o pagamento de impostos de empresas, o pagamento de uma grande leva de títulos novos do governo e a queda das reservas. Entre setembro e dezembro de 2025, o Fed de Nova York registrou o juro desses empréstimos acima do juro de referência dos empréstimos entre bancos, com a razão perto de 9%. Nas duas ocorrências, a razão estava em níveis diferentes: cerca de 6,4% e perto de 9%.",
+     "como_ler": "Um valor de 9% quer dizer que, para cada US$ 100 produzidos pela economia americana em um ano, os bancos mantinham US$ 9 depositados no Fed. A nota abaixo do gráfico informa qual trimestre do PIB foi usado no último ponto, e a lista de fontes traz a data do último dado.",
+     "ja_se_observou": "Na média da semana encerrada em 18/09/2019, a razão estava em cerca de 6,4%. Em 17/09/2019, o juro dos empréstimos de um dia entre instituições financeiras, com garantia de títulos do governo americano, subiu para 5,25%, contra 2,43% no dia anterior. Uma nota de economistas do Fed, de 27/02/2020, apontou vários motivos ao mesmo tempo, entre eles o pagamento de impostos de empresas, o pagamento de uma grande leva de títulos novos do governo e a queda das reservas. Entre setembro e dezembro de 2025, segundo o Fed de Nova York, o juro desses empréstimos ficou acima da taxa média dos empréstimos de um dia sem garantia entre bancos (fed funds), com a razão perto de 9%. Nas duas ocorrências, a razão estava em níveis diferentes: cerca de 6,4% e perto de 9%.",
      "termos": [
       "reservas_bancarias",
       "pib",
@@ -880,8 +895,8 @@
      "janela_padrao": "tudo",
      "iniciante": false,
      "o_que_e": "O total que fundos do mercado monetário e outras instituições autorizadas aplicaram no Fed por um dia, em operações com títulos do Tesouro americano (recompra reversa de um dia, ON RRP). A série diária aparece reduzida ao último dia útil de cada semana e de cada mês.",
-     "como_ler": "A linha mostra, em US$ bilhões, o total aplicado no último dia útil de cada semana e de cada mês. Entre 30/12/2022 e 10/12/2026, o saldo caiu de US$ 2,55 trilhões para US$ 2,6 bilhões.",
-     "ja_se_observou": "Os testes da facilidade começaram em 23/09/2013; como a série aparece semanal, o primeiro ponto exibido é o de 27/09/2013. A facilidade passou a instrumento de política em 17/12/2015. Em 30/12/2022, o saldo registrado foi de US$ 2.553,7 bilhões. Um único ciclo de alta e queda dessa dimensão, com contexto próprio, que pode não se repetir.",
+     "como_ler": "A linha mostra, em US$ bilhões, o total aplicado no último dia útil de cada semana e de cada mês.",
+     "ja_se_observou": "Os testes da facilidade começaram em 23/09/2013; como a série aparece semanal, o primeiro ponto exibido é o de 27/09/2013. A facilidade passou a instrumento de política em 17/12/2015. Em 30/12/2022, o saldo registrado foi de US$ 2.553,7 bilhões; em 10/12/2026, de US$ 2,6 bilhões (dado diário do FRED). Um único ciclo de alta e queda dessa dimensão, com contexto próprio, que pode não se repetir.",
      "termos": [
       "on_rrp",
       "fundo_monetario",
@@ -1523,11 +1538,11 @@
   },
   "iorb": {
    "termo": "IORB",
-   "definicao": "Interest on Reserve Balances: juro que o Fed paga aos bancos sobre o dinheiro depositado nele. Substituiu o IOER (juro sobre o excesso de reservas) em 29/07/2021."
+   "definicao": "Interest on Reserve Balances: juro que o Fed paga aos bancos sobre o dinheiro depositado nele. Em 29/07/2021 substituiu dois juros anteriores, o IOER (sobre o excesso de reservas) e o IORR (sobre as reservas obrigatórias)."
   },
   "on_rrp": {
    "termo": "ON RRP (recompra reversa de um dia)",
-   "definicao": "Operação em que o Fed toma dinheiro por um dia de fundos do mercado monetário e de outras instituições autorizadas, dando títulos do Tesouro como garantia. É o inverso de um repo do ponto de vista do Fed."
+   "definicao": "Operação em que o Fed toma dinheiro por um dia de fundos do mercado monetário e de outras instituições autorizadas, dando títulos do Tesouro americano como garantia. Do ponto de vista do Fed, é o contrário de um repo: o Fed toma dinheiro em vez de emprestar."
   },
   "fundo_monetario": {
    "termo": "Fundo do mercado monetário",
