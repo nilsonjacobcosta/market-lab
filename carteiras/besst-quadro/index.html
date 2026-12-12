@@ -148,7 +148,7 @@ footer p{color:var(--mut);max-width:90ch}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 [hidden]{display:none!important}
 @media(max-width:420px){.el{width:76px}.el .sim{font-size:.86rem}}
-@media (forced-colors: active){.el{border-top-width:5px}.el .marca{forced-color-adjust:auto}}
+@media (forced-colors: active){.calor i.on{forced-color-adjust:none;background:CanvasText;border-color:CanvasText}.calor i{border-color:CanvasText}.el{border-top-width:5px}.el .marca{forced-color-adjust:auto}}
 </style>
 </head>
 <body>
@@ -272,6 +272,11 @@ function barraCalor(n, rotulo) {
   return h("span", {class: `calor n${n}`, role: rotulo ? "img" : null, "aria-label": rotulo || null, "aria-hidden": rotulo ? null : "true"},
     [1, 2, 3, 4, 5].map(k => h("i", {class: k <= n ? "on" : null})));
 }
+function chaveCalor() {
+  const L = estado.leg;
+  return h("div", {class: "chave-calor", role: "group", "aria-label": "Barrinha de calor"}, h("span", {text: L.calor.titulo}),
+    [1, 2, 3, 4, 5].map(n => h("span", {class: "item"}, barraCalor(n), NIVEIS_CALOR[n].replace(" acima do teto", ""))), h("span", {text: L.calor.nota}));
+}
 function dyTexto(p) { return typeof p.dy_medio === "number" && isFinite(p.dy_medio) ? fmtPct(p.dy_medio) + "%" : null; }
 function selosDe(c) { return Q.selos(principal(c), estado.fund[c.codigo], estado.limLiq); }
 const SIMB = {sim: "✓", nao: "·", sem_dado: "?"};
@@ -331,8 +336,7 @@ function vistaQuadro() {
   return [h("div", {class: "titulo"}, h("h2", {text: "Quadro inteiro"}), ajuda("faixa", "ordem das células")),
     h("p", {class: "sub", text: `${L.rotulo_colunas} ${L.rotulo_linhas} ${n} empresas na grade.`}),
     legendaSetores(s => grade[s].length),
-    h("div", {class: "chave-calor", role: "group", "aria-label": "Barrinha de calor"}, h("span", {text: L.calor.titulo}),
-      [1, 2, 3, 4, 5].map(n => h("span", {class: "item"}, barraCalor(n), NIVEIS_CALOR[n].replace(" acima do teto", ""))), h("span", {text: L.calor.nota})),
+    chaveCalor(),
     periodica(grade, "Grade do quadro, por setor"),
     h("div", {class: "periodica-cab"}, h("h2", {text: L.bloco.titulo}), ajuda("bloco", "bloco à parte")), h("p", {class: "sub", text: L.bloco.texto}),
     periodica(bloco, L.bloco.titulo)];
@@ -345,7 +349,7 @@ function vistaSetores() {
     if (b.length) corpo.push(h("tbody", null, h("tr", null, h("th", {scope: "rowgroup", text: L.bloco.titulo_setor})), h("tr", null, h("td", null, casa(b)))));
     return h("div", {class: `setor s-${s}`}, h("table", {class: "s"}, h("caption", null, `${L.setores[s].nome} · ${g.length + b.length} empresas`), corpo));
   });
-  return [h("div", {class: "titulo"}, h("h2", {text: "Um setor por vez"}), ajuda("faixa", "ordem das células")), h("p", {class: "sub", text: L.rotulo_linhas + " " + L.bloco.texto_setores}), h("div", {class: "setores"}, secoes)];
+  return [h("div", {class: "titulo"}, h("h2", {text: "Um setor por vez"}), ajuda("faixa", "ordem das células")), h("p", {class: "sub", text: L.rotulo_linhas + " " + L.bloco.texto_setores}), chaveCalor(), h("div", {class: "setores"}, secoes)];
 }
 function foraDoQuadro() {
   const f = estado.r.foraDoQuadro; if (!f.length) return null;

@@ -209,6 +209,11 @@ test("célula: letra de controle, margem e DY médio (sem selos); sem fundamento
   assert.deepEqual(s.erros, []); s.fechar();
 });
 
+test("vista Um setor por vez também mostra a legenda da barrinha de calor", async () => {
+  const {d, fechar} = await abrir({query: "?vista=setores"});
+  assert.equal(d.querySelectorAll(".chave-calor .item").length, 5); fechar();
+});
+
 test("ordem de leitura em cada setor: faixas em ordem e, dentro da faixa, maior liquidez primeiro", async () => {
   const {w, d, fechar} = await abrir({query: "?vista=setores"});
   const Q = w.QuadroBESST, O = w.OrdemBESST, ps = O.validar(clone(painel0)).papeis, ref = O.dataPredominante(ps);

@@ -110,3 +110,10 @@ Os selos "sim" entre as 37 empresas da grade, cada critério contado separadamen
 - Uma legenda da barrinha fica acima do quadro, com a nota: "mostra só quanto a cotação passa do teto calculado; não é indicação".
 - O valor exato continua na ficha (modo Completo) e no nome acessível da célula ("barra de calor N de 5").
 - Com o painel de 11/12/2026: 20 empresas da grade estão acima do teto. A SBSP3 (−601,6%) fica no nível 5, e a CXSE3 (−6,1%) no nível 1.
+- **Revisão dos juízes (commit 6ab6cd5):**
+  - J1 deu 9,5 e aprovou. Conferiu o nível da barrinha das 20 células acima do teto.
+  - J2 deu 8 e aprovou com uma correção: a nota da legenda dizia que o valor exato está na ficha. Agora diz "o nível aparece na ficha, e o valor exato, na ficha do modo Completo".
+  - J3 deu 7 e não aprovou. No alto contraste do Windows, as partes preenchidas e as vazias ficavam iguais. Corrigido com `forced-color-adjust:none` e preenchimento `CanvasText`, e conferido no Chromium em modo forced-colors: preenchida em preto, vazia transparente.
+  - **Também aplicados:**
+    - legenda da barrinha também na vista "Um setor por vez";
+    - teste de contraste das partes contra o fundo tingido de cada setor (mínimo de 3:1).

@@ -166,6 +166,11 @@ class TestAparencia(unittest.TestCase):
             for n in range(1, 6):
                 cor = tema[f"calor-{n}"]
                 self.assertGreaterEqual(contraste(cor, tema["card"]), 3.0, f"{nome}: calor-{n}")
+                p = int(re.search(r"color-mix\(in srgb,var\(--cor,var\(--line\)\) (\d+)%", CSS).group(1)) / 100
+                for s_ in ("bancos", "energia", "seguros", "saneamento", "telecom"):
+                    ha, hb = tema["c-" + s_].lstrip("#"), tema["card"].lstrip("#")
+                    fundo = "#" + "".join(f"{round(int(ha[i:i+2],16)*p + int(hb[i:i+2],16)*(1-p)):02x}" for i in (0, 2, 4))
+                    self.assertGreaterEqual(contraste(cor, fundo), 3.0, f"{nome}: calor-{n} sobre {s_}")
                 h = cor.lstrip("#"); r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
                 self.assertFalse(g > r + 40 and g > b + 40, f"{nome}: calor-{n} parece verde")
                 lums.append(lum(cor))
@@ -208,6 +213,9 @@ class TestAparencia(unittest.TestCase):
                 fundo = mix(tema["c-" + s_], tema["card"])
                 for txt in ("txt", "txt-2"):
                     self.assertGreaterEqual(contraste(tema[txt], fundo), 4.5, f"{nome}: {txt} sobre {s_}")
+
+    def test_calor_em_alto_contraste(self):
+        self.assertRegex(CSS, r"forced-colors: active\)\{\.calor i\.on\{forced-color-adjust:none;background:CanvasText")
 
     def test_estrutura_acessivel(self):
         self.assertIn("class: `bloco-setor", HTML)
