@@ -22,7 +22,7 @@ Um mapa das empresas do Monitor BESST que pega emprestada da tabela periódica a
 **Cantos da célula**
 - **Código** no centro e **nome** embaixo.
 - **Margem robusta** abaixo do nome, com a convenção do Monitor (+ cotação abaixo do teto, − acima); " ?" depois da margem quando o cálculo está a conferir. No bloco à parte, o motivo ("teto não se aplica" ou "sem cotação").
-- **DY médio de 5 anos** no rodapé (proventos de cada ano completo sobre o preço médio daquele ano, em média). Substituiu os selos T/A/L/Q, que pesavam a leitura (decisão do dono); os quatro critérios continuam na ficha, um por um.
+- **DY médio (até 5 anos)** no rodapé (proventos de cada ano completo sobre o preço médio daquele ano, em média). Substituiu os selos T/A/L/Q, que pesavam a leitura (decisão do dono); os quatro critérios continuam na ficha, um por um.
 - **Anos com provento** ("N de T", com T = anos completos disponíveis, até 5) em cima, à esquerda.
 - **Letra do tipo de controle** em cima, à direita (P privada, F estatal federal, E estatal estadual, X estatal estrangeira, R participação estatal relevante), seguida de ※ quando há situação especial.
 
@@ -30,7 +30,7 @@ Um mapa das empresas do Monitor BESST que pega emprestada da tabela periódica a
 
 **Ficha** (toque ou Enter na célula). Traz:
 - faixa, com a explicação do teto robusto;
-- DY médio de 5 anos;
+- DY médio (até 5 anos);
 - critérios do Monitor, um por um (abaixo do teto, alerta, liquidez, qualidade beta), sem somar;
 - controle e controlador, com a data da classificação. Quando o Monitor ainda marca o controlador como "verificar", a ficha mostra "a conferir". Quando o controlador é pessoa física, o nome aparece porque é dado público de controle, o mesmo do Monitor;
 - classes de ação;
@@ -49,7 +49,7 @@ Nos modos:
 - **Sem marca que some critérios.** O fundo da célula é só a cor leve do setor; nenhuma cor é verde ou vermelha. Os critérios do Monitor aparecem só na ficha, um por um.
 - **Sem filtro nem ordenação escolhida pelo leitor.**
 - **Posição limitada.** A posição só lê `CAMPOS_POSICAO`: ticker, empresa, setor, preco, data, liquidez_mil, status_robusto, margem_robusta e preco_teto_robusto. Alerta, nota, DY, proventos e controle não mudam a posição; um teste de mutação confere isso.
-- **Aviso visível.** "O que este quadro não diz" fica acima da dobra a 360×640: a linha de cima não é indicação, o teto olha o passado, os selos não são somados e as cores mostram só o setor.
+- **Aviso visível.** "O que este quadro não diz" fica acima da dobra a 360×640: as primeiras células de cada setor não são indicação, o teto olha o passado, margem e DY não são nota e as cores mostram só o setor.
 
 ## Como funciona
 - `quadro.js` reúne funções puras, sem DOM e sem relógio:

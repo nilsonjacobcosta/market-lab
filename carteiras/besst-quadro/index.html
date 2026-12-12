@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quadro do BESST · market-lab</title>
-<meta name="description" content="Mapa didático das empresas do Monitor BESST inspirado na forma de ler a tabela periódica: coluna = setor; linha = distância até o preço-teto robusto. Não é recomendação de investimento.">
+<meta name="description" content="Mapa didático das empresas do Monitor BESST inspirado na forma de ler a tabela periódica: coluna = setor; em cada setor, células na ordem da distância até o preço-teto robusto. Não é recomendação de investimento.">
 <style>
 :root{
   --bg:#f2f4f7; --card:#ffffff; --card-2:#e9edf2; --line:#cbd5e0; --txt:#152131; --txt-2:#3d4b5c; --mut:#566577;
@@ -66,7 +66,7 @@ button:focus-visible,a:focus-visible,.rolar:focus-visible,[tabindex="-1"]:focus-
 .el .margem{display:block;margin-top:1px;font-family:var(--f-mono);font-size:.74rem;font-weight:600;line-height:1.2;color:var(--txt)}
 .el .anos{position:absolute;top:2px;left:4px;font-size:.62rem;color:var(--txt-2);font-family:var(--f-mono)}
 .el .marca{position:absolute;top:2px;right:4px;font-size:.66rem;font-weight:700;color:var(--txt);font-family:var(--f-mono)}
-.el .margem.txt{font-family:var(--f);font-size:.64rem;font-weight:500;color:var(--txt-2)}
+.el .margem.txt{font-family:var(--f);font-size:.7rem;font-weight:500;color:var(--txt-2)}
 .el .dy{display:block;margin-top:2px;font-family:var(--f-mono);font-size:.7rem;line-height:1.2;color:var(--txt-2)}
 .el.grande{width:160px;min-height:130px;padding:30px 8px 10px;cursor:default}
 .el.grande .dy{font-size:.86rem;margin-top:4px}
@@ -136,7 +136,7 @@ footer p{color:var(--mut);max-width:90ch}
     <p class="status" id="status" role="status">Carregando dados do Monitor BESST…</p>
     <div class="aviso" id="aviso"><b>Material educativo.</b> <span id="aviso-txt"></span></div>
     <div class="naodiz" id="naodiz"><b>O que este quadro não diz</b><ul id="naodiz-lista"></ul></div>
-    <p class="sub" style="margin-top:8px">Um mapa das empresas do <a href="../monitor-besst/">Monitor BESST</a> inspirado na forma de ler a tabela periódica: coluna é o setor; linha é a distância até o preço-teto robusto calculado pelo Monitor. <a class="pular" href="#quadro">Pular para o quadro</a></p>
+    <p class="sub" style="margin-top:8px">Um mapa das empresas do <a href="../monitor-besst/">Monitor BESST</a> inspirado na forma de ler a tabela periódica: coluna é o setor; em cada setor, as células seguem a distância até o preço-teto robusto calculado pelo Monitor. <a class="pular" href="#quadro">Pular para o quadro</a></p>
   </header>
 
   <section class="painel" aria-labelledby="h-como">
@@ -255,7 +255,7 @@ function celula(c) {
   const p = principal(c), anos = anosTexto(p), esp = p.situacao_especial ? " ※" : "";
   const noBloco = Q.BLOCOS.includes(c.lugar), mg = noBloco ? null : margemTexto(p), dy = dyTexto(p);
   const lugar = tem(L.linhas, c.lugar) ? L.linhas[c.lugar] : L.blocos[c.lugar];
-  const rotulo = `${c.codigo}, ${c.empresa}. ${L.setores[c.setor].nome}. ${lugar}${mg ? ", " + margemFala(p) : ""}. ${L.controles_letra[letraControle(p)]}. ${anos === L.anos_sem_dado ? "Anos com provento: sem dado" : anos + " anos com provento"}. ${dy ? "DY médio de 5 anos: " + dy : "DY médio: sem dado"}${esp ? ". Situação especial registrada" : ""}${mais ? ". " + L.selos.outras_faixas : ""}. Abrir ficha.`;
+  const rotulo = `${c.codigo}, ${c.empresa}. ${L.setores[c.setor].nome}. ${lugar}${mg ? ", " + margemFala(p) : ""}. ${L.controles_letra[letraControle(p)]}. ${anos === L.anos_sem_dado ? "Anos com provento: sem dado" : anos + " anos com provento"}. ${dy ? "DY médio (até 5 anos): " + dy : "DY médio: sem dado"}${esp ? ". Situação especial registrada" : ""}${mais ? ". " + L.selos.outras_faixas : ""}. Abrir ficha.`;
   return h("li", null, h("button", {type: "button", class: `el s-${c.setor}`, "data-codigo": c.codigo, "data-i": i, "aria-label": rotulo},
     h("span", {class: "anos", "aria-hidden": "true", text: anos === L.anos_sem_dado ? "–" : anos}),
     h("span", {class: "marca", "aria-hidden": "true", text: letraControle(p) + esp}),
@@ -329,7 +329,7 @@ function abrirFicha(i, origem) {
   if (comp && typeof p.preco_teto_robusto === "number" && typeof p.margem_robusta === "number")
     faixaTxt += ` Preço-teto robusto: R$ ${fmtRs(p.preco_teto_robusto)}; margem robusta: ${fmtPct(p.margem_robusta)}% (positiva = cotação abaixo do teto).`;
   add("Distância até o preço-teto robusto", faixaTxt, h("p", {class: "mt4 vaz", text: L.teto_aviso}));
-  add("DY médio de 5 anos", dyTexto(p) ? `${dyTexto(p)} ao ano: média dos proventos de cada ano completo sobre o preço médio daquele ano. Olha o passado.` : "Sem dado na fonte usada.");
+  add("DY médio (até 5 anos)", dyTexto(p) ? `${dyTexto(p)} ao ano: média dos proventos de cada ano completo sobre o preço médio daquele ano. Olha o passado.` : "Sem dado na fonte usada.");
   add("Critérios do Monitor (um por um, não somados)", h("ul", null, ["T", "A", "L", "Q"].map(k => {
     let t = `${SIMB[sl[k]]} ${S[k].longo}: ${(S[k].valores || S.valores)[sl[k]]}`;
     if (k === "L" && comp && typeof p.liquidez_mil === "number") t += ` (média 3 meses: R$ ${fmtInt(p.liquidez_mil)} mil por dia)`;
@@ -351,7 +351,7 @@ function abrirFicha(i, origem) {
     return h("li", {text: txt});
   });
   add(c.classes.length > 1 ? "Classes de ação" : "Classe de ação", h("ul", null, classes),
-    c.classes.length > 1 ? h("span", {class: "vaz", text: "No quadro aparece a classe com maior volume negociado em 3 meses, e a linha é a dela; isso não a torna preferível às outras."}) : null);
+    c.classes.length > 1 ? h("span", {class: "vaz", text: "No quadro aparece a classe com maior volume negociado em 3 meses, e a ordem da célula segue a margem dela; isso não a torna preferível às outras."}) : null);
   const anos = anosTexto(p);
   add("Anos com provento", anos === L.anos_sem_dado ? "Sem dado na fonte usada." : `${anos} anos completos com dividendos ou JCP (classe ${c.codigo}). Olha o passado; não garante pagamentos futuros.`);
   const alertas = lista(p.alertas);

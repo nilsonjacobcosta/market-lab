@@ -91,7 +91,11 @@ class TestTextos(unittest.TestCase):
         self.assertIn("Material educativo", HTML)
         self.assertGreaterEqual(len(LEG["nao_diz"]), 3)
         self.assertTrue(any("cores" in t.lower() for t in LEG["nao_diz"]))
-        self.assertTrue(any("não é indicação" in t for t in LEG["nao_diz"]))
+        self.assertTrue(any("não são indicação" in t for t in LEG["nao_diz"]))
+        for caminho, t in textos(LEG):
+            if caminho.startswith("leg.selos") or caminho.startswith("leg.glossario.selos"):
+                continue
+            self.assertNotRegex(t, r"\bselo A\b|linha de cima|a linha é a dela", caminho)
         self.assertTrue(any("não são nota" in t for t in LEG["nao_diz"]))
         self.assertIn("não transforma a ação em recomendação", LEG["selos"]["aviso"])
         # aviso e "não diz" antes do quadro no HTML
@@ -169,7 +173,7 @@ class TestAparencia(unittest.TestCase):
 
     def test_rodape_legivel(self):
         """DY no rodapé e margem: no mínimo 0,7rem (11,2 px) em qualquer largura."""
-        for seletor in (r"\.el \.dy\{", r"\.el \.margem\{"):
+        for seletor in (r"\.el \.dy\{", r"\.el \.margem\{", r"\.el \.margem\.txt\{"):
             tamanhos = re.findall(seletor + r"[^}]*font-size:([\d.]+)rem", CSS)
             self.assertTrue(tamanhos, seletor)
             for t in tamanhos:
@@ -191,8 +195,8 @@ class TestAparencia(unittest.TestCase):
 
     def test_tabela_semantica(self):
         self.assertIn('scope: "col"', HTML)
-        self.assertIn('scope: "col"', HTML)
         self.assertNotIn('scope: "row"}', HTML)
+        self.assertNotIn('h("th", {scope: "rowgroup", colspan', HTML, "sem linhas de título de faixa no quadro")
         self.assertIn('h("caption"', HTML)
         self.assertNotIn('role="grid"', HTML)
 

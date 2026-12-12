@@ -173,7 +173,7 @@ test("célula: letra de controle, margem e DY médio (sem selos); sem fundamento
   const esperado = (bb.margem_robusta > 0 ? "+" : "−") + Math.abs(bb.margem_robusta).toLocaleString("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1}) + "%";
   assert.equal(cel.querySelector(".margem").textContent, esperado); assert.match(cel.getAttribute("aria-label"), /margem robusta/);
   const sb = botoes(d).find(x => x.dataset.codigo === "SBSP3"); if (sb) assert.match(sb.querySelector(".margem").textContent, /^−/);
-  assert.match(b.getAttribute("aria-label"), /DY médio de 5 anos: /);
+  assert.match(b.getAttribute("aria-label"), /DY médio \(até 5 anos\): /);
   for (const x of botoes(d)) assert.ok(!/background/.test(x.getAttribute("style") || ""), "nenhuma célula com fundo próprio");
   fechar();
   const s = await abrir({falhaFund: true});

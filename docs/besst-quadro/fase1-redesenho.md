@@ -80,3 +80,12 @@ Os selos "sim" entre as 37 empresas da grade, cada critério contado separadamen
 - **Selos T/A/L/Q saíram da célula** (pesavam a leitura). O **DY médio de 5 anos** ocupa o rodapé. Os quatro critérios continuam na ficha, um por um.
 - **Cálculo a conferir:** a margem leva " ?" (por exemplo ISAE4 e CPFE3, que aparecem depois das "acima do teto" com margem positiva).
 - **Testes:** a ordem na tela é igual a `Q.sequencia` em cada setor; o DY e a margem da célula são iguais ao painel; não há selos nem linhas de título de faixa.
+- **Revisão dos juízes (commit 27f773b):**
+  - **J1 9, aprovado:** conferiu as 82 células (margem e DY) e a ordem de leitura dos 5 setores.
+  - **J3 9, aprovado:** 360 px sem rolagem lateral, contraste mínimo de 7,8:1 sobre o fundo tingido, foco visível.
+  - **J2 7, com correções obrigatórias de texto:** havia restos do desenho anterior ("linha de cima", "a linha é a dela", "selo A", meta description e README). **Aplicadas:**
+    - o aviso agora diz "as primeiras células de cada setor não são indicação";
+    - a célula-chave volta a explicar o "+";
+    - o DY passou a "até 5 anos";
+    - `.margem.txt` subiu para 0,7rem;
+    - um teste novo impede os textos antigos.

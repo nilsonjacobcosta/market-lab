@@ -2,7 +2,7 @@
   "versao": "2026-12-12b",
   "aviso": "Não é recomendação de investimento nem relatório de análise (Res. CVM 20/2021). O quadro organiza as empresas pela distância até o preço-teto robusto, uma conta do Monitor BESST feita com proventos passados; não diz o que comprar, vender ou manter. Dados públicos podem ter erro ou atraso: confira no site de RI da empresa e na CVM.",
   "nao_diz": [
-    "A linha de cima não é indicação: só mostra a cotação mais abaixo de uma conta feita com proventos passados. O preço pode ter caído por um problema que a conta não vê.",
+    "As primeiras células de cada setor não são indicação: só mostram a cotação mais abaixo de uma conta feita com proventos passados. O preço pode ter caído por um problema que a conta não vê.",
     "O teto robusto não prevê proventos futuros; se eles caírem, o teto calculado cai junto.",
     "A margem e o DY médio da célula olham o passado e não são nota; o quadro não pinta nenhuma ação de cor diferente.",
     "As cores mostram só o setor. Na química, a posição prevê propriedades; aqui, não."
@@ -12,7 +12,7 @@
   "como_ler": [
     "Escolha uma coluna: é o setor da empresa (Bancos, Energia, Seguros, Saneamento ou Telecomunicações, na ordem da sigla BESST), com a sua cor.",
     "Leia as células da esquerda para a direita, de cima para baixo: primeiro as que estão mais abaixo do preço-teto robusto (30% ou mais, depois 10% a 30%, até 10%), depois as acima do teto e, por último, as de cálculo a conferir. Dentro de cada faixa, a de maior negociação vem primeiro.",
-    "Leia a célula: código no centro, nome e margem robusta embaixo, DY médio de 5 anos no rodapé, anos com provento no canto de cima à esquerda e letra do tipo de controle à direita.",
+    "Leia a célula: código no centro, nome e margem robusta embaixo, DY médio (até 5 anos) no rodapé, anos com provento no canto de cima à esquerda e letra do tipo de controle à direita.",
     "Toque na célula para abrir a ficha: faixa, critérios do Monitor um por um, classes de ação, alertas e links para o Monitor BESST. No modo Completo aparecem o preço-teto robusto, a margem, a liquidez e a nota de qualidade."
   ],
   "setores": {
@@ -62,7 +62,7 @@
     "partes": [
       {
         "onde": "Centro",
-        "o_que": "Código de negociação (como o símbolo do elemento). Se a empresa tem mais de uma classe de ação, aparece a de maior volume negociado em 3 meses, e a linha é a dela; isso não a torna preferível às outras."
+        "o_que": "Código de negociação (como o símbolo do elemento). Se a empresa tem mais de uma classe de ação, aparece a de maior volume negociado em 3 meses, e a ordem da célula segue a margem dela; isso não a torna preferível às outras. Um + depois do código indica outras classes da empresa em outra faixa de margem (veja a ficha)."
       },
       {
         "onde": "Embaixo",
@@ -74,7 +74,7 @@
       },
       {
         "onde": "Rodapé",
-        "o_que": "DY médio de 5 anos: média dos proventos de cada ano completo sobre o preço médio daquele ano. Olha o passado; não é previsão."
+        "o_que": "DY médio dos últimos anos completos (até 5): média dos proventos de cada ano sobre o preço médio daquele ano. Olha o passado; não é previsão."
       },
       {
         "onde": "Canto de cima, à esquerda",
@@ -137,8 +137,8 @@
       "definicao": "Distância entre a cotação e o preço-teto robusto, em porcentagem do teto, como no Monitor BESST. Positiva (+) quando a cotação está abaixo do teto; negativa (−) quando está acima. É uma conta com proventos passados, não indicação."
     },
     "dy": {
-      "termo": "DY médio de 5 anos",
-      "definicao": "Dividend yield médio: para cada um dos últimos anos completos, proventos por ação divididos pelo preço médio daquele ano; depois, a média. Mostra quanto a ação rendeu em proventos no passado, não quanto vai render."
+      "termo": "DY médio (até 5 anos)",
+      "definicao": "Dividend yield médio: para cada um dos últimos anos completos (até 5; menos quando o histórico é curto), proventos por ação divididos pelo preço médio daquele ano; depois, a média. Mostra quanto a ação rendeu em proventos no passado, não quanto vai render."
     },
     "selos": {
       "termo": "Critérios do Monitor",
@@ -162,7 +162,7 @@
     },
     "alerta": {
       "termo": "Alerta automático",
-      "definicao": "Aviso calculado pelo Monitor BESST quando os dados pedem cuidado (por exemplo, pouca negociação, histórico curto, proventos irregulares). No quadro aparece no selo A; o texto está na ficha."
+      "definicao": "Aviso calculado pelo Monitor BESST quando os dados pedem cuidado (por exemplo, pouca negociação, histórico curto, proventos irregulares). O nível e o texto ficam na ficha da empresa."
     },
     "liquidez": {
       "termo": "Liquidez",
@@ -174,7 +174,7 @@
     },
     "bloco": {
       "termo": "Bloco à parte",
-      "definicao": "Linhas separadas embaixo do quadro, como as duas linhas soltas da tabela periódica: empresas para as quais o teto robusto não se aplica e empresas sem cotação recente."
+      "definicao": "Parte separada embaixo do quadro, como as duas linhas soltas da tabela periódica: empresas para as quais o teto robusto não se aplica e empresas sem cotação recente."
     },
     "data": {
       "termo": "Data do dado",
