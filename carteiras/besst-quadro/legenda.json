@@ -4,16 +4,16 @@
   "nao_diz": [
     "A linha de cima não é indicação: só mostra a cotação mais abaixo de uma conta feita com proventos passados. O preço pode ter caído por um problema que a conta não vê.",
     "O teto robusto não prevê proventos futuros; se eles caírem, o teto calculado cai junto.",
-    "Os selos são critérios separados, não uma nota: o quadro não os soma nem pinta nenhuma ação de outra cor.",
+    "A margem e o DY médio da célula olham o passado e não são nota; o quadro não pinta nenhuma ação de cor diferente.",
     "As cores mostram só o setor. Na química, a posição prevê propriedades; aqui, não."
   ],
   "transparencia": "Página sem anúncios, patrocínio, links de afiliado ou remuneração de empresas listadas ou intermediários.",
-  "analogia": "Na tabela periódica, cada coluna (grupo) reúne elementos com propriedades parecidas, cada linha é um período, e a célula traz o símbolo, o nome e números em lugares fixos. Este quadro pega emprestada essa forma de ler: a coluna é o setor; a linha é a faixa de distância entre a cotação e o preço-teto robusto calculado pelo Monitor BESST, com a faixa mais abaixo do teto em cima; e a célula traz sempre as mesmas informações nos mesmos lugares. O que não vale da química: lá, a posição prevê propriedades; aqui, a linha é só o resultado de uma conta com proventos passados.",
+  "analogia": "Na tabela periódica, cada coluna (grupo) reúne elementos com propriedades parecidas, cada linha é um período, e a célula traz o símbolo, o nome e números em lugares fixos. Este quadro pega emprestada essa forma de ler: a coluna é o setor; as células de cada setor ficam encostadas na ordem da distância entre a cotação e o preço-teto robusto calculado pelo Monitor BESST, com quem está mais abaixo do teto em cima; e a célula traz sempre as mesmas informações nos mesmos lugares. O que não vale da química: lá, a posição prevê propriedades; aqui, a ordem é só o resultado de uma conta com proventos passados.",
   "como_ler": [
-    "Escolha uma coluna: é o setor da empresa (Bancos, Energia, Seguros, Saneamento ou Telecomunicações, na ordem da sigla BESST).",
-    "Veja a linha: é a distância entre a cotação e o preço-teto robusto. Em cima, 30% ou mais abaixo do teto; depois 10% a 30%, até 10%, acima do teto e, por último, cálculo a conferir. Dentro da casa, a empresa com mais negociação vem primeiro.",
-    "Leia a célula: código no centro, nome e margem robusta embaixo, anos com provento no canto de cima à esquerda, letra do tipo de controle à direita e, no rodapé, os quatro selos.",
-    "Toque na célula para abrir a ficha: faixa, selos explicados, classes de ação, alertas e links para o Monitor BESST. No modo Completo aparecem o preço-teto robusto, a margem, a liquidez e a nota de qualidade."
+    "Escolha uma coluna: é o setor da empresa (Bancos, Energia, Seguros, Saneamento ou Telecomunicações, na ordem da sigla BESST), com a sua cor.",
+    "Leia as células da esquerda para a direita, de cima para baixo: primeiro as que estão mais abaixo do preço-teto robusto (30% ou mais, depois 10% a 30%, até 10%), depois as acima do teto e, por último, as de cálculo a conferir. Dentro de cada faixa, a de maior negociação vem primeiro.",
+    "Leia a célula: código no centro, nome e margem robusta embaixo, DY médio de 5 anos no rodapé, anos com provento no canto de cima à esquerda e letra do tipo de controle à direita.",
+    "Toque na célula para abrir a ficha: faixa, critérios do Monitor um por um, classes de ação, alertas e links para o Monitor BESST. No modo Completo aparecem o preço-teto robusto, a margem, a liquidez e a nota de qualidade."
   ],
   "setores": {
     "bancos": {
@@ -40,14 +40,19 @@
   "rotulo_colunas": "Coluna: setor, na ordem da sigla BESST.",
   "bloco": {
     "titulo": "Bloco à parte: teto não se aplica ou sem cotação recente",
-    "texto": "Como as duas linhas soltas embaixo da tabela periódica, este bloco fica separado da grade. Na linha \"Teto não se aplica\" estão as empresas para as quais o Monitor BESST não calcula o preço-teto robusto (alerta grave, sem proventos ou histórico curto); na linha \"Sem cotação recente\", as que não têm cotação recente na fonte usada. Estar aqui, por si só, não afirma que a empresa saiu da bolsa nem diz nada sobre ela; a ficha mostra a situação especial quando houver.",
+    "texto": "Como as duas linhas soltas embaixo da tabela periódica, este bloco fica separado da grade. Em cada setor vêm primeiro as empresas para as quais o Monitor BESST não calcula o preço-teto robusto (alerta grave, sem proventos ou histórico curto) e depois as sem cotação recente na fonte usada; a célula diz qual é o caso. Estar aqui, por si só, não afirma que a empresa saiu da bolsa nem diz nada sobre ela; a ficha mostra a situação especial quando houver.",
     "motivos": {
       "sem_cotacao": "sem cotação na fonte usada",
       "cotacao_atrasada": "última cotação com mais de 5 pregões de atraso"
     },
-    "texto_setores": "Em cada setor, as últimas linhas (depois do tracejado) são o bloco à parte: teto não se aplica ou sem cotação recente.",
+    "texto_setores": "Em cada setor, depois do tracejado, fica o bloco à parte: teto não se aplica ou sem cotação recente.",
     "ficha": "Por si só, isso indica apenas falta de cotação recente na fonte usada.",
-    "ficha_com_situacao": "A posição no bloco indica apenas falta de cotação recente; veja abaixo a situação especial registrada."
+    "ficha_com_situacao": "A posição no bloco indica apenas falta de cotação recente; veja abaixo a situação especial registrada.",
+    "curto": {
+      "sem_teto": "teto não se aplica",
+      "sem_cotacao": "sem cotação"
+    },
+    "titulo_setor": "Bloco à parte"
   },
   "elemento_chave": {
     "codigo": "XXXX3",
@@ -65,7 +70,11 @@
       },
       {
         "onde": "Abaixo do nome",
-        "o_que": "Margem robusta, a mesma do Monitor: + quando a cotação está abaixo do preço-teto robusto, − quando está acima. É a distância que define a faixa (linha) da célula; \"—\" quando o teto não se aplica ou não há cotação recente."
+        "o_que": "Margem robusta, a mesma do Monitor: + quando a cotação está abaixo do preço-teto robusto, − quando está acima. É ela que define a ordem da célula no setor; no bloco à parte aparece o motivo (teto não se aplica ou sem cotação). Um ? depois da margem indica cálculo a conferir (há anos com proventos zerados na fonte)."
+      },
+      {
+        "onde": "Rodapé",
+        "o_que": "DY médio de 5 anos: média dos proventos de cada ano completo sobre o preço médio daquele ano. Olha o passado; não é previsão."
       },
       {
         "onde": "Canto de cima, à esquerda",
@@ -76,16 +85,12 @@
         "o_que": "Letra do tipo de controle: P privada, F estatal federal, E estatal estadual, X estatal estrangeira, R participação estatal relevante. ※ quando há situação especial registrada."
       },
       {
-        "onde": "Rodapé",
-        "o_que": "Selos, um por critério: ✓ cumpre, · não cumpre, ? sem dado. T abaixo do teto robusto; A sem alerta automático; L liquidez no mínimo do Monitor; Q qualidade financeira 2 ou mais (beta; * nota provisória). Um + depois do código indica outras classes da empresa em outra faixa."
-      },
-      {
         "onde": "Faixa colorida no topo",
-        "o_que": "Cor do setor, repetida em texto no cabeçalho da coluna."
+        "o_que": "Cor do setor (faixa no topo e fundo leve da célula), repetida em texto no cabeçalho da coluna."
       }
     ],
-    "selos": "✓T ✓A\n·L ?Q",
-    "margem": "+35,2%"
+    "margem": "+35,2%",
+    "dy": "DY 8,4%"
   },
   "anos_sem_dado": "sem dado",
   "alertas_iniciante": {
@@ -120,8 +125,8 @@
       "definicao": "Ramo de atividade da empresa: Bancos, Energia, Seguros, Saneamento ou Telecomunicações (a sigla BESST). É a coluna do quadro."
     },
     "faixa": {
-      "termo": "Faixa de distância até o teto",
-      "definicao": "Quanto a cotação está abaixo (ou acima) do preço-teto robusto, em faixas: 30% ou mais abaixo, 10% a 30%, até 10%, acima do teto e cálculo a conferir. São as mesmas faixas de Cotações do BESST. É a linha do quadro."
+      "termo": "Ordem das células",
+      "definicao": "Em cada setor, as células seguem as faixas de distância até o preço-teto robusto (30% ou mais abaixo, 10% a 30%, até 10%, acima do teto, cálculo a conferir; as mesmas faixas de Cotações do BESST) e, dentro da faixa, a maior liquidez primeiro. Não é nota nem ordem de preferência."
     },
     "teto": {
       "termo": "Preço-teto robusto",
@@ -131,9 +136,13 @@
       "termo": "Margem robusta",
       "definicao": "Distância entre a cotação e o preço-teto robusto, em porcentagem do teto, como no Monitor BESST. Positiva (+) quando a cotação está abaixo do teto; negativa (−) quando está acima. É uma conta com proventos passados, não indicação."
     },
+    "dy": {
+      "termo": "DY médio de 5 anos",
+      "definicao": "Dividend yield médio: para cada um dos últimos anos completos, proventos por ação divididos pelo preço médio daquele ano; depois, a média. Mostra quanto a ação rendeu em proventos no passado, não quanto vai render."
+    },
     "selos": {
-      "termo": "Selos",
-      "definicao": "Quatro critérios do Monitor mostrados separados na célula: T cotação abaixo do teto robusto; A sem alerta automático; L liquidez média de 3 meses de pelo menos meio milhão de reais por dia; Q nota de qualidade financeira 2 ou 3 (beta; * quando a nota é provisória). ✓ cumpre, · não cumpre, ? sem dado. Não são somados."
+      "termo": "Critérios do Monitor",
+      "definicao": "Na ficha, quatro critérios aparecem um por um: cotação abaixo do teto robusto; alerta automático; liquidez média de 3 meses de pelo menos meio milhão de reais por dia; nota de qualidade financeira 2 ou 3 (beta). Não são somados."
     },
     "controle": {
       "termo": "Tipo de controle",
@@ -182,7 +191,7 @@
     "baixa_liquidez",
     "sem_negociacao"
   ],
-  "rotulo_linhas": "Linha: distância entre a cotação e o preço-teto robusto do Monitor BESST (proventos médios dos últimos anos completos, sem o maior e o menor ano, ÷ 6%). Dentro da casa, maior liquidez primeiro.",
+  "rotulo_linhas": "Em cada setor, as células ficam encostadas na ordem das faixas de distância até o preço-teto robusto (mais abaixo do teto primeiro: 30% ou mais, 10% a 30%, até 10%, acima do teto, cálculo a conferir) e, dentro da faixa, maior liquidez primeiro. Leia da esquerda para a direita, de cima para baixo.",
   "linhas": {
     "mais30": "30% ou mais abaixo do teto",
     "10a30": "10% a 30% abaixo do teto",

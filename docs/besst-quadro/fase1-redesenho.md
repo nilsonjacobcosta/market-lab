@@ -74,3 +74,9 @@ Os selos "sim" entre as 37 empresas da grade, cada critério contado separadamen
 - A **margem robusta** passou a aparecer dentro de cada célula, logo abaixo do nome, com a convenção do Monitor (+ abaixo do teto, − acima).
 - A **coluna branca de rótulos à esquerda** foi retirada. Cada faixa virou um grupo de linhas, com o título numa linha própria de largura total (`th scope="rowgroup"`), e o nome acessível da célula também traz a faixa e a margem.
 - **Efeitos:** o quadro ganha largura (mínimo de 760 px no "Quadro inteiro") e, no celular, cabem 3 a 4 células por linha. Os testes foram atualizados: margem da célula igual ao painel (BBAS3 +46,7%; SBSP3 com −) e nenhuma coluna de rótulos.
+
+## Segundo ajuste pedido pelo dono (12/12/2026, manhã)
+- **Células encostadas, "tipo a tabela periódica":** saíram as linhas de título de faixa. Em cada setor, as células seguem a ordem das faixas de margem e, dentro da faixa, a liquidez (`Q.sequencia`), lidas da esquerda para a direita e de cima para baixo. A cor do setor aparece numa faixa fina no topo e num fundo leve (9%) em cada célula, com contraste ≥ 4,5:1 calculado por teste.
+- **Selos T/A/L/Q saíram da célula** (pesavam a leitura). O **DY médio de 5 anos** ocupa o rodapé. Os quatro critérios continuam na ficha, um por um.
+- **Cálculo a conferir:** a margem leva " ?" (por exemplo ISAE4 e CPFE3, que aparecem depois das "acima do teto" com margem positiva).
+- **Testes:** a ordem na tela é igual a `Q.sequencia` em cada setor; o DY e a margem da célula são iguais ao painel; não há selos nem linhas de título de faixa.

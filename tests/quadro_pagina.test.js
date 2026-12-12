@@ -51,8 +51,8 @@ test("vista Quadro: uma célula por empresa, tabelas semânticas com th scope e 
   const b = botoes(d); assert.equal(b.length, empresas);
   assert.equal(new Set(b.map(x => x.dataset.codigo)).size, b.length);
   assert.ok(d.querySelectorAll("table.q th[scope=col]").length >= 10);
-  assert.equal(d.querySelectorAll("table.q th[scope=rowgroup]").length, 7, "5 faixas + 2 linhas do bloco, como títulos de grupo");
-  assert.equal(d.querySelectorAll("table.q th[scope=row]").length, 0, "sem coluna de rótulos à esquerda");
+  assert.equal(d.querySelectorAll("table.q th[scope=rowgroup], table.q th[scope=row]").length, 0, "células encostadas: sem linhas de título de faixa nem coluna de rótulos");
+  assert.equal(d.querySelectorAll("table.q tbody td").length, 10, "uma casa por setor em cada tabela");
   assert.equal(d.querySelectorAll("table.q thead th").length, 10, "só os 5 setores em cada tabela");
   assert.equal(d.querySelectorAll("table.q caption").length, 2);
   fechar();
@@ -161,23 +161,38 @@ test("células nunca mostram contagem impossível de anos", async () => {
   fechar();
 });
 
-test("selos e letra de controle na célula; sem fundamentos, Q fica '?' e a página segue", async () => {
+test("célula: letra de controle, margem e DY médio (sem selos); sem fundamentos a página segue", async () => {
   const {d, erros, fechar} = await abrir();
   const b = botoes(d).find(x => x.dataset.codigo === "BBDC4");
-  assert.match(b.querySelector(".selos").textContent, /^[✓·?]T [✓·?]A\n[✓·?]L [✓·?]Q\*?$/);
+  assert.equal(b.querySelector(".selos"), null, "sem selos T A L Q na célula");
+  const bbd = painel0.papeis.find(p => p.ticker === "BBDC4");
+  assert.equal(b.querySelector(".dy").textContent, "DY " + bbd.dy_medio.toLocaleString("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1}) + "%");
   assert.match(b.querySelector(".marca").textContent, /^[PFEXR?]( ※)?$/);
   // margem robusta na célula, igual ao painel, com o sinal do Monitor (+ abaixo do teto)
   const bb = painel0.papeis.find(p => p.ticker === "BBAS3"), cel = botoes(d).find(x => x.dataset.codigo === "BBAS3");
   const esperado = (bb.margem_robusta > 0 ? "+" : "−") + Math.abs(bb.margem_robusta).toLocaleString("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1}) + "%";
   assert.equal(cel.querySelector(".margem").textContent, esperado); assert.match(cel.getAttribute("aria-label"), /margem robusta/);
   const sb = botoes(d).find(x => x.dataset.codigo === "SBSP3"); if (sb) assert.match(sb.querySelector(".margem").textContent, /^−/);
-  assert.match(b.getAttribute("aria-label"), /Abaixo do teto robusto: (sim|não|sem dado)/);
+  assert.match(b.getAttribute("aria-label"), /DY médio de 5 anos: /);
   for (const x of botoes(d)) assert.ok(!/background/.test(x.getAttribute("style") || ""), "nenhuma célula com fundo próprio");
   fechar();
   const s = await abrir({falhaFund: true});
-  for (const x of botoes(s.d)) assert.match(x.querySelector(".selos").textContent, /\?Q$/);
+  assert.equal(botoes(s.d).length, empresas, "sem fundamentos a página segue");
   // Cemig tem classes em faixas diferentes: a célula marca "+" e o aria-label explica
   const cm = botoes(d0(s)).find(x => x.dataset.codigo === "CMIG4");
   if (cm) { assert.match(cm.querySelector(".sim").textContent, /\+$/); assert.match(cm.getAttribute("aria-label"), /outra faixa/); }
   assert.deepEqual(s.erros, []); s.fechar();
+});
+
+test("ordem de leitura em cada setor: faixas em ordem e, dentro da faixa, maior liquidez primeiro", async () => {
+  const {w, d, fechar} = await abrir({query: "?vista=setores"});
+  const Q = w.QuadroBESST, O = w.OrdemBESST, ps = O.validar(clone(painel0)).papeis, ref = O.dataPredominante(ps);
+  // Array.from: compara no mesmo "realm" do node (arrays criados na janela do jsdom têm outro protótipo)
+  const r = Q.posicionar(ps, {atraso: (x) => Q.contarPregoes(x, ref, O.pregaoAnterior), limiteAtraso: O.ATRASO_MAX_PREGOES});
+  const tabelas = [...d.querySelectorAll("table.s")];
+  r.setores.forEach((s, i) => {
+    const naTela = [...tabelas[i].querySelectorAll("tbody")[0].querySelectorAll("button.el")].map(b => b.dataset.codigo);
+    assert.deepEqual(naTela, Array.from(Q.sequencia(r, s), c => c.codigo), s);
+  });
+  fechar();
 });

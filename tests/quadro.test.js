@@ -175,3 +175,13 @@ test("legenda: toda linha, bloco, letra de controle, selo, motivo, alerta e situ
   for (const t of new Set(PAINEL.papeis.filter(p => p.situacao_especial).map(p => p.situacao_especial.tipo))) assert.ok(Object.hasOwn(LEG.situacoes, t), "situação sem rótulo: " + t);
   assert.ok(!PAINEL.papeis.some(p => p.ticker === LEG.elemento_chave.codigo), "o exemplo fictício coincide com um código real");
 });
+
+test("sequência de leitura: faixas na ordem de LINHAS e, dentro da faixa, a ordem de posicionar", () => {
+  const r = posicionar(papeis());
+  for (const s of r.setores) {
+    const seq = Q.sequencia(r, s), pos = (c) => Q.LINHAS.indexOf(c.lugar);
+    assert.equal(seq.length, r.linhas.reduce((a, l) => a + r.grade[s][l].length, 0));
+    for (let i = 1; i < seq.length; i++) assert.ok(pos(seq[i - 1]) <= pos(seq[i]), s);
+    assert.deepEqual(Q.sequenciaBloco(r, s).map(c => c.lugar), [...r.blocoAParte[s].sem_teto, ...r.blocoAParte[s].sem_cotacao].map(c => c.lugar));
+  }
+});

@@ -92,7 +92,7 @@ class TestTextos(unittest.TestCase):
         self.assertGreaterEqual(len(LEG["nao_diz"]), 3)
         self.assertTrue(any("cores" in t.lower() for t in LEG["nao_diz"]))
         self.assertTrue(any("não é indicação" in t for t in LEG["nao_diz"]))
-        self.assertTrue(any("selos" in t.lower() and "não os soma" in t for t in LEG["nao_diz"]))
+        self.assertTrue(any("não são nota" in t for t in LEG["nao_diz"]))
         self.assertIn("não transforma a ação em recomendação", LEG["selos"]["aviso"])
         # aviso e "não diz" antes do quadro no HTML
         self.assertLess(HTML.index('id="aviso"'), HTML.index('id="quadro"'))
@@ -117,7 +117,7 @@ class TestSeguranca(unittest.TestCase):
     def test_sem_cotacao_bruta(self):
         """Teto robusto e margem robusta (derivados) podem aparecer na ficha Completa; a cotação bruta, nunca."""
         script = "\n".join(re.findall(r"<script>(.*?)</script>", HTML, flags=re.S))
-        for campo in (".preco_teto)", ".preco_teto ", ".margem)", ".margem ", ".dy_medio", ".dy_12m", "q.preco)", "p.preco)"):
+        for campo in (".preco_teto)", ".preco_teto ", ".margem)", ".margem ", ".dy_12m", "q.preco)", "p.preco)"):
             self.assertNotIn(campo, script, campo)
         usos = re.findall(r".{0,20}\.preco\b(?!_).{0,15}", script)
         self.assertTrue(usos)
@@ -167,16 +167,31 @@ class TestAparencia(unittest.TestCase):
         self.assertGreaterEqual(int(m.group(2)), 44)
         self.assertIn("min-height:44px", CSS)
 
-    def test_selos_legiveis(self):
-        """Selos são o destaque escolhido pelo dono: no mínimo 0,7rem (11,2 px) em qualquer largura."""
-        tamanhos = re.findall(r"\.el \.selos\{[^}]*font-size:([\d.]+)rem", CSS)
-        self.assertTrue(tamanhos)
-        for t in tamanhos:
-            self.assertGreaterEqual(float(t), 0.7)
+    def test_rodape_legivel(self):
+        """DY no rodapé e margem: no mínimo 0,7rem (11,2 px) em qualquer largura."""
+        for seletor in (r"\.el \.dy\{", r"\.el \.margem\{"):
+            tamanhos = re.findall(seletor + r"[^}]*font-size:([\d.]+)rem", CSS)
+            self.assertTrue(tamanhos, seletor)
+            for t in tamanhos:
+                self.assertGreaterEqual(float(t), 0.7, seletor)
+
+    def test_contraste_no_fundo_do_setor(self):
+        """A célula tem fundo levemente tingido pela cor do setor (color-mix 9%); o texto continua >= 4,5:1."""
+        m = re.search(r"color-mix\(in srgb,var\(--cor,var\(--line\)\) (\d+)%,var\(--card\)\)", CSS)
+        self.assertTrue(m)
+        p = int(m.group(1)) / 100
+        def mix(a, b):
+            ha, hb = a.lstrip("#"), b.lstrip("#")
+            return "#" + "".join(f"{round(int(ha[i:i+2],16)*p + int(hb[i:i+2],16)*(1-p)):02x}" for i in (0, 2, 4))
+        for nome, tema in (("claro", CLARO), ("escuro", ESCURO)):
+            for s_ in ("bancos", "energia", "seguros", "saneamento", "telecom"):
+                fundo = mix(tema["c-" + s_], tema["card"])
+                for txt in ("txt", "txt-2"):
+                    self.assertGreaterEqual(contraste(tema[txt], fundo), 4.5, f"{nome}: {txt} sobre {s_}")
 
     def test_tabela_semantica(self):
         self.assertIn('scope: "col"', HTML)
-        self.assertIn('scope: "rowgroup"', HTML)
+        self.assertIn('scope: "col"', HTML)
         self.assertNotIn('scope: "row"}', HTML)
         self.assertIn('h("caption"', HTML)
         self.assertNotIn('role="grid"', HTML)

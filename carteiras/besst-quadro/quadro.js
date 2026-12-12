@@ -94,6 +94,12 @@
     return {setores: SETORES.map(s => s.id), linhas: LINHAS.slice(), blocos: BLOCOS.slice(), grade, blocoAParte, celulas, foraDoQuadro};
   }
 
+  /* Sequência de leitura de um setor, com as células encostadas (sem linhas de faixa): faixas na ordem de LINHAS
+     (mais abaixo do teto primeiro) e, dentro da faixa, a ordem de `posicionar` (maior liquidez primeiro). */
+  function sequencia(r, setor) { return r.linhas.flatMap(l => r.grade[setor][l]); }
+  /* Bloco à parte do setor: primeiro "teto não se aplica", depois "sem cotação recente". */
+  function sequenciaBloco(r, setor) { return r.blocos.flatMap(b => r.blocoAParte[setor][b]); }
+
   /* Selos: um por critério, cada um "sim", "nao" ou "sem_dado". Não mudam a posição e não são somados.
      T = abaixo do teto robusto (status do Monitor); A = nenhum alerta automático; L = liquidez média 3 meses >= limite
      do Monitor (liquidez_minima_mil); Q = nota de qualidade financeira (BETA) >= 2. */
@@ -131,6 +137,6 @@
     return {n, t};
   }
 
-  const API = {SETORES, LINHAS, BLOCOS, CONTROLES, LIMITE_ATRASO, CAMPOS_POSICAO, posicionar, faixaDe, selos, contarPregoes, porLiquidez, anosComProvento};
+  const API = {SETORES, LINHAS, BLOCOS, CONTROLES, LIMITE_ATRASO, CAMPOS_POSICAO, posicionar, faixaDe, sequencia, sequenciaBloco, selos, contarPregoes, porLiquidez, anosComProvento};
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.QuadroBESST = API;
 })(typeof self !== "undefined" ? self : this);
