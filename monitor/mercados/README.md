@@ -20,7 +20,21 @@ Doze conjuntos de gráficos para acompanhar como os mercados se comportam, com u
 12. **Bitcoin e ciclos** — O preço do Bitcoin em escala logarítmica, com as datas dos halvings marcadas. (5 gráficos; 3 no Iniciante)
 
 - **Modo Iniciante** (padrão): até 4 gráficos por conjunto, cada um com "O que é", "Como ler" e "O que já se observou", e uma caixa "O que este conjunto não diz" antes dos gráficos.
-- **Modo Avançado**: até 6 gráficos, seletor de janela (1, 5, 10 anos, tudo), escala linear ou logarítmica e médias móveis de 10 e 40 semanas nos gráficos de preço. As médias são descritas pelo cálculo e não são sinal de compra ou venda.
+- **Modo Avançado**: até 6 gráficos, seletor de janela (1, 5, 10 anos, tudo), escala linear ou logarítmica e, em alguns gráficos de preço (os de uma só série semanal), médias móveis de 10 e 40 semanas. As médias são descritas pelo cálculo e não são sinal de compra ou venda.
+
+### Bitcoin e ciclos
+
+- **Quadro "O que este gráfico mostra agora"** (nos dois modos): preço, média de 200 semanas e distância, distância do maior fechamento semanal até então, data do dado e MVRV. Calculado na página (`calculos.js`).
+- **"O que já se observou"** do gráfico dos halvings: contagem de semanas abaixo da média calculada na página a partir da série.
+- **Avançado, gráfico dos halvings:** linha do preço realizado (Coin Metrics) e faixa inferior com a distância do maior fechamento semanal até então.
+- **Gráfico próprio da cotação recente:** RSI de 14 semanas (Wilder), diferente do RSI diário do widget. Volume não é exibido.
+- **Cartões explicativos** (`cartoes` no conjunto), recolhidos em telas estreitas. A tabela de ciclos é fixa (fechamentos diários da Coin Metrics, conferidos em 13/12/2026 com o CSV público do repositório coinmetrics/data, cujo preço vai até 23/05/2026) e não se atualiza com a coleta.
+
+### Dados da Coin Metrics e licença
+
+A série `btc_realizado` vem da [Community API](https://community-api.coinmetrics.io/v4/timeseries/asset-metrics) (sem chave; `PriceUSD` e `CapMVRVCur`, diárias, paginadas). Preço realizado = `PriceUSD` ÷ `CapMVRVCur`, reamostrado a um ponto por semana; o MVRV exibido é o do último dia. Esses dados, a série publicada em `dados-mercados` e a tabela de ciclos são derivados de dados da Coin Metrics sob [CC BY-NC 4.0](https://raw.githubusercontent.com/coinmetrics/data/master/LICENSE) (uso não comercial) e **não são cobertos pela licença MIT deste repositório**.
+
+A série é `opcional`: se a coleta falhar ou o último dia tiver mais de 10 dias, sai como "sem dados" (nunca reaproveita o bloco antigo), a página não desenha linha nem valor, e o aceite não reprova a publicação. A coleta tem prazo total de 120 s e até 3 páginas; histórico truncado (começo mais de 14 dias depois de 15/09/2014 ou menos de 95% das semanas) também vira "sem dados".
 
 O modo e o conjunto ficam guardados no endereço da página (`?conjunto=...&modo=...`).
 
@@ -60,6 +74,7 @@ Coleta por `scripts/mercados/coletar_mercados.py`, a partir de `scripts/mercados
 | `com_wti` | Petróleo WTI (contrato futuro) | Yahoo Finance | `CL=F` | semanal | Resposta da API do Yahoo conferida em 16/11/2026 (navegador do dono): HTTP 200, granularidade 1wk com period1/period2; meta.shortName = 'Crude Oil Dec 26' (não traz longName); tipo FUTURE; moeda USD; fuso America/New_York; 1371 barras desde 2000-08-21. Valores não comparados com a bolsa de origem. |
 | `com_cobre` | Cobre (contrato futuro) | Yahoo Finance | `HG=F` | semanal | Resposta da API do Yahoo conferida em 16/11/2026 (navegador do dono): HTTP 200, granularidade 1wk com period1/period2; meta.shortName = 'Copper Dec 26' (não traz longName); tipo FUTURE; moeda USD; fuso America/New_York; 1370 barras desde 2000-08-28. Valores não comparados com a bolsa de origem. |
 | `btc_usd` | Bitcoin em dólares | Yahoo Finance | `BTC-USD` | semanal | Resposta da API do Yahoo conferida em 16/11/2026 (navegador do dono): HTTP 200, granularidade 1wk com period1/period2; meta.longName = 'Bitcoin USD', meta.shortName = 'Bitcoin USD'; tipo CRYPTOCURRENCY; moeda USD; fuso UTC; 637 barras desde 2014-09-15. Valores não comparados com a bolsa de origem. |
+| `btc_realizado` | Bitcoin: preço realizado (opcional) | Coin Metrics (Community API) | `PriceUSD ÷ CapMVRVCur` | semanal | Ainda não conferida por chamada real (ambiente sem acesso); leitor testado com respostas simuladas. |
 | `eth_btc` | Ether em bitcoins (ETH/BTC) | Yahoo Finance | `ETH-BTC` | semanal | Resposta da API do Yahoo conferida em 16/11/2026 (navegador do dono): HTTP 200, granularidade 1wk com period1/period2; meta.longName = 'Ethereum BTC', meta.shortName = 'Ethereum BTC'; tipo CRYPTOCURRENCY; moeda BTC; fuso UTC; 473 barras desde 2017-11-06. Valores não comparados com a bolsa de origem. |
 | `juros_eua_2a` | Juro do Tesouro dos EUA de 2 anos | FRED (Fed de St. Louis) | `DGS2` | semanal | Página da série no FRED conferida em 16/11/2026: 'Market Yield on U.S. Treasury Securities at 2-Year Constant Maturity', diária, sem ajuste sazonal; último 12/11/2026 = 4,86. |
 | `juros_eua_10a` | Juro do Tesouro dos EUA de 10 anos | FRED (Fed de St. Louis) | `DGS10` | semanal | Página da série no FRED conferida em 16/11/2026: 'Market Yield on U.S. Treasury Securities at 10-Year Constant Maturity', diária, sem ajuste sazonal; último 12/11/2026 = 5,10. CSV conferido (começa em 1962; ausentes vêm vazios). |
@@ -121,12 +136,13 @@ Os widgets do TradingView carregam scripts de terceiros. Segundo a [documentaç�
 
 ## Como acrescentar um conjunto
 
-Edite `monitor/mercados/conjuntos.json` e acrescente um item em `conjuntos`: até 6 gráficos, até 4 com `iniciante: true`, até 4 séries da mesma unidade por gráfico. Séries de unidades diferentes nunca dividem o eixo: a página exibe só as da unidade da primeira e avisa em texto. A exceção é declarada com `unidade_eixo: "%"`, para sobrepor séries todas em porcentagem com rótulos diferentes (`% a.a.` e `% em 12 meses`). Campos opcionais: `preco: true` (liga escala linear/log e médias móveis de 10 e 40 semanas no Avançado), `marcadores: "halvings"`, `notas` no conjunto (frase com link) e, nos gráficos `tipo: "tv"`, `simbolo_tv`, `serie_alternativa` e `padrao`. Série nova entra antes em `scripts/mercados/catalogo_series.json`, com o código conferido na fonte. Os textos seguem as regras de redação de `docs/monitor-mercados/avaliacao-proposta.md`.
+Edite `monitor/mercados/conjuntos.json` e acrescente um item em `conjuntos`: até 6 gráficos, até 4 com `iniciante: true`, até 4 séries da mesma unidade por gráfico. Séries de unidades diferentes nunca dividem o eixo: a página exibe só as da unidade da primeira e avisa em texto. A exceção é declarada com `unidade_eixo: "%"`, para sobrepor séries todas em porcentagem com rótulos diferentes (`% a.a.` e `% em 12 meses`). Campos opcionais: `preco: true` (liga escala linear/log e, se houver uma só série semanal, médias móveis de 10 e 40 semanas no Avançado), `marcadores: "halvings"`, `quadro`, `observacao_calculada: "media200"`, `subpainel: "rsi14"`, `subpainel_avancado: "distancia_topo"`, `serie_avancado`, `cartoes` no conjunto, `notas` no conjunto (frase com link) e, nos gráficos `tipo: "tv"`, `simbolo_tv`, `serie_alternativa` e `padrao`. Série nova entra antes em `scripts/mercados/catalogo_series.json`, com o código conferido na fonte. Os textos seguem as regras de redação de `docs/monitor-mercados/avaliacao-proposta.md`.
 
 ## Como testar localmente
 
 ```
 python3 -m unittest tests/test_mercados.py
+node --test tests/mercados_calculos.test.js
 python3 scripts/mercados/gerar_amostra.py     # grava monitor/mercados/_amostra/mercados.json (sintético)
 python3 -m http.server                        # abrir http://localhost:8000/monitor/mercados/
 ```

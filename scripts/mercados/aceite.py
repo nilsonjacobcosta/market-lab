@@ -10,6 +10,9 @@ Critérios:
   dentro da faixa plausível da unidade (ou da "faixa" própria no catálogo);
 - pelo menos 60% das séries com status "ok" ou "anterior";
 - com --anterior: reprova se alguma série "ok" encolher mais de 5% em número de pontos.
+- séries "opcional" no catálogo (Coin Metrics) nunca reprovam a publicação: problema vira aviso,
+  e elas ficam fora da conta dos 60%. Se o defeito for de conteúdo, o bloco é esvaziado ("sem dados")
+  no arquivo que será publicado.
 --amostra ignora a defasagem (arquivo sintético de teste) e exige "amostra_sintetica": true;
 sem --amostra, um arquivo marcado como sintético é reprovado (não pode ser publicado).
 """
@@ -61,7 +64,10 @@ def validar(dados: dict, catalogo: list[dict], hoje: dt.date, anterior: dict | N
         erros.append("arquivo sintético não pode passar no aceite de publicação (use --amostra só em teste)")
     series = dados["series"]
     hoje_iso = hoje.isoformat()
+    opcionais = {i["id"] for i in catalogo if i.get("opcional")}
     for item in catalogo:
+        if item["id"] in opcionais:
+            continue
         sid = item["id"]
         b = series.get(sid)
         if b is None:
@@ -126,13 +132,51 @@ def validar(dados: dict, catalogo: list[dict], hoje: dt.date, anterior: dict | N
     extras = sorted(set(series) - {i["id"] for i in catalogo})
     if extras:
         erros.append(f"séries fora do catálogo: {extras}")
-    validas = sum(1 for b in series.values() if b.get("status") in ("ok", "anterior"))
-    if len(catalogo) and validas / len(catalogo) < MIN_PROPORCAO:
-        erros.append(f"só {validas}/{len(catalogo)} séries com status ok ou anterior (mínimo 60%)")
+    validas = sum(1 for sid, b in series.items() if sid not in opcionais and b.get("status") in ("ok", "anterior"))
+    total = len(catalogo) - len(opcionais)
+    if total and validas / total < MIN_PROPORCAO:
+        erros.append(f"só {validas}/{total} séries com status ok ou anterior (mínimo 60%)")
     n_ok = sum(1 for b in series.values() if b.get("status") == "ok")
     if dados["series_ok"] != n_ok or dados["series_total"] != len(series):
         erros.append("series_ok/series_total não batem com o conteúdo")
     return erros
+
+
+def isolar_opcionais(dados: dict, catalogo: list[dict], hoje: dt.date) -> list[str]:
+    """Confere as séries opcionais; a que estiver com defeito ou velha é esvaziada no próprio objeto
+    (vira "sem dados") e gera um aviso. Nunca reprova. Devolve os avisos."""
+    avisos = []
+    series = dados.get("series")
+    if not isinstance(series, dict):
+        return avisos
+    for item in catalogo:
+        if not item.get("opcional"):
+            continue
+        sid = item["id"]
+        b = series.get(sid)
+        if isinstance(b, dict) and b.get("status") == "sem dados" and not b.get("pontos"):
+            avisos.append(f"{sid}: série opcional sem dados ({b.get('motivo', 'sem motivo registrado')})")
+            continue
+        minimo, maximo = faixa_da_serie(item)
+        try:
+            pontos = b["pontos"]
+            datas = [dt.date.fromisoformat(p[0]) for p in pontos]
+            valido = (b["status"] == "ok" and len(pontos) >= 2 and all(c in b for c in CAMPOS_SERIE)
+                      and all(x < y for x, y in zip(datas, datas[1:])) and datas[-1] <= hoje
+                      and (hoje - datas[-1]).days <= item["defasagem_max_dias"]
+                      and b["ultimo_dado"] == pontos[-1][0]
+                      and all(minimo <= p[1] <= maximo for p in pontos))
+        except (KeyError, TypeError, ValueError, IndexError):
+            valido = False
+        if not valido:
+            avisos.append(f"{sid}: série opcional com defeito ou velha; publicada sem dados")
+            vazio = {c: item.get(c) for c in CAMPOS_SERIE}
+            vazio.update(fonte="Coin Metrics", ultimo_dado=None, coletado_utc=None, status="sem dados", pontos=[])
+            series[sid] = vazio
+    if "series_ok" in dados:
+        dados["series_ok"] = sum(1 for b in series.values() if isinstance(b, dict) and b.get("status") == "ok")
+        dados["series_total"] = len(series)
+    return avisos
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -159,6 +203,14 @@ def main(argv: list[str] | None = None) -> int:
     hoje = dt.datetime.now(dt.timezone.utc).date()
     if args.amostra and isinstance(dados, dict) and dados.get("gerado_utc"):
         hoje = max(hoje, dt.datetime.fromisoformat(dados["gerado_utc"]).date())
+    mudou = False
+    if isinstance(dados, dict):
+        antes = json.dumps(dados, sort_keys=True)
+        # Na amostra sintética a referência é a data do próprio arquivo.
+        ref = dt.datetime.fromisoformat(dados["gerado_utc"]).date() if args.amostra and dados.get("gerado_utc") else hoje
+        for a in isolar_opcionais(dados, catalogo, ref):
+            print(f"[aviso] {a}")
+        mudou = json.dumps(dados, sort_keys=True) != antes
     erros = validar(dados, catalogo, hoje, anterior, args.amostra) if isinstance(dados, dict) else ["raiz não é objeto"]
     cont = {}
     for b in (dados.get("series") or {}).values() if isinstance(dados, dict) else []:
@@ -175,6 +227,9 @@ def main(argv: list[str] | None = None) -> int:
         for e in erros:
             print(" -", e)
         return 1
+    if mudou:  # o arquivo publicado tem de ser o mesmo que foi conferido
+        with open(args.arquivo, "w", encoding="utf-8") as f:
+            json.dump(dados, f, ensure_ascii=False, separators=(",", ":"))
     print("APROVADO")
     return 0
 

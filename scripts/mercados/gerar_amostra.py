@@ -55,6 +55,7 @@ PERFIS = {
     "infl_pt_12m": (3.9, 0.25, "taxa", -1.8, 10.6),
     "liq_reservas_pib": (9.05, 0.12, "taxa", 5, 18), "liq_onrrp": (2.6, 60, "taxa", 0, 2600),
     "liq_sofr_iorb": (1, 1.2, "taxa", -12, 40),
+    "btc_realizado": (41000, 0.025, "nivel"),  # valores inventados, como os demais
 }
 INICIO_PROPRIO = {"btc_usd": "2014-09-15", "eth_btc": "2017-11-06", "idx_psi": "2013-04-29",
                   "idx_eurostoxx50": "2007-03-26", "fx_usdbrl": "2003-12-01", "com_ouro": "2000-08-28", "liq_fed_balanco": "2002-12-18",
@@ -133,6 +134,11 @@ def gerar(catalogo: list[dict], agora: dt.datetime = AGORA) -> dict:
             series[s["id"]]["anterior_desde"] = (hoje - dt.timedelta(days=3)).isoformat()
         else:
             series[s["id"]] = col.bloco(s, catalogo, pontos, "ok", carimbo, hoje)
+            if s["fonte"] == "coinmetrics":  # como na coleta real: MVRV do último ponto e licença
+                pts = series[s["id"]].pop("pontos")
+                series[s["id"]].update(mvrv_ultimo=1.23, mvrv_data=pts[-1][0],
+                                       licenca=s["licenca"], licenca_url=s["licenca_url"])
+                series[s["id"]]["pontos"] = pts
             if s.get("calculo") == "razao_trimestral":  # como na coleta real: trimestre do PIB do último ponto
                 pts = series[s["id"]].pop("pontos")
                 series[s["id"]]["pib_trimestre_usado"] = "2026-07-01"
