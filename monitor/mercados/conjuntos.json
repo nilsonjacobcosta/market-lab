@@ -1300,8 +1300,8 @@
      "iniciante": true,
      "marcadores": "halvings",
      "o_que_e": "Preço de um bitcoin em dólares, em escala logarítmica (escala em que distâncias iguais no eixo vertical representam variações percentuais iguais). As linhas verticais cinza pontilhadas marcam os halvings: as datas em que a quantidade de bitcoins novos criados a cada bloco caiu pela metade, o que está previsto no código do Bitcoin a cada 210 mil blocos, cerca de quatro anos.",
-     "como_ler": "Na escala logarítmica, ir de 100 para 1.000 ocupa a mesma altura que ir de 1.000 para 10.000. Isso permite ver no mesmo gráfico fases em que o preço era muito diferente. As linhas verticais cinza pontilhadas são os halvings, cada uma com o ano; os dados começam em 2014, então o halving de 2012 fica fora do gráfico. A linha laranja tracejada é a média de 200 semanas: a média simples dos preços de fechamento das últimas 200 semanas. Em cada semana, o gráfico mostra se o preço está acima ou abaixo dessa média, sem indicar o que vem depois. No modo Avançado, quando o dado está disponível, a linha de traço e ponto é o preço realizado, e a faixa de baixo mostra a distância do maior fechamento semanal até então.",
-     "ja_se_observou": "A contagem de semanas abaixo da média de 200 semanas é calculada da série coletada; sem os dados, este texto não traz números. São poucos episódios em um histórico curto, e podem não se repetir.",
+     "como_ler": "Cada passo igual na altura é a mesma variação em %: subir de 100 para 1.000 ocupa o mesmo espaço que de 1.000 para 10.000. Cada halving aparece com o ano; os dados começam em 2014, então o de 2012 fica fora do gráfico. A linha laranja tracejada é a média de 200 semanas, a média simples dos últimos 200 fechamentos semanais: o gráfico mostra em quais semanas o preço ficou acima ou abaixo dela, sem indicar o que vem depois.",
+     "ja_se_observou": "A contagem de semanas abaixo da média de 200 semanas é calculada pela página a partir da série coletada; quando esse cálculo não está disponível, este texto não traz números. São poucos episódios em um histórico curto, e podem não se repetir.",
      "termos": [
       "halving",
       "escala_log",
@@ -1313,7 +1313,8 @@
      "quadro": true,
      "serie_avancado": "btc_realizado",
      "subpainel_avancado": "distancia_topo",
-     "observacao_calculada": "media200"
+     "observacao_calculada": "media200",
+     "como_ler_avancado": "A linha de traço e ponto, quando o dado está disponível, é o preço realizado; a faixa de baixo mostra a distância do maior fechamento semanal até então."
     },
     {
      "id": "btc-tv",
@@ -1404,7 +1405,8 @@
       "Comece pelo quadro: veja a data do dado e se a semana ainda está em andamento.",
       "Compare o preço com a média de 200 semanas e com o maior fechamento semanal até então. São distâncias medidas no passado, não limites.",
       "Leia os halvings (linhas cinza pontilhadas) como datas no tempo, não como a causa do que veio depois: só houve quatro."
-     ]
+     ],
+     "antes": true
     },
     {
      "id": "preco-realizado",
@@ -1436,12 +1438,12 @@
      "id": "ciclos",
      "titulo": "Ciclos anteriores (fechamentos diários)",
      "tabela": {
-      "legenda": "Do topo ao menor fechamento seguinte. Tabela fixa, não se atualiza com a coleta.",
+      "legenda": "Do topo ao menor fechamento seguinte. Dados até 23/05/2026; a tabela é fixa e não se atualiza com a coleta.",
       "colunas": [
        "Ciclo",
        "Topo → fundo (US$)",
        "Queda",
-       "Dias"
+       "Dias até o fundo"
       ],
       "linhas": [
        [
@@ -1482,6 +1484,10 @@
      "rodape": "Fonte: Coin Metrics. Dado derivado e resumido, sob CC BY-NC 4.0; não é coberto pela licença MIT deste repositório.",
      "links": [
       {
+       "url": "https://github.com/coinmetrics/data",
+       "rotulo": "Fonte dos dados"
+      },
+      {
        "url": "https://raw.githubusercontent.com/coinmetrics/data/master/LICENSE",
        "rotulo": "Licença dos dados"
       }
@@ -1490,23 +1496,24 @@
     {
      "id": "estudos",
      "titulo": "O que dizem os estudos sobre os halvings",
-     "nivel": "controverso (evidências em conflito)",
+     "nivel": "B (estudo revisado por pares ou documento de organismo multilateral)",
      "referencias": [
       {
        "posicao": "A favor de uma relação",
-       "resumo": "Analisaram os halvings de 2012, 2016 e 2020 e relataram regularidades nos preços e nas datas de máximas e mínimas em torno deles. O artigo também traz projeções, que este painel não reproduz nem endossa.",
+       "resumo": "Fabus et al. analisaram os halvings de 2012, 2016 e 2020 e relataram regularidades nos preços e nas datas de máximas e mínimas em torno deles. O artigo também traz projeções, que este painel não reproduz nem endossa.",
        "url": "https://www.mdpi.com/1911-8074/17/6/229",
-       "rotulo": "Fabus et al. (2024), “An Empirical Examination of Bitcoin’s Halving Effects: Assessing Cryptocurrency Sustainability within the Landscape of Financial Technologies”"
+       "rotulo": "Fabus et al. (2024), “An Empirical Examination of Bitcoin’s Halving Effects: Assessing Cryptocurrency Sustainability within the Landscape of Financial Technologies”",
+       "apos_link": "As hipóteses iniciais não se confirmaram; o padrão foi ajustado a três casos."
       },
       {
        "posicao": "Ressalva",
-       "resumo": "Compararam os halvings de 2012 a 2024 e relataram que os retornos e a volatilidade em torno deles vêm diminuindo, à medida que o mercado fica mais regulado e recebe instituições e governos.",
+       "resumo": "Veloso et al. compararam os halvings de 2012 a 2024 e relataram que os retornos e a volatilidade em torno deles vêm diminuindo, à medida que o mercado fica mais regulado e recebe instituições e governos.",
        "url": "https://www.mdpi.com/1911-8074/18/5/242",
        "rotulo": "Veloso et al. (2025), “Is Bitcoin’s Market Maturing? Cumulative Abnormal Returns and Volatility in the 2024 Halving and Past Cycles”"
       }
      ],
      "paragrafos": [
-      "Com tão poucos halvings, não dá para separar o efeito deles do de outros fatores dos mesmos períodos."
+      "Associação não prova causa: com tão poucos ciclos, não dá para separar o efeito dos halvings do de outros fatores dos mesmos períodos."
      ]
     }
    ]

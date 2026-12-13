@@ -88,7 +88,9 @@ button.termo[aria-expanded="true"] .qm{color:var(--bg);border-color:var(--bg)}
 .explica{margin-top:14px}
 .explica .cartao{gap:6px;font-size:.86rem}
 .explica details{border-top:0;padding-top:0}
-.explica summary{min-height:32px;font-size:.95rem}
+.explica summary{min-height:32px}
+.explica summary h3{display:inline}
+.explica.antes{grid-template-columns:minmax(0,1fr);margin:0 0 14px}
 .explica ol{padding-left:20px;color:var(--txt-2)}
 .explica .tbl th,.explica .tbl td{white-space:normal;padding:4px 5px}
 .leitura{font-size:.8rem;color:var(--txt);background:var(--card-2);border-radius:6px;padding:6px 9px;min-height:2.4em;font-variant-numeric:tabular-nums}
@@ -202,6 +204,8 @@ const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "o
 const TV_BASE = "https://s3.tradingview.com/external-embedding/";
 const LIM_INICIANTE = 4, LIM_TOTAL = 6, LIM_SERIES = 4, ESPERA_TV_MS = 8000;
 
+const CALC = typeof Calculos !== "undefined" ? Calculos : null;   // calculos.js pode não carregar
+const SEM_CALC = "Os cálculos complementares não carregaram nesta visita (arquivo calculos.js): o quadro, a faixa inferior e o preço realizado não aparecem. Recarregue a página; o restante do gráfico não muda.";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
@@ -357,10 +361,10 @@ function criarGrafico(host, g, ids) {
   });
   // Série só do Avançado (preço realizado, Coin Metrics): entra apenas se atual; a falta dela não muda o resto.
   let semExtra = false;
-  if (avanc && g.serie_avancado && series.length) {
+  if (CALC && avanc && g.serie_avancado && series.length) {
     const s = D.series[g.serie_avancado];
     if (coinMetrics(s)) {
-      const p = Calculos.alinharPorSemana(series[0].p, pontosDe(s));
+      const p = CALC.alinharPorSemana(series[0].p, pontosDe(s));
       if (p.length > 1) series.push({id: g.serie_avancado, s, p, dataReal: s.ultimo_dado, traco: 3});
     } else semExtra = true;
   }
@@ -386,8 +390,8 @@ function criarGrafico(host, g, ids) {
   // Subpainel abaixo do preço, na mesma linha do tempo, calculado da própria série.
   const periodos = {semanal: "semanas", "diária": "dias", mensal: "meses"}[vis[0].s.periodicidade] || "períodos";
   let subp = null;
-  if (g.subpainel === "rsi14") subp = {tipo: "rsi", rot: `RSI de 14 ${periodos}`, casas: 0, p: Calculos.rsiWilder(vis[0].p, 14), refs: [30, 70], cv: "--s3"};
-  else if (avanc && g.subpainel_avancado === "distancia_topo") subp = {tipo: "topo", rot: "Distância do maior fechamento até então (%)", casas: 1, p: Calculos.distanciaTopo(vis[0].p), refs: [0], cv: "--s1"};
+  if (CALC && g.subpainel === "rsi14") subp = {tipo: "rsi", rot: `RSI de 14 ${periodos}`, casas: 0, p: CALC.rsiWilder(vis[0].p, 14), refs: [30, 70], cv: "--s3"};
+  else if (CALC && avanc && g.subpainel_avancado === "distancia_topo") subp = {tipo: "topo", rot: "Distância do maior fechamento até então (%)", casas: 1, p: CALC.distanciaTopo(vis[0].p), refs: [0], cv: "--s1"};
 
   const uid = "gr-" + g.id;
   host.innerHTML = `
@@ -470,6 +474,12 @@ function criarGrafico(host, g, ids) {
       const y = Math.round(Y(0)) + 0.5; ctx.strokeStyle = cEixo; ctx.lineWidth = 1.2; ctx.setLineDash([]);
       ctx.beginPath(); ctx.moveTo(mEsq, y); ctx.lineTo(mEsq + pw, y); ctx.stroke();
     }
+    // linha vertical no preço e na faixa inferior, sem atravessar o título da faixa
+    const vertical = (x, y0) => {
+      ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, mTopo + ph);
+      if (S) { ctx.moveTo(x, sTopo); ctx.lineTo(x, base); }
+      ctx.stroke();
+    };
     // eixo do tempo
     ctx.textBaseline = "top"; ctx.textAlign = "center"; ctx.lineWidth = 1;
     let ultX = -Infinity;
@@ -484,7 +494,7 @@ function criarGrafico(host, g, ids) {
     halvNaVista().forEach((h, i) => {
       const x = Math.round(X(h.t)) + 0.5;
       ctx.strokeStyle = cEixo; ctx.lineWidth = 1.4; ctx.setLineDash([1.5, 3.5]);
-      ctx.beginPath(); ctx.moveTo(x, mTopo - 2); ctx.lineTo(x, base); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
+      vertical(x, mTopo - 2); ctx.setLineDash([]); ctx.lineWidth = 1;
       ctx.font = `600 10.5px ${cs.getPropertyValue("--f").trim()}`;
       const w = ctx.measureText(h.rotulo).width, yy = 2 + (i % 2) * 13;
       const xx = Math.min(Math.max(mEsq + w / 2, x), mEsq + pw - w / 2);
@@ -516,7 +526,7 @@ function criarGrafico(host, g, ids) {
     // cursor de leitura
     if (cursor != null) {
       const x = X(cursor);
-      ctx.strokeStyle = cTxt; ctx.globalAlpha = 0.6; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, mTopo); ctx.lineTo(x, base); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = cTxt; ctx.globalAlpha = 0.6; ctx.lineWidth = 1; vertical(x, mTopo); ctx.globalAlpha = 1;
       const ps = S && maisProximo(S.q, cursor);
       if (ps) { ctx.fillStyle = cs.getPropertyValue(S.cv).trim(); ctx.beginPath(); ctx.arc(X(ps[0]), YS(ps[1]), 3, 0, 6.2832); ctx.fill(); }
       V.linhas.forEach(l => { const pt = maisProximo(l.q, cursor); if (!pt) return;
@@ -543,6 +553,7 @@ function criarGrafico(host, g, ids) {
     if (subp && subp.tipo === "topo") notas.push("Faixa inferior: quanto cada fechamento semanal estava abaixo do maior fechamento semanal desta série até aquela data (0% = o maior até então).");
     if (vis.some(x => x.id === g.serie_avancado)) notas.push(`Preço realizado: ${atribuicaoCM(D.series[g.serie_avancado])}`);
     if (semExtra) notas.push("Preço realizado (Coin Metrics) indisponível ou desatualizado nesta coleta: a linha não é desenhada. O restante do gráfico não muda.");
+    if (!CALC && (g.subpainel || (avanc && g.subpainel_avancado))) notas.push(`<span class="nota alerta">${esc(SEM_CALC)}</span>`);
     if (fora.length) notas.push(`<span class="nota alerta">Não exibidas por terem unidade diferente de “${esc(unidade)}”: ${esc(fora.map(x => x.s.nome || x.id).join(", "))}.</span>`);
     if (faltam.length) notas.push(`Ainda sem dados na coleta: ${esc(faltam.join(", "))}.`);
     vis.forEach(x => {   // série composta com PIB: informa o trimestre usado no último ponto
@@ -555,7 +566,7 @@ function criarGrafico(host, g, ids) {
     R("fontes").innerHTML = vis.map(x => { const s = x.s;
       const tag = s.status === "anterior" ? '<span class="tag" title="Valor da coleta anterior: a fonte não respondeu na última tentativa">anterior</span>' : s.status === "sem dados" ? '<span class="tag">sem dados</span>' : "";
       const fonte = s.url_fonte ? `<a href="${esc(s.url_fonte)}" rel="noopener">${esc(s.fonte || "fonte")}</a>` : esc(s.fonte || "fonte não informada");
-      return `<li>${esc(s.nome || x.id)}: fonte ${fonte}${s.codigo ? ` (código ${esc(s.codigo)})` : ""} · último dado ${dataBR(s.ultimo_dado)}${s.ultimo_parcial ? " (semana em andamento: valor parcial)" : ""} · periodicidade ${esc(s.periodicidade || "não informada")}${s.ajuste_sazonal && !/^n/i.test(String(s.ajuste_sazonal)) ? " · dessazonalizada" : ""}${s.licenca_url ? ` · <a href="${esc(s.licenca_url)}" rel="noopener">licença ${esc(s.licenca)}</a>, não coberta pela licença MIT do repositório` : ""}${tag}</li>`; }).join("");
+      return `<li>${esc(s.nome || x.id)}: fonte ${fonte}${s.codigo && !s.licenca_url && !/^Cálculo do market-lab/.test(s.fonte || "") ? ` (código ${esc(s.codigo)})` : ""} · último dado ${dataBR(s.ultimo_dado)}${s.ultimo_parcial ? " (semana em andamento: valor parcial)" : ""} · periodicidade ${esc(s.periodicidade || "não informada")}${s.ajuste_sazonal && !/^n/i.test(String(s.ajuste_sazonal)) ? " · dessazonalizada" : ""}${s.licenca_url ? ` · <a href="${esc(s.licenca_url)}" rel="noopener">licença ${esc(s.licenca)}</a>, não coberta pela licença MIT do repositório` : ""}${tag}</li>`; }).join("");
     // resumo acessível
     const partes = vis.map((x, i) => { const q = V.linhas[i].q; if (!q.length) return `${x.s.nome || x.id}: sem pontos na janela`;
       return `${x.s.nome || x.id} (${x.tracoNome}): de ${dataBR(isoDe(q[0][0]))} a ${dataBR(isoDe(q[q.length - 1][0]))}, primeiro valor ${fmtValor(q[0][1], x.casas)}, último valor ${fmtValor(q[q.length - 1][1], x.casas)}`; });
@@ -673,18 +684,25 @@ function textoContagem(g) {
   return ` Entre ${dataBR(k.desde)} e ${dataBR(k.ate)}, no último dia útil com dado de cada mês, a diferença ficou em +${lim} pb ou mais em ${k.acima} dos ${k.meses} meses; nos outros ${k.meses - k.acima}, não ficou. Os meses somados vêm de períodos com quantidades de reservas muito diferentes. O limite de +${lim} pb é um critério deste painel, não do Fed.`;
 }
 const agoraRef = () => estado.dados && estado.dados.amostra_sintetica ? Date.parse(estado.dados.gerado_utc) : Date.now();
-const coinMetrics = (s) => Calculos.coinMetricsAtual(s, agoraRef());
+const coinMetrics = (s) => !!CALC && CALC.coinMetricsAtual(s, agoraRef());
 const serieDe = (id) => { const s = estado.dados && estado.dados.series && estado.dados.series[id]; return s && pontosDe(s).length > 1 ? s : null; };
 function atribuicaoCM(s) {
-  return `dado derivado (preço ÷ MVRV) e reamostrado a um ponto por semana a partir de <a href="${esc(s.url_fonte)}" rel="noopener">Coin Metrics</a>, sob a <a href="${esc(s.licenca_url)}" rel="noopener">licença ${esc(s.licenca)}</a> (uso não comercial); não é coberto pela licença MIT deste repositório.`;
+  return `calculado (preço dividido pelo MVRV) e resumido a um ponto por semana, com dados da <a href="${esc(s.url_fonte)}" rel="noopener">Coin Metrics</a>, sob a <a href="${esc(s.licenca_url)}" rel="noopener">licença ${esc(s.licenca)}</a> (uso não comercial); não é coberto pela licença MIT deste repositório.`;
+}
+function explicaMVRV(v) {
+  const x = Math.round(v * 100) / 100;   // mesma precisão do número exibido
+  if (x < 1) return "Abaixo de 1: preço abaixo do preço realizado. Isso não indica que a queda terminou.";
+  if (x > 1) return "Acima de 1: preço acima do preço realizado. Isso não diz o que vem depois.";
+  return "Igual a 1: preço no nível do preço realizado.";
 }
 function htmlQuadro(g) {
   // "O que este gráfico mostra agora": tudo calculado dos dados carregados.
   const preco = g.quadro && serieDe(g.series[0]);
   if (!preco) return "";
+  if (!CALC) return `<div class="nota alerta" data-r="quadro">${esc(SEM_CALC)}</div>`;
   const p = pontosDe(preco), ult = p[p.length - 1], media = serieDe(g.series[1]);
   const m = media && new Map(pontosDe(media)).get(ult[0]);
-  const topo = Calculos.topoDe(p), usd = (v) => "US$ " + fmtValor(v, 0);
+  const topo = CALC.topoDe(p), usd = (v) => "US$ " + fmtValor(v, 0);
   const dist = (v, ref, nome) => { const x = (v / ref - 1) * 100; return Math.abs(x) < 0.05 ? `igual ${nome === "média" ? "à média" : "a ele"}` : `${fmtValor(Math.abs(x), 1)}% ${x > 0 ? "acima" : "abaixo"} ${nome === "média" ? "da média" : "dele"}`; };
   const velho = preco.status !== "ok" || (agoraRef() - ult[0]) / 864e5 > 12;
   const cm = estado.dados.series[g.serie_avancado];
@@ -694,35 +712,34 @@ function htmlQuadro(g) {
     + item("Média de 200 semanas", m ? `<b>${usd(m)}</b><br>preço ${dist(ult[1], m, "média")}` : "sem dado nesta data")
     + item("Maior fechamento semanal até então", `<b>${usd(topo[1])}</b> (${dataBR(isoDe(topo[0]))})<br>preço ${dist(ult[1], topo[1], "topo")}`)
     + item("Data do dado", `<b>${dataBR(preco.ultimo_dado)}</b>${preco.ultimo_parcial ? " (semana em andamento: valor parcial)" : ""}${velho ? '<span class="tag">desatualizado</span>' : ""}`)
-    + (coinMetrics(cm) ? item("MVRV (Coin Metrics)", `<b>${fmtValor(cm.mvrv_ultimo, 2)}</b> em ${dataBR(cm.mvrv_data)}`) : item("MVRV (Coin Metrics)", "indisponível nesta coleta"))
-    + `</dl><div class="nota">Preço e média: ${esc(preco.fonte)}, fechamentos semanais.${coinMetrics(cm) ? ` MVRV: <a href="${esc(cm.url_fonte)}" rel="noopener">Coin Metrics</a>, <a href="${esc(cm.licenca_url)}" rel="noopener">licença ${esc(cm.licenca)}</a>; dado derivado, não coberto pela licença MIT deste repositório.` : ""} Descreve o passado; não diz o que vem depois.</div></section>`;
+    + (coinMetrics(cm) ? item("MVRV (Coin Metrics)", `<b>${fmtValor(cm.mvrv_ultimo, 2)}</b> em ${dataBR(cm.mvrv_data)}<br>${explicaMVRV(cm.mvrv_ultimo)}`) : item("MVRV (Coin Metrics)", "indisponível nesta coleta"))
+    + `</dl><div class="nota">Preço e média: ${esc(preco.fonte)}, fechamentos semanais.${coinMetrics(cm) ? ` MVRV: Coin Metrics, <a href="${esc(cm.licenca_url)}" rel="noopener">${esc(cm.licenca)}</a> (uso não comercial; fora da licença MIT).` : ""} A tabela de ciclos, mais abaixo, usa fechamentos diários: os números não coincidem com os semanais daqui. Descreve o passado; não diz o que vem depois.</div></section>`;
 }
 function textoObservado(g) {
-  if (g.observacao_calculada === "media200") {
+  if (CALC && g.observacao_calculada === "media200") {
     const preco = serieDe(g.series[0]), media = serieDe(g.series[1]);
-    const r = preco && media && Calculos.resumoMedia(pontosDe(preco), pontosDe(media));
-    if (r) return Calculos.textoMedia200(r, preco.ultimo_parcial, (t) => dataBR(isoDe(t)));
+    const r = preco && media && CALC.resumoMedia(pontosDe(preco), pontosDe(media));
+    if (r) return CALC.textoMedia200(r, preco.ultimo_parcial, (t) => dataBR(isoDe(t)));
   }
   return g.ja_se_observou;
 }
-function htmlExplicacoes(c) {
-  if (!(c.cartoes || []).length) return "";
+function htmlExplicacoes(cartoes) {
   const aberto = window.matchMedia && matchMedia("(min-width: 700px)").matches ? " open" : "";
   const link = (l) => `<a href="${esc(l.url)}" rel="noopener">${esc(l.rotulo)}</a>`;
-  return c.cartoes.map(k => {
+  return cartoes.map(k => {
     const t = k.tabela;
-    return `<article class="cartao" data-explica="${esc(k.id)}"><details${aberto}><summary>${esc(k.titulo)}</summary>`
+    return `<article class="cartao" data-explica="${esc(k.id)}"><details${aberto}><summary><h3>${esc(k.titulo)}</h3></summary>`
       + (k.nivel ? `<p><b>Nível de evidência:</b> ${esc(k.nivel)}</p>` : "")
       + (k.passos ? `<ol>${k.passos.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : "")
       + (t ? `<div class="tbl"><table><caption>${esc(t.legenda)}</caption><thead><tr>${t.colunas.map(x => `<th scope="col">${esc(x)}</th>`).join("")}</tr></thead><tbody>${t.linhas.map(l => `<tr>${l.map(x => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : "")
-      + (k.referencias || []).map(r => `<p><b>${esc(r.posicao)}.</b> ${esc(r.resumo)} ${link(r)}.</p>`).join("")
+      + (k.referencias || []).map(r => `<p><b>${esc(r.posicao)}.</b> ${esc(r.resumo)} ${link(r)}.${r.apos_link ? " " + esc(r.apos_link) : ""}</p>`).join("")
       + (k.paragrafos || []).map(x => `<p>${esc(x)}</p>`).join("")
       + (k.rodape ? `<p class="nota">${esc(k.rodape)}${k.links ? " " + k.links.map(link).join(" · ") : ""}</p>` : "")
       + `</details></article>`;
   }).join("");
 }
 function htmlTextos(g) {
-  const blocos = `<p><b>O que é.</b> ${esc(g.o_que_e)}</p><p><b>Como ler.</b> ${esc(g.como_ler)}</p><p><b>O que já se observou.</b> ${esc(textoObservado(g))}${esc(textoContagem(g))}</p>`;
+  const blocos = `<p><b>O que é.</b> ${esc(g.o_que_e)}</p><p><b>Como ler.</b> ${esc(g.como_ler)}${estado.modo === "avancado" && g.como_ler_avancado ? " " + esc(g.como_ler_avancado) : ""}</p><p><b>O que já se observou.</b> ${esc(textoObservado(g))}${esc(textoContagem(g))}</p>`;
   return estado.modo === "iniciante" ? `<div class="txt">${blocos}</div>`
     : `<details><summary>O que é, como ler e o que já se observou</summary><div class="txt">${blocos}</div></details>`;
 }
@@ -778,13 +795,15 @@ function desenharPainel() {
     <p class="meta">${inic ? `Modo Iniciante: ${graficos.length} de ${Math.min(total, LIM_TOTAL)} gráficos, com os textos abertos. O modo Avançado mostra todos e acrescenta janela de tempo, escala e, em alguns gráficos, médias móveis.`
       : `Modo Avançado: ${graficos.length} gráficos, com seletor de janela, escala linear ou logarítmica nos gráficos de preço e, em alguns gráficos, médias móveis. Os textos ficam recolhidos em cada cartão.`}</p>`;
   const grade = document.createElement("div"); grade.className = "grade"; grade.id = "grade";
-  painel.append(cab, grade);
+  const blocoExplica = (id, classe, antes) => {
+    const lista = (c.cartoes || []).filter(k => !!k.antes === antes);
+    if (!lista.length) return [];
+    const ex = document.createElement("div"); ex.className = classe; ex.id = id; ex.innerHTML = htmlExplicacoes(lista);
+    return [ex];
+  };
+  painel.append(cab, ...blocoExplica("explica-antes", "grade explica antes", true), grade);
   graficos.forEach(g => grade.appendChild(montarCartao(g)));
-  if ((c.cartoes || []).length) {
-    const ex = document.createElement("div"); ex.className = "grade explica"; ex.id = "explica";
-    ex.innerHTML = htmlExplicacoes(c);
-    painel.appendChild(ex);
-  }
+  painel.append(...blocoExplica("explica", "grade explica", false));
   document.title = `${c.nome} · Mercados e ciclos · market-lab`;
 }
 function desenharTudo() { desenharSeletores(); desenharPainel(); }

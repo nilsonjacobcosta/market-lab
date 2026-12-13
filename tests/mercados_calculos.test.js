@@ -35,6 +35,7 @@ test("resumo da média: semanas abaixo, sequência mais longa e episódio em cur
   assert.equal(data(r.maior.de), "2026-01-12"); assert.equal(data(r.maior.ate), "2026-01-26");
   assert.deepEqual([r.atual.abaixo, r.atual.semanas], [true, 1]);
   const t = C.textoMedia200(r, true, data);
+  assert.match(t, /Antes de 2026-01-05 não há média/);
   assert.match(t, /a série tem 8 semanas, e em 5 delas/);
   assert.match(t, /ainda parcial/);
   assert.match(t, /3 semanas seguidas.*cerca de 30% abaixo/);

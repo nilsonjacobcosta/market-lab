@@ -49,6 +49,10 @@ market-lab/
 - Os números são recalculados por scripts versionados a partir dos dados brutos (ver [`dados/README.md`](dados/README.md)).
 - Opiniões de terceiros aparecem separadas dos dados.
 
+## Licença dos dados
+
+O código segue a licença MIT ([`LICENSE`](LICENSE)). Exceção: os dados derivados da Coin Metrics (preço realizado, MVRV e a tabela de ciclos do painel Mercados e ciclos) estão sob [CC BY-NC 4.0](https://raw.githubusercontent.com/coinmetrics/data/master/LICENSE), de uso não comercial.
+
 ## Aviso
 
 Material educativo. Não é recomendação de investimento. Rentabilidade passada não garante resultado futuro.

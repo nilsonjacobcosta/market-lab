@@ -62,7 +62,7 @@
     let t = `Desde a primeira semana com a média disponível (${fmtData(r.inicio)}), a série tem ${semanas(r.total)}, e em ${r.abaixo} delas o preço ficou abaixo da média de 200 semanas${parcial ? " (a contagem inclui a semana em andamento, ainda parcial)" : ""}.`;
     if (r.maior) t += ` A sequência mais longa abaixo da média foi de ${fmtData(r.maior.de)} a ${fmtData(r.maior.ate)}, com ${semanas(r.maior.semanas)} seguidas; nela, o preço chegou a ficar ${pct(r.maior.minRazao)} abaixo da média.`;
     t += ` No último dado (${fmtData(r.fim)}), o preço estava ${r.atual.abaixo ? "abaixo da média" : "na média ou acima dela"}, em uma sequência de ${semanas(r.atual.semanas)} iniciada em ${fmtData(r.atual.desde)}${r.atual.abaixo ? ", um episódio ainda em curso nesse dado" : ""}.`;
-    return t + " São poucos episódios em um histórico curto, e podem não se repetir. O período anterior não entra, porque a média precisa de 200 semanas de histórico.";
+    return t + " São poucos episódios em um histórico curto, e podem não se repetir. Antes de " + fmtData(r.inicio) + " não há média, porque ela precisa de 200 semanas de histórico.";
   }
 
   // Leva os pontos de "outra" para as datas de "base" da mesma semana ISO (só para desenhar juntas).
