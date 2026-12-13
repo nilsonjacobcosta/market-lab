@@ -139,6 +139,23 @@ body.tc-aberta{overflow:hidden}
 .cartao.tc-grafico .termos,.cartao.tc-grafico .quadro,.cartao.tc-grafico > .txt,.cartao.tc-grafico > details,.cartao.tc-grafico .corpo > .nota,.cartao.tc-grafico .corpo > details{display:none}
 .cartao.tc-grafico > .corpo{flex:1 0 auto;display:flex;flex-direction:column;gap:8px}
 .cartao.tc-grafico .plot{flex:1 1 0;height:auto;min-height:340px}
+/* cartão em tela cheia no computador: tudo numa tela, com o quadro e os textos ao lado do gráfico */
+@media (min-width:900px) and (min-height:680px){
+  .cartao.tc:not(.tc-grafico){display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:10px 18px;overflow:hidden;padding-top:12px;padding-bottom:12px}
+  .cartao.tc:not(.tc-grafico) > :first-child{grid-column:1 / -1;grid-row:1 / 3;padding-right:370px}
+  .cartao.tc:not(.tc-grafico) > .tc-botoes{position:absolute;top:12px;right:max(20px,env(safe-area-inset-right,0px))}
+  .cartao.tc:not(.tc-grafico) > .corpo > .legenda{flex-direction:row;flex-wrap:wrap;gap:2px 18px}
+  .cartao.tc:not(.tc-grafico) > .corpo > .fontes,.cartao.tc:not(.tc-grafico) > .corpo > .nota{font-size:.72rem;line-height:1.35}
+  .cartao.tc:not(.tc-grafico) > .quadro{grid-column:1;grid-row:3}
+  .cartao.tc:not(.tc-grafico) > .quadro{font-size:.79rem;padding:8px 10px}
+  .cartao.tc:not(.tc-grafico) > .quadro dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+  .cartao.tc:not(.tc-grafico) > .quadro .nota{font-size:.72rem}
+  .cartao.tc:not(.tc-grafico) > .txt,.cartao.tc:not(.tc-grafico) > details{grid-column:1;grid-row:4;min-height:0;overflow:auto;align-self:stretch}
+  .cartao.tc:not(.tc-grafico) > .corpo{grid-column:2;grid-row:3 / 5;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
+  .cartao.tc:not(.tc-grafico) > .corpo > *{flex:none}
+  .cartao.tc:not(.tc-grafico) > .corpo > .plot{flex:1 1 0;height:auto;min-height:200px}
+  .cartao.tc:not(.tc-grafico) > .corpo > .nota{max-height:5.4em;overflow:auto}
+}
 #pop{position:fixed;z-index:60;max-width:min(320px,calc(100vw - 16px));background:var(--pop-bg);color:var(--txt);border:1px solid var(--pop-bd);border-radius:8px;padding:10px 12px;font-size:.84rem;line-height:1.45;box-shadow:0 10px 26px var(--sombra)}
 #pop b{display:block;margin-bottom:3px}
 #pop .fechar{display:block;margin-top:6px;font-size:.72rem;color:var(--mut)}
