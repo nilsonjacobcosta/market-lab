@@ -16,6 +16,8 @@ Regras:
 - Séries compostas (fonte "composta") leem vários componentes e calculam o resultado na hora.
   São atômicas: se qualquer componente falhar, o bloco anterior inteiro é mantido ("anterior"),
   nunca uma mistura de componente novo com componente antigo.
+- Séries "opcional" (hoje, só a da Coin Metrics) nunca reaproveitam bloco antigo: se a coleta falhar
+  ou o dado estiver velho, saem como "sem dados" e a página não desenha linha nem valor.
 - O motivo da falha fica gravado no bloco (campo "motivo") além de ir para o stderr.
 - Se TODAS as séries coletadas falharem, o arquivo não é regravado e o código de saída é 1.
 """
@@ -52,6 +54,10 @@ URL_BCB = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{}/dados?formato=json"
 URL_EUROSTAT = ("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr"
                 "?format=JSON&geo={}&unit=RCH_A&coicop18=TOTAL&sinceTimePeriod=2000-01")
 URL_BCE = "https://data-api.ecb.europa.eu/service/data/{}?format=csvdata"
+BASE_COINMETRICS = "https://community-api.coinmetrics.io/"
+URL_COINMETRICS = (BASE_COINMETRICS + "v4/timeseries/asset-metrics?assets=btc&metrics=PriceUSD,CapMVRVCur"
+                   "&frequency=1d&start_time={}&page_size=10000&paging_from=start")
+MAX_PAGINAS = 20
 
 NOME_FONTE = {
     "yahoo": "Yahoo Finance ({codigo})",
@@ -60,6 +66,7 @@ NOME_FONTE = {
     "eurostat": "Eurostat (prc_hicp_minr, geo={geo})",
     "bce": "Banco Central Europeu ({codigo})",
     "composta": "FRED, Federal Reserve Bank of St. Louis ({codigo})",
+    "coinmetrics": "Coin Metrics (Community API; {codigo})",
 }
 CAMPOS_BLOCO = ("nome", "url_fonte", "codigo", "periodicidade", "unidade", "ajuste_sazonal")
 
@@ -96,6 +103,8 @@ def enderecos(serie: dict, hoje: dt.date) -> list[str]:
         return [URL_EUROSTAT.format(serie["geo"])]
     if fonte == "bce":
         return [URL_BCE.format(serie["caminho"])]
+    if fonte == "coinmetrics":  # só a primeira página; as seguintes vêm na resposta
+        return [URL_COINMETRICS.format(serie["inicio"])]
     if fonte == "composta":
         return [u for c in serie["componentes"] for u in enderecos(c, hoje)]
     if fonte == "bcb":
@@ -189,6 +198,37 @@ def coletar_composta(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0,
     return fontes.arredondar_pontos(pontos, serie.get("algarismos", 4)), extras
 
 
+def coletar_coinmetrics(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> tuple[list[list], dict]:
+    """Preço realizado (PriceUSD ÷ CapMVRVCur), um ponto por semana, e o MVRV do último dia.
+
+    Segue as páginas da resposta. Falha se uma página apontar para outro endereço, se não houver
+    pontos, se o último dia passar de defasagem_max_dias ou se o resultado sair da faixa."""
+    url, linhas, paginas = enderecos(serie, hoje)[0], [], 0
+    while url:
+        if not url.startswith(BASE_COINMETRICS) or paginas >= MAX_PAGINAS:
+            raise ValueError("Coin Metrics: paginação inesperada")
+        pagina, url = fontes.ler_coinmetrics(buscar(url))
+        linhas.extend(pagina)
+        paginas += 1
+        if pausa:
+            time.sleep(pausa)
+    mvrv = dict((d, m) for d, _, m in linhas)
+    pontos = fontes.limpar([(d, p / m) for d, p, m in linhas], hoje.isoformat(), serie.get("inicio"))
+    pontos = fontes.reduzir_semanal(pontos)
+    if len(pontos) < 2:
+        raise ValueError("Coin Metrics: nenhum ponto válido")
+    idade = fontes.idade_dias(pontos, hoje.isoformat())
+    if idade > serie["defasagem_max_dias"]:
+        raise ValueError(f"último ponto há {idade} dias, máximo {serie['defasagem_max_dias']}")
+    minimo, maximo = serie["faixa"]
+    if any(not minimo <= v <= maximo for _, v in pontos):
+        raise ValueError("Coin Metrics: preço realizado fora da faixa plausível")
+    ultimo = pontos[-1][0]
+    extras = {"mvrv_ultimo": fontes.arredondar(mvrv[ultimo], 4), "mvrv_data": ultimo,
+              "licenca": serie["licenca"], "licenca_url": serie["licenca_url"]}
+    return fontes.arredondar_pontos(pontos, serie.get("algarismos", 4)), extras
+
+
 def nome_fonte(serie: dict, catalogo: list[dict]) -> str:
     if serie["fonte"] == "derivada":
         nomes = {s["id"]: s["nome"] for s in catalogo}
@@ -267,10 +307,13 @@ def coletar(catalogo: list[dict], buscar=baixar, anterior: dict | None = None,
         if s.get("coletar") is False:  # série desligada no catálogo (ver observação)
             series[s["id"]] = bloco(s, catalogo, [], "sem dados", None)
             continue
-        tentadas += 1
+        opcional = bool(s.get("opcional"))  # não conta para "todas falharam" nem reaproveita bloco antigo
+        tentadas += not opcional
         try:
             extras = {}
-            if s["fonte"] == "composta":
+            if s["fonte"] == "coinmetrics":
+                pontos, extras = coletar_coinmetrics(s, buscar, hoje, pausa)
+            elif s["fonte"] == "composta":
                 velho = ((anterior or {}).get("series") or {}).get(s["id"]) or {}
                 n_ant = len(velho.get("pontos") or []) if velho.get("status") == "ok" else 0
                 pontos, extras = coletar_composta(s, buscar, hoje, pausa, n_ant)
@@ -281,11 +324,11 @@ def coletar(catalogo: list[dict], buscar=baixar, anterior: dict | None = None,
                 pts = series[s["id"]].pop("pontos")
                 series[s["id"]].update(extras)
                 series[s["id"]]["pontos"] = pts  # "pontos" fica por último no bloco
-            obtidas += 1
+            obtidas += not opcional
         except Exception as e:  # noqa: BLE001 - falha de rede/formato vira "anterior" ou "sem dados"
             motivo = f"{type(e).__name__}: {e}"
             print(f"[aviso] {s['id']} ({s['fonte']} {s['codigo']}): {motivo}", file=sys.stderr)
-            series[s["id"]] = _reaproveitar(s, catalogo, anterior, hoje, motivo[:300])
+            series[s["id"]] = _reaproveitar(s, catalogo, None if opcional else anterior, hoje, motivo[:300])
     if tentadas and obtidas == 0:
         return None
     for s in catalogo:

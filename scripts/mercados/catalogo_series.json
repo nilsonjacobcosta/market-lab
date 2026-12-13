@@ -904,6 +904,27 @@
       "contagem_fim_de_mes": {
         "limite": 10
       }
+    },
+    {
+      "id": "btc_realizado",
+      "nome": "Bitcoin: preço realizado (Coin Metrics)",
+      "fonte": "coinmetrics",
+      "codigo": "PriceUSD ÷ CapMVRVCur",
+      "url_fonte": "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=PriceUSD,CapMVRVCur",
+      "periodicidade": "semanal",
+      "unidade": "US$",
+      "ajuste_sazonal": null,
+      "verificado": "Ainda não conferida por chamada real: o ambiente de desenvolvimento não acessa a Community API. Leitor testado com respostas simuladas; conferir na primeira coleta no GitHub Actions.",
+      "defasagem_max_dias": 10,
+      "inicio": "2014-09-15",
+      "opcional": true,
+      "licenca": "CC BY-NC 4.0",
+      "licenca_url": "https://raw.githubusercontent.com/coinmetrics/data/master/LICENSE",
+      "observacao": "Dado derivado (PriceUSD ÷ CapMVRVCur) e reamostrado a um ponto por semana a partir da Community API da Coin Metrics, sob CC BY-NC 4.0; não é coberto pela licença MIT do repositório. Série opcional: se a coleta falhar ou o dado estiver velho, sai como sem dados e não reprova a publicação.",
+      "faixa": [
+        0.01,
+        10000000
+      ]
     }
   ]
 }

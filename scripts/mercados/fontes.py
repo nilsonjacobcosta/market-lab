@@ -180,6 +180,24 @@ def ler_bce(texto: str) -> list[tuple[str, float]]:
     return _ordenar(pontos)
 
 
+def ler_coinmetrics(texto: str) -> tuple[list[tuple[str, float, float]], str | None]:
+    """Uma página de /v4/timeseries/asset-metrics (PriceUSD e CapMVRVCur, diárias).
+
+    Devolve ([(data_iso, preço, mvrv)], endereço da próxima página ou None). Dias sem uma das duas
+    métricas, ou com valor não positivo, são descartados."""
+    dados = json.loads(texto)
+    linhas = dados.get("data") if isinstance(dados, dict) else None
+    if not isinstance(linhas, list):
+        raise ValueError("Coin Metrics: resposta sem a lista 'data'")
+    out = []
+    for item in linhas:
+        preco, mvrv = _numero(item.get("PriceUSD")), _numero(item.get("CapMVRVCur"))
+        if preco is None or mvrv is None or preco <= 0 or mvrv <= 0:
+            continue
+        out.append((data_do_periodo(str(item["time"])[:10]), preco, mvrv))
+    return out, dados.get("next_page_url")
+
+
 LEITORES = {"yahoo": ler_yahoo, "fred": ler_fred, "bcb": ler_bcb, "eurostat": ler_eurostat, "bce": ler_bce}
 
 # ---------------------------------------------------------------- limpeza e redução
