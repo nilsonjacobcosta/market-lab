@@ -128,6 +128,17 @@ caption{text-align:left;color:var(--mut);font-size:.76rem;padding-bottom:4px}
 .gloss dt{font-weight:600}
 .gloss dd{margin:2px 0 0;font-size:.86rem;color:var(--txt-2)}
 @media(max-width:699px){.gloss dl{grid-template-columns:minmax(0,1fr)}}
+.tc-botoes{display:flex;flex-wrap:wrap;gap:6px}
+.tc-botoes button{font:inherit;font-size:.8rem;color:var(--txt);background:var(--card-2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
+.tc-botoes button[aria-pressed="true"]{background:var(--txt);color:var(--bg);font-weight:600}
+/* tela cheia: a mesma aparência com a API do navegador ou, sem ela, como camada sobre a página */
+body.tc-aberta{overflow:hidden}
+.cartao.tc{position:fixed;inset:0;z-index:50;width:100%;height:100%;margin:0;border:0;border-radius:0;overflow:auto;padding:16px max(20px,env(safe-area-inset-right,0px)) 24px max(20px,env(safe-area-inset-left,0px))}
+.cartao.tc > *{flex:none}
+.cartao.tc .plot{height:max(390px,calc(100vh - 260px))}
+.cartao.tc-grafico .termos,.cartao.tc-grafico .quadro,.cartao.tc-grafico > .txt,.cartao.tc-grafico > details,.cartao.tc-grafico .corpo > .nota,.cartao.tc-grafico .corpo > details{display:none}
+.cartao.tc-grafico > .corpo{flex:1 0 auto;display:flex;flex-direction:column;gap:8px}
+.cartao.tc-grafico .plot{flex:1 1 0;height:auto;min-height:340px}
 #pop{position:fixed;z-index:60;max-width:min(320px,calc(100vw - 16px));background:var(--pop-bg);color:var(--txt);border:1px solid var(--pop-bd);border-radius:8px;padding:10px 12px;font-size:.84rem;line-height:1.45;box-shadow:0 10px 26px var(--sombra)}
 #pop b{display:block;margin-bottom:3px}
 #pop .fechar{display:block;margin-top:6px;font-size:.72rem;color:var(--mut)}
@@ -668,6 +679,39 @@ function montarTV(host, g, aoFalhar) {
   host.appendChild(nota);
 }
 
+/* ---------- tela cheia ---------- */
+const TC_ROTULOS = {cartao: "Cartão em tela cheia", grafico: "Só o gráfico em tela cheia"};
+let tcAtual = null;   // {art, vista}
+function marcarTC() {
+  document.querySelectorAll("[data-tc]").forEach(b => {
+    const ativo = !!tcAtual && tcAtual.art.contains(b) && tcAtual.vista === b.dataset.tc;
+    b.setAttribute("aria-pressed", String(ativo));
+    b.textContent = ativo ? "Sair da tela cheia" : TC_ROTULOS[b.dataset.tc];
+  });
+}
+function sairTC() {
+  if (!tcAtual) return;
+  const {art} = tcAtual; tcAtual = null;
+  fecharPop(); document.body.appendChild($("pop"));
+  art.classList.remove("tc", "tc-grafico"); document.body.classList.remove("tc-aberta");
+  if (document.fullscreenElement === art && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  marcarTC();
+}
+function alternarTC(art, vista) {
+  if (tcAtual && tcAtual.art === art && tcAtual.vista === vista) { sairTC(); return; }
+  fecharPop();
+  const jaAberta = tcAtual && tcAtual.art === art;
+  if (!jaAberta) sairTC();
+  tcAtual = {art, vista};
+  art.classList.add("tc"); art.classList.toggle("tc-grafico", vista === "grafico"); document.body.classList.add("tc-aberta");
+  art.appendChild($("pop"));   // o balão do "?" precisa estar dentro do elemento em tela cheia
+  art.scrollTop = 0; marcarTC();
+  // Sem a API (ou se o navegador recusar), a camada sobre a página continua valendo.
+  if (!jaAberta && art.requestFullscreen) { const r = art.requestFullscreen(); if (r && r.catch) r.catch(() => {}); }
+}
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) sairTC(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tcAtual && !popBtn && !e.defaultPrevented) sairTC(); });
+
 /* ---------- cartões ---------- */
 function htmlTermos(g) {
   const G = estado.cfg.glossario || {};
@@ -750,6 +794,7 @@ function montarCartao(g) {
   const temAlt = ehTV && !!g.serie_alternativa;
   art.innerHTML = `<div><h3 id="t-${esc(g.id)}">${esc(g.titulo)}</h3>${htmlTermos(g)}</div>
     ${temAlt ? `<div class="ferr"><div><span class="rot" id="f-${esc(g.id)}">Origem do gráfico</span><br><div class="seg mini" role="group" aria-labelledby="f-${esc(g.id)}"><button type="button" data-fonte="tv">TradingView</button><button type="button" data-fonte="proprio">Gráfico próprio</button></div></div></div>` : ""}
+    ${g.tela_cheia ? `<div class="tc-botoes">${Object.entries(TC_ROTULOS).map(([k, t]) => `<button type="button" data-tc="${k}" aria-pressed="false">${t}</button>`).join("")}</div>` : ""}
     <div class="reserva" data-r="reserva" hidden></div>
     ${htmlQuadro(g)}
     <div class="corpo" data-r="corpo"></div>
@@ -775,10 +820,12 @@ function montarCartao(g) {
       corpo.replaceChildren(); reserva.hidden = true;
       if (b.dataset.fonte === "proprio") mostrarProprio(); else mostrarTV(); });
   } else mostrarProprio();
+  art.addEventListener("click", (e) => { const b = e.target.closest("[data-tc]"); if (b) alternarTC(art, b.dataset.tc); });
   return art;
 }
 
 function desenharPainel() {
+  sairTC();   // o cartão vai ser recriado; o balão volta para a página antes
   limpezas.forEach(f => { try { f(); } catch (e) {} }); limpezas = [];
   fecharPop();
   const painel = $("painel");
