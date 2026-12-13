@@ -27,6 +27,7 @@ import datetime as dt
 import json
 import os
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -57,7 +58,10 @@ URL_BCE = "https://data-api.ecb.europa.eu/service/data/{}?format=csvdata"
 BASE_COINMETRICS = "https://community-api.coinmetrics.io/"
 URL_COINMETRICS = (BASE_COINMETRICS + "v4/timeseries/asset-metrics?assets=btc&metrics=PriceUSD,CapMVRVCur"
                    "&frequency=1d&start_time={}&page_size=10000&paging_from=start")
-MAX_PAGINAS = 20
+MAX_PAGINAS = 3           # com page_size=10000, o histórico diário cabe em uma página
+PRAZO_COINMETRICS = 120   # segundos, somando todas as páginas e repetições
+FOLGA_INICIO_DIAS = 14    # o primeiro ponto tem de cair até aqui depois do "inicio" do catálogo
+MIN_COBERTURA = 0.95      # fração mínima das semanas esperadas entre o "inicio" e o último ponto
 
 NOME_FONTE = {
     "yahoo": "Yahoo Finance ({codigo})",
@@ -66,7 +70,7 @@ NOME_FONTE = {
     "eurostat": "Eurostat (prc_hicp_minr, geo={geo})",
     "bce": "Banco Central Europeu ({codigo})",
     "composta": "FRED, Federal Reserve Bank of St. Louis ({codigo})",
-    "coinmetrics": "Coin Metrics (Community API; {codigo})",
+    "coinmetrics": "Coin Metrics (Community API)",
 }
 CAMPOS_BLOCO = ("nome", "url_fonte", "codigo", "periodicidade", "unidade", "ajuste_sazonal")
 
@@ -198,20 +202,49 @@ def coletar_composta(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0,
     return fontes.arredondar_pontos(pontos, serie.get("algarismos", 4)), extras
 
 
-def coletar_coinmetrics(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> tuple[list[list], dict]:
-    """Preço realizado (PriceUSD ÷ CapMVRVCur), um ponto por semana, e o MVRV do último dia.
+def com_prazo(funcao, segundos: float):
+    """Executa funcao() com prazo total. O timeout do urlopen vale por operação de rede, então uma
+    resposta lenta poderia segurar a coleta; a linha de execução é "daemon" e é abandonada."""
+    saida = {}
 
-    Segue as páginas da resposta. Falha se uma página apontar para outro endereço, se não houver
-    pontos, se o último dia passar de defasagem_max_dias ou se o resultado sair da faixa."""
+    def rodar():
+        try:
+            saida["valor"] = funcao()
+        except BaseException as e:  # noqa: BLE001 - repassada a quem chamou
+            saida["erro"] = e
+    linha = threading.Thread(target=rodar, daemon=True)
+    linha.start()
+    linha.join(segundos)
+    if linha.is_alive():
+        raise TimeoutError(f"prazo de {segundos} s esgotado")
+    if "erro" in saida:
+        raise saida["erro"]
+    return saida["valor"]
+
+
+def baixar_paginas_coinmetrics(serie: dict, buscar, hoje: dt.date, pausa: float, limite: float) -> list:
     url, linhas, paginas = enderecos(serie, hoje)[0], [], 0
     while url:
         if not url.startswith(BASE_COINMETRICS) or paginas >= MAX_PAGINAS:
             raise ValueError("Coin Metrics: paginação inesperada")
+        if time.monotonic() >= limite:
+            raise TimeoutError("Coin Metrics: prazo esgotado entre páginas")
         pagina, url = fontes.ler_coinmetrics(buscar(url))
         linhas.extend(pagina)
         paginas += 1
         if pausa:
             time.sleep(pausa)
+    return linhas
+
+
+def coletar_coinmetrics(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> tuple[list[list], dict]:
+    """Preço realizado (PriceUSD ÷ CapMVRVCur), um ponto por semana, e o MVRV do último dia.
+
+    Segue as páginas da resposta, com prazo total de PRAZO_COINMETRICS. Falha se uma página apontar
+    para outro endereço, se o histórico vier truncado (começo tardio ou semanas faltando), se o último
+    dia passar de defasagem_max_dias ou se o resultado sair da faixa."""
+    limite = time.monotonic() + PRAZO_COINMETRICS
+    linhas = com_prazo(lambda: baixar_paginas_coinmetrics(serie, buscar, hoje, pausa, limite), PRAZO_COINMETRICS)
     mvrv = dict((d, m) for d, _, m in linhas)
     pontos = fontes.limpar([(d, p / m) for d, p, m in linhas], hoje.isoformat(), serie.get("inicio"))
     pontos = fontes.reduzir_semanal(pontos)
@@ -220,6 +253,12 @@ def coletar_coinmetrics(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) 
     idade = fontes.idade_dias(pontos, hoje.isoformat())
     if idade > serie["defasagem_max_dias"]:
         raise ValueError(f"último ponto há {idade} dias, máximo {serie['defasagem_max_dias']}")
+    inicio = dt.date.fromisoformat(serie["inicio"])
+    primeiro, fim = (dt.date.fromisoformat(pontos[i][0]) for i in (0, -1))
+    esperadas = (fim - inicio).days // 7 + 1
+    if (primeiro - inicio).days > FOLGA_INICIO_DIAS or len(pontos) < esperadas * MIN_COBERTURA:
+        raise ValueError(f"Coin Metrics: histórico truncado (começa em {primeiro}, {len(pontos)} "
+                         f"de cerca de {esperadas} semanas)")
     minimo, maximo = serie["faixa"]
     if any(not minimo <= v <= maximo for _, v in pontos):
         raise ValueError("Coin Metrics: preço realizado fora da faixa plausível")

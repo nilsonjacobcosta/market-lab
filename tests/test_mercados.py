@@ -5,6 +5,8 @@ import json
 import os
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -417,7 +419,7 @@ def busca_falsa(falhar=()):
             return yahoo_json([(int(dt.datetime.combine(d, dt.time(), dt.timezone.utc).timestamp()), v)
                                for d, v in semanas(260, 100.0)])
         if "coinmetrics.io" in url:
-            return pagina_coinmetrics(HOJE - dt.timedelta(days=400), HOJE - dt.timedelta(days=1))
+            return pagina_coinmetrics(INICIO_CM, HOJE - dt.timedelta(days=1))
         if "fred.stlouisfed.org" in url:
             cod = url.split("id=")[1]
             liquidez = fred_liquidez(cod)
@@ -457,6 +459,9 @@ def busca_falsa(falhar=()):
 
     buscar.chamadas = chamadas
     return buscar
+
+
+INICIO_CM = dt.date(2014, 9, 15)
 
 
 def pagina_coinmetrics(inicio, fim, proxima=None, preco=60000.0, mvrv=1.5):
@@ -1137,7 +1142,7 @@ class CoinMetricsTests(unittest.TestCase):
         return col.coletar(CATALOGO, buscar, anterior, AGORA)
 
     def boa(self, url):
-        return pagina_coinmetrics(self.ONTEM - dt.timedelta(days=30), self.ONTEM)
+        return pagina_coinmetrics(INICIO_CM, self.ONTEM)
 
     def test_endereco_e_licenca_no_catalogo(self):
         u = col.enderecos(self.SERIE, HOJE)[0]
@@ -1167,7 +1172,7 @@ class CoinMetricsTests(unittest.TestCase):
             pedidos.append(url)
             if url == segunda:
                 return pagina_coinmetrics(meio + dt.timedelta(days=1), self.ONTEM, preco=90000, mvrv=1.2)
-            return pagina_coinmetrics(meio - dt.timedelta(days=20), meio, proxima=segunda)
+            return pagina_coinmetrics(INICIO_CM, meio, proxima=segunda)
         b = self.coletar(resposta)["series"]["btc_realizado"]
         self.assertEqual(len(pedidos), 2)
         self.assertEqual(b["status"], "ok")
@@ -1180,15 +1185,16 @@ class CoinMetricsTests(unittest.TestCase):
         self.assertEqual(len(semanas_iso), len(set(semanas_iso)))
 
     def test_proxima_pagina_em_outro_endereco_e_recusada(self):
-        b = self.coletar(lambda u: pagina_coinmetrics(self.ONTEM, self.ONTEM, proxima="https://exemplo.test/x"))
-        self.assertEqual(b["series"]["btc_realizado"]["status"], "sem dados")
+        s = self.coletar(lambda u: pagina_coinmetrics(INICIO_CM, self.ONTEM, proxima="https://exemplo.test/x"))
+        self.assertEqual(s["series"]["btc_realizado"]["status"], "sem dados")
+        self.assertIn("paginação", s["series"]["btc_realizado"]["motivo"])
 
     def test_falha_ou_dado_velho_nao_reprova_nem_reaproveita(self):
         anterior = self.coletar(self.boa)
 
         def cai(url):
             raise OSError("HTTP 403")
-        velho = lambda u: pagina_coinmetrics(HOJE - dt.timedelta(days=60), HOJE - dt.timedelta(days=20))
+        velho = lambda u: pagina_coinmetrics(INICIO_CM, HOJE - dt.timedelta(days=20))
         for resposta in (cai, velho, lambda u: "<html>", lambda u: '{"data": []}'):
             s = self.coletar(resposta, anterior)
             b = s["series"]["btc_realizado"]
@@ -1196,6 +1202,34 @@ class CoinMetricsTests(unittest.TestCase):
             self.assertNotIn("mvrv_ultimo", b)
             self.assertTrue(b["motivo"])
             self.assertEqual(aceite.validar(s, CATALOGO, HOJE, anterior=anterior), [])
+
+    def test_historico_truncado_vira_sem_dados(self):
+        def com_buraco(url):  # começa certo, mas faltam dois anos no meio
+            d = json.loads(pagina_coinmetrics(INICIO_CM, self.ONTEM))
+            d["data"] = [x for x in d["data"] if not "2018" <= x["time"] < "2020"]
+            return json.dumps(d)
+        for resposta in (lambda u: pagina_coinmetrics(self.ONTEM - dt.timedelta(days=400), self.ONTEM),
+                         lambda u: pagina_coinmetrics(INICIO_CM + dt.timedelta(days=60), self.ONTEM), com_buraco):
+            b = self.coletar(resposta)["series"]["btc_realizado"]
+            self.assertEqual((b["status"], b["pontos"]), ("sem dados", []))
+            self.assertIn("truncado", b["motivo"])
+
+    def test_prazo_total_da_coleta(self):
+        self.assertLessEqual(col.PRAZO_COINMETRICS, 120)
+        self.assertLessEqual(col.MAX_PAGINAS, 3)
+        solta = threading.Event()
+
+        def travada(url):
+            solta.wait(5)
+            return self.boa(url)
+        with mock.patch.object(col, "PRAZO_COINMETRICS", 0.2):
+            inicio = time.monotonic()
+            with self.assertRaises(TimeoutError):
+                col.coletar_coinmetrics(self.SERIE, travada, HOJE)
+            self.assertLess(time.monotonic() - inicio, 2)
+        solta.set()
+        with self.assertRaises(TimeoutError):  # prazo vencido: não pede a página
+            col.baixar_paginas_coinmetrics(self.SERIE, self.fail, HOJE, 0, time.monotonic() - 1)
 
     def test_so_a_opcional_respondendo_conta_como_falha_geral(self):
         def buscar(url):
@@ -1254,7 +1288,12 @@ class TextosBitcoinTests(unittest.TestCase):
         self.assertEqual(len(cartoes["tres-passos"]["passos"]), 3)
         self.assertEqual(len(cartoes["ciclos"]["tabela"]["linhas"]), 5)
         self.assertIn("MIT", cartoes["ciclos"]["rodape"])
-        self.assertEqual(cartoes["estudos"]["nivel"], "controverso (evidências em conflito)")
+        self.assertEqual(cartoes["estudos"]["nivel"], "B (estudo revisado por pares ou documento de organismo multilateral)")
+        self.assertIn("Associação não prova causa", cartoes["estudos"]["paragrafos"][0])
+        self.assertTrue(cartoes["tres-passos"]["antes"])
+        self.assertIn("23/05/2026", cartoes["ciclos"]["tabela"]["legenda"])
+        for termo in ("preço realizado", "Avançado", "faixa de baixo"):
+            self.assertNotIn(termo, self.G["btc-ciclos"]["como_ler"])
         self.assertEqual([r["url"] for r in cartoes["estudos"]["referencias"]],
                          ["https://www.mdpi.com/1911-8074/17/6/229", "https://www.mdpi.com/1911-8074/18/5/242"])
 
