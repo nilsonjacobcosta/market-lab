@@ -1299,15 +1299,21 @@
      "janela_padrao": "tudo",
      "iniciante": true,
      "marcadores": "halvings",
-     "o_que_e": "Preço de um bitcoin em dólares, em escala logarítmica (escala em que distâncias iguais no eixo vertical representam variações percentuais iguais). As linhas verticais tracejadas marcam os halvings: as datas em que a quantidade de bitcoins novos criados a cada bloco caiu pela metade, o que está previsto no código do Bitcoin a cada 210 mil blocos, cerca de quatro anos.",
-     "como_ler": "Na escala logarítmica, ir de 100 para 1.000 ocupa a mesma altura que ir de 1.000 para 10.000. Isso permite ver no mesmo gráfico fases em que o preço era muito diferente. As linhas verticais tracejadas são os halvings, cada uma com o ano; os dados começam em 2014, então o halving de 2012 fica fora do gráfico. A linha laranja é a média de 200 semanas: a média simples dos preços de fechamento de cada semana, nas últimas 200 semanas. Em cada semana, o gráfico mostra se o preço está acima ou abaixo dessa média, sem indicar o que vem depois.",
-     "ja_se_observou": "Desde a primeira semana com a média disponível (09/07/2018), a série tem 437 semanas, e em 52 delas o preço ficou abaixo da média de 200 semanas; a contagem inclui a semana em curso, ainda parcial. A sequência mais longa foi de 15/08/2022 a 06/03/2023, com 30 semanas seguidas, e o preço chegou a ficar em cerca de 68% do valor da média, ou seja, cerca de 32% abaixo dela. Na semana de 09/03/2020 o preço ficou abaixo por uma semana, a cerca de 97% da média. São poucos episódios em um histórico curto, e podem não se repetir. O período anterior a 2018 não entra, porque a média precisa de 200 semanas de histórico.",
+     "o_que_e": "Preço de um bitcoin em dólares, em escala logarítmica (escala em que distâncias iguais no eixo vertical representam variações percentuais iguais). As linhas verticais cinza pontilhadas marcam os halvings: as datas em que a quantidade de bitcoins novos criados a cada bloco caiu pela metade, o que está previsto no código do Bitcoin a cada 210 mil blocos, cerca de quatro anos.",
+     "como_ler": "Na escala logarítmica, ir de 100 para 1.000 ocupa a mesma altura que ir de 1.000 para 10.000. Isso permite ver no mesmo gráfico fases em que o preço era muito diferente. As linhas verticais cinza pontilhadas são os halvings, cada uma com o ano; os dados começam em 2014, então o halving de 2012 fica fora do gráfico. A linha laranja tracejada é a média de 200 semanas: a média simples dos preços de fechamento das últimas 200 semanas. Em cada semana, o gráfico mostra se o preço está acima ou abaixo dessa média, sem indicar o que vem depois. No modo Avançado, quando o dado está disponível, a linha de traço e ponto é o preço realizado, e a faixa de baixo mostra a distância do maior fechamento semanal até então.",
+     "ja_se_observou": "A contagem de semanas abaixo da média de 200 semanas é calculada da série coletada; sem os dados, este texto não traz números. São poucos episódios em um histórico curto, e podem não se repetir.",
      "termos": [
       "halving",
       "escala_log",
       "volatilidade",
-      "media_movel"
-     ]
+      "media_movel",
+      "preco_realizado",
+      "mvrv"
+     ],
+     "quadro": true,
+     "serie_avancado": "btc_realizado",
+     "subpainel_avancado": "distancia_topo",
+     "observacao_calculada": "media200"
     },
     {
      "id": "btc-tv",
@@ -1324,13 +1330,14 @@
      "janela_padrao": "1a",
      "iniciante": true,
      "o_que_e": "Cotação do bitcoin em dólares em uma plataforma de negociação, exibida por um widget do TradingView. O Bitcoin é negociado sem parar, inclusive em fins de semana, e o preço varia um pouco de uma plataforma para outra.",
-     "como_ler": "O widget mostra o período recente. Oscilações de vários por cento em um único dia foram comuns no histórico do Bitcoin.",
+     "como_ler": "No modo Iniciante, o widget mostra uma linha com o preço no período recente. No modo Avançado, mostra velas diárias: cada vela resume um dia; o corpo vai do preço de abertura ao de fechamento e os traços finos chegam à máxima e à mínima; a cor separa os dias que fecharam acima da abertura dos que fecharam abaixo. Ainda no Avançado, MA é a média móvel simples dos últimos 9 dias, e o RSI é um número de 0 a 100 que compara o tamanho das altas e das baixas em 14 dias; as linhas em 30 e 70 são convenções, não limites nem previsões. O botão “Gráfico próprio” mostra uma linha semanal com RSI de 14 semanas: como o período é outro, os valores diferem dos do gráfico diário. Oscilações de vários por cento em um único dia foram comuns no histórico do Bitcoin.",
      "ja_se_observou": "Em 2018 e em 2022 o preço caiu mais da metade em relação ao pico anterior. Dois episódios dentro de um histórico curto, que podem não se repetir.",
      "termos": [
       "volatilidade",
       "rsi",
       "media_movel"
-     ]
+     ],
+     "subpainel": "rsi14"
     },
     {
      "id": "btc-ethbtc",
@@ -1347,7 +1354,7 @@
      "iniciante": true,
      "o_que_e": "Mostra quantos bitcoins custa um ether, a moeda da rede Ethereum. É um par entre dois criptoativos, sem dólar no meio.",
      "como_ler": "A linha subindo significa que o ether se valorizou mais (ou caiu menos) do que o bitcoin no período; descendo, o contrário. O par não mostra se os dois subiram ou caíram em dólares.",
-     "ja_se_observou": "O painel coleta a série própria deste par (Yahoo Finance, semanal, desde novembro de 2017), mas este texto não descreve episódios passados dele, porque os valores ainda não foram conferidos. Nenhum padrão é afirmado aqui, e nenhum padrão passado garante repetição.",
+     "ja_se_observou": "Este cartão não descreve episódios passados do par. O botão “Gráfico próprio” mostra a série semanal desde novembro de 2017 (Yahoo Finance). Nenhum padrão é afirmado aqui, e nenhum padrão passado garante repetição.",
      "termos": [
       "par_de_moedas",
       "dominancia"
@@ -1386,6 +1393,120 @@
      "termos": [
       "dominancia",
       "volatilidade"
+     ]
+    }
+   ],
+   "cartoes": [
+    {
+     "id": "tres-passos",
+     "titulo": "Como ler em 3 passos",
+     "passos": [
+      "Comece pelo quadro: veja a data do dado e se a semana ainda está em andamento.",
+      "Compare o preço com a média de 200 semanas e com o maior fechamento semanal até então. São distâncias medidas no passado, não limites.",
+      "Leia os halvings (linhas cinza pontilhadas) como datas no tempo, não como a causa do que veio depois: só houve quatro."
+     ]
+    },
+    {
+     "id": "preco-realizado",
+     "titulo": "O que é preço realizado",
+     "paragrafos": [
+      "É o valor médio das moedas pelo preço da última movimentação de cada uma na rede.",
+      "É só uma aproximação do custo: uma transferência entre carteiras do mesmo dono muda o preço registrado, negociações dentro de uma corretora não aparecem na rede e moedas perdidas continuam na conta."
+     ]
+    },
+    {
+     "id": "mvrv",
+     "titulo": "O que é MVRV",
+     "paragrafos": [
+      "É o preço dividido pelo preço realizado (ou o valor de mercado dividido pelo valor realizado).",
+      "Acima de 1, o preço está acima do preço realizado; abaixo de 1, está abaixo. MVRV abaixo de 1 não indica que a queda terminou."
+     ]
+    },
+    {
+     "id": "confundir",
+     "titulo": "O que pode confundir esta leitura",
+     "passos": [
+      "Amostra pequena: quatro halvings e poucos ciclos não formam uma regra.",
+      "Fonte: plataformas e provedores diferentes dão preços diferentes, e fechamento diário não é o mesmo que semanal. Por isso o quadro e a tabela de ciclos não batem número a número.",
+      "Semana parcial: o último ponto semanal ainda muda até a semana terminar.",
+      "Topo escolhido olhando para trás: só depois se sabe qual foi o maior preço de um ciclo, e a escolha muda os números de queda e duração."
+     ]
+    },
+    {
+     "id": "ciclos",
+     "titulo": "Ciclos anteriores (fechamentos diários)",
+     "tabela": {
+      "legenda": "Do topo ao menor fechamento seguinte. Tabela fixa, não se atualiza com a coleta.",
+      "colunas": [
+       "Ciclo",
+       "Topo → fundo (US$)",
+       "Queda",
+       "Dias"
+      ],
+      "linhas": [
+       [
+        "2011 (sem halving antes)",
+        "29 → 2",
+        "-93%",
+        "163"
+       ],
+       [
+        "Halving 2012",
+        "1.135 → 176",
+        "-85%",
+        "406"
+       ],
+       [
+        "Halving 2016",
+        "19.641 → 3.185",
+        "-84%",
+        "364"
+       ],
+       [
+        "Halving 2020",
+        "67.542 → 15.758",
+        "-77%",
+        "366"
+       ],
+       [
+        "Halving 2024",
+        "124.824 (06/10/2025) → em aberto",
+        "em aberto",
+        "em aberto"
+       ]
+      ]
+     },
+     "paragrafos": [
+      "Exemplo de escolha retrospectiva: na linha de 2020, o topo é o de 2021; um fechamento mais alto ocorreu em março de 2024, antes do halving seguinte, e não aparece na tabela."
+     ],
+     "rodape": "Fonte: Coin Metrics. Dado derivado e resumido, sob CC BY-NC 4.0; não é coberto pela licença MIT deste repositório.",
+     "links": [
+      {
+       "url": "https://raw.githubusercontent.com/coinmetrics/data/master/LICENSE",
+       "rotulo": "Licença dos dados"
+      }
+     ]
+    },
+    {
+     "id": "estudos",
+     "titulo": "O que dizem os estudos sobre os halvings",
+     "nivel": "controverso (evidências em conflito)",
+     "referencias": [
+      {
+       "posicao": "A favor de uma relação",
+       "resumo": "Analisaram os halvings de 2012, 2016 e 2020 e relataram regularidades nos preços e nas datas de máximas e mínimas em torno deles. O artigo também traz projeções, que este painel não reproduz nem endossa.",
+       "url": "https://www.mdpi.com/1911-8074/17/6/229",
+       "rotulo": "Fabus et al. (2024), “An Empirical Examination of Bitcoin’s Halving Effects: Assessing Cryptocurrency Sustainability within the Landscape of Financial Technologies”"
+      },
+      {
+       "posicao": "Ressalva",
+       "resumo": "Compararam os halvings de 2012 a 2024 e relataram que os retornos e a volatilidade em torno deles vêm diminuindo, à medida que o mercado fica mais regulado e recebe instituições e governos.",
+       "url": "https://www.mdpi.com/1911-8074/18/5/242",
+       "rotulo": "Veloso et al. (2025), “Is Bitcoin’s Market Maturing? Cumulative Abnormal Returns and Volatility in the 2024 Halving and Past Cycles”"
+      }
+     ],
+     "paragrafos": [
+      "Com tão poucos halvings, não dá para separar o efeito deles do de outros fatores dos mesmos períodos."
      ]
     }
    ]
@@ -1506,7 +1627,7 @@
   },
   "media_movel": {
    "termo": "Média móvel",
-   "definicao": "Média aritmética dos últimos N fechamentos, recalculada a cada novo ponto. Neste painel: 10 semanas (aproximadamente 50 dias úteis) e 40 semanas (aproximadamente 200 dias úteis). É um resumo do passado e não é sinal de compra ou venda."
+   "definicao": "Média aritmética dos últimos N fechamentos, recalculada a cada novo ponto. O número N e a periodicidade mudam de um gráfico para outro, e cada gráfico informa os seus: por exemplo, 10 e 40 semanas em gráficos de preço, 200 semanas no gráfico dos halvings do Bitcoin e 9 dias no widget diário do TradingView. É um resumo do passado e não é sinal de compra ou venda."
   },
   "rsi": {
    "termo": "RSI",
@@ -1555,6 +1676,14 @@
   "bilhao_trilhao": {
    "termo": "Bilhão e trilhão",
    "definicao": "Neste painel, bilhão = 10⁹ (mil milhões, em Portugal) e trilhão = 10¹² (bilião, em Portugal)."
+  },
+  "preco_realizado": {
+   "termo": "Preço realizado",
+   "definicao": "Valor médio das moedas pelo preço da última movimentação de cada uma na rede. É só uma aproximação do custo de quem as detém."
+  },
+  "mvrv": {
+   "termo": "MVRV",
+   "definicao": "Valor de mercado dividido pelo valor realizado; o mesmo que preço dividido pelo preço realizado. Abaixo de 1, o preço está abaixo do preço realizado, o que não indica que uma queda terminou."
   }
  }
 }
