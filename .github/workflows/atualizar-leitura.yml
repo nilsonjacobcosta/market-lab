@@ -1,0 +1,67 @@
+name: Atualizar Mapa de Leitura (preços)
+
+on:
+  schedule:
+    - cron: "13,43 * * * *"
+  workflow_dispatch:
+  pull_request:
+    paths: ["monitor/leitura/**", "scripts/leitura/**", "tests/test_leitura.py", ".github/workflows/atualizar-leitura.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: leitura-precos-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Testes
+        run: python3 -m unittest tests/test_leitura.py -v
+
+  atualizar:
+    needs: testar
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Coletar e publicar precos.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$URL" dados-leitura >/dev/null; then
+            git clone --quiet --depth 1 --branch dados-leitura "$URL" "$RUNNER_TEMP/dados"
+          else
+            codigo=$?
+            [ "$codigo" = 2 ] || exit "$codigo"
+            git init -q -b dados-leitura "$RUNNER_TEMP/dados"
+            git -C "$RUNNER_TEMP/dados" remote add origin "$URL"
+          fi
+          PRECOS_SAIDA="$RUNNER_TEMP/dados/precos.json" python3 scripts/leitura/coletar_precos.py
+          cd "$RUNNER_TEMP/dados"
+          git config user.name "market-lab bot"
+          git config user.email "actions@users.noreply.github.com"
+          [ -f precos.json ] || exit 0
+          git add precos.json
+          if git diff --cached --quiet; then echo "Sem mudanças"; exit 0; fi
+          git commit -qm "Leitura (preços): $(date -u +'%Y-%m-%d %H:%M') UTC"
+          for tentativa in 1 2 3; do
+            git push -q origin HEAD:dados-leitura && exit 0
+            git pull -q --rebase origin dados-leitura
+          done
+          exit 1
