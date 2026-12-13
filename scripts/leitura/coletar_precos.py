@@ -14,9 +14,9 @@ import urllib.request
 from zoneinfo import ZoneInfo
 
 ATIVOS = {
-    "eurbrl": {"codigo": "EURBRL=X", "dias_uteis": True, "volume": False},
-    "usdbrl": {"codigo": "BRL=X", "dias_uteis": True, "volume": False},
-    "eurusd": {"codigo": "EURUSD=X", "dias_uteis": True, "volume": False},
+    "eurbrl": {"codigo": "EURBRL=X", "dias_uteis": True, "fecha_no_seguinte": True, "volume": False},
+    "usdbrl": {"codigo": "BRL=X", "dias_uteis": True, "fecha_no_seguinte": True, "volume": False},
+    "eurusd": {"codigo": "EURUSD=X", "dias_uteis": True, "fecha_no_seguinte": True, "volume": False},
     "dxy": {"codigo": "DX-Y.NYB", "dias_uteis": True, "volume": False},
     "btcusd": {"codigo": "BTC-USD", "dias_uteis": False, "volume": True},
 }
@@ -32,15 +32,31 @@ def interpretar(resposta: dict, ativo: dict, agora: dt.datetime) -> dict:
         fuso = ZoneInfo(meta["exchangeTimezoneName"])
     except Exception:  # noqa: BLE001
         fuso = dt.timezone(dt.timedelta(seconds=meta.get("gmtoffset") or 0))
-    pontos = {}
+    barras = {}
     for i, t in enumerate(r.get("timestamp") or []):
         c = q["close"][i]
         d = dt.datetime.fromtimestamp(t, fuso).date()
-        if c is None or c <= 0 or d >= agora.date() or (ativo["dias_uteis"] and d.weekday() >= 5) or d in pontos:
+        if c is None or c <= 0 or (ativo["dias_uteis"] and d.weekday() >= 5) or d in barras:
             continue
+        barras[d] = (c, (q.get("open") or q["close"])[i] or c, int((q.get("volume") or [0] * (i + 1))[i] or 0))
+    datas = sorted(barras)
+    pontos = {}
+    for k, d in enumerate(datas):
+        if d >= agora.date():
+            continue
+        c, _, volume = barras[d]
+        if ativo.get("fecha_no_seguinte"):
+            # no câmbio o 'close' do Yahoo é o preço do começo do dia: o fechamento vem do candle seguinte
+            if k + 1 < len(datas):
+                seguinte = barras[datas[k + 1]]
+                c = seguinte[1] if datas[k + 1] >= agora.date() else seguinte[0]
+            elif meta.get("regularMarketPrice"):
+                c = meta["regularMarketPrice"]
+            else:
+                continue
         ponto = [d.isoformat(), round(c, 5)]
         if ativo["volume"]:
-            ponto.append(int((q.get("volume") or [0] * (i + 1))[i] or 0))
+            ponto.append(volume)
         pontos[d] = ponto
     preco, hora = meta.get("regularMarketPrice"), meta.get("regularMarketTime")
     if not pontos or preco is None or not hora:

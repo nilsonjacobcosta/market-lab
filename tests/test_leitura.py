@@ -22,6 +22,12 @@ class Coleta(unittest.TestCase):
         bloco = cp.interpretar(resposta(11, 12, 14), cp.ATIVOS["eurbrl"], AGORA)
         self.assertEqual([p[0] for p in bloco["fechamentos"]], ["2026-12-11"])
 
+    def test_cambio_usa_o_candle_seguinte(self):
+        r = resposta(10, 11)
+        r["chart"]["result"][0]["indicators"]["quote"][0]["close"] = [5.0, 5.2]
+        bloco = cp.interpretar(r, cp.ATIVOS["eurbrl"], AGORA)
+        self.assertEqual(bloco["fechamentos"], [["2026-12-10", 5.2], ["2026-12-11", 5.5]])
+
     def test_bitcoin_tem_volume_e_sabado(self):
         bloco = cp.interpretar(resposta(11, 12), cp.ATIVOS["btcusd"], AGORA)
         self.assertEqual(bloco["fechamentos"][-1], ["2026-12-12", 5.0, 7])
