@@ -441,7 +441,6 @@
     },
     {
      "id": "bpa-eem",
-     "em_reais": {"cambio": "fx_usdbrl", "titulo": "Mercados emergentes (ETF EEM) em reais", "nome": "ETF EEM em reais"},
      "titulo": "Mercados emergentes (ETF EEM)",
      "tipo": "proprio",
      "series": [
@@ -993,7 +992,6 @@
     },
     {
      "id": "rc-ouro",
-     "em_reais": {"cambio": "fx_usdbrl", "titulo": "Ouro em reais", "nome": "Ouro em reais"},
      "titulo": "Ouro",
      "tipo": "proprio",
      "series": [
@@ -1203,7 +1201,6 @@
    "graficos": [
     {
      "id": "com-ouro",
-     "em_reais": {"cambio": "fx_usdbrl", "titulo": "Ouro em reais", "nome": "Ouro em reais"},
      "titulo": "Ouro",
      "tipo": "proprio",
      "series": [
@@ -1224,7 +1221,6 @@
     },
     {
      "id": "com-wti",
-     "em_reais": {"cambio": "fx_usdbrl", "titulo": "Petróleo WTI em reais", "nome": "Petróleo WTI em reais"},
      "titulo": "Petróleo WTI",
      "tipo": "proprio",
      "series": [
@@ -1244,7 +1240,6 @@
     },
     {
      "id": "com-cobre",
-     "em_reais": {"cambio": "fx_usdbrl", "titulo": "Cobre em reais", "nome": "Cobre em reais"},
      "titulo": "Cobre",
      "tipo": "proprio",
      "series": [
@@ -1265,7 +1260,6 @@
     },
     {
      "id": "com-prata",
-     "em_reais": {"cambio": "fx_usdbrl", "titulo": "Prata em reais", "nome": "Prata em reais"},
      "titulo": "Prata",
      "tipo": "proprio",
      "series": [
