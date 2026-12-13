@@ -65,3 +65,10 @@ test("Coin Metrics só aparece se o bloco for atual e completo", () => {
     {...s, mvrv_ultimo: null}, {...s, mvrv_data: "2026-11-01"}, {...s, mvrv_data: undefined}, {...s, mvrv_data: "2027-01-01"}])
     assert.equal(C.coinMetricsAtual(ruim, agora), false);
 });
+
+test("converter multiplica pelo câmbio da mesma semana e descarta semana sem câmbio", () => {
+  const C = require("../monitor/mercados/calculos.js"), d = (s) => Date.parse(s);
+  const preco = [[d("2026-11-30"), 100], [d("2026-12-07"), 200], [d("2026-12-14"), 300]];
+  const cambio = [[d("2026-12-04"), 5], [d("2026-12-13"), 6]];
+  assert.deepStrictEqual(C.converter(preco, cambio), [[d("2026-11-30"), 500], [d("2026-12-07"), 1200]]);
+});

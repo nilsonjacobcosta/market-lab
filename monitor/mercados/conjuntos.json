@@ -1289,6 +1289,7 @@
     {
      "id": "btc-ciclos",
      "tela_cheia": true,
+     "em_reais": {"cambio": "fx_usdbrl", "titulo": "Bitcoin em reais e os halvings", "o_que_e": "Preço de um bitcoin em reais, em escala logarítmica (escala em que distâncias iguais no eixo vertical representam variações percentuais iguais). É o preço em dólar multiplicado pelo dólar em reais da mesma semana, por isso mistura o movimento do Bitcoin com o do câmbio; não é a cotação de uma corretora brasileira. As linhas verticais cinza pontilhadas marcam os halvings: as datas em que a quantidade de bitcoins novos criados a cada bloco caiu pela metade, o que está previsto no código do Bitcoin a cada 210 mil blocos, cerca de quatro anos."},
      "titulo": "Bitcoin em dólares e os halvings",
      "tipo": "proprio",
      "series": [

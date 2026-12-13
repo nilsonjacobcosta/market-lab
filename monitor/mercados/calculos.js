@@ -80,7 +80,14 @@
     return dias >= -1 && dias <= maxDias;
   }
 
-  const api = {semanaDe, distanciaTopo, topoDe, rsiWilder, resumoMedia, textoMedia200, alinharPorSemana, coinMetricsAtual};
+  // Converte uma série para outra moeda: valor de cada data × câmbio da mesma semana ISO.
+  // Semana sem câmbio fica de fora (nada é estimado).
+  function converter(p, cambio) {
+    const m = new Map(cambio.map(([t, v]) => [semanaDe(t), v]));
+    return p.filter(([t]) => m.has(semanaDe(t))).map(([t, v]) => [t, v * m.get(semanaDe(t))]);
+  }
+
+  const api = {converter, semanaDe, distanciaTopo, topoDe, rsiWilder, resumoMedia, textoMedia200, alinharPorSemana, coinMetricsAtual};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Calculos = api;
 })(this);
