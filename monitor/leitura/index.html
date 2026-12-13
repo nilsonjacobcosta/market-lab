@@ -93,8 +93,7 @@ footer p{color:var(--mut)}
       <p>Fechamento é o preço no fim de um dia já encerrado; a leitura usa só fechamentos. O último preço coletado é uma cotação mais recente, com hora, que ainda pode mudar.</p>
       <p>O dia do Bitcoin fecha às 00h UTC (21h de Brasília), inclusive em fins de semana.</p></details>
     <details id="c-osc"><summary><h3>Oscilação típica</h3></summary>
-      <p>É quanto o preço costuma variar em um dia, em %. Ajuda a dar escala à distância até o nível.</p>
-      <p>Não indica a direção nem um limite: há dias que se movem muito mais.</p></details>
+      <p>Quanto o preço costuma percorrer em um dia, da mínima à máxima, nos dias recentes. Costuma ser maior que a diferença entre um fechamento e o seguinte. Não é um limite.</p></details>
     <details id="c-nao"><summary><h3>O que isto não diz</h3></summary>
       <p>Não prevê o preço, não dá alvo e não diz se ou quando comprar ou vender. A regra não passou por teste histórico, e a falta de um nível não indica segurança nem risco.</p></details>
   </div>
@@ -165,7 +164,7 @@ function distancia(a, lt, pr) {
     : `A leitura deixa de valer se o preço terminar o dia ${lado} dele.`)];
   if (pr && !precoVelho(a, pr)) {
     const pct = Math.abs(lt.nivel_anula - pr.preco) / pr.preco * 100;
-    linhas.push(`O nível está ${num(pct, 1)}% ${lt.nivel_anula > pr.preco ? "acima" : "abaixo"} do último preço coletado` + (pct < lt.oscilacao_pct ? " (menos que a oscilação de um dia comum)." : "."));
+    linhas.push(`O nível está ${num(pct, 1)}% ${lt.nivel_anula > pr.preco ? "acima" : "abaixo"} do último preço coletado` + ".");
     if ((pr.preco - lt.nivel_anula) * lt.direcao <= 0) linhas.push("O preço coletado já está do outro lado do nível da leitura; só conta o preço no fim do dia.");
   }
   return linhas;
@@ -204,7 +203,7 @@ function desenharCartao(a, lt, pr) {
     prazos.append(caixa);
   }
   itens.push(prazos, el("p", "Prazo maior = mês e semana vistos juntos; por isso pode ser diferente de cada um.", "meta"), ...distancia(a, lt, pr).map(t => el("p", t)));
-  itens.push(el("p", `Oscilação típica: ${num(lt.oscilacao_pct, 2)}% por dia. É quanto o preço costuma variar em um dia; não indica direção nem limite.`));
+  itens.push(el("p", `Oscilação típica: ${num(lt.oscilacao_pct, 2)}% por dia. Quanto o preço costuma percorrer em um dia, da mínima à máxima, nos dias recentes. Costuma ser maior que a diferença entre um fechamento e o seguinte. Não é um limite.`));
   if (lt.situacao_dado === "anterior") itens.push(el("div", "A última atualização falhou: esta é a leitura anterior.", "alerta"));
   if (leituraAntiga(a, lt)) itens.push(el("div", `Leitura antiga, do fechamento de ${dataBR(lt.data_candle)}: confira a data antes de usar.`, "alerta"));
   if (pr && precoVelho(a, pr)) itens.push(el("div", `O preço mais recente é de ${horaBR(pr.hora)}; por isso a distância não é mostrada.`, "alerta"));

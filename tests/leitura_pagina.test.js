@@ -51,7 +51,7 @@ test("cartão: estado, nível, distância, datas separadas e fechamento do Bitco
   const c = texto("cartao");
   for (const t of ["leitura do fechamento de 13/12/2026", "Último preço coletado: 160, em 14/12", "00h UTC (21h de Brasília)",
     "“Alinhada”", "Prazo maior = mês e semana vistos juntos", "Nível da leitura: 144", "O nível está 10,0% abaixo do último preço coletado",
-    "Oscilação típica: 2,00%"]) assert.ok(c.includes(t), t);
+    "Oscilação típica: 2,00%", "da mínima à máxima"]) assert.ok(c.includes(t), t);
   assert.ok(!c.includes("Leitura antiga"));
   assert.deepEqual(erros, []);
 });
