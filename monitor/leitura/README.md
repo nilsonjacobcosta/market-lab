@@ -1,6 +1,6 @@
 # Mapa de Leitura
 
-**Status:** em teste; ainda não publicado com dados reais. Versão da leitura: 1.3-py.1.
+**Status:** em teste. Versão da leitura: 1.3-py.1.
 
 Mostra, para EUR/BRL, USD/BRL, EUR/USD, DXY e Bitcoin/USD, a direção no mês, na semana e no dia, o nível que anula a leitura e um gráfico (próprio ou widget do TradingView). Modos Iniciante e Avançado. Endereço: `?ativo=eurbrl&modo=iniciante&grafico=proprio`.
 
