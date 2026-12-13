@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mapa de Leitura · market-lab</title>
+<meta name="description" content="Leitura descritiva de câmbio, índice do dólar e Bitcoin em linguagem simples. Material educativo, não é recomendação de investimento.">
+<style>
+:root{
+  --bg:#f2f4f7; --card:#ffffff; --card-2:#e9edf2; --line:#cbd5e0; --txt:#152131; --txt-2:#3d4b5c; --mut:#566577;
+  --acc:#0b6e66; --on-acc:#ffffff; --warn:#7a4f00; --warn-bg:#fff3d6; --lnk:#1a56b8; --alta:#0b6e66; --baixa:#a52a2a;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0b0d10; --card:#14181d; --card-2:#1a2027; --line:#28313b; --txt:#e6edf3; --txt-2:#b6c2cf; --mut:#93a1af;
+  --acc:#4fd1c5; --on-acc:#04201d; --warn:#f0b429; --warn-bg:#2b2210; --lnk:#7fb0ff; --alta:#4fd1c5; --baixa:#ff8a80;
+  color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:14px}
+a{color:var(--lnk)}
+h1{margin:4px 0 6px;font-size:clamp(1.45rem,4.4vw,2rem)}
+h2{margin:0;font-size:1.25rem}
+p{margin:0;color:var(--txt-2)}
+.eyebrow,.meta{font-size:.78rem;color:var(--mut)}
+.aviso{border-left:3px solid var(--warn);background:var(--card);padding:8px 12px;font-size:.88rem}
+.alerta{color:var(--warn);background:var(--warn-bg);border-radius:6px;padding:8px 10px;font-size:.88rem}
+.amostra{background:var(--baixa);color:var(--bg);font-weight:700;text-align:center;padding:10px;border-radius:6px}
+.painel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.barra{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:.86rem;color:var(--txt-2);background:var(--card-2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;min-height:38px}
+.seg button[aria-pressed="true"]{background:var(--txt);color:var(--bg);font-weight:600}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tom-alta h2{color:var(--alta)} .tom-baixa h2{color:var(--baixa)} .tom-atencao h2{color:var(--warn)}
+.prazos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.prazos div{background:var(--card-2);border-radius:8px;padding:8px 10px;font-size:.9rem}
+.prazos span{display:block;font-size:.76rem;color:var(--mut)}
+canvas{width:100%;height:280px;display:block}
+.tvbox{height:240px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tvbox.av{height:440px}
+.tradingview-widget-container,.tradingview-widget-container__widget{height:100%;width:100%}
+footer{font-size:.8rem;color:var(--mut);display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+footer p{color:var(--mut)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow"><a href="../../">market-lab</a> · monitor · leitura</div>
+    <h1>Mapa de Leitura</h1>
+    <p>Como o preço vem se movendo no mês, na semana e no dia, em linguagem simples.</p>
+  </header>
+  <div class="aviso"><b>Material educativo.</b> Não é recomendação de investimento. A leitura descreve dias já fechados e não prevê o futuro.</div>
+  <div class="amostra" id="amostra" hidden>DADOS SINTÉTICOS DE TESTE — os números abaixo são inventados.</div>
+  <div class="seg" id="ativos" role="group" aria-label="Ativo"></div>
+  <div class="barra">
+    <div class="seg" id="modos" role="group" aria-label="Modo de leitura"></div>
+    <div class="seg" id="fontes" role="group" aria-label="Origem do gráfico"></div>
+  </div>
+  <div id="status" role="status" aria-live="polite" class="meta">Carregando dados…</div>
+  <section class="painel" id="cartao" aria-label="Leitura" hidden></section>
+  <section class="painel" id="grafico" aria-label="Gráfico" hidden></section>
+  <details class="meta">
+    <summary>O que significam os termos</summary>
+    <p><b>Alta, baixa, sem direção:</b> descrevem os dias já fechados em cada prazo, não o que vem depois.</p>
+    <p><b>Neste estado desde:</b> primeiro dia da sequência atual com a mesma leitura.</p>
+    <p><b>Nível:</b> preço de fim de dia que muda a leitura. Não é ordem nem sugestão de compra ou venda.</p>
+    <p><b>Oscilação típica:</b> quanto o preço costuma variar em um dia.</p>
+    <p><b>DXY:</b> índice que compara o dólar com uma cesta de outras moedas.</p>
+  </details>
+  <footer>
+    <p>A leitura é calculada uma vez por dia, a partir de dados do Yahoo Finance, por uma regra que <b>não é publicada</b>. Por isso, ao contrário dos outros painéis do market-lab, estes números não podem ser recalculados a partir deste repositório.</p>
+    <p>A regra não passou por teste histórico. Os preços do gráfico próprio são atualizados em intervalos de cerca de 30 minutos, sujeitos a atraso.</p>
+    <p>No modo “TradingView”, a página carrega um script de terceiros (tradingview.com). As cotações do widget podem diferir das usadas na leitura.</p>
+  </footer>
+</div>
+<script>
+"use strict";
+const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+const RAW = "https://raw.githubusercontent.com/nilsonjacobcosta/";
+const BASE_LEITURA = LOCAL ? "./_amostra/" : RAW + "market-lab-dados/dados-leitura/";
+const BASE_PRECOS = LOCAL ? "./_amostra/" : RAW + "market-lab/dados-leitura/";
+const ATIVOS = [
+  {id: "eurbrl", nome: "EUR/BRL", casas: 4, tv: "FX_IDC:EURBRL"},
+  {id: "usdbrl", nome: "USD/BRL", casas: 4, tv: "FX_IDC:USDBRL"},
+  {id: "eurusd", nome: "EUR/USD", casas: 4, tv: "FX:EURUSD"},
+  {id: "dxy", nome: "DXY", casas: 2, tv: null},
+  {id: "btcusd", nome: "Bitcoin/USD", casas: 0, tv: "BITSTAMP:BTCUSD"},
+];
+const MODOS = [["iniciante", "Iniciante"], ["avancado", "Avançado"]];
+const FONTES = [["proprio", "Gráfico próprio"], ["tv", "TradingView"]];
+const q = new URLSearchParams(location.search);
+const escolha = (v, lista, padrao) => lista.includes(v) ? v : padrao;
+const estado = {
+  ativo: escolha(q.get("ativo"), ATIVOS.map(a => a.id), "eurbrl"),
+  modo: escolha(q.get("modo"), MODOS.map(m => m[0]), "iniciante"),
+  fonte: escolha(q.get("grafico"), FONTES.map(f => f[0]), "proprio"),
+  leitura: null, precos: null,
+};
+let geracao = 0, redesenho = null;
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto != null) e.textContent = texto; if (classe) e.className = classe; return e; };
+const num = (v, casas) => Number(v).toLocaleString("pt-BR", {minimumFractionDigits: casas, maximumFractionDigits: casas});
+const dataBR = (iso) => iso ? String(iso).slice(0, 10).split("-").reverse().join("/") : "—";
+const horaBR = (iso) => new Date(iso).toLocaleString("pt-BR", {timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
+const cor = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// os botões são criados uma vez só, para o foco do teclado não se perder
+function botoes(host, lista, atual, aoEscolher) {
+  if (host.children.length !== lista.length) host.replaceChildren(...lista.map(([id]) => {
+    const b = el("button"); b.type = "button"; b.addEventListener("click", () => aoEscolher(id)); return b;
+  }));
+  lista.forEach(([id, rotulo, desligado], i) => {
+    const b = host.children[i];
+    b.textContent = rotulo; b.disabled = Boolean(desligado); b.setAttribute("aria-pressed", String(id === atual));
+  });
+}
+
+const precoVelho = (a, pr) => Date.now() - Date.parse(pr.hora) > (a.id === "btcusd" ? 12 * 36e5 : 4 * 864e5);
+
+function distancia(a, lt, pr) {
+  if (lt.nivel_anula == null) return ["Sem nível de invalidação nesta leitura."];
+  const lado = lt.direcao > 0 ? "abaixo" : "acima", valor = num(lt.nivel_anula, a.casas);
+  const linhas = [lt.tipo_nivel === "referencia"
+    ? `O primeiro nível já foi superado. Outro nível acompanhado: ${valor} (terminar um dia ${lado} dele).`
+    : `A leitura deixa de valer se o preço terminar o dia ${lado} de ${valor}.`];
+  if (pr && !precoVelho(a, pr)) {
+    const d = (pr.preco - lt.nivel_anula) * lt.direcao;
+    if (d <= 0) linhas.push("O preço de agora está do outro lado do nível; só conta o preço no fim do dia.");
+    else {
+      const pct = d / pr.preco * 100;
+      linhas.push(`Distância agora: ${num(pct, 1)}%` + (pct < lt.oscilacao_pct ? " (menos que a oscilação de um dia comum)" : ""));
+    }
+  }
+  return linhas;
+}
+
+const PALAVRAS = {"alta": "▲ alta", "baixa": "▼ baixa", "sem direção": "■ sem direção"};
+
+function desenharCartao(a, lt, pr) {
+  const c = $("cartao"); c.hidden = false; c.className = "painel tom-" + String(lt.tom).replace(/[^a-z]/g, "");
+  const itens = [el("div", `${a.nome} · dia ${dataBR(lt.data_candle)} · neste estado desde ${dataBR(lt.estado_desde)}`, "meta"), el("h2", lt.estado), el("p", lt.texto)];
+  const prazos = el("div", null, "prazos");
+  for (const [k, rot] of [["mes", "Mês"], ["semana", "Semana"], ["dia", "Dia"]]) {
+    const caixa = el("div");
+    caixa.append(el("span", rot), el("b", PALAVRAS[lt.prazos[k]] || "—"));
+    prazos.append(caixa);
+  }
+  itens.push(prazos, ...distancia(a, lt, pr).map(t => el("p", t)));
+  if (estado.modo === "avancado") itens.push(el("p", `Oscilação típica: ${num(lt.oscilacao_pct, 2)}% por dia`));
+  if (lt.situacao_dado === "anterior") itens.push(el("div", "A última atualização falhou: esta é a leitura anterior.", "alerta"));
+  if (Date.now() - Date.parse(lt.data_candle) > 4 * 864e5) itens.push(el("div", `Leitura antiga, do dia ${dataBR(lt.data_candle)}: confira a data antes de usar.`, "alerta"));
+  if (pr && precoVelho(a, pr)) itens.push(el("div", `O preço mais recente é de ${horaBR(pr.hora)}; por isso a distância não é mostrada.`, "alerta"));
+  c.replaceChildren(...itens);
+}
+
+function canvasProprio(host, a, lt, pr) {
+  const pontos = (pr && pr.fechamentos || []).filter(p => Number.isFinite(p[1]));
+  if (pontos.length < 2) { host.replaceChildren(el("p", "Sem preços para o gráfico próprio no momento.")); return; }
+  const cv = document.createElement("canvas");
+  cv.setAttribute("role", "img");
+  cv.setAttribute("aria-label", `Fechamentos diários de ${a.nome} em 1 ano` + (lt.nivel_anula == null ? "" : `, com linha tracejada em ${num(lt.nivel_anula, a.casas)}`));
+  redesenho = () => cv.isConnected && canvasProprio(cv.parentNode, a, lt, pr);
+  const alerta = host.querySelector(".alerta");
+  host.replaceChildren(...(alerta ? [alerta] : []), cv, el("div", `Fechamentos de ${dataBR(pontos[0][0])} a ${dataBR(pontos.at(-1)[0])}. Último preço coletado: ${num(pr.preco, a.casas)} (${horaBR(pr.hora)}, Brasília).` + (pr.situacao_dado === "anterior" ? " A última coleta falhou; valores anteriores." : ""), "meta"));
+  if (pontos[0].length > 2) host.append(el("div", "Barras inferiores: volume informado pela fonte.", "meta"));
+  const W = cv.clientWidth, H = cv.clientHeight, escala = window.devicePixelRatio || 1;
+  cv.width = W * escala; cv.height = H * escala;
+  const g = cv.getContext("2d"); g.scale(escala, escala);
+  const valores = pontos.map(p => p[1]).concat(lt.nivel_anula == null ? [] : [lt.nivel_anula]);
+  let min = Math.min(...valores), max = Math.max(...valores);
+  const folga = (max - min || 1) * .05; min -= folga; max += folga;
+  const comVolume = pontos[0].length > 2, base = comVolume ? H - 60 : H - 8, dir = 76;
+  const x = (i) => 4 + i * (W - dir - 8) / (pontos.length - 1);
+  const y = (v) => 8 + (max - v) / (max - min) * (base - 8);
+  g.font = "12px system-ui"; g.fillStyle = cor("--mut"); g.strokeStyle = cor("--line"); g.lineWidth = 1;
+  for (let k = 0; k <= 3; k++) {
+    const v = min + (max - min) * k / 3;
+    g.beginPath(); g.moveTo(4, y(v)); g.lineTo(W - dir, y(v)); g.stroke();
+    g.fillText(num(v, a.casas), W - dir + 6, y(v) + 4);
+  }
+  if (comVolume) {
+    const vmax = Math.max(...pontos.map(p => p[2] || 0)) || 1;
+    g.fillStyle = cor("--line");
+    pontos.forEach((p, i) => { const h = (p[2] || 0) / vmax * 48; g.fillRect(x(i), H - h, Math.max(1, (W - dir) / pontos.length - 1), h); });
+  }
+  g.strokeStyle = cor("--acc"); g.lineWidth = 2; g.beginPath();
+  pontos.forEach((p, i) => i ? g.lineTo(x(i), y(p[1])) : g.moveTo(x(i), y(p[1]))); g.stroke();
+  if (lt.nivel_anula != null) {
+    g.strokeStyle = cor("--warn"); g.setLineDash([7, 4]);
+    g.beginPath(); g.moveTo(4, y(lt.nivel_anula)); g.lineTo(W - dir, y(lt.nivel_anula)); g.stroke();
+    g.setLineDash([]); g.fillStyle = cor("--warn"); g.font = "bold 12px system-ui";
+    g.fillText(num(lt.nivel_anula, a.casas), W - dir + 6, y(lt.nivel_anula) + 4);
+  }
+}
+
+function widget(host, a, lt, pr) {
+  const minha = geracao, avancado = estado.modo === "avancado";
+  const nivel = el("p", lt.nivel_anula == null ? "Sem nível de invalidação nesta leitura." : `Nível desta leitura: ${num(lt.nivel_anula, a.casas)}. A cotação do widget pode diferir um pouco.`);
+  const caixa = el("div", null, "tvbox" + (avancado ? " av" : ""));
+  const cont = el("div", null, "tradingview-widget-container");
+  cont.append(el("div", null, "tradingview-widget-container__widget"));
+  const credito = el("a", `Cotação de ${a.nome} no TradingView`);
+  credito.href = "https://www.tradingview.com/symbols/" + encodeURIComponent(a.tv.replace(":", "-")) + "/";
+  credito.target = "_blank"; credito.rel = "noopener nofollow";
+  const s = document.createElement("script"); s.async = true;
+  s.src = "https://s3.tradingview.com/external-embedding/" + (avancado ? "embed-widget-advanced-chart.js" : "embed-widget-mini-symbol-overview.js");
+  const tema = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  s.text = JSON.stringify(avancado
+    ? {autosize: true, symbol: a.tv, interval: "D", timezone: "America/Sao_Paulo", theme: tema, style: "1", locale: "br", allow_symbol_change: false, save_image: false, calendar: false, support_host: "https://www.tradingview.com"}
+    : {symbol: a.tv, width: "100%", height: "100%", locale: "br", dateRange: "12M", colorTheme: tema, isTransparent: true, autosize: true});
+  const espera = el("div", "Carregando TradingView…", "meta");
+  const planoB = () => {
+    if (minha !== geracao || cont.querySelector("iframe") || host.querySelector("canvas")) return;
+    host.replaceChildren(el("div", "O widget do TradingView não carregou. Abaixo está o gráfico próprio.", "alerta"));
+    canvasProprio(host, a, lt, pr);
+  };
+  s.onerror = planoB;
+  caixa.append(cont); host.replaceChildren(nivel, espera, caixa, credito); cont.append(s);
+  const visto = setInterval(() => { if (cont.querySelector("iframe") || !espera.isConnected) { espera.remove(); clearInterval(visto); } }, 300);
+  setTimeout(() => { clearInterval(visto); planoB(); }, 8000);
+}
+
+function desenhar() {
+  geracao++; redesenho = null;
+  const a = ATIVOS.find(x => x.id === estado.ativo);
+  const fonte = a.tv ? estado.fonte : "proprio";
+  const troca = (chave) => (v) => { estado[chave] = v; history.replaceState(null, "", `?ativo=${estado.ativo}&modo=${estado.modo}&grafico=${estado.fonte}`); desenhar(); };
+  botoes($("ativos"), ATIVOS.map(x => [x.id, x.nome]), a.id, troca("ativo"));
+  botoes($("modos"), MODOS, estado.modo, troca("modo"));
+  botoes($("fontes"), a.tv ? FONTES : [FONTES[0], ["tv", `TradingView indisponível para ${a.nome}`, true]], fonte, troca("fonte"));
+  const lt = estado.leitura && estado.leitura.ativos.find(x => x.id === a.id);
+  const pr = estado.precos && estado.precos.ativos[a.id];
+  const host = $("grafico");
+  if (!lt) {
+    $("cartao").hidden = true;
+    $("status").textContent = `${a.nome}: ` + (estado.falhou ? "não foi possível carregar a leitura; tente recarregar." : "ainda não há leitura publicada.");
+    host.hidden = !pr; host.replaceChildren();
+    if (pr) canvasProprio(host, a, {nivel_anula: null}, pr);
+    return;
+  }
+  $("status").textContent = `${a.nome}: leitura gravada em ${horaBR(estado.leitura.gerado_em)} (Brasília).`;
+  desenharCartao(a, lt, pr);
+  host.hidden = false; host.replaceChildren();
+  if (fonte === "tv") widget(host, a, lt, pr); else canvasProprio(host, a, lt, pr);
+}
+
+// null = arquivo ainda não existe; false = falha ao carregar
+async function carregar(url) {
+  try {
+    const r = await fetch(url, {cache: "no-store"});
+    if (r.status === 404) return null;
+    return r.ok ? await r.json() : false;
+  } catch (e) { return false; }
+}
+
+Promise.all([carregar(BASE_LEITURA + "leitura.json"), carregar(BASE_PRECOS + "precos.json")]).then(([leitura, precos]) => {
+  estado.falhou = leitura === false;
+  estado.leitura = leitura && Array.isArray(leitura.ativos) ? leitura : null;
+  estado.precos = precos && precos.ativos ? precos : null;
+  $("amostra").hidden = !LOCAL;
+  desenhar();
+});
+let pausa, largura = innerWidth;
+addEventListener("resize", () => { clearTimeout(pausa); pausa = setTimeout(() => { if (innerWidth !== largura && redesenho) { largura = innerWidth; redesenho(); } }, 200); });
+</script>
+</body>
+</html>
