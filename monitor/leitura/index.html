@@ -80,7 +80,7 @@ footer p{color:var(--mut)}
   <div id="status" role="status" aria-live="polite" class="meta">Carregando dados…</div>
   <section class="painel" id="cartao" aria-label="Leitura" hidden></section>
   <section class="painel" id="grafico" aria-label="Gráfico" hidden></section>
-  <section class="painel quadro" id="quadro" aria-label="O que este gráfico mostra agora" hidden></section>
+  <section class="painel quadro" id="quadro" aria-label="O que os preços mostram até agora" hidden></section>
   <div class="cartoes">
     <details id="c-ler"><summary><h3>Como ler o cartão</h3></summary>
       <p>O título é o estado da leitura. Mês, Semana e Dia mostram para onde os dias já fechados apontam em cada prazo. “Neste estado desde” é o primeiro dia da sequência atual com a mesma leitura.</p>
@@ -274,7 +274,7 @@ function validarPrecos(precos) {
   for (const [id, b] of Object.entries(precos.ativos)) {
     if (!b || !Number.isFinite(b.preco) || !Number.isFinite(Date.parse(b.hora))) continue;
     const f = Array.isArray(b.fechamentos) ? b.fechamentos : [];
-    ativos[id] = {...b, fechamentos: f.filter(p => Array.isArray(p) && Number.isFinite(Date.parse(p[0])) && Number.isFinite(p[1]))};
+    ativos[id] = {...b, fechamentos: f.filter(p => Array.isArray(p) && typeof p[0] === "string" && Number.isFinite(Date.parse(p[0])) && Number.isFinite(p[1]))};
   }
   return {...precos, ativos};
 }
@@ -293,7 +293,7 @@ function montarQuadro() {
   dl.append(item("Variação em 30 dias", r.antes ? `${sinal(r.var30)}, de ${dataBR(r.antes[0])} a ${dataBR(r.ult[0])}` : "sem histórico suficiente"),
     item("Maior fechamento em 12 meses", valor(r.maior)), item("Menor fechamento em 12 meses", valor(r.menor)),
     item("Distância do maior", Math.abs(r.distMaior) < .05 ? "o último fechamento está no maior" : `último fechamento ${num(-r.distMaior, 1)}% abaixo`));
-  host.append(el("h2", "O que este gráfico mostra agora"), el("p", "Descreve o passado; não faz parte da leitura.", "meta"), dl);
+  host.append(el("h2", "O que os preços mostram até agora"), el("p", "Descreve o passado; não faz parte da leitura.", "meta"), dl);
   if (a.id === "btcusd") host.append(...blocoCiclos());
 }
 
