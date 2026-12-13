@@ -44,9 +44,11 @@ canvas{width:100%;height:280px;display:block;touch-action:pan-y;cursor:crosshair
 .legenda i.ponto{width:8px;height:8px;margin:0 14px 0 6px;border:0;border-radius:50%;background:var(--txt)}
 .legenda i.nivel{border-top:2px dashed var(--warn)} .legenda i.regua{border-top:1px solid var(--line)}
 .legenda i.volume{height:8px;border:0;background:var(--line)}
-.legenda i.mm50{border-top:2px dashed var(--mm50)} .legenda i.mm200{border-top:3px dotted var(--mm200)}
+.legenda i.mm50{height:2px;border:0;background:repeating-linear-gradient(90deg,var(--mm50) 0 9px,transparent 9px 12px,var(--mm50) 12px 14px,transparent 14px 17px)}
+.legenda i.rsi14{border-top:2px solid var(--txt-2)}
+.quadro h3{margin:4px 0 0;font-size:.95rem} .legenda i.mm200{border-top:3px dotted var(--mm200)}
 .quadro dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0}
-.quadro dl div{background:var(--card-2);border-radius:8px;padding:8px 10px;font-size:.9rem}
+.quadro dl>div{background:var(--card-2);border-radius:8px;padding:8px 10px;font-size:.9rem}
 .quadro dt{font-size:.76rem;color:var(--mut)} .quadro dd{margin:0}
 .cartoes{display:flex;flex-direction:column;gap:6px}
 .cartoes details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
@@ -160,7 +162,7 @@ function distancia(a, lt, pr) {
   if (lt.nivel_anula == null) return [SEM_NIVEL];
   const lado = lt.direcao > 0 ? "abaixo" : "acima";
   const linhas = [`Nível da leitura: ${num(lt.nivel_anula, a.casas)}. ` + (lt.tipo_nivel === "referencia"
-    ? `O primeiro nível já foi ultrapassado e este é o seguinte: ele conta se o preço terminar um dia ${lado} dele.`
+    ? `O primeiro nível já foi ultrapassado e este é o seguinte. A leitura muda se o preço terminar um dia ${lado} dele.`
     : `A leitura deixa de valer se o preço terminar o dia ${lado} dele.`)];
   if (pr && !precoVelho(a, pr)) {
     const pct = Math.abs(lt.nivel_anula - pr.preco) / pr.preco * 100;
@@ -172,9 +174,7 @@ function distancia(a, lt, pr) {
 
 function explicaEstado(lt) {
   const e = String(lt.estado).toLowerCase();
-  if (e.includes("em teste")) return `“Em teste”, aqui, é o estado: o último dia terminou ${lt.direcao < 0 ? "acima" : "abaixo"} do primeiro nível acompanhado, contra o prazo maior. Não é o selo “Em teste” do painel, que indica que o painel ainda está sendo avaliado.`;
-  if (e.includes("alinhada")) return "“Alinhada”: o prazo maior e o dia apontam para o mesmo lado.";
-  if (e.includes("pausa")) return "“Pausa”: o prazo maior aponta para um lado, mas o dia está sem força.";
+  if (e.includes("em teste")) return "“Em teste” quer dizer que o preço está pondo à prova a direção do prazo maior.";
   if (e.includes("correção")) return "“Correção”: dentro de uma alta no prazo maior, o dia anda para baixo.";
   if (e.includes("repique")) return "“Repique”: dentro de uma baixa no prazo maior, o dia anda para cima.";
   if (e.includes("sem apoio")) return "“Sem apoio”: o dia aponta para um lado, mas o prazo maior não confirma essa direção.";
@@ -203,7 +203,7 @@ function desenharCartao(a, lt, pr) {
     prazos.append(caixa);
   }
   itens.push(prazos, el("p", "Prazo maior = mês e semana vistos juntos; por isso pode ser diferente de cada um.", "meta"), ...distancia(a, lt, pr).map(t => el("p", t)));
-  itens.push(el("p", `Oscilação típica: ${num(lt.oscilacao_pct, 2)}% por dia. Quanto o preço costuma percorrer em um dia, da mínima à máxima, nos dias recentes. Costuma ser maior que a diferença entre um fechamento e o seguinte. Não é um limite.`));
+  itens.push(el("p", `Oscilação típica: ${num(lt.oscilacao_pct, 2)}% (da mínima à máxima de um dia recente).`));
   if (lt.situacao_dado === "anterior") itens.push(el("div", "A última atualização falhou: esta é a leitura anterior.", "alerta"));
   if (leituraAntiga(a, lt)) itens.push(el("div", `Leitura antiga, do fechamento de ${dataBR(lt.data_candle)}: confira a data antes de usar.`, "alerta"));
   if (pr && precoVelho(a, pr)) itens.push(el("div", `O preço mais recente é de ${horaBR(pr.hora)}; por isso a distância não é mostrada.`, "alerta"));
@@ -247,18 +247,19 @@ function blocoCiclos() {
   try {
     const agora = mercados.amostra_sintetica ? Date.parse(mercados.gerado_utc) : Date.now();
     const media = mercados.series.btc_media_200s, cm = mercados.series.btc_realizado;
-    const usd = (v) => "US$ " + num(v, 0), dl = el("dl");
-    const m = media && Array.isArray(media.pontos) && media.pontos.at(-1);
+    const usd = (v) => "US$ " + num(v, 0), dl = el("dl"), finito = (p) => Array.isArray(p) && Number.isFinite(p[1]);
+    const m = media && Array.isArray(media.pontos) && finito(media.pontos.at(-1)) && media.pontos.at(-1);
     const velha = m && (media.status !== "ok" || (agora - Date.parse(m[0])) / 864e5 > 12);
     dl.append(item("Média de 200 semanas", m ? `${usd(m[1])} em ${dataBR(m[0])}${media.ultimo_parcial ? " (semana em andamento)" : ""}${velha ? " · desatualizado" : ""}` : "indisponível"));
-    const atual = window.Calculos.coinMetricsAtual(cm, agora), r = atual && cm.pontos.at(-1);
+    const atual = window.Calculos.coinMetricsAtual(cm, agora) && Number.isFinite(cm.mvrv_ultimo) && finito(cm.pontos.at(-1)), r = atual && cm.pontos.at(-1);
     const v = atual && Math.round(cm.mvrv_ultimo * 100) / 100;
-    dl.append(item("Preço realizado", atual ? `${usd(r[1])} em ${dataBR(r[0])}` : "indisponível ou desatualizado"),
-      item("MVRV (preço ÷ preço realizado)", atual ? `${num(cm.mvrv_ultimo, 2)} em ${dataBR(cm.mvrv_data)}: preço ${v < 1 ? "abaixo do" : v > 1 ? "acima do" : "igual ao"} preço realizado. Isso não diz o que vem depois.` : "indisponível ou desatualizado"));
+    const explicacao = el("div", "Preço médio em que cada bitcoin foi movido pela última vez.", "meta");
+    dl.append(item("Preço realizado", atual ? `${usd(r[1])} em ${dataBR(r[0])}` : "indisponível ou desatualizado", explicacao),
+      item("MVRV", atual ? `${num(cm.mvrv_ultimo, 2)} em ${dataBR(cm.mvrv_data)}: preço ${v < 1 ? "abaixo do" : v > 1 ? "acima do" : "igual ao"} preço realizado (o MVRV compara os dois). Isso não diz o que vem depois.` : "indisponível ou desatualizado"));
     const fonte = el("div", "Média: cálculo do market-lab com fechamentos semanais do Yahoo Finance.", "meta");
-    const out = [dl, fonte];
+    const out = [el("h3", "Números do passado"), el("div", "Fora do gráfico; fontes e horários diferentes.", "meta"), dl, fonte];
     if (atual) {
-      const credito = el("div", "Preço realizado (preço dividido pelo MVRV, um ponto por semana) e MVRV: dados da ", "meta");
+      const credito = el("div", "Preço realizado (derivado e resumido a um ponto por semana) e MVRV: dados da ", "meta");
       credito.append(link("Coin Metrics", cm.url_fonte), ", licença ", link(cm.licenca || "CC BY-NC 4.0", cm.licenca_url), " (uso não comercial; fora da licença MIT deste repositório).");
       out.push(credito);
     }
@@ -266,7 +267,23 @@ function blocoCiclos() {
   } catch (e) { return nota("Média de 200 semanas, preço realizado e MVRV: indisponíveis nesta visita."); }
 }
 
+// descarta o que vier malformado, para que um precos.json ruim não derrube o cartão
+function validarPrecos(precos) {
+  if (!precos || !precos.ativos || typeof precos.ativos !== "object") return null;
+  const ativos = {};
+  for (const [id, b] of Object.entries(precos.ativos)) {
+    if (!b || !Number.isFinite(b.preco) || !Number.isFinite(Date.parse(b.hora))) continue;
+    const f = Array.isArray(b.fechamentos) ? b.fechamentos : [];
+    ativos[id] = {...b, fechamentos: f.filter(p => Array.isArray(p) && Number.isFinite(Date.parse(p[0])) && Number.isFinite(p[1]))};
+  }
+  return {...precos, ativos};
+}
+
 function desenharQuadro() {
+  try { montarQuadro(); } catch (e) { $("quadro").hidden = true; console.warn("quadro:", e); }
+}
+
+function montarQuadro() {
   const host = $("quadro"), a = ATIVOS.find(x => x.id === estado.ativo);
   const pr = estado.precos && estado.precos.ativos[a.id], r = pr && resumoPrecos(pr.fechamentos);
   host.hidden = !r; host.replaceChildren();
@@ -283,16 +300,22 @@ function desenharQuadro() {
 const INDICADORES = [["mm50", "Média de 50 dias"], ["mm200", "Média de 200 dias"], ["rsi14", "RSI 14"]];
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
-function canvasProprio(host, a, lt, pr) {
-  const todos = pr && pr.fechamentos || [], validos = todos.map((p, i) => i).filter(i => Number.isFinite(todos[i][1]));
-  const pontos = validos.map(i => todos[i]);
-  if (pontos.length < 2) { host.replaceChildren(el("p", "Sem preços para o gráfico próprio no momento.")); return; }
-  // séries calculadas na coleta; um precos.json sem elas apenas deixa os controles desligados
-  const series = {};
-  for (const [k] of INDICADORES) {
-    const s = pr.indicadores && pr.indicadores[k];
-    if (Array.isArray(s) && s.length === todos.length && s.some(Number.isFinite)) series[k] = validos.map(i => Number.isFinite(s[i]) ? s[i] : null);
+// indicadores calculados só com o ano publicado: cada linha começa quando há janela suficiente
+function calcularIndicadores(pontos) {
+  const series = {}, v = pontos.map(p => p[1]);
+  for (const [k, n] of [["mm50", 50], ["mm200", 200]]) {
+    if (v.length < n) continue;
+    let soma = 0;
+    series[k] = v.map((x, i) => { soma += x - (i >= n ? v[i - n] : 0); return i >= n - 1 ? soma / n : null; });
   }
+  if (window.Calculos && v.length > 14) series.rsi14 = Array(14).fill(null).concat(window.Calculos.rsiWilder(pontos, 14).map(p => p[1]));
+  return series;
+}
+
+function canvasProprio(host, a, lt, pr) {
+  const pontos = pr && pr.fechamentos || [];
+  if (pontos.length < 2) { host.replaceChildren(el("p", "Sem preços para o gráfico próprio no momento.")); return; }
+  const series = calcularIndicadores(pontos);
   const avancado = estado.modo === "avancado";
   const ligado = (k) => avancado && estado.ind[k] && Boolean(series[k]);
   const nivel = lt.nivel_anula, temVolume = pontos.some(p => p[2] > 0);
@@ -307,26 +330,26 @@ function canvasProprio(host, a, lt, pr) {
       l.append(c, rotulo); barra.append(l);
     }
     barra.append(el("b", "Não fazem parte da leitura."));
-    if (INDICADORES.some(([k]) => !series[k])) barra.append(el("span", "Indicador esmaecido: ainda sem dados; depende da próxima coleta de preços.", "meta"));
+    if (INDICADORES.some(([k]) => !series[k])) barra.append(el("span", "Indicador esmaecido: não há dados suficientes para calculá-lo.", "meta"));
     extra.push(barra);
   }
 
   const cv = document.createElement("canvas");
   cv.tabIndex = 0;
-  cv.setAttribute("role", "img");
+  cv.setAttribute("role", "application");
   cv.setAttribute("aria-label", `Fechamentos diários de ${a.nome} em 1 ano, em ${a.unidade}` + (nivel == null ? "" : `; nível da leitura ${num(nivel, a.casas)}`) + ". Use as setas para ver cada dia.");
   const DICA = "Toque, passe o cursor ou use as setas do teclado para ver data e fechamento.";
   const leitor = el("div", DICA, "meta"); leitor.id = "leitor"; leitor.setAttribute("aria-live", "polite");
   const legenda = el("ul", null, "legenda");
   function legendar() {
     const linha = (classe, texto) => { const li = el("li"), i = el("i", null, classe); i.setAttribute("aria-hidden", "true"); li.append(i, texto); return li; };
-    const itens = [linha("", "fechamentos diários"), linha("ponto", `último preço coletado: ${num(pr.preco, a.casas)}`)];
+    const itens = [linha("", "fechamentos diários"), linha("ponto", "último preço coletado")];
     if (nivel != null) itens.push(linha("nivel", `nível da leitura de ${dataBR(lt.data_candle).slice(0, 5)}; não vale para o passado; não é alvo nem ordem`));
     itens.push(linha("regua", "Linhas cinza: só régua de preço"));
     if (temVolume) itens.push(linha("volume", "Volume informado pelo Yahoo; não representa todo o mercado"));
-    if (ligado("mm50")) itens.push(linha("mm50", "média móvel de 50 dias (não faz parte da leitura)"));
-    if (ligado("mm200")) itens.push(linha("mm200", "média móvel de 200 dias (não faz parte da leitura)"));
-    if (ligado("rsi14")) itens.push(linha("", "quadro de baixo: RSI 14 diário (Wilder), de 0 a 100; réguas em 30, 50 e 70 (não faz parte da leitura)"));
+    if (ligado("mm50")) itens.push(linha("mm50", "média móvel de 50 dias: só aparece a partir do 50º dia do período (não faz parte da leitura)"));
+    if (ligado("mm200")) itens.push(linha("mm200", "a média de 200 dias só aparece a partir do 200º dia do período (não faz parte da leitura)"));
+    if (ligado("rsi14")) itens.push(linha("rsi14", "quadro de baixo: RSI 14 diário, de 0 a 100; réguas em 30, 50 e 70 (não faz parte da leitura)"));
     legenda.replaceChildren(...itens);
   }
 
@@ -374,7 +397,7 @@ function canvasProprio(host, a, lt, pr) {
       g.stroke(); g.setLineDash([]);
     };
     linha(pontos.map(p => p[1]), y, "--acc", 2, []);
-    if (ligado("mm50")) linha(series.mm50, y, "--mm50", 1.5, [6, 3]);
+    if (ligado("mm50")) linha(series.mm50, y, "--mm50", 1.5, [8, 3, 2, 3]);
     if (ligado("mm200")) linha(series.mm200, y, "--mm200", 2, [2, 3]);
     // o nível fica só na faixa à direita, fora do histórico e sem régua atrás
     if (nivel != null) {
@@ -424,7 +447,7 @@ function canvasProprio(host, a, lt, pr) {
   });
 
   const alerta = host.querySelector(".alerta");
-  const fim = [cv, leitor, legenda, el("div", `Fechamentos de ${dataBR(pontos[0][0])} a ${dataBR(pontos.at(-1)[0])}. Último preço coletado em ${horaBR(pr.hora)} (Brasília).` + (pr.situacao_dado === "anterior" ? " A última coleta falhou; valores anteriores." : ""), "meta")];
+  const fim = [cv, leitor, legenda, el("div", `Fechamentos de ${dataBR(pontos[0][0])} a ${dataBR(pontos.at(-1)[0])}. ` + (lt.data_candle ? "" : ` Último preço coletado em ${horaBR(pr.hora)} (Brasília).`) + (pr.situacao_dado === "anterior" ? " A última coleta falhou; valores anteriores." : ""), "meta")];
   if (a.id === "btcusd") fim.push(link("Ver o Bitcoin em prazo longo", "../mercados/?conjunto=bitcoin-ciclos"));
   host.replaceChildren(...(alerta ? [alerta] : []), ...extra, ...fim);
   legendar(); pintar();
@@ -480,18 +503,19 @@ function desenhar() {
   const lt = estado.leitura && estado.leitura.ativos.find(x => x.id === a.id);
   const pr = estado.precos && estado.precos.ativos[a.id];
   const host = $("grafico");
-  desenharQuadro();
   if (!lt) {
     $("cartao").hidden = true;
     $("status").textContent = `${a.nome}: ` + (estado.falhou ? "não foi possível carregar a leitura; tente recarregar." : "ainda não há leitura publicada.");
     host.hidden = !pr; host.replaceChildren();
     if (pr) canvasProprio(host, a, {nivel_anula: null}, pr);
+    desenharQuadro();
     return;
   }
   $("status").textContent = `${a.nome}: leitura gravada em ${horaBR(estado.leitura.gerado_em)} (Brasília).`;
   desenharCartao(a, lt, pr);
   host.hidden = false; host.replaceChildren();
   if (fonte === "tv") widget(host, a, lt, pr); else canvasProprio(host, a, lt, pr);
+  desenharQuadro();
 }
 
 // null = arquivo ainda não existe; false = falha ao carregar
@@ -506,7 +530,7 @@ async function carregar(url) {
 Promise.all([carregar(BASE_LEITURA + "leitura.json"), carregar(BASE_PRECOS + "precos.json")]).then(([leitura, precos]) => {
   estado.falhou = leitura === false;
   estado.leitura = leitura && Array.isArray(leitura.ativos) ? leitura : null;
-  estado.precos = precos && precos.ativos ? precos : null;
+  estado.precos = validarPrecos(precos);
   $("amostra").hidden = !LOCAL;
   desenhar();
 });

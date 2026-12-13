@@ -1,7 +1,5 @@
 """Coleta os fechamentos de 1 ano e o preço atual do Mapa de Leitura e grava precos.json.
 
-As médias de 50 e 200 dias e o RSI 14 são calculados sobre 2 anos; só o último ano de preços é gravado.
-
 A leitura (leitura.json) é calculada em outro repositório; aqui só entram preços para o gráfico.
 Uso: PRECOS_SAIDA=precos.json [PRECOS_ANTERIOR=antigo.json] python3 scripts/leitura/coletar_precos.py
 """
@@ -22,30 +20,7 @@ ATIVOS = {
     "dxy": {"codigo": "DX-Y.NYB", "dias_uteis": True, "volume": False},
     "btcusd": {"codigo": "BTC-USD", "dias_uteis": False, "volume": True},
 }
-URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}?interval=1d&range=2y"
-
-
-def media_movel(v: list[float], n: int) -> list[float | None]:
-    return [round(sum(v[i - n + 1:i + 1]) / n, 5) if i >= n - 1 else None for i in range(len(v))]
-
-
-def rsi_wilder(v: list[float], n: int = 14) -> list[float | None]:
-    """Mesma conta de rsiWilder em monitor/mercados/calculos.js."""
-    saida: list[float | None] = [None] * len(v)
-    altas = baixas = 0.0
-    for i in range(1, len(v)):
-        d = v[i] - v[i - 1]
-        a, b = max(d, 0), max(-d, 0)
-        if i <= n:
-            altas += a / n
-            baixas += b / n
-        else:
-            altas = (altas * (n - 1) + a) / n
-            baixas = (baixas * (n - 1) + b) / n
-        if i >= n:
-            rsi = (50 if altas == 0 else 100) if baixas == 0 else 100 - 100 / (1 + altas / baixas)
-            saida[i] = round(rsi, 2)
-    return saida
+URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}?interval=1d&range=1y"
 
 
 def interpretar(resposta: dict, ativo: dict, agora: dt.datetime) -> dict:
@@ -84,19 +59,11 @@ def interpretar(resposta: dict, ativo: dict, agora: dt.datetime) -> dict:
             ponto.append(volume)
         pontos[d] = ponto
     preco, hora = meta.get("regularMarketPrice"), meta.get("regularMarketTime")
-    ordenados = [pontos[d] for d in sorted(pontos)]
-    fechamentos = [p[1] for p in ordenados]
-    indicadores = {"mm50": media_movel(fechamentos, 50), "mm200": media_movel(fechamentos, 200),
-                   "rsi14": rsi_wilder(fechamentos)}
-    # publica só o último ano (os indicadores já foram calculados com o histórico inteiro)
-    corte = (agora.date() - dt.timedelta(days=365)).isoformat()
-    inicio = next((i for i, p in enumerate(ordenados) if p[0] >= corte), len(ordenados))
-    if not ordenados[inicio:] or preco is None or not hora:
+    if not pontos or preco is None or not hora:
         raise ValueError("resposta sem preço ou sem fechamentos")
     return {"preco": round(preco, 5),
             "hora": dt.datetime.fromtimestamp(hora, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "fechamentos": ordenados[inicio:], "indicadores": {k: v[inicio:] for k, v in indicadores.items()},
-            "situacao_dado": "ok"}
+            "fechamentos": [pontos[d] for d in sorted(pontos)], "situacao_dado": "ok"}
 
 
 def baixar(ativo: dict) -> dict:

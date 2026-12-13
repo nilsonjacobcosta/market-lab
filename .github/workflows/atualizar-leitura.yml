@@ -26,9 +26,11 @@ jobs:
       - name: Testes
         run: python3 -m unittest tests/test_leitura.py -v
       - uses: actions/setup-node@v4
+        if: github.event_name == 'pull_request'
         with:
           node-version: "22"
       - name: Testes da página
+        if: github.event_name == 'pull_request'
         run: npm i --no-save jsdom@26.1.0 && node --test tests/leitura_pagina.test.js
 
   atualizar:

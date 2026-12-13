@@ -44,30 +44,6 @@ class Coleta(unittest.TestCase):
         self.assertEqual((certos, depois["ativos"]["usdbrl"]["situacao_dado"]), (4, "anterior"))
 
 
-class Indicadores(unittest.TestCase):
-    def test_medias(self):
-        self.assertEqual(cp.media_movel([1, 2, 3, 4], 2), [None, 1.5, 2.5, 3.5])
-
-    def test_rsi_wilder(self):
-        self.assertEqual(cp.rsi_wilder([1, 2, 3], 2), [None, None, 100])
-        self.assertEqual(cp.rsi_wilder([5, 5, 5], 2), [None, None, 50])
-        # médias iniciais 1 e 0,5; depois alta 0,5 e baixa 0,25 + 0 = 0,25
-        self.assertEqual(cp.rsi_wilder([10, 12, 11, 11], 2), [None, None, 66.67, 66.67])
-
-    def test_publica_so_um_ano_com_medias_de_dois(self):
-        inicio = AGORA - dt.timedelta(days=730)
-        t = [int((inicio + dt.timedelta(days=i)).timestamp()) for i in range(730)]
-        r = {"chart": {"result": [{"meta": {"regularMarketPrice": 1, "regularMarketTime": t[-1]}, "timestamp": t,
-                                  "indicators": {"quote": [{"close": [float(i + 1) for i in range(730)]}]}}]}}
-        bloco = cp.interpretar(r, cp.ATIVOS["btcusd"], AGORA)
-        n = len(bloco["fechamentos"])
-        self.assertEqual(n, 365)
-        self.assertEqual({k: len(v) for k, v in bloco["indicadores"].items()}, {"mm50": n, "mm200": n, "rsi14": n})
-        # já no primeiro dia publicado a média de 200 usa o ano que não é publicado
-        self.assertEqual(bloco["indicadores"]["mm200"][0], bloco["fechamentos"][0][1] - 99.5)
-        self.assertIn("range=2y", cp.URL)
-
-
 class Pagina(unittest.TestCase):
     def test_ativos_iguais_aos_da_coleta(self):
         for chave in cp.ATIVOS:

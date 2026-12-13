@@ -15,9 +15,9 @@ Fonte: Yahoo Finance. Ver a leitura dos termos de uso em `carteiras/besst-cotaco
 
 ## Gráfico próprio e quadro
 
-- `precos.json` traz 1 ano de fechamentos e, em `indicadores`, `mm50`, `mm200` e `rsi14` (Wilder), alinhados a eles. A coleta baixa 2 anos para calculá-los, mas não grava o ano anterior de cotações. Sem o campo, a página funciona e os controles ficam desligados.
+- `precos.json` traz só 1 ano de fechamentos. A página calcula dele as médias de 50 e 200 dias e o RSI 14 (`rsiWilder` de `../mercados/calculos.js`). Cada linha começa quando há janela: a média de 200 dias só aparece a partir do 200º dia do período.
 - Os indicadores aparecem só no modo Avançado, desligados por padrão, e não fazem parte da leitura.
-- O quadro "O que este gráfico mostra agora" usa só preços públicos. No Bitcoin, lê também `mercados.json` (branch `dados-mercados`) e usa `../mercados/calculos.js`: média de 200 semanas, preço realizado e MVRV. Os dois últimos vêm da Coin Metrics, sob [CC BY-NC 4.0](https://raw.githubusercontent.com/coinmetrics/data/master/LICENSE) (uso não comercial, fora da licença MIT). Sem esse arquivo, o cartão não é afetado.
+- O quadro "O que este gráfico mostra agora" usa só preços públicos. No Bitcoin, lê também `mercados.json` (branch `dados-mercados`) e usa `../mercados/calculos.js`: média de 200 semanas, preço realizado e MVRV. Os dois últimos vêm da Coin Metrics, sob [CC BY-NC 4.0](https://raw.githubusercontent.com/coinmetrics/data/master/LICENSE) (uso não comercial, fora da licença MIT). Sem esse arquivo, o cartão não é afetado. No CI, os testes da página (npm e jsdom) rodam só em pull request.
 - O dia do Bitcoin fecha às 00h UTC (21h de Brasília), conforme a coleta de preços.
 
 ## Testes

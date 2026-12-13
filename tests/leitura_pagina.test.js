@@ -16,7 +16,6 @@ const dia = (k) => new Date(Date.parse("2026-12-13") - k * DIA).toISOString().sl
 // 60 dias: fecha em 100, 101, … 159
 const fechamentos = Array.from({length: 60}, (_, i) => [dia(59 - i), 100 + i, 5]);
 const precos = (extra = {}) => ({ativos: {btcusd: {preco: 160, hora: "2026-12-14T14:00:00Z", situacao_dado: "ok", fechamentos, ...extra}}});
-const indicadores = Object.fromEntries(["mm50", "mm200", "rsi14"].map(k => [k, fechamentos.map(() => 120)]));
 const leitura = (m = {}) => ({gerado_em: "2026-12-14T01:00:00Z", ativos: [{id: "btcusd", estado: "Alta alinhada", texto: "t", tom: "alta",
   direcao: 1, prazos: {mes: "alta", semana: "alta", dia: "alta"}, nivel_anula: 144, tipo_nivel: "anula", oscilacao_pct: 2,
   data_candle: "2026-12-13", estado_desde: "2026-12-01", situacao_dado: "ok", ...m}]});
@@ -50,8 +49,8 @@ test("cartão: estado, nível, distância, datas separadas e fechamento do Bitco
   const {texto, erros} = await abrir();
   const c = texto("cartao");
   for (const t of ["leitura do fechamento de 13/12/2026", "Último preço coletado: 160, em 14/12", "00h UTC (21h de Brasília)",
-    "“Alinhada”", "Prazo maior = mês e semana vistos juntos", "Nível da leitura: 144", "O nível está 10,0% abaixo do último preço coletado",
-    "Oscilação típica: 2,00%", "da mínima à máxima"]) assert.ok(c.includes(t), t);
+    "Prazo maior = mês e semana vistos juntos", "Nível da leitura: 144", "O nível está 10,0% abaixo do último preço coletado",
+    "Oscilação típica: 2,00% (da mínima à máxima de um dia recente)"]) assert.ok(c.includes(t), t);
   assert.ok(!c.includes("Leitura antiga"));
   assert.deepEqual(erros, []);
 });
@@ -59,7 +58,9 @@ test("cartão: estado, nível, distância, datas separadas e fechamento do Bitco
 test("cartão: referência, estado em teste, sem nível e leitura atrasada", async () => {
   let o = await abrir({l: leitura({estado: "Baixa em teste", direcao: -1, nivel_anula: 200, tipo_nivel: "referencia"})});
   assert.match(o.texto("cartao"), /já foi ultrapassado e este é o seguinte/);
-  assert.match(o.texto("cartao"), /Não é o selo “Em teste” do painel/);
+  assert.match(o.texto("cartao"), /pondo à prova/);
+  assert.match(o.texto("cartao"), /A leitura muda se o preço terminar um dia acima dele/);
+  assert.doesNotMatch(o.texto("cartao"), /selo/);
   assert.match(o.texto("cartao"), /25,0% acima do último preço coletado/);
   o = await abrir({l: leitura({nivel_anula: null, tipo_nivel: null, data_candle: "2026-12-11"})});
   assert.ok(o.texto("cartao").includes("Esta leitura não tem um nível a acompanhar. Isso não indica segurança nem risco."));
@@ -70,7 +71,7 @@ test("quadro: cálculos dos preços e dados de prazo longo com atribuição", as
   const {texto, d, erros} = await abrir();
   const q = texto("quadro");
   for (const t of ["não faz parte da leitura", "+23,3%", "159 (13/12/2026)", "100 (15/10/2026)", "no maior",
-    "US$ 80", "US$ 100", "1,60", "Coin Metrics", "CC BY-NC 4.0"]) assert.ok(q.includes(t), t);
+    "US$ 80", "US$ 100", "1,60", "Números do passado", "foi movido pela última vez", "Coin Metrics", "CC BY-NC 4.0"]) assert.ok(q.includes(t), t);
   assert.ok(d.querySelector('a[href="../mercados/?conjunto=bitcoin-ciclos"]'));
   assert.deepEqual(erros, []);
 });
@@ -89,27 +90,61 @@ test("sem mercados.json, com erro de rede, sem calculos.js ou com dado velho, o 
   assert.ok(!velho.texto("quadro").includes("1,60"));
 });
 
-test("precos.json sem as séries novas: gráfico funciona e controles ficam desligados", async () => {
-  const {d, texto, erros} = await abrir({modo: "avancado"});
-  assert.equal(d.querySelectorAll("#grafico canvas").length, 1);
-  assert.equal(d.querySelectorAll(".ind input:disabled").length, 3);
-  assert.match(texto("grafico"), /próxima coleta/);
+test("indicadores: calculados do ano publicado, desligados por padrão, só no Avançado", async () => {
+  assert.equal((await abrir()).d.querySelector(".ind"), null);
+  const {d, w, texto, erros} = await abrir({modo: "avancado"});
+  // 60 dias: há janela para a média de 50 e o RSI, não para a de 200
+  assert.deepEqual([...d.querySelectorAll(".ind input")].map(c => [c.checked, c.disabled]), [[false, false], [false, true], [false, false]]);
+  assert.match(texto("grafico"), /Não fazem parte da leitura/);
   assert.match(texto("grafico"), /Linhas cinza: só régua de preço/);
   assert.match(texto("grafico"), /não representa todo o mercado/);
+  d.getElementById("ind-mm50").click(); d.getElementById("ind-rsi14").click();
+  assert.match(texto("grafico"), /a partir do 50º dia/);
+  assert.doesNotMatch(texto("grafico"), /Wilder/);
+  const cv = d.querySelector("canvas"), tecla = (key) => cv.dispatchEvent(new w.KeyboardEvent("keydown", {key, bubbles: true}));
+  assert.equal(cv.getAttribute("role"), "application");
+  tecla("ArrowLeft"); tecla("ArrowLeft");
+  // fechamentos de 109 a 158 na janela: média 133,5; só altas: RSI 100
+  assert.match(texto("leitor"), /12\/12\/2026 · fechamento 158 · Média de 50 dias: 134 · RSI 14: 100,0/);
+  tecla("Home");
+  assert.doesNotMatch(texto("leitor"), /Média|RSI/);
   assert.deepEqual(erros, []);
 });
 
-test("indicadores: só no Avançado, desligados por padrão; setas mostram data e fechamento", async () => {
-  assert.equal((await abrir({p: precos({indicadores})})).d.querySelector(".ind"), null);
-  const {d, w, texto} = await abrir({p: precos({indicadores}), modo: "avancado"});
-  const caixas = [...d.querySelectorAll(".ind input")];
-  assert.deepEqual(caixas.map(c => [c.checked, c.disabled]), [[false, false], [false, false], [false, false]]);
-  assert.match(texto("grafico"), /Não fazem parte da leitura/);
-  caixas[0].click();
-  assert.match(texto("grafico"), /média móvel de 50 dias/);
+test("média de 200 dias: aparece a partir do 200º dia do período", async () => {
+  const longo = Array.from({length: 210}, (_, i) => [dia(209 - i), 100 + i]);
+  const {d, w, texto} = await abrir({modo: "avancado", p: precos({fechamentos: longo})});
+  d.getElementById("ind-mm200").click();
+  assert.match(texto("grafico"), /só aparece a partir do 200º dia do período/);
   const cv = d.querySelector("canvas"), tecla = (key) => cv.dispatchEvent(new w.KeyboardEvent("keydown", {key, bubbles: true}));
-  tecla("ArrowLeft"); tecla("ArrowLeft");
-  assert.match(texto("leitor"), /12\/12\/2026 · fechamento 158 · Média de 50 dias: 120/);
+  tecla("End");
+  assert.match(texto("leitor"), /Média de 200 dias: 21[0-9]/);
+  tecla("Home");
+  assert.doesNotMatch(texto("leitor"), /Média/);
+});
+
+test("precos.json malformado não derruba o cartão", async () => {
+  for (const f of [null, "x", {a: 1}, 7, [null, 3, ["2026-12-13", null]]]) {
+    const o = await abrir({p: precos({fechamentos: f}), modo: "avancado"});
+    assert.match(o.texto("cartao"), /Nível da leitura: 144/);
+    assert.equal(o.d.getElementById("quadro").hidden, true);
+    assert.deepEqual(o.erros, []);
+  }
+  for (const p of [{ativos: null}, {ativos: {btcusd: null}}, {ativos: {btcusd: {preco: "x"}}}]) {
+    const o = await abrir({p});
+    assert.match(o.texto("cartao"), /Nível da leitura: 144/);
+    assert.deepEqual(o.erros, []);
+  }
+});
+
+test("mercados.json com valores não numéricos vira indisponível", async () => {
+  const m = mercados();
+  m.series.btc_media_200s.pontos = [[dia(0), "80"]];
+  m.series.btc_realizado.pontos = [[dia(7), 90], [dia(0), null]];
+  const {texto} = await abrir({m});
+  assert.match(texto("quadro"), /Números do passado/);
+  assert.match(texto("quadro"), /Média de 200 semanasindisponível/);
+  assert.match(texto("quadro"), /Preço realizadoindisponível ou desatualizado/);
 });
 
 test("cartões recolhíveis: três abertos no Iniciante, nenhum no Avançado", async () => {
