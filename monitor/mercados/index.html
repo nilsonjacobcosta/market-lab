@@ -128,6 +128,10 @@ caption{text-align:left;color:var(--mut);font-size:.76rem;padding-bottom:4px}
 .gloss dt{font-weight:600}
 .gloss dd{margin:2px 0 0;font-size:.86rem;color:var(--txt-2)}
 @media(max-width:699px){.gloss dl{grid-template-columns:minmax(0,1fr)}}
+.cab-cartao{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.cab-cartao h3{min-width:0}
+button.recolher{flex:none;font:inherit;font-size:.76rem;color:var(--txt-2);background:var(--card-2);border:1px solid var(--line);border-radius:8px;padding:4px 9px;min-height:32px;cursor:pointer}
+.cartao.tc button.recolher{display:none}
 .tc-botoes{display:flex;flex-wrap:wrap;gap:6px}
 .tc-botoes > button{font:inherit;font-size:.8rem;color:var(--txt);background:var(--card-2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
 .tc-botoes > button[aria-pressed="true"]{background:var(--txt);color:var(--bg);font-weight:600}
@@ -136,25 +140,37 @@ body.tc-aberta{overflow:hidden}
 .cartao.tc{position:fixed;inset:0;z-index:50;width:100%;height:100%;margin:0;border:0;border-radius:0;overflow:auto;padding:16px max(20px,env(safe-area-inset-right,0px)) 24px max(20px,env(safe-area-inset-left,0px))}
 .cartao.tc > *{flex:none}
 .cartao.tc .plot{height:max(390px,calc(100vh - 260px))}
+.cartao.tc .tvbox{height:max(460px,calc(100vh - 260px))}
 .cartao.tc-grafico .termos,.cartao.tc-grafico .quadro,.cartao.tc-grafico > .txt,.cartao.tc-grafico > details,.cartao.tc-grafico .corpo > .nota,.cartao.tc-grafico .corpo > details{display:none}
 .cartao.tc-grafico > .corpo{flex:1 0 auto;display:flex;flex-direction:column;gap:8px}
-.cartao.tc-grafico .plot{flex:1 1 0;height:auto;min-height:340px}
+.cartao.tc-grafico .plot,.cartao.tc-grafico .corpo > .tvbox{flex:1 1 0;height:auto;min-height:260px}
 /* cartão em tela cheia no computador: tudo numa tela, com o quadro e os textos ao lado do gráfico */
 @media (min-width:900px) and (min-height:680px){
-  .cartao.tc:not(.tc-grafico){display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:10px 18px;overflow:hidden;padding-top:12px;padding-bottom:12px}
-  .cartao.tc:not(.tc-grafico) > :first-child{grid-column:1 / -1;grid-row:1 / 3;padding-right:500px}
-  .cartao.tc:not(.tc-grafico) > .tc-botoes{position:absolute;top:12px;right:max(20px,env(safe-area-inset-right,0px))}
-  .cartao.tc:not(.tc-grafico) > .corpo > .legenda{flex-direction:row;flex-wrap:wrap;gap:2px 18px}
-  .cartao.tc:not(.tc-grafico) > .corpo > .fontes,.cartao.tc:not(.tc-grafico) > .corpo > .nota{font-size:.72rem;line-height:1.35}
-  .cartao.tc:not(.tc-grafico) > .quadro{grid-column:1;grid-row:3}
-  .cartao.tc:not(.tc-grafico) > .quadro{font-size:.79rem;padding:8px 10px}
-  .cartao.tc:not(.tc-grafico) > .quadro dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
-  .cartao.tc:not(.tc-grafico) > .quadro .nota{font-size:.72rem}
-  .cartao.tc:not(.tc-grafico) > .txt,.cartao.tc:not(.tc-grafico) > details{grid-column:1;grid-row:4;min-height:0;overflow:auto;align-self:stretch}
-  .cartao.tc:not(.tc-grafico) > .corpo{grid-column:2;grid-row:3 / 5;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
-  .cartao.tc:not(.tc-grafico) > .corpo > *{flex:none}
-  .cartao.tc:not(.tc-grafico) > .corpo > .plot{flex:1 1 0;height:auto;min-height:200px}
-  .cartao.tc:not(.tc-grafico) > .corpo > .nota{max-height:5.4em;overflow:auto}
+  .cartao.tc.tc-lado:not(.tc-grafico){display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:10px 18px;overflow:hidden;padding-top:12px;padding-bottom:12px}
+  .cartao.tc.tc-lado:not(.tc-grafico) > :first-child{grid-column:1 / -1;grid-row:1 / 3;padding-right:340px}
+  .cartao.tc.tc-lado.tem-moeda:not(.tc-grafico) > :first-child{padding-right:500px}
+  .cartao.tc.tc-lado:not(.tc-grafico) > .tc-botoes{position:absolute;top:12px;right:max(20px,env(safe-area-inset-right,0px))}
+  .cartao.tc.tc-lado:not(.tc-grafico) > .corpo > .legenda{flex-direction:row;flex-wrap:wrap;gap:2px 18px}
+  .cartao.tc.tc-lado:not(.tc-grafico) > .corpo > .fontes,.cartao.tc.tc-lado:not(.tc-grafico) > .corpo > .nota{font-size:.72rem;line-height:1.35}
+  .cartao.tc.tc-lado:not(.tc-grafico) > .quadro{grid-column:1;grid-row:3}
+  .cartao.tc.tc-lado:not(.tc-grafico) > .quadro{font-size:.79rem;padding:8px 10px}
+  .cartao.tc.tc-lado:not(.tc-grafico) > .quadro dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+  .cartao.tc.tc-lado:not(.tc-grafico) > .quadro .nota{font-size:.72rem}
+  .cartao.tc.tc-lado:not(.tc-grafico) > .txt,.cartao.tc.tc-lado:not(.tc-grafico) > details{grid-column:1;grid-row:3 / 5;min-height:0;overflow:auto;align-self:stretch}
+  .cartao.tc.tc-lado:not(.tc-grafico) > .corpo{grid-column:2;grid-row:3 / 5;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
+  .cartao.tc.tc-lado:not(.tc-grafico) > .corpo > *{flex:none}
+  .cartao.tc.tc-lado:not(.tc-grafico) > .corpo > .plot{flex:1 1 0;height:auto;min-height:200px}
+  .cartao.tc.tc-lado:not(.tc-grafico) > .corpo > .nota{max-height:5.4em;overflow:auto}
+  .cartao.tc.tc-lado:not(.tc-grafico) > .quadro ~ .txt,.cartao.tc.tc-lado:not(.tc-grafico) > .quadro ~ details{grid-row:4}
+  .cartao.tc.tc-lado:not(.tc-grafico) > .ferr{grid-column:2;grid-row:3}
+  .cartao.tc.tc-lado.tem-origem:not(.tc-grafico) > .corpo{grid-row:4}
+  .cartao.tc.tc-lado:not(.tc-grafico) > .reserva{grid-column:1;grid-row:3}
+  .cartao.tc.tc-lado:not(.tc-grafico) > .reserva:not([hidden]) ~ .txt,.cartao.tc.tc-lado:not(.tc-grafico) > .reserva:not([hidden]) ~ details{grid-row:4}
+  .cartao.tc.tc-lado:not(.tc-grafico) > .corpo > .tvbox{flex:1 1 0;height:auto;min-height:220px}
+  /* sem quadro e com os textos recolhidos: uma coluna só, o gráfico ocupa o que sobra */
+  .cartao.tc:not(.tc-grafico):not(.tc-lado) > .corpo{flex:1 0 260px;display:flex;flex-direction:column;gap:6px}
+  .cartao.tc:not(.tc-grafico):not(.tc-lado) > .corpo > *{flex:none}
+  .cartao.tc:not(.tc-grafico):not(.tc-lado) > .corpo > .plot,.cartao.tc:not(.tc-grafico):not(.tc-lado) > .corpo > .tvbox{flex:1 1 0;height:auto;min-height:180px}
 }
 #pop{position:fixed;z-index:60;max-width:min(320px,calc(100vw - 16px));background:var(--pop-bg);color:var(--txt);border:1px solid var(--pop-bd);border-radius:8px;padding:10px 12px;font-size:.84rem;line-height:1.45;box-shadow:0 10px 26px var(--sombra)}
 #pop b{display:block;margin-bottom:3px}
@@ -243,7 +259,7 @@ const tDe = (iso) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice
 const isoDe = (t) => new Date(t).toISOString().slice(0, 10);
 
 const estado = {conjunto: null, modo: "iniciante", cfg: null, dados: null, erroDados: false,
-  fonte: {}, janela: {}, escala: {}, mm: {}, moeda: {}};
+  fonte: {}, janela: {}, escala: {}, mm: {}, moeda: {}, recolhido: {}};
 let limpezas = [];   // funções chamadas antes de redesenhar o painel (timers, observers)
 
 /* ---------- formatação ---------- */
@@ -742,21 +758,26 @@ function emReais(g) {
   if (pontos.length < 2) return null;
   const iso = (p) => p.map(([t, v]) => [isoDe(t), v]);
   const menor = (a, b) => (String(a) < String(b) ? a : b);
-  const ids = [g.series[0] + "_brl", g.series[1] + "_brl"];
+  const nome = cfg.nome || cfg.titulo;
   const comum = {fonte: `Cálculo do market-lab a partir de: ${base.nome} e ${fx.nome}, ${base.fonte.split(" (")[0]}`, url_fonte: "README.md",
-    unidade: "R$", periodicidade: base.periodicidade, coletado_utc: base.coletado_utc,
+    unidade: String(base.unidade || "").replace("US$", "R$"), periodicidade: base.periodicidade, coletado_utc: base.coletado_utc,
     status: base.status === "ok" && fx.status === "ok" ? "ok" : "anterior", anterior_desde: base.anterior_desde || fx.anterior_desde,
     ultimo_dado: menor(base.ultimo_dado, fx.ultimo_dado), ultimo_parcial: base.ultimo_parcial};
-  S[ids[0]] = {...comum, nome: "Bitcoin em reais", pontos: iso(pontos)};
-  S[ids[1]] = {...comum, nome: "Bitcoin em reais: média de 200 semanas", pontos: iso(mediaMovel(pontos, 200))};
+  const ids = [g.series[0] + "_brl"];
+  S[ids[0]] = {...comum, nome, pontos: iso(pontos)};
+  if (g.series[1]) {   // no cartão dos halvings a segunda série é a média de 200 semanas, recalculada em reais
+    ids.push(g.series[1] + "_brl");
+    S[ids[1]] = {...comum, nome: nome + ": média de 200 semanas", pontos: iso(mediaMovel(pontos, 200))};
+  }
   let serieAv = g.serie_avancado;
-  const cm = S[g.serie_avancado];
+  const cm = serieAv && S[serieAv];
   if (cm && Array.isArray(cm.pontos)) {
     serieAv = g.serie_avancado + "_brl";
     S[serieAv] = {...cm, _p: undefined, nome: "Bitcoin: preço realizado convertido para reais (Coin Metrics)", unidade: "R$",
       pontos: iso(CALC.converter(pontosDe(cm), pontosDe(fx)))};
   }
-  return {...g, moeda: "R$", titulo: cfg.titulo, o_que_e: cfg.o_que_e, series: ids, serie_avancado: serieAv};
+  const oQue = cfg.o_que_e || `${g.o_que_e} Na visão em reais, o preço em dólar é multiplicado pelo dólar da mesma semana; os textos que citam valores ou fatos em dólar continuam em dólar.`;
+  return {...g, moeda: "R$", titulo: cfg.titulo, o_que_e: oQue, series: ids, serie_avancado: serieAv};
 }
 function htmlTermos(g) {
   const G = estado.cfg.glossario || {};
@@ -838,8 +859,9 @@ function montarCartao(original) {
   art.setAttribute("aria-labelledby", "t-" + original.id);
   preencherCartao(art, original);
   art.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-tc]"), m = e.target.closest("[data-moeda]");
-    if (t) alternarTC(art, t.dataset.tc);
+    const t = e.target.closest("[data-tc]"), m = e.target.closest("button[data-moeda]"), r = e.target.closest("button[data-recolher]");
+    if (r) recolher(art, original, !estado.recolhido[original.id]);
+    else if (t) alternarTC(art, t.dataset.tc);
     else if (m && m.getAttribute("aria-pressed") !== "true") {
       estado.moeda[original.id] = m.dataset.moeda; guardar("mercados-moeda", JSON.stringify(estado.moeda));
       // o cartão continua o mesmo elemento (e em tela cheia, se estiver); o balão do "?" sai antes
@@ -851,22 +873,37 @@ function montarCartao(original) {
   });
   return art;
 }
+function recolher(art, original, sim) {
+  if (sim) estado.recolhido[original.id] = true; else delete estado.recolhido[original.id];
+  guardar("mercados-recolhidos", JSON.stringify(estado.recolhido));
+  fecharPop();
+  preencherCartao(art, original);
+  const b = art.querySelector("[data-recolher]"); if (b) b.focus({preventScroll: true});
+}
 function preencherCartao(art, original) {
   const reais = emReais(original), moeda = reais && estado.moeda[original.id] === "BRL" ? "BRL" : "USD";
   const g = moeda === "BRL" ? reais : original;
   art.dataset.moeda = moeda;
+  const fechado = !!estado.recolhido[original.id];
+  art.classList.toggle("recolhido", fechado);
+  const cabecalho = (extra) => `<div><div class="cab-cartao"><h3 id="t-${esc(g.id)}">${esc(g.titulo)}</h3><button type="button" class="recolher" data-recolher aria-expanded="${!fechado}" aria-label="${fechado ? "Expandir" : "Recolher"} o cartão ${esc(g.titulo)}">${fechado ? "▸ Expandir" : "▾ Recolher"}</button></div>${extra}</div>`;
+  // Recolhido: só o título. O gráfico (e o widget) só é montado quando o cartão é expandido.
+  if (fechado) { art.innerHTML = cabecalho(""); art.onclick = null; return; }
   const ehTV = g.tipo === "tv" && g.simbolo_tv;
   const temAlt = ehTV && !!g.serie_alternativa;
   const botoes = [];
   if (reais) botoes.push(`<div class="seg mini" role="group" aria-label="Moeda"><button type="button" data-moeda="USD" aria-pressed="${moeda === "USD"}">Dólar</button><button type="button" data-moeda="BRL" aria-pressed="${moeda === "BRL"}">Real</button></div>`);
-  if (g.tela_cheia) botoes.push(...Object.entries(TC_ROTULOS).map(([k, t]) => `<button type="button" data-tc="${k}" aria-pressed="false">${t}</button>`));
-  art.innerHTML = `<div><h3 id="t-${esc(g.id)}">${esc(g.titulo)}</h3>${htmlTermos(g)}</div>
+  botoes.push(...Object.entries(TC_ROTULOS).map(([k, t]) => `<button type="button" data-tc="${k}" aria-pressed="false">${t}</button>`));
+  art.innerHTML = `${cabecalho(htmlTermos(g))}
     ${temAlt ? `<div class="ferr"><div><span class="rot" id="f-${esc(g.id)}">Origem do gráfico</span><br><div class="seg mini" role="group" aria-labelledby="f-${esc(g.id)}"><button type="button" data-fonte="tv">TradingView</button><button type="button" data-fonte="proprio">Gráfico próprio</button></div></div></div>` : ""}
-    ${botoes.length ? `<div class="tc-botoes">${botoes.join("")}</div>` : ""}
+    <div class="tc-botoes">${botoes.join("")}</div>
     <div class="reserva" data-r="reserva" hidden></div>
     ${htmlQuadro(g)}
     <div class="corpo" data-r="corpo"></div>
     ${htmlTextos(g)}`;
+  art.classList.toggle("tc-lado", !!art.querySelector(":scope > .quadro") || estado.modo === "iniciante");
+  art.classList.toggle("tem-origem", temAlt);
+  art.classList.toggle("tem-moeda", !!reais);
   const corpo = art.querySelector('[data-r="corpo"]'), reserva = art.querySelector('[data-r="reserva"]');
   const marcar = (f) => { art.dataset.origem = f; art.querySelectorAll("[data-fonte]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.fonte === f))); };
   const mostrarProprio = () => { marcar("proprio"); criarGrafico(corpo, g, temAlt ? [g.serie_alternativa] : g.series); };
@@ -907,6 +944,14 @@ function desenharPainel() {
     ${(c.notas || []).map(n => `<p class="nota">${esc(n.texto)}${n.link_url ? ` <a href="${esc(n.link_url)}" rel="noopener">${esc(n.link_rotulo || n.link_url)}</a>.` : ""}</p>`).join("")}
     <p class="meta">${inic ? `Modo Iniciante: ${graficos.length} de ${Math.min(total, LIM_TOTAL)} gráficos, com os textos abertos. O modo Avançado mostra todos e acrescenta janela de tempo, escala e, em alguns gráficos, médias móveis.`
       : `Modo Avançado: ${graficos.length} gráficos, com seletor de janela, escala linear ou logarítmica nos gráficos de preço e, em alguns gráficos, médias móveis. Os textos ficam recolhidos em cada cartão.`}</p>`;
+  cab.insertAdjacentHTML("beforeend", `<div class="tc-botoes" style="margin-top:8px"><button type="button" data-todos="1">Recolher todos os gráficos</button><button type="button" data-todos="0">Expandir todos</button></div>`);
+  cab.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-todos]"); if (!b) return;
+    graficos.forEach(g => { if (b.dataset.todos === "1") estado.recolhido[g.id] = true; else delete estado.recolhido[g.id]; });
+    guardar("mercados-recolhidos", JSON.stringify(estado.recolhido));
+    desenharPainel();
+    const n = document.querySelector(`[data-todos="${b.dataset.todos}"]`); if (n) n.focus({preventScroll: true});
+  });
   const grade = document.createElement("div"); grade.className = "grade"; grade.id = "grade";
   const blocoExplica = (id, classe, antes) => {
     const lista = (c.cartoes || []).filter(k => !!k.antes === antes);
@@ -990,6 +1035,7 @@ Promise.all([buscar(CONJ_URL), buscar(DADOS_URL).catch(() => null)]).then(([cfg,
   validarCfg(cfg);
   try { estado.fonte = JSON.parse(ler("mercados-fonte") || "{}") || {}; } catch (e) { estado.fonte = {}; }
   try { estado.moeda = JSON.parse(ler("mercados-moeda") || "{}") || {}; } catch (e) { estado.moeda = {}; }
+  try { estado.recolhido = JSON.parse(ler("mercados-recolhidos") || "{}") || {}; } catch (e) { estado.recolhido = {}; }
   const u = lerURL();
   const n = normalizar(u.conjunto || ler("mercados-conjunto"), u.modo || ler("mercados-modo"));
   estado.conjunto = n.conjunto; estado.modo = n.modo;
