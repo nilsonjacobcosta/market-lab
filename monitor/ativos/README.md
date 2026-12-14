@@ -16,7 +16,7 @@ Painel de mercado organizado em blocos: índices americanos, europeus e asiátic
 
 - O endpoint do Yahoo não é oficial e pode mudar ou bloquear sem aviso.
 - Sem linha no painel por falta de fonte utilizável: BCOM, minério de ferro, CDS Brasil 5 anos e MOEX. A linha do CME FedWatch virou a meta oficial de juros do Fed.
-- A variação é sobre o fechamento do pregão anterior.
+- A variação é sobre o fechamento do pregão anterior; na meta do Fed, é a mudança em pontos-base.
 - Cotações podem ter atraso; não são tempo real.
 
 ## Para mudar ativos

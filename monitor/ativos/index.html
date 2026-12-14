@@ -65,23 +65,25 @@
 <section class="grid" id="grid"></section>
 <div class="rodape">
   Material educativo, não é recomendação de investimento. Cotações de fonte gratuita podem ter atraso.
-  <b>Var.</b> = variação percentual do valor (nos juros, é a variação da própria taxa, não em pontos percentuais).
+  <b>Var.</b> = variação percentual do valor (nos títulos de juros, é a variação da própria taxa, não em pontos percentuais; na meta do Fed, a mudança aparece em pontos-base: 25 pb = 0,25 ponto percentual).
   <b>Quando</b> = hora (Brasília) da cotação; se ela é de outro dia, aparece a data (dia/mês).
   <b>captura</b> = valor anotado em 10/11/2026, sem atualização automática.
   <b>anterior</b> = última cotação obtida antes de uma falha da coleta.
   <b>sem fonte</b> = não há cotação automática.
-  Juros em % ao ano; CDS em pontos-base (pb). Toque ou passe o mouse no nome para ver a explicação.
+  Juros em % ao ano. Toque ou passe o mouse no nome para ver a explicação.
 </div>
 
 <script>
 // Dados ficam na branch dados-ativos (histórico separado da main).
 const DADOS_URL = "https://raw.githubusercontent.com/nilsonjacobcosta/market-lab/dados-ativos/cotacoes.json";
 
-const fmt = (v) => v === null || v === undefined ? "—" : (Math.abs(v) >= 1000
-  ? v.toLocaleString("pt-BR", {maximumFractionDigits: 2})
-  : v.toLocaleString("pt-BR", {maximumFractionDigits: 4}));
+const fmt = (v) => v === null || v === undefined ? "—" : v.toLocaleString("pt-BR",
+  {minimumFractionDigits: Math.abs(v) >= 10 ? 2 : 0, maximumFractionDigits: Math.abs(v) >= 1000 ? 2 : 4});
 const cls = (p) => p === null || p === undefined ? "flat" : (p > 0 ? "up" : p < 0 ? "dn" : "flat");
-const pct = (p) => p === null || p === undefined ? "—" : (p > 0 ? "+" : "") + p.toFixed(2).replace(".", ",") + "%";
+const pct = (p) => p === null || p === undefined ? "—" : (p > 0 ? "+" : "") + (Math.abs(p) < 0.005 ? 0 : p).toFixed(2).replace(".", ",") + "%";
+// meta de juros vem em pontos-base (var_pb); o resto, em variação percentual
+const variacao = (i) => i.var_pb === undefined ? pct(i.var) : (i.var_pb > 0 ? "+" : "") + i.var_pb + " pb";
+const sinal = (i) => cls(i.var_pb === undefined ? (i.var !== null && Math.abs(i.var) < 0.005 ? 0 : i.var) : i.var_pb);
 const FUSO = "America/Sao_Paulo", CAPTURA = "2026-11-10";
 const hora = (iso) => new Date(iso).toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit", timeZone:FUSO});
 const dia = (iso) => new Date(iso).toLocaleDateString("en-CA", {timeZone:FUSO});   // AAAA-MM-DD
@@ -100,7 +102,7 @@ function quando(i, coleta) {
 }
 const tag = (s) => AVISOS[s] ? `<span class="tag">${s}</span>` : "";
 function nomeTip(i, coleta) {
-  const linhas = [i.detalhe, AVISOS[i.status] && `${i.status}: ${AVISOS[i.status]}.`, quando(i, coleta).longo, i.fonte && "Fonte: " + esc(i.fonte)].filter(Boolean);
+  const linhas = [i.detalhe, AVISOS[i.status] && `${i.status}: ${AVISOS[i.status]}.`, quando(i, coleta).longo, (i.fonte || i.ticker && (i.status === "ok" || i.status === "anterior")) && "Fonte: " + esc(i.fonte || "Yahoo Finance")].filter(Boolean);
   return `<span class="tip" tabindex="0">${i.nome}${linhas.length ? `<span class="bal">${linhas.join("<br>")}</span>` : ""}</span>${tag(i.status)}`;
 }
 
@@ -138,7 +140,7 @@ function render(d) {
     <div class="card">
       <div class="nome">${nomeTip(c, coleta)}</div>
       <div class="val">${fmt(c.valor)}</div>
-      <div class="var ${cls(c.var)}">${c.var === null ? (c.status === "sem fonte" ? "sem cotação automática" : "") : pct(c.var)}<span class="quando">${quando(c, coleta).curto}</span></div>
+      <div class="var ${sinal(c)}">${c.var === null ? (c.status === "sem fonte" ? "sem cotação automática" : "") : variacao(c)}<span class="quando">${quando(c, coleta).curto}</span></div>
     </div>`).join("");
   document.getElementById("grid").innerHTML = d.secoes.map(s => `
     <div class="bloco">
@@ -150,7 +152,7 @@ function render(d) {
         <tr>
           <td class="n">${nomeTip(i, coleta)}</td>
           <td class="v">${fmt(i.valor)}</td>
-          <td class="p ${cls(i.var)}">${pct(i.var)}</td>
+          <td class="p ${sinal(i)}">${variacao(i)}</td>
           <td class="h" title="${quando(i, coleta).longo}">${quando(i, coleta).curto}</td>
         </tr>`).join("")}
         </tbody>

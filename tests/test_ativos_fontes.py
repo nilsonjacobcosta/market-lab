@@ -200,5 +200,18 @@ class Catalogo(unittest.TestCase):
         self.assertLessEqual(nomes, set(catalogo.DETALHES))
 
 
+class Ajustes(unittest.TestCase):
+    def test_meta_do_fed_em_pontos_base(self):
+        resposta = NYFED.replace('"targetRateTo": 4.25}]', '"targetRateTo": 4.0}]')
+        campos = fo.coletar("fed", HOJE, baixar=lambda url: resposta)
+        self.assertEqual(campos["var_pb"], 25)
+
+    def test_fechamento_anterior_velho_nao_vira_variacao_do_dia(self):
+        marca = lambda d: int(dt.datetime(2026, 11 if d > 14 else 12, d, 12, tzinfo=dt.timezone.utc).timestamp())
+        res = {"meta": {"regularMarketTime": marca(14), "exchangeTimezoneName": "UTC"},
+               "timestamp": [marca(16), marca(14)], "indicators": {"quote": [{"close": [3.6, 3.75]}]}}
+        self.assertIsNone(col.fechamento_anterior(res))
+
+
 if __name__ == "__main__":
     unittest.main()

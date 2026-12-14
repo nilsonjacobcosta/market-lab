@@ -52,9 +52,11 @@ def fechamento_anterior(resultado):
     if epoch is None:
         return None
     sessao = data(epoch)
-    antes = [c for t, c in zip(marcas, fechamentos) if c and data(t) < sessao]
+    antes = [(data(t), c) for t, c in zip(marcas, fechamentos) if c and data(t) < sessao]
     if antes:
-        return antes[-1]
+        dia, fechamento = antes[-1]
+        # buraco longo na série: a variação deixaria de ser a do dia
+        return fechamento if (sessao - dia).days <= fontes_oficiais.MAX_IDADE_DIAS else None
     # há índices (WIG20, OMXS30, Tadawul) cuja série só traz a sessão atual; aí chartPreviousClose é a véspera
     cpc, preco = meta.get("chartPreviousClose"), meta.get("regularMarketPrice")
     so_hoje = len(marcas) == 1 and data(marcas[0]) == sessao
@@ -101,7 +103,7 @@ def reaproveitar(item, antigo, agora):
     momento = antigo.get("data") or antigo.get("hora")
     if momento and velho(momento, agora):
         return
-    item.update({k: antigo[k] for k in ("valor", "var", "hora", "data", "fonte", "faixa") if k in antigo},
+    item.update({k: antigo[k] for k in ("valor", "var", "var_pb", "hora", "data", "fonte", "faixa") if k in antigo},
                 status="anterior")
 
 
@@ -127,6 +129,7 @@ def main():
     destaques = []
     ok = 0
 
+    lidos = {}  # o mesmo ticker no cartão e na tabela usa uma só leitura
     for secao, nome, ticker, captura_v, captura_p, inverter, destaque in ITENS:
         item = {"nome": nome, "ticker": ticker, "detalhe": DETALHES.get(nome, ""), "valor": captura_v, "var": captura_p,
                 "hora": None, "status": "captura" if captura_v is not None else "sem fonte"}
@@ -136,7 +139,9 @@ def main():
                 if chave:
                     item.update(fontes_oficiais.coletar(chave, agora.date()))
                 else:
-                    p, a, epoch = buscar(ticker)
+                    if ticker not in lidos:
+                        lidos[ticker] = buscar(ticker)
+                    p, a, epoch = lidos[ticker]
                     if inverter:
                         p, a = 1 / p, None if a is None else 1 / a
                     item.update(valor=p, var=None if a is None else (p / a - 1) * 100,

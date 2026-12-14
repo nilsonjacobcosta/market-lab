@@ -4,15 +4,8 @@ Cada leitor recebe o texto da resposta e devolve [(AAAA-MM-DD, valor), ...] em o
 Cada fonte recebe (baixar, hoje) e devolve essa lista; `resumir` escolhe a última observação,
 calcula a variação sobre a anterior e recusa série parada.
 
-Nível de conferência em 12/2026 (nenhum destes endereços foi chamado pelo código antes do merge;
-rodar a sonda no GitHub Actions):
-- Japão (MoF): CSV lido de verdade (cópia armazenada).
-- ChinaBond: página historyQuery lida de verdade (colunas e valores).
-- Banco da Inglaterra: endereço e parâmetros na ajuda oficial; linhas do CSV não vistas.
-- Bundesbank: endereço publicado na página da série; linhas do CSV não vistas.
-- Tesouro dos EUA: endereço e colunas vistos em código de terceiros; CSV não visto.
-- NY Fed: endereço e campos vistos em código de terceiros; resposta não vista.
-- MOEX ISS: endereço e colunas vistos em documentação de terceiros; resposta não vista.
+Conferência: a sonda no GitHub Actions de 14/12/2026 leu NY Fed, Tesouro dos EUA, Banco da Inglaterra,
+Bundesbank, Japão (MoF) e ChinaBond. A MOEX fica só para conferência (sem linha no painel).
 """
 import csv
 import datetime as dt
@@ -256,9 +249,14 @@ def coletar(chave, hoje, baixar=baixar):
         textos.append(baixar(url))
         return textos[-1]
 
-    data, valor, var = resumir(funcao(guardar, hoje), hoje)
+    pontos = funcao(guardar, hoje)
+    data, valor, var = resumir(pontos, hoje)
     campos = {"valor": valor, "var": var, "data": data, "hora": None, "fonte": nome, "status": "ok"}
     if chave == "fed":
+        # taxa de política: a mudança é lida em pontos-base (de 4,00 para 4,25 = +25 pb, não "+6,25%")
+        anteriores = [v for d, v in pontos if d < data]
+        if anteriores:
+            campos["var_pb"] = round((valor - anteriores[-1]) * 100)
         piso = ler_nyfed_pisos(textos[-1]).get(data)
         if piso is not None:
             campos["faixa"] = [piso, valor]
