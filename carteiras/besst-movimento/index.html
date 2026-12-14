@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../../comum/tema.js"></script>
 <title>Como o preço se moveu (BESST) · market-lab</title>
 <meta name="description" content="Mapa de Leitura das ações do Monitor BESST: mês, semana e dia em linguagem simples. Não é recomendação de investimento.">
 <style>
@@ -85,6 +86,7 @@ body.tc-aberta{overflow:hidden}
 tr.grupo th{color:var(--txt);font-size:.82rem;padding-top:14px}
 table.todas abbr{text-decoration:none}
 @media (max-width:480px){table.todas th,table.todas td{padding-left:3px;padding-right:3px}}
+.wrap>header>:first-child{padding-right:30px}  /* espaço da chave de claro/escuro */
 </style>
 </head>
 <body>
@@ -681,6 +683,7 @@ carregar(BASE + "leitura.json").then((leitura) => {
   if (!leitura.ativos.some(a => a.id === estado.ativo)) estado.ativo = $("ativo").value;
   desenhar();
 });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (estado.leitura) desenhar(); });
 // no celular a barra do navegador muda a altura ao rolar; a altura só importa em tela cheia
 let pausa, largura = innerWidth, altura = innerHeight;
 addEventListener("resize", () => { clearTimeout(pausa); pausa = setTimeout(() => {
