@@ -727,7 +727,10 @@ function montarTV(host, g, aoFalhar) {
   const olho = setInterval(() => { if (cont.querySelector("iframe")) { aguarde.remove(); clearInterval(olho); } }, 400);
   const timer = setTimeout(() => { if (!cont.querySelector("iframe")) falhar(); }, ESPERA_TV_MS);
   s.addEventListener("error", () => { clearInterval(olho); /* o cartão de reserva entra ao fim da espera */ });
-  limpezas.push(() => { encerrado = true; clearTimeout(timer); clearInterval(olho); });
+  const encerrar = () => { encerrado = true; clearTimeout(timer); clearInterval(olho); };
+  limpezas.push(encerrar);
+  if (host._encerrarTV) host._encerrarTV();
+  host._encerrarTV = encerrar;
   caixa.append(cont, aguarde); host.replaceChildren(caixa); cont.appendChild(s);
   const nota = document.createElement("div"); nota.className = "nota";
   nota.innerHTML = `Widget ${nomeWidget} do TradingView, símbolo <b>${esc(String(g.simbolo_tv).split(":").pop())}</b>. Cotações fornecidas pelo TradingView. Se o widget exibir o nome de uma bolsa ou plataforma, ele só identifica a origem da cotação e não indica serviço nem produto.`
@@ -817,7 +820,10 @@ function emReais(g) {
       pontos: iso(CALC.converter(pontosDe(cm), pontosDe(fx)))};
   }
   const oQue = cfg.o_que_e || `${g.o_que_e} Na visão em reais, o preço em dólar é multiplicado pelo dólar da mesma semana; os textos que citam valores ou fatos em dólar continuam em dólar.`;
-  return {...g, moeda: "R$", titulo: cfg.titulo, o_que_e: oQue, series: ids, serie_avancado: serieAv};
+  // cartão do TradingView: troca o símbolo, a série do gráfico próprio e os textos que mudam com a moeda
+  const tv = g.tipo === "tv" ? {simbolo_tv: cfg.simbolo_tv || g.simbolo_tv, serie_alternativa: g.serie_alternativa && ids[0],
+    como_ler: cfg.como_ler || g.como_ler, ja_se_observou: cfg.ja_se_observou || g.ja_se_observou} : {};
+  return {...g, ...tv, moeda: "R$", titulo: cfg.titulo, o_que_e: oQue, series: ids, serie_avancado: serieAv};
 }
 function htmlTermos(g) {
   const G = estado.cfg.glossario || {};
@@ -921,6 +927,8 @@ function recolher(art, original, sim) {
   const b = art.querySelector("[data-recolher]"); if (b) b.focus({preventScroll: true});
 }
 function preencherCartao(art, original) {
+  const anterior = art.querySelector('[data-r="corpo"]');
+  if (anterior && anterior._encerrarTV) anterior._encerrarTV();
   const reais = emReais(original), moeda = reais && estado.moeda[original.id] === "BRL" ? "BRL" : "USD";
   const g = moeda === "BRL" ? reais : original;
   art.dataset.moeda = moeda;
@@ -967,6 +975,7 @@ function preencherCartao(art, original) {
     art.onclick = ((e) => { const b = e.target.closest("[data-fonte]"); if (!b) return;
       estado.fonte[g.id] = b.dataset.fonte; guardar("mercados-fonte", JSON.stringify(estado.fonte));
       // esvazia antes de trocar, para não deixar iframe órfão
+      if (corpo._encerrarTV) corpo._encerrarTV();
       corpo.replaceChildren(); reserva.hidden = true;
       if (b.dataset.fonte === "proprio") mostrarProprio(); else mostrarTV(); });
   } else mostrarProprio();
