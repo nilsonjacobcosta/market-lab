@@ -9,7 +9,7 @@ Mostra, para EUR/BRL, USD/BRL, EUR/USD, DXY e Bitcoin/USD, a direção no mês, 
 | Arquivo (branch `dados-leitura`) | Quem grava | Frequência |
 |---|---|---|
 | `leitura.json`, no repositório `market-lab-dados` | rotina em repositório privado | diária |
-| `precos.json`, neste repositório | `.github/workflows/atualizar-leitura.yml` | cerca de 30 minutos |
+| `precos.json`, neste repositório | `.github/workflows/atualizar-leitura.yml` | várias vezes ao dia, sem horário garantido |
 
 Fonte: Yahoo Finance. Ver a leitura dos termos de uso em `carteiras/besst-cotacoes/README.md`; este painel amplia o uso.
 

@@ -2,20 +2,36 @@ name: Atualizar Painel de Ativos
 
 on:
   schedule:
-    # Cerca de a cada 30 min. O GitHub pode atrasar ou descartar execuções agendadas;
-    # o painel mostra a hora de cada cotação e avisa quando a atualização está atrasada.
-    - cron: "*/30 * * * *"
+    # O GitHub atrasa e descarta agendamentos (medido em 12/2026: 2 a 3 execuções por dia neste
+    # repositório, e não 48). Por isso a coleta também acorda quando outra rotina termina ou quando
+    # algo entra na main. Nada disso garante horário: o intervalo pode passar de várias horas.
+    # Minutos 7 e 37: fora do começo da hora, quando a fila do GitHub é maior.
+    - cron: "7,37 * * * *"
+  push:
+    branches: [main]
+  workflow_run:
+    workflows:
+      - "Atualizar Mercados e ciclos (séries de mercado e macro)"
+      - "Atualizar Tendências (matriz porte x estilo)"
+      - "Atualizar qualidade financeira (BETA)"
+      - "Atualizar Monitor BESST"
+      - "Atualizar Monitor Portugal"
+      - "Atualizar Mapa de Leitura (preços)"
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: write
 
-concurrency:
-  group: monitor-ativos
-  cancel-in-progress: false
-
 jobs:
   atualizar:
+    # Testes de pull request do Mapa de Leitura não acordam a coleta.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event != 'pull_request'
+    # No job (e não no workflow) para uma execução ignorada não derrubar uma que está na fila.
+    concurrency:
+      group: monitor-ativos
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -32,7 +48,11 @@ jobs:
       - name: Coletar cotações
         env:
           COTACOES_SAIDA: ${{ github.workspace }}/_dados/cotacoes.json
-        run: python3 scripts/ativos/coletar_ativos.py
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] && python3 scripts/agenda/dados_frescos.py "$COTACOES_SAIDA" gerado_utc 20; then
+            echo "Cotações coletadas há menos de 20 min; nada a fazer"; exit 0
+          fi
+          python3 scripts/ativos/coletar_ativos.py
         continue-on-error: true   # falha de rede mantém o arquivo anterior
       - name: Publicar na branch dados-ativos se houve mudança
         working-directory: _dados

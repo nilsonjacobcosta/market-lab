@@ -8,7 +8,7 @@ Painel de mercado organizado em blocos: índices americanos, europeus e asiátic
 - Juros oficiais: Federal Reserve Bank of New York (meta do Fed), US Treasury, Bank of England, Bundesbank, Ministério das Finanças do Japão e ChinaBond (`scripts/ativos/fontes_oficiais.py`). São dados de fechamento, com a data da observação.
 - Os dados ficam na branch `dados-ativos` (arquivo `cotacoes.json`), separada da `main`, para não poluir o histórico do código. A página lê o JSON direto dessa branch.
 - A página fica na `main` (GitHub Pages).
-- Workflow `.github/workflows/atualizar-ativos.yml`: cerca de a cada 30 minutos. O GitHub pode atrasar ou pular execuções.
+- Workflow `.github/workflows/atualizar-ativos.yml`: agendado a cada 30 minutos e também acordado por outras rotinas e por mudanças na `main`; coleta feita há menos de 20 minutos não se repete. Sem garantia de horário: o GitHub atrasa ou pula execuções.
 - Cada linha mostra a hora da cotação. Itens com **captura** são o valor transcrito da captura de tela de 10/11/2026 (sem fonte automática); **anterior** é a última cotação obtida antes de uma falha; **sem fonte** não tem cotação automática.
 - Se a atualização passar de 90 minutos, a página mostra um aviso.
 

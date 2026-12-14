@@ -46,6 +46,8 @@
   .up { color:var(--up); } .dn { color:var(--dn); } .flat { color:var(--mut); }
   .tag { display:inline-block; font-size:10px; line-height:14px; color:var(--warn); border:1px solid var(--line); border-radius:4px; padding:0 4px; margin-left:4px; white-space:nowrap; }
   .rodape { color:var(--mut); font-size:11px; line-height:1.5; padding:0 var(--pad) 18px; }
+  .rodape a { color:var(--acc); }
+  .fontes { margin-top:8px; } .fontes summary { cursor:pointer; } .fontes p { margin:6px 0 0; overflow-wrap:anywhere; }
   .tip { position:relative; cursor:help; border-bottom:1px dotted var(--mut); outline:none; }
   .tip:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
   .tip .bal { display:none; position:absolute; left:0; top:100%; margin-top:4px; z-index:20; width:270px; max-width:calc(100vw - 24px); white-space:normal; overflow-wrap:normal; text-align:left; font-size:12px; line-height:1.4; color:var(--txt); background:var(--bal-bg); border:1px solid var(--line); border-radius:6px; padding:8px 10px; box-shadow:0 6px 18px var(--sombra); }
@@ -71,6 +73,19 @@
   <b>anterior</b> = última cotação obtida antes de uma falha da coleta.
   <b>sem fonte</b> = não há cotação automática.
   Juros em % ao ano. Toque ou passe o mouse no nome para ver a explicação.
+  <details class="fontes">
+    <summary>Fontes e avisos</summary>
+    <p><b>Juros Fed</b>: Federal Reserve Bank of New York (<a href="https://www.newyorkfed.org/privacy/termsofuse">termos de uso</a>). Aviso exigido, no original em inglês:</p>
+    <p lang="en">The Effective Federal Funds Rate (EFFR) data is subject to the Terms of Use posted at newyorkfed.org. The New York Fed is not responsible for publication of the Effective Federal Funds Rate (EFFR) data by market-lab, does not sanction or endorse any particular republication, and has no liability for your use.</p>
+    <p>O valor mostrado é o teto da faixa-meta, publicado junto com os dados da EFFR; a taxa EFFR em si não aparece no painel.</p>
+    <p><b>US 2 anos</b>: U.S. Department of the Treasury, Daily Treasury Par Yield Curve Rates.</p>
+    <p><b>GB 10 anos</b>: © Governor and Company of the Bank of England, base de dados estatísticos. <span lang="en">Contains public sector information licensed under the Open Government Licence v3.0.</span></p>
+    <p><b>DE 10 anos</b>: <span lang="en">Source: Deutsche Bundesbank.</span></p>
+    <p><b>JP 10 anos</b>: Ministry of Finance Japan, <a href="https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/">Interest Rate</a>.</p>
+    <p><b>CN 10 anos</b>: ChinaBond, © China Central Depository &amp; Clearing Co. (CCDC).</p>
+    <p><b>Demais cotações</b>: Yahoo Finance, salvo os valores marcados como captura.</p>
+    <p>As variações são cálculo do market-lab. Nenhuma das fontes endossa este painel.</p>
+  </details>
 </div>
 
 <script>
