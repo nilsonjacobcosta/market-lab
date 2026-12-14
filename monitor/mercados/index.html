@@ -133,6 +133,23 @@ caption{text-align:left;color:var(--mut);font-size:.76rem;padding-bottom:4px}
 button.recolher{flex:none;font:inherit;font-size:.76rem;color:var(--txt-2);background:var(--card-2);border:1px solid var(--line);border-radius:8px;padding:4px 9px;min-height:32px;cursor:pointer}
 .cartao.tc button.recolher{display:none}
 .tc-botoes{display:flex;flex-wrap:wrap;gap:6px}
+.rot-moeda{align-self:center;font-size:.8rem;color:var(--mut)}
+.gloss details{border-top:0;padding-top:0}
+.gloss summary h2{display:inline}
+.grade.encaixe{grid-auto-rows:4px;row-gap:0}
+.grade.encaixe > .largo,.grade.encaixe > .principal{grid-column:1 / -1}
+.cartao.principal .quadro .termos{margin-top:8px}
+.cab-conj.curto{gap:8px}
+.cab-conj.curto .naodiz{font-size:.82rem;line-height:1.4;padding:8px 12px}
+.grade.encaixe .tbl th,.grade.encaixe .tbl td{white-space:normal;padding:4px 5px}
+@media (min-width:900px){
+  .cartao.principal:not(.tc){display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:10px 16px;align-content:start}
+  .cartao.principal:not(.tc) > *{grid-column:1 / -1;min-width:0}
+  .cartao.principal:not(.tc) > .corpo{grid-column:1;grid-row:3}
+  .cartao.principal:not(.tc) .plot{height:470px}
+  .cartao.principal:not(.tc) .plot.comsub{height:540px}
+  .cartao.principal:not(.tc) > .quadro{grid-column:2;grid-row:3;align-self:start;font-size:.8rem}
+}
 .tc-botoes > button{font:inherit;font-size:.8rem;color:var(--txt);background:var(--card-2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
 .tc-botoes > button[aria-pressed="true"]{background:var(--txt);color:var(--bg);font-weight:600}
 /* tela cheia: a mesma aparência com a API do navegador ou, sem ela, como camada sobre a página */
@@ -213,9 +230,10 @@ footer p{color:var(--mut);max-width:90ch}
   </main>
 
   <section class="painel gloss" aria-labelledby="h-gloss">
-    <h2 id="h-gloss">Glossário</h2>
+    <details id="gloss-det"><summary><h2 id="h-gloss">Glossário</h2></summary>
     <p>Os mesmos termos dos botões “?” dos gráficos, com as variantes usadas em Portugal quando existem.</p>
-    <dl id="gloss"></dl>
+    <button type="button" class="recolher" id="gloss-todos" aria-pressed="false" hidden>Ver todos os termos</button>
+    <dl id="gloss"></dl></details>
   </section>
 
   <footer>
@@ -595,7 +613,7 @@ function criarGrafico(host, g, ids) {
         + (halv.verificado ? `Fonte das datas: ${halv.url_fonte ? `<a href="${esc(halv.url_fonte)}" rel="noopener">${esc(halv.fonte)}</a>` : esc(halv.fonte)}.` : "Datas ainda não conferidas em fonte primária.")); }
     if (subp && subp.tipo === "rsi") notas.push(`${esc(subp.rot)} (método de Wilder), calculado pelo painel com os fechamentos desta série ${esc(vis[0].s.periodicidade)}${vis[0].s.ultimo_parcial ? ", inclusive o da semana em andamento, ainda parcial" : ""}. É diferente do RSI do widget do TradingView no modo Avançado, que é diário: os números não coincidem. As linhas em 30 e 70 são só convenções; não são sinal de compra ou venda.`);
     if (subp && subp.tipo === "topo") notas.push("Faixa inferior: quanto cada fechamento semanal estava abaixo do maior fechamento semanal desta série até aquela data (0% = o maior até então).");
-    if (g.moeda) notas.push("Valores em reais: preço em dólar multiplicado pelo dólar da mesma semana. Não é a cotação de uma corretora brasileira, que pode diferir.");
+    if (g.moeda) notas.push("Valores em reais: preço em dólar multiplicado pelo dólar da mesma semana. Não é a cotação de uma corretora brasileira, que pode diferir." + (vis.some(x => x.id === g.serie_avancado) ? " A linha de preço realizado é o valor em dólar convertido por esse câmbio: não é quanto se pagou em reais." : ""));
     if (vis.some(x => x.id === g.serie_avancado)) notas.push(`Preço realizado${g.moeda ? " (convertido pelo market-lab para reais com o dólar de cada semana)" : ""}: ${atribuicaoCM(D.series[g.serie_avancado])}`);
     if (semExtra) notas.push("Preço realizado (Coin Metrics) indisponível ou desatualizado nesta coleta: a linha não é desenhada. O restante do gráfico não muda.");
     if (!CALC && (g.subpainel || (avanc && g.subpainel_avancado))) notas.push(`<span class="nota alerta">${esc(SEM_CALC)}</span>`);
@@ -746,6 +764,23 @@ function alternarTC(art, vista) {
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) sairTC(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tcAtual && !popBtn && !e.defaultPrevented) sairTC(); });
 
+/* ---------- aba com cartão em destaque ---------- */
+const conjuntoAtual = () => estado.cfg.conjuntos.find(x => x.id === estado.conjunto);
+const destaqueDe = () => (conjuntoAtual() || {}).destaque || null;
+// Encaixe sem buracos: cada cartão ocupa só as linhas da própria altura e sobe quando um vizinho é recolhido.
+function encaixar(grade) {
+  if (!window.ResizeObserver) return;
+  grade.classList.add("encaixe");
+  const medir = (el) => {
+    if (el.classList.contains("tc") || !el.offsetHeight) return;
+    const fim = "span " + Math.ceil((el.offsetHeight + 14) / 4);
+    if (el.style.gridRowEnd !== fim) el.style.gridRowEnd = fim;
+  };
+  const ro = new ResizeObserver(itens => itens.forEach(i => medir(i.target)));
+  [...grade.children].forEach(el => { medir(el); ro.observe(el); });
+  limpezas.push(() => ro.disconnect());
+}
+
 /* ---------- cartões ---------- */
 // Versão em reais de um gráfico em dólares: séries calculadas na página (preço × dólar da mesma semana).
 // Devolve null se faltar o câmbio ou o preço; nesse caso o botão de moeda não aparece.
@@ -773,7 +808,7 @@ function emReais(g) {
   const cm = serieAv && S[serieAv];
   if (cm && Array.isArray(cm.pontos)) {
     serieAv = g.serie_avancado + "_brl";
-    S[serieAv] = {...cm, _p: undefined, nome: "Bitcoin: preço realizado convertido para reais (Coin Metrics)", unidade: "R$",
+    S[serieAv] = {...cm, _p: undefined, nome: "Bitcoin: preço realizado em dólar, ao câmbio da semana (Coin Metrics)", unidade: "R$",
       pontos: iso(CALC.converter(pontosDe(cm), pontosDe(fx)))};
   }
   const oQue = cfg.o_que_e || `${g.o_que_e} Na visão em reais, o preço em dólar é multiplicado pelo dólar da mesma semana; os textos que citam valores ou fatos em dólar continuam em dólar.`;
@@ -823,8 +858,8 @@ function htmlQuadro(g) {
     + item("Média de 200 semanas", m ? `<b>${usd(m)}</b><br>preço ${dist(ult[1], m, "média")}` : "sem dado nesta data")
     + item("Maior fechamento semanal até então", `<b>${usd(topo[1])}</b> (${dataBR(isoDe(topo[0]))})<br>preço ${dist(ult[1], topo[1], "topo")}`)
     + item("Data do dado", `<b>${dataBR(preco.ultimo_dado)}</b>${preco.ultimo_parcial ? " (semana em andamento: valor parcial)" : ""}${velho ? '<span class="tag">desatualizado</span>' : ""}`)
-    + (coinMetrics(cm) ? item("MVRV (Coin Metrics)", `<b>${fmtValor(cm.mvrv_ultimo, 2)}</b> em ${dataBR(cm.mvrv_data)}<br>${explicaMVRV(cm.mvrv_ultimo)}`) : item("MVRV (Coin Metrics)", "indisponível nesta coleta"))
-    + `</dl><div class="nota">Preço e média: ${esc(preco.fonte)}, fechamentos semanais.${g.moeda ? " Em reais, cada valor é o preço em dólar multiplicado pelo dólar da mesma semana; não é a cotação de uma corretora brasileira, que pode diferir." : ""}${coinMetrics(cm) ? ` MVRV: Coin Metrics, <a href="${esc(cm.licenca_url)}" rel="noopener">${esc(cm.licenca)}</a> (uso não comercial; fora da licença MIT).` : ""} A tabela de ciclos, mais abaixo, usa fechamentos diários${g.moeda ? " e está em dólares" : ""}: os números não coincidem com os semanais daqui. Descreve o passado; não diz o que vem depois.</div></section>`;
+    + (coinMetrics(cm) ? item("MVRV (Coin Metrics)", `<b>${fmtValor(cm.mvrv_ultimo, 2)}</b> em ${dataBR(cm.mvrv_data)}<br>${explicaMVRV(cm.mvrv_ultimo)}<br><span class="nota">Preço realizado: valor médio das moedas pelo preço da última vez em que cada uma mudou de endereço na rede.</span>`) : item("MVRV (Coin Metrics)", "indisponível nesta coleta"))
+    + `</dl><div class="nota">Preço e média: ${esc(preco.fonte)}, fechamentos semanais (o último preço de cada semana).${g.moeda ? " Em reais, cada valor é o preço em dólar multiplicado pelo dólar da mesma semana; não é a cotação de uma corretora brasileira, que pode diferir." : ""}${coinMetrics(cm) ? ` MVRV: Coin Metrics, <a href="${esc(cm.licenca_url)}" rel="noopener">${esc(cm.licenca)}</a> (uso não comercial; fora da licença MIT).` : ""} A tabela de ciclos, mais abaixo, usa fechamentos diários${g.moeda ? " e está em dólares" : ""}: os números não coincidem com os semanais daqui. Descreve o passado; não diz o que vem depois.</div></section>`;
 }
 function textoObservado(g) {
   if (CALC && g.observacao_calculada === "media200") {
@@ -892,14 +927,19 @@ function preencherCartao(art, original) {
   const ehTV = g.tipo === "tv" && g.simbolo_tv;
   const temAlt = ehTV && !!g.serie_alternativa;
   const botoes = [];
-  if (reais) botoes.push(`<div class="seg mini" role="group" aria-label="Moeda"><button type="button" data-moeda="USD" aria-pressed="${moeda === "USD"}">Dólar</button><button type="button" data-moeda="BRL" aria-pressed="${moeda === "BRL"}">Real</button></div>`);
+  if (reais) botoes.push(`<span class="rot-moeda">Ver preços em:</span><div class="seg mini" role="group" aria-label="Moeda"><button type="button" data-moeda="USD" aria-pressed="${moeda === "USD"}">Dólar</button><button type="button" data-moeda="BRL" aria-pressed="${moeda === "BRL"}">Real</button></div>`);
   botoes.push(...Object.entries(TC_ROTULOS).map(([k, t]) => `<button type="button" data-tc="${k}" aria-pressed="false">${t}</button>`));
-  art.innerHTML = `${cabecalho(htmlTermos(g))}
+  const principal = destaqueDe() === original.id;
+  art.classList.toggle("principal", principal);
+  const quadro = htmlQuadro(g), termosNoQuadro = principal && quadro.endsWith("</section>");
+  const bloco = termosNoQuadro ? quadro.slice(0, -10) + htmlTermos(g) + "</section>" : quadro;
+  art.innerHTML = `${cabecalho(termosNoQuadro ? "" : htmlTermos(g))}
     ${temAlt ? `<div class="ferr"><div><span class="rot" id="f-${esc(g.id)}">Origem do gráfico</span><br><div class="seg mini" role="group" aria-labelledby="f-${esc(g.id)}"><button type="button" data-fonte="tv">TradingView</button><button type="button" data-fonte="proprio">Gráfico próprio</button></div></div></div>` : ""}
     <div class="tc-botoes">${botoes.join("")}</div>
     <div class="reserva" data-r="reserva" hidden></div>
-    ${htmlQuadro(g)}
+    ${principal ? "" : bloco}
     <div class="corpo" data-r="corpo"></div>
+    ${principal ? bloco : ""}
     ${htmlTextos(g)}`;
   art.classList.toggle("tc-lado", !!art.querySelector(":scope > .quadro") || estado.modo === "iniciante");
   art.classList.toggle("tem-origem", temAlt);
@@ -945,13 +985,15 @@ function desenharPainel() {
     <p class="meta">${inic ? `Modo Iniciante: ${graficos.length} de ${Math.min(total, LIM_TOTAL)} gráficos, com os textos abertos. O modo Avançado mostra todos e acrescenta janela de tempo, escala e, em alguns gráficos, médias móveis.`
       : `Modo Avançado: ${graficos.length} gráficos, com seletor de janela, escala linear ou logarítmica nos gráficos de preço e, em alguns gráficos, médias móveis. Os textos ficam recolhidos em cada cartão.`}</p>`;
   cab.insertAdjacentHTML("beforeend", `<div class="tc-botoes" style="margin-top:8px"><button type="button" data-todos="1">Recolher todos os gráficos</button><button type="button" data-todos="0">Expandir todos</button></div>`);
-  cab.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-todos]"); if (!b) return;
+  const aoTodos = (b) => {
+    if (!b) return;
     graficos.forEach(g => { if (b.dataset.todos === "1") estado.recolhido[g.id] = true; else delete estado.recolhido[g.id]; });
     guardar("mercados-recolhidos", JSON.stringify(estado.recolhido));
     desenharPainel();
     const n = document.querySelector(`[data-todos="${b.dataset.todos}"]`); if (n) n.focus({preventScroll: true});
-  });
+  };
+  cab.addEventListener("click", (e) => aoTodos(e.target.closest("[data-todos]")));
+  cab.addEventListener("todos", (e) => aoTodos(e.detail));
   const grade = document.createElement("div"); grade.className = "grade"; grade.id = "grade";
   const blocoExplica = (id, classe, antes) => {
     const lista = (c.cartoes || []).filter(k => !!k.antes === antes);
@@ -959,9 +1001,28 @@ function desenharPainel() {
     const ex = document.createElement("div"); ex.className = classe; ex.id = id; ex.innerHTML = htmlExplicacoes(lista);
     return [ex];
   };
-  painel.append(cab, ...blocoExplica("explica-antes", "grade explica antes", true), grade);
-  graficos.forEach(g => grade.appendChild(montarCartao(g)));
-  painel.append(...blocoExplica("explica", "grade explica", false));
+  if (!c.destaque) {
+    painel.append(cab, ...blocoExplica("explica-antes", "grade explica antes", true), grade);
+    graficos.forEach(g => grade.appendChild(montarCartao(g)));
+    painel.append(...blocoExplica("explica", "grade explica", false));
+  } else {
+    // destaque primeiro, "como ler" logo depois, explicações e demais gráficos na mesma grade
+    // o que não é essencial antes do gráfico (modo e "recolher todos") vai para o fim
+    cab.classList.add("curto");
+    const rodape = document.createElement("div"); rodape.append(cab.querySelector("p.meta"));
+    const todos = cab.querySelector(":scope > .tc-botoes"); rodape.appendChild(todos);
+    todos.addEventListener("click", (e) => cab.dispatchEvent(new CustomEvent("todos", {detail: e.target.closest("[data-todos]")})));
+    painel.append(cab, grade);
+    const cartoesDe = (antes) => { const d = document.createElement("div"); d.innerHTML = htmlExplicacoes((c.cartoes || []).filter(k => !!k.antes === antes)); return [...d.children]; };
+    const principal = graficos.find(g => g.id === c.destaque), outros = graficos.filter(g => g !== principal);
+    const passos = cartoesDe(true); passos.forEach(a => a.classList.add("largo"));
+    if (principal) grade.appendChild(montarCartao(principal));
+    grade.append(...passos, ...cartoesDe(false));
+    outros.forEach(g => grade.appendChild(montarCartao(g)));
+    painel.append(rodape);
+    encaixar(grade);
+  }
+  desenharGlossario();
   document.title = `${c.nome} · Mercados e ciclos · market-lab`;
 }
 function desenharTudo() { desenharSeletores(); desenharPainel(); }
@@ -979,8 +1040,14 @@ function abrirPop(btn) {
   p.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8)) + "px";
   p.style.top = (r.bottom + 6 + h > innerHeight - 8 ? Math.max(8, r.top - 6 - h) : r.bottom + 6) + "px";
 }
-function desenharGlossario() {
-  const itens = Object.values(estado.cfg.glossario || {}).sort((a, b) => a.termo.localeCompare(b.termo, "pt-BR"));
+function desenharGlossario(todos) {
+  const c = conjuntoAtual(), G = estado.cfg.glossario || {};
+  const daAba = c && c.destaque ? new Set((c.graficos || []).flatMap(g => g.termos || [])) : null;
+  const det = $("gloss-det"), botao = $("gloss-todos");
+  if (typeof todos !== "boolean") { det.open = !daAba; todos = !daAba; }
+  botao.hidden = !daAba;
+  if (daAba) { botao.setAttribute("aria-pressed", String(todos)); botao.textContent = todos ? "Ver só os termos desta aba" : "Ver todos os termos"; }
+  const itens = Object.entries(G).filter(([k]) => todos || daAba.has(k)).map(([, v]) => v).sort((a, b) => a.termo.localeCompare(b.termo, "pt-BR"));
   $("gloss").innerHTML = itens.map(d => `<div><dt>${esc(d.termo)}</dt><dd>${esc(d.definicao)}</dd></div>`).join("");
 }
 function desenharRodapeFontes() {
@@ -1040,7 +1107,8 @@ Promise.all([buscar(CONJ_URL), buscar(DADOS_URL).catch(() => null)]).then(([cfg,
   const n = normalizar(u.conjunto || ler("mercados-conjunto"), u.modo || ler("mercados-modo"));
   estado.conjunto = n.conjunto; estado.modo = n.modo;
   gravarURL(false);
-  desenharStatus(); desenharGlossario(); desenharRodapeFontes(); desenharTudo();
+  desenharStatus(); desenharRodapeFontes(); desenharTudo();
+  $("gloss-todos").addEventListener("click", (e) => desenharGlossario(e.target.getAttribute("aria-pressed") !== "true"));
 }).catch(() => {
   $("status").className = "status alerta";
   $("status").textContent = "Não foi possível carregar a lista de conjuntos (conjuntos.json). O painel não pode ser exibido.";

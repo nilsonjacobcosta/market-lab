@@ -1282,13 +1282,14 @@
   },
   {
    "id": "bitcoin-ciclos",
+   "destaque": "btc-ciclos",
    "nome": "Bitcoin e ciclos",
-   "subtitulo": "O preço do Bitcoin em escala logarítmica, com as datas dos halvings marcadas.",
+   "subtitulo": "Bitcoin é um dinheiro digital que não é emitido por banco central. As transações são registradas numa rede pública, em grupos chamados blocos. O preço varia muito.",
    "nao_diz": "O Bitcoin é um ativo muito volátil e de histórico curto. Só houve quatro halvings, e os dados deste gráfico começam em 2014: é uma amostra pequena demais para afirmar que existe um ciclo fixo. O que se viu depois dos halvings anteriores pode não se repetir, e outros fatores atuaram nos mesmos períodos. O gráfico não mostra riscos específicos: falha ou fraude em corretoras, perda de chaves de acesso, mudanças de regulação e falta de qualquer garantia de valor.",
    "graficos": [
     {
      "id": "btc-ciclos",
-     "em_reais": {"cambio": "fx_usdbrl", "titulo": "Bitcoin em reais e os halvings", "nome": "Bitcoin em reais", "o_que_e": "Preço de um bitcoin em reais, em escala logarítmica (escala em que distâncias iguais no eixo vertical representam variações percentuais iguais). É o preço em dólar multiplicado pelo dólar em reais da mesma semana, por isso mistura o movimento do Bitcoin com o do câmbio; não é a cotação de uma corretora brasileira. As linhas verticais cinza pontilhadas marcam os halvings: as datas em que a quantidade de bitcoins novos criados a cada bloco caiu pela metade, o que está previsto no código do Bitcoin a cada 210 mil blocos, cerca de quatro anos."},
+     "em_reais": {"cambio": "fx_usdbrl", "titulo": "Bitcoin em reais e os halvings", "nome": "Bitcoin em reais", "o_que_e": "Preço de um bitcoin em reais. O gráfico abre em escala logarítmica (distâncias iguais no eixo vertical representam variações percentuais iguais); no modo Avançado dá para trocar para linear. É o preço em dólar multiplicado pelo dólar em reais da mesma semana, por isso mistura o movimento do Bitcoin com o do câmbio; não é a cotação de uma corretora brasileira. As linhas verticais cinza pontilhadas marcam os halvings: as datas em que a quantidade de bitcoins novos criados a cada bloco caiu pela metade, o que está previsto no código do Bitcoin a cada 210 mil blocos, cerca de quatro anos."},
      "titulo": "Bitcoin em dólares e os halvings",
      "tipo": "proprio",
      "series": [
@@ -1300,8 +1301,8 @@
      "janela_padrao": "tudo",
      "iniciante": true,
      "marcadores": "halvings",
-     "o_que_e": "Preço de um bitcoin em dólares, em escala logarítmica (escala em que distâncias iguais no eixo vertical representam variações percentuais iguais). As linhas verticais cinza pontilhadas marcam os halvings: as datas em que a quantidade de bitcoins novos criados a cada bloco caiu pela metade, o que está previsto no código do Bitcoin a cada 210 mil blocos, cerca de quatro anos.",
-     "como_ler": "Cada passo igual na altura é a mesma variação em %: subir de 100 para 1.000 ocupa o mesmo espaço que de 1.000 para 10.000. Cada halving aparece com o ano; os dados começam em 2014, então o de 2012 fica fora do gráfico. A linha laranja tracejada é a média de 200 semanas, a média simples dos últimos 200 fechamentos semanais: o gráfico mostra em quais semanas o preço ficou acima ou abaixo dela, sem indicar o que vem depois.",
+     "o_que_e": "Preço de um bitcoin em dólares. O gráfico abre em escala logarítmica (distâncias iguais no eixo vertical representam variações percentuais iguais); no modo Avançado dá para trocar para linear. As linhas verticais cinza pontilhadas marcam os halvings: as datas em que a quantidade de bitcoins novos criados a cada bloco caiu pela metade, o que está previsto no código do Bitcoin a cada 210 mil blocos, cerca de quatro anos.",
+     "como_ler": "Na escala logarítmica, cada passo igual na altura é a mesma variação em %: subir de 100 para 1.000 ocupa o mesmo espaço que de 1.000 para 10.000. Cada halving aparece com o ano; os dados começam em 2014, então o de 2012 fica fora do gráfico. A linha laranja tracejada é a média de 200 semanas, a média simples dos últimos 200 fechamentos semanais (o último preço de cada semana): o gráfico mostra em quais semanas o preço ficou acima ou abaixo dela, sem indicar o que vem depois.",
      "ja_se_observou": "A contagem de semanas abaixo da média de 200 semanas é calculada pela página a partir da série coletada; quando esse cálculo não está disponível, este texto não traz números. São poucos episódios em um histórico curto, e podem não se repetir.",
      "termos": [
       "halving",
@@ -1331,9 +1332,10 @@
      "escala": "log",
      "janela_padrao": "1a",
      "iniciante": true,
-     "o_que_e": "Cotação do bitcoin em dólares em uma plataforma de negociação, exibida por um widget do TradingView. O Bitcoin é negociado sem parar, inclusive em fins de semana, e o preço varia um pouco de uma plataforma para outra.",
-     "como_ler": "No modo Iniciante, o widget mostra uma linha com o preço no período recente. No modo Avançado, mostra velas diárias: cada vela resume um dia; o corpo vai do preço de abertura ao de fechamento e os traços finos chegam à máxima e à mínima; a cor separa os dias que fecharam acima da abertura dos que fecharam abaixo. Ainda no Avançado, MA é a média móvel simples dos últimos 9 dias, e o RSI é um número de 0 a 100 que compara o tamanho das altas e das baixas em 14 dias; as linhas em 30 e 70 são convenções, não limites nem previsões. O botão “Gráfico próprio” mostra uma linha semanal com RSI de 14 semanas: como o período é outro, os valores diferem dos do gráfico diário. Oscilações de vários por cento em um único dia foram comuns no histórico do Bitcoin.",
-     "ja_se_observou": "Em 2018 e em 2022 o preço caiu mais da metade em relação ao pico anterior. Dois episódios dentro de um histórico curto, que podem não se repetir.",
+     "o_que_e": "Cotação do bitcoin em dólares em uma plataforma de negociação. O Bitcoin é negociado sem parar, inclusive em fins de semana, e o preço varia um pouco de uma plataforma para outra.",
+     "como_ler": "Este cartão tem duas origens. “TradingView” mostra a cotação recente da plataforma. “Gráfico próprio” mostra a série semanal coletada pelo painel, com o RSI embaixo: um número de 0 a 100 que compara o tamanho das altas e das baixas; as linhas em 30 e 70 são convenções, não limites nem previsões. Oscilações de vários por cento em um único dia foram comuns no histórico do Bitcoin.",
+     "como_ler_avancado": "No Avançado, o TradingView mostra velas diárias: cada vela resume um dia; o corpo vai do preço de abertura ao de fechamento e os traços finos chegam à máxima e à mínima; a cor separa os dias que fecharam acima da abertura dos que fecharam abaixo. MA é a média móvel simples dos últimos 9 dias, e o RSI compara as altas e as baixas em 14 dias. O gráfico próprio usa 14 semanas: os valores diferem.",
+     "ja_se_observou": "Quedas de mais da metade em relação ao pico anterior já ocorreram, como em 2018, em 2022 e em 2026. São poucos episódios em um histórico curto; o passado não indica o que vem depois.",
      "termos": [
       "volatilidade",
       "rsi",
@@ -1353,7 +1355,7 @@
      ],
      "escala": "linear",
      "janela_padrao": "tudo",
-     "iniciante": true,
+     "iniciante": false,
      "o_que_e": "Mostra quantos bitcoins custa um ether, a moeda da rede Ethereum. É um par entre dois criptoativos, sem dólar no meio.",
      "como_ler": "A linha subindo significa que o ether se valorizou mais (ou caiu menos) do que o bitcoin no período; descendo, o contrário. O par não mostra se os dois subiram ou caíram em dólares.",
      "ja_se_observou": "Este cartão não descreve episódios passados do par. O botão “Gráfico próprio” mostra a série semanal desde novembro de 2017 (Yahoo Finance). Nenhum padrão é afirmado aqui, e nenhum padrão passado garante repetição.",
@@ -1480,7 +1482,7 @@
       ]
      },
      "paragrafos": [
-      "Exemplo de escolha retrospectiva: na linha de 2020, o topo é o de 2021; um fechamento mais alto ocorreu em março de 2024, antes do halving seguinte, e não aparece na tabela."
+      "Exemplo de escolha retrospectiva: na linha de 2020, o topo é o de 2021; um fechamento mais alto ocorreu em março de 2024, antes do halving seguinte, e não aparece na tabela. Depois de 23/05/2026 houve preços mais baixos do que os registrados até essa data; eles não aparecem nesta tabela fixa."
      ],
      "rodape": "Fonte: Coin Metrics. Dado derivado e resumido, sob CC BY-NC 4.0; não é coberto pela licença MIT deste repositório.",
      "links": [
@@ -1508,7 +1510,7 @@
       },
       {
        "posicao": "Ressalva",
-       "resumo": "Veloso et al. compararam os halvings de 2012 a 2024 e relataram que os retornos e a volatilidade em torno deles vêm diminuindo, à medida que o mercado fica mais regulado e recebe instituições e governos.",
+       "resumo": "Veloso et al. compararam os halvings de 2012 a 2024 e concluem que os retornos e a volatilidade em torno deles vêm diminuindo, à medida que o mercado fica mais regulado e recebe instituições e governos. Na tabela do próprio artigo, porém, a volatilidade não cai a cada ciclo.",
        "url": "https://www.mdpi.com/1911-8074/18/5/242",
        "rotulo": "Veloso et al. (2025), “Is Bitcoin’s Market Maturing? Cumulative Abnormal Returns and Volatility in the 2024 Halving and Past Cycles”"
       }
