@@ -251,8 +251,7 @@ function quadroTV(titulo, arquivo, config) {
   return caixa;
 }
 function telaGraficos(origem) {
-  let tema = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  try { const g = localStorage.getItem("tema-graficos"); if (g === "dark" || g === "light") tema = g; } catch (e) {}
+  let tema = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";   // sempre abre no modo do aparelho
   const tela = document.createElement("div"), topo = document.createElement("header"), grade = document.createElement("div");
   tela.id = "tela"; tela.setAttribute("role", "dialog"); tela.setAttribute("aria-modal", "true"); tela.setAttribute("aria-label", "Gráficos em tela cheia");
   const titulo = document.createElement("b"); titulo.textContent = "Gráficos diários de candle · TradingView";
@@ -277,7 +276,6 @@ function telaGraficos(origem) {
   };
   chave.addEventListener("click", () => {
     tema = tema === "dark" ? "light" : "dark";
-    try { localStorage.setItem("tema-graficos", tema); } catch (e) {}
     montar();
   });
   montar();
