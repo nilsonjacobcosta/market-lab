@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../../comum/tema.js"></script>
 <title>Mapa de Leitura · market-lab</title>
 <meta name="description" content="Leitura descritiva de câmbio, índice do dólar e Bitcoin em linguagem simples. Material educativo, não é recomendação de investimento.">
 <style>
@@ -536,6 +537,7 @@ Promise.all([carregar(BASE_LEITURA + "leitura.json"), carregar(BASE_PRECOS + "pr
   $("amostra").hidden = !LOCAL;
   desenhar();
 });
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (estado.leitura || estado.precos) desenhar(); }); } catch (e) { /* sem matchMedia */ }
 let pausa, largura = innerWidth;
 addEventListener("resize", () => { clearTimeout(pausa); pausa = setTimeout(() => { if (innerWidth !== largura && redesenho) { largura = innerWidth; redesenho(); } }, 200); });
 </script>
