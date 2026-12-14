@@ -2,10 +2,25 @@ name: Atualizar Mapa de Leitura (preços)
 
 on:
   schedule:
+    # O GitHub atrasa e descarta agendamentos (medido em 12/2026: 2 a 3 execuções por dia neste
+    # repositório, e não 48). Por isso a coleta também acorda quando outra rotina termina ou quando
+    # algo entra na main. Nada disso garante horário: o intervalo pode passar de várias horas.
     - cron: "13,43 * * * *"
+  push:
+    branches: [main]
+  # Não inclua aqui o Painel de Ativos: ele já escuta este workflow, e os dois entrariam em ciclo.
+  workflow_run:
+    workflows:
+      - "Atualizar Mercados e ciclos (séries de mercado e macro)"
+      - "Atualizar Tendências (matriz porte x estilo)"
+      - "Atualizar qualidade financeira (BETA)"
+      - "Atualizar Monitor BESST"
+      - "Atualizar Monitor Portugal"
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
   pull_request:
-    paths: ["monitor/leitura/**", "scripts/leitura/**", "tests/test_leitura.py", "tests/leitura_pagina.test.js", "monitor/mercados/calculos.js", ".github/workflows/atualizar-leitura.yml"]
+    paths: ["monitor/leitura/**", "scripts/leitura/**", "tests/test_leitura.py", "tests/test_agenda.py", "scripts/agenda/**", "tests/leitura_pagina.test.js", "monitor/mercados/calculos.js", ".github/workflows/atualizar-leitura.yml"]
 
 permissions:
   contents: read
@@ -24,7 +39,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Testes
-        run: python3 -m unittest tests/test_leitura.py -v
+        run: python3 -m unittest tests/test_leitura.py tests/test_agenda.py -v
       - uses: actions/setup-node@v4
         if: github.event_name == 'pull_request'
         with:
@@ -58,6 +73,9 @@ jobs:
             [ "$codigo" = 2 ] || exit "$codigo"
             git init -q -b dados-leitura "$RUNNER_TEMP/dados"
             git -C "$RUNNER_TEMP/dados" remote add origin "$URL"
+          fi
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] && python3 scripts/agenda/dados_frescos.py "$RUNNER_TEMP/dados/precos.json" gerado_em 20; then
+            echo "Preços coletados há menos de 20 min; nada a fazer"; exit 0
           fi
           PRECOS_SAIDA="$RUNNER_TEMP/dados/precos.json" python3 scripts/leitura/coletar_precos.py
           cd "$RUNNER_TEMP/dados"
