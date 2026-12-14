@@ -20,12 +20,13 @@
   .card .nome { color:var(--mut); font-size:12px; }
   .card .val { font-size:20px; font-weight:600; margin-top:4px; }
   .card .var { font-size:12px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:12px; padding:0 18px 18px; align-items:start; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)); gap:12px; padding:0 18px 18px; align-items:start; }
   .bloco { background:var(--card); border:1px solid var(--line); border-radius:8px; }
   .bloco h2 { margin:0; padding:9px 12px; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--mut); border-bottom:1px solid var(--line); }
   table { width:100%; border-collapse:collapse; }
   td { padding:5px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
-  td.n { text-align:left; }
+  td.n { text-align:left; white-space:normal; overflow-wrap:anywhere; }
+  .bloco { min-width:0; }
   td.v, td.p, td.h { text-align:right; font-variant-numeric:tabular-nums; }
   td.h { color:var(--mut); font-size:11px; }
   tr:last-child td { border-bottom:none; }
@@ -37,6 +38,7 @@
   .tip:hover .bal, .tip:focus .bal { display:block; }
   .bloco { overflow:visible; }
   .bloco h2 { border-radius:8px 8px 0 0; }
+  @media (max-width:360px) { .grid, .cards { padding-left:10px; padding-right:10px; } td { padding:5px 6px; } }
 </style>
 </head>
 <body>
@@ -52,7 +54,7 @@
   Material educativo, não é recomendação de investimento. Cotações de fonte gratuita podem ter atraso de alguns minutos.
   A coluna "hora" mostra o horário de cada cotação. <b>captura</b> = valor da captura de 10/11/2026 (sem fonte automática).
   <b>anterior</b> = última cotação obtida antes de uma falha da coleta.
-  Yields em %, CDS em pontos-base. Dados atualizados pelo workflow do GitHub Actions (cerca de a cada 30 min, quando a fonte responde).
+  Yields em %, CDS em pontos-base. Dados atualizados pelo workflow do GitHub Actions (algumas vezes ao dia, quando a fonte responde).
 </div>
 
 <script>
