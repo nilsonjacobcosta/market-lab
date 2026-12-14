@@ -3,7 +3,8 @@
 Cada item: (secao, nome, ticker_yahoo, valor_captura, var_captura_pct, inverter, destaque)
 - valor_captura / var_captura_pct: último valor transcrito da captura de 10/11/2026 (usado só se a coleta falhar).
 - inverter: True quando a convenção da captura é o inverso da do Yahoo (ex.: USD/EUR = EUR por USD).
-- ticker None: sem fonte automática; a linha aparece com o valor da captura e marcada como tal.
+- ticker None: a fonte vem de FONTE_OFICIAL (fontes_oficiais.py); sem entrada lá, não há fonte automática.
+  Itens sem captura comparável (outra unidade ou outro indicador) têm valor_captura None.
 """
 
 SECOES = [
@@ -23,8 +24,7 @@ ITENS = [
     ("Destaques", "Índice DX (dólar)", "DX-Y.NYB", 101.698, 0.18, False, True),
     ("Destaques", "S&P 500 Futuro", "ES=F", 7554.0, 0.06, False, True),
     ("Destaques", "Petróleo WTI (US$)", "CL=F", 84.78, -2.36, False, True),
-    ("Destaques", "BCOM (Bloomberg Commodity)", None, 131.9261, -1.31, False, True),
-    ("Destaques", "CME FedWatch (faixa de juros)", None, None, None, False, True),
+    ("Destaques", "Juros Fed (teto da meta, %)", None, None, None, False, True),
 
     # Índices americanos
     ("Índices americanos", "Ibovespa", "^BVSP", 172817, 0.34, False, False),
@@ -41,9 +41,8 @@ ITENS = [
     ("Índices europeus", "IBEX 35", "^IBEX", 20038.68, 1.50, False, False),
     ("Índices europeus", "CAC 40", "^FCHI", 8329.38, 1.17, False, False),
     ("Índices europeus", "FTSE MIB", "FTSEMIB.MI", 52042.50, 1.25, False, False),
-    ("Índices europeus", "WIG20", "^WIG20", 4180.40, 0.36, False, False),
+    ("Índices europeus", "WIG20", "WIG20.WA", 4180.40, 0.36, False, False),
     ("Índices europeus", "FTSE 100", "^FTSE", 10832.86, 0.46, False, False),
-    ("Índices europeus", "MOEX", "IMOEX.ME", 2459.12, -0.57, False, False),
     ("Índices europeus", "OMXS30", "^OMXS30", 3343.05, 1.00, False, False),
     ("Índices europeus", "SMI", "^SSMI", 15061.60, 0.77, False, False),
     ("Índices europeus", "Euro Stoxx 50", "^STOXX50E", 6362.95, 1.15, False, False),
@@ -69,7 +68,6 @@ ITENS = [
     ("Cesta DX", "USD/CHF", "CHF=X", 0.8209, 0.17, False, False),
 
     # Commodities
-    ("Commodities", "Minério de ferro", None, 684.0, -0.29, False, False),
     ("Commodities", "Cobre", "HG=F", 6.2803, -1.02, False, False),
     ("Commodities", "Prata", "SI=F", 52.285, -0.77, False, False),
     ("Commodities", "Ouro", "GC=F", 4080.97, -0.81, False, False),
@@ -88,8 +86,7 @@ ITENS = [
     ("Outros ativos", "JP 10 anos (%)", None, 2.695, 1.13, False, False),
     ("Outros ativos", "CN 10 anos (%)", None, 1.584, -1.00, False, False),
     ("Outros ativos", "EWZ (ETF Brasil)", "EWZ", 32.64, 0.09, False, False),
-    ("Outros ativos", "CDS Brasil 5 anos (pb)", None, 145.6, -1.71, False, False),
-    ("Outros ativos", "Bitcoin", "BTC-USD", 74304.8, -0.54, False, False),
+    ("Outros ativos", "Bitcoin", "BTC-USD", 74304.8, -0.54, False, True),
 
     # Mundo (USD contra moedas): ticker USD{CODIGO}=X, convenção CODIGO por USD
     ("Mundo (USD contra moedas)", "NIO", "USDNIO=X", 36.8010, 0.52, False, False),
@@ -128,6 +125,18 @@ ITENS = [
 ]
 
 
+# nome do item -> chave em fontes_oficiais.FONTES
+FONTE_OFICIAL = {
+    "Juros Fed (teto da meta, %)": "fed",
+    "US 2 anos (%)": "us2",
+    "GB 10 anos (%)": "gb10",
+    "DE 10 anos (%)": "de10",
+    "JP 10 anos (%)": "jp10",
+    "CN 10 anos (%)": "cn10",
+}
+# Sem linha no painel por falta de fonte utilizável: BCOM, minério de ferro, CDS Brasil 5 anos e MOEX
+# (a oferta de dados da bolsa de Moscou veda publicar em site: https://moex.com/s3435/).
+
 # Descrição de cada ativo, mostrada no balão ao passar o mouse (ou tocar).
 def _m(pais, moeda, codigo):
     return f"{pais} · {moeda} ({codigo}). Quantas unidades da moeda valem 1 dólar americano."
@@ -139,8 +148,7 @@ DETALHES = {
     "Índice DX (dólar)": "EUA · índice do dólar contra uma cesta de 6 moedas (euro, iene, libra, dólar canadense, coroa sueca, franco suíço). Sobe quando o dólar se valoriza.",
     "S&P 500 Futuro": "EUA · contrato futuro do S&P 500 (500 maiores empresas listadas nos EUA). Negocia quase 24 horas.",
     "Petróleo WTI (US$)": "EUA · petróleo West Texas Intermediate, referência americana. Unidade: US$ por barril.",
-    "BCOM (Bloomberg Commodity)": "Índice de uma cesta de commodities (energia, metais, agropecuária) calculado pela Bloomberg.",
-    "CME FedWatch (faixa de juros)": "EUA · probabilidades que o mercado atribui às decisões de juros do Federal Reserve (banco central americano), calculadas a partir de contratos da CME. Sem fonte automática.",
+    "Juros Fed (teto da meta, %)": "EUA · limite superior da faixa-meta de juros (fed funds) definida pelo Federal Reserve. É a meta oficial, não uma probabilidade de mercado. Fonte: Federal Reserve Bank of New York, sem endosso do banco a este painel.",
 
     # Índices americanos
     "Ibovespa": "Brasil · índice da B3, pontos. Versão à vista do índice principal.",
@@ -159,7 +167,6 @@ DETALHES = {
     "FTSE MIB": "Itália · índice das principais empresas da Bolsa de Milão.",
     "WIG20": "Polônia · índice das 20 maiores empresas da Bolsa de Varsóvia.",
     "FTSE 100": "Reino Unido · índice das 100 maiores empresas da Bolsa de Londres.",
-    "MOEX": "Rússia · índice da Bolsa de Moscou (MOEX), em rublos.",
     "OMXS30": "Suécia · índice das 30 empresas mais negociadas da Bolsa de Estocolmo.",
     "SMI": "Suíça · índice das maiores empresas da Bolsa de Zurique.",
     "Euro Stoxx 50": "Zona do euro · índice das 50 maiores empresas da região.",
@@ -185,7 +192,6 @@ DETALHES = {
     "USD/CHF": "Suíça · quantos francos suíços valem 1 dólar americano.",
 
     # Commodities
-    "Minério de ferro": "Referência de preço do minério de ferro, matéria-prima da siderurgia. Unidade não identificada na captura; sem fonte automática.",
     "Cobre": "Metal industrial, referência da bolsa de Nova York (COMEX). Unidade: US$ por libra-peso.",
     "Prata": "Metal precioso, referência da COMEX. Unidade: US$ por onça troy.",
     "Ouro": "Metal precioso, referência da COMEX. Unidade: US$ por onça troy.",
@@ -204,7 +210,6 @@ DETALHES = {
     "JP 10 anos (%)": "Japão · rendimento do título do governo japonês de 10 anos, em % ao ano.",
     "CN 10 anos (%)": "China · rendimento do título do governo chinês de 10 anos, em % ao ano.",
     "EWZ (ETF Brasil)": "EUA · fundo negociado em Nova York que replica ações brasileiras. Preço em dólares.",
-    "CDS Brasil 5 anos (pb)": "Brasil · custo de seguro contra calote da dívida pública brasileira em 5 anos, em pontos-base. Quanto maior, maior o risco percebido. Sem fonte automática para este valor específico.",
     "Bitcoin": "Criptomoeda descentralizada. Preço em dólares americanos por unidade.",
 
     # Mundo (USD contra moedas)

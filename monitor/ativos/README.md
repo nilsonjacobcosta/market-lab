@@ -5,6 +5,7 @@ Painel de mercado organizado em blocos: índices americanos, europeus e asiátic
 ## Fonte e atualização
 
 - Cotações: Yahoo Finance (endpoint `chart`), coletadas por `scripts/ativos/coletar_ativos.py`.
+- Juros oficiais: Federal Reserve Bank of New York (meta do Fed), US Treasury, Bank of England, Bundesbank, Ministério das Finanças do Japão e ChinaBond (`scripts/ativos/fontes_oficiais.py`). São dados de fechamento, com a data da observação.
 - Os dados ficam na branch `dados-ativos` (arquivo `cotacoes.json`), separada da `main`, para não poluir o histórico do código. A página lê o JSON direto dessa branch.
 - A página fica na `main` (GitHub Pages).
 - Workflow `.github/workflows/atualizar-ativos.yml`: cerca de a cada 30 minutos. O GitHub pode atrasar ou pular execuções.
@@ -14,7 +15,8 @@ Painel de mercado organizado em blocos: índices americanos, europeus e asiátic
 ## Limitações
 
 - O endpoint do Yahoo não é oficial e pode mudar ou bloquear sem aviso.
-- Sem cobertura automática: BCOM, CME FedWatch, minério de ferro, CDS Brasil, juros de 2 anos e de GB, DE, JP e CN.
+- Sem linha no painel por falta de fonte utilizável: BCOM, minério de ferro, CDS Brasil 5 anos e MOEX. A linha do CME FedWatch virou a meta oficial de juros do Fed.
+- A variação é sobre o fechamento do pregão anterior.
 - Cotações podem ter atraso; não são tempo real.
 
 ## Para mudar ativos

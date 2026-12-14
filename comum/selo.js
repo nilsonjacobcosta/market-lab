@@ -16,7 +16,7 @@
     "monitor-besst": {fonte: "Yahoo Finance", freq: "1 vez por dia útil, depois do fechamento"},
     "lisboa-cotacoes": {url: local("dados/portugal/painel.json"), campo: "gerado_em", rotulo: "Lista atualizada em", fonte: "Monitor Portugal (lista) e " + TV + " (cotações)", freq: "lista 1 vez por dia útil; cotações com atraso"},
     "portugal": {fonte: "cotações de fonte pública; proventos pelos comunicados das empresas", freq: "1 vez por dia útil, depois do fecho de Lisboa"},
-    "ativos": {fonte: "Yahoo Finance", freq: "várias vezes ao dia, com atraso"},
+    "ativos": {fonte: "Yahoo Finance e órgãos oficiais (no balão de cada item)", freq: "várias vezes ao dia, com atraso"},
     "tendencias": {fonte: "Yahoo Finance", freq: "dias úteis"},
     "mercados": {fonte: "indicada em cada gráfico", freq: "dias úteis; parte das séries é semanal ou mensal"},
     "tempo-real": {texto: "Cotações direto dos " + TV + "; o atraso varia por ativo."},
