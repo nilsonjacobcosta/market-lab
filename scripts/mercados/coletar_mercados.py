@@ -26,6 +26,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -50,7 +51,20 @@ MAX_ENCOLHIMENTO = 0.05  # mesmo limite do aceite (aceite.py) para séries "ok" 
 # mesmo pedindo interval=1wk (teste real de 16/11/2026). period1 = 01/01/2000 (UTC).
 URL_YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/{}?period1={}&period2={}&interval=1wk"
 PERIOD1_YAHOO = 946684800
-URL_FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}"
+# Fontes oficiais dos EUA, todas sem chave nem cadastro.
+URL_TESOURO = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+               "daily-treasury-rates.csv/{0}/all?type=daily_treasury_yield_curve&field_tdr_date_value={0}&page&_format=csv")
+# API v1 do BLS (sem cadastro: 25 consultas por dia por IP, 10 anos por consulta). É um POST;
+# os anos vão no fragmento do endereço e baixar() os transforma no corpo da requisição.
+URL_BLS = "https://api.bls.gov/publicAPI/v1/timeseries/data/"
+ANOS_BLS = 10
+URL_FRB = "https://www.federalreserve.gov/releases/{0}/data/FRB_{0}_xml.zip"
+URL_SOFR = "https://markets.newyorkfed.org/api/rates/secured/sofr/search.json?startDate={}&endDate={}"
+URL_ONRRP = ("https://markets.newyorkfed.org/api/rp/results/search.json?startDate={}&endDate={}"
+             "&operationTypes=Reverse%20Repo")
+URL_BEA = "https://apps.bea.gov/national/Release/TXT/NipaDataQ.txt"
+# Fontes cujo mesmo endereço atende várias séries: a resposta é reaproveitada dentro da coleta.
+HOSTS_REAPROVEITADOS = ("https://home.treasury.gov/", "https://www.federalreserve.gov/")
 URL_BCB = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{}/dados?formato=json"
 URL_EUROSTAT = ("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr"
                 "?format=JSON&geo={}&unit=RCH_A&coicop18=TOTAL&sinceTimePeriod=2000-01")
@@ -65,24 +79,38 @@ MIN_COBERTURA = 0.95      # fração mínima das semanas esperadas entre o "inic
 
 NOME_FONTE = {
     "yahoo": "Yahoo Finance ({codigo})",
-    "fred": "FRED, Federal Reserve Bank of St. Louis ({codigo})",
     "bcb": "Banco Central do Brasil (SGS {codigo})",
     "eurostat": "Eurostat (prc_hicp_minr, geo={geo})",
     "bce": "Banco Central Europeu ({codigo})",
-    "composta": "FRED, Federal Reserve Bank of St. Louis ({codigo})",
+    "tesouro": "U.S. Department of the Treasury (par yield curve, {codigo})",
+    "bls": "U.S. Bureau of Labor Statistics ({codigo})",
+    "frb": "Federal Reserve Board ({publicacao}, {codigo})",
+    "nyfed": "Federal Reserve Bank of New York ({codigo})",
+    "bea": "U.S. Bureau of Economic Analysis (NIPA, {codigo})",
+    "composta": "{fontes_componentes} ({codigo})",
+    "ice": "ICE Data Indices (não coletada: reprodução depende de autorização)",
     "coinmetrics": "Coin Metrics (Community API)",
 }
+PUBLICACOES_FRB = {"h6": "H.6", "h41": "H.4.1", "prates": "Policy Rates"}
 CAMPOS_BLOCO = ("nome", "url_fonte", "codigo", "periodicidade", "unidade", "ajuste_sazonal")
 
 
-def baixar(url: str, tentativas: int = 2, timeout: int = 45) -> str:
-    """Baixa o texto de um endereço; repete uma vez em caso de falha."""
+def baixar(url: str, tentativas: int = 2, timeout: int = 45) -> str | bytes:
+    """Baixa o texto de um endereço (bytes, se for .zip); repete uma vez em caso de falha."""
+    corpo, cabecalhos = None, {"User-Agent": UA, "Accept": "*/*"}
+    if url.startswith(URL_BLS):
+        url, _, filtro = url.partition("#")
+        pedido = dict(urllib.parse.parse_qsl(filtro))
+        serie = pedido.pop("seriesid")
+        corpo = json.dumps({"seriesid": [serie], **pedido}).encode()
+        cabecalhos["Content-Type"] = "application/json"
     erro = None
     for i in range(tentativas):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+            req = urllib.request.Request(url, data=corpo, headers=cabecalhos)
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.read().decode("utf-8-sig")
+                conteudo = r.read()
+                return conteudo if url.endswith(".zip") else conteudo.decode("utf-8-sig")
         except Exception as e:  # noqa: BLE001 - qualquer falha de rede vale nova tentativa
             erro = e
             if i + 1 < tentativas:
@@ -101,8 +129,20 @@ def enderecos(serie: dict, hoje: dt.date) -> list[str]:
     if fonte == "yahoo":
         fim = dt.datetime.combine(hoje + dt.timedelta(days=1), dt.time(), dt.timezone.utc)
         return [URL_YAHOO.format(urllib.parse.quote(codigo), PERIOD1_YAHOO, int(fim.timestamp()))]
-    if fonte == "fred":
-        return [URL_FRED.format(codigo)]
+    if fonte == "tesouro":  # um arquivo por ano
+        primeiro = int((serie.get("inicio") or INICIO_PADRAO)[:4])
+        return [URL_TESOURO.format(ano) for ano in range(primeiro, hoje.year + 1)]
+    if fonte == "bls":
+        primeiro = int((serie.get("inicio") or INICIO_PADRAO)[:4])
+        return [f"{URL_BLS}#seriesid={codigo}&startyear={ano}&endyear={min(ano + ANOS_BLS - 1, hoje.year)}"
+                for ano in range(primeiro, hoje.year + 1, ANOS_BLS)]
+    if fonte == "frb":
+        return [URL_FRB.format(serie["release"])]
+    if fonte == "nyfed":
+        modelo = {"SOFR": URL_SOFR, "ONRRP": URL_ONRRP}[codigo]
+        return [modelo.format(serie.get("inicio") or INICIO_PADRAO, hoje.isoformat())]
+    if fonte == "bea":
+        return [URL_BEA]
     if fonte == "eurostat":
         return [URL_EUROSTAT.format(serie["geo"])]
     if fonte == "bce":
@@ -126,14 +166,41 @@ def enderecos(serie: dict, hoje: dt.date) -> list[str]:
     raise ValueError(f"fonte desconhecida: {fonte}")
 
 
-def coletar_serie(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> list[list]:
-    """Busca, lê, limpa, reduz e arredonda uma série. Levanta exceção se não houver pontos."""
-    leitor = fontes.LEITORES[serie["fonte"]]
+def ler(serie: dict, conteudo: str | bytes) -> list[tuple[str, float]]:
+    """Aplica o leitor da fonte da série (ou componente) a uma resposta."""
+    fonte, codigo = serie["fonte"], serie["codigo"]
+    if fonte == "tesouro":
+        return fontes.ler_tesouro(conteudo, codigo)
+    if fonte == "bls":
+        return fontes.ler_bls(conteudo)
+    if fonte == "frb":
+        return fontes.ler_frb(conteudo, codigo, serie["unit_mult"])
+    if fonte == "nyfed":
+        return (fontes.ler_sofr if codigo == "SOFR" else fontes.ler_onrrp)(conteudo)
+    if fonte == "bea":
+        return fontes.ler_bea(conteudo, codigo)
+    return fontes.LEITORES[fonte](conteudo)
+
+
+def buscar_pontos(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> list[tuple[str, float]]:
+    """Chama os endereços da série e junta os pontos lidos, sem limpeza."""
     pontos = []
     for url in enderecos(serie, hoje):
-        pontos.extend(leitor(buscar(url)))
+        lidos = ler(serie, buscar(url))
+        # Fontes pedidas por janelas de anos: só a janela que começa no ano corrente pode vir vazia
+        # (início de janeiro). Janela antiga vazia encurtaria o histórico em silêncio.
+        janela = re.search(r"(?:field_tdr_date_value|startyear)=(\d{4})", url)
+        if not lidos and janela and int(janela.group(1)) < hoje.year:
+            raise ValueError(f"{serie['fonte']}: sem valores a partir de {janela.group(1)}")
+        pontos.extend(lidos)
         if pausa:
             time.sleep(pausa)
+    return pontos
+
+
+def coletar_serie(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> list[list]:
+    """Busca, lê, limpa, reduz e arredonda uma série. Levanta exceção se não houver pontos."""
+    pontos = buscar_pontos(serie, buscar, hoje, pausa)
     pontos = fontes.limpar(pontos, hoje.isoformat(), serie.get("inicio"))
     if serie.get("reduzir_semanal") or serie["fonte"] == "yahoo":
         pontos = fontes.reduzir_semanal(pontos, bool(serie.get("manter_fim_de_mes")))
@@ -157,12 +224,7 @@ def coletar_composta(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0,
     lidos = []
     for comp in serie["componentes"]:
         try:
-            pontos = []
-            for url in enderecos(comp, hoje):
-                pontos.extend(fontes.LEITORES[comp["fonte"]](buscar(url)))
-                if pausa:
-                    time.sleep(pausa)
-            pontos = fontes.limpar(pontos, hoje_iso)
+            pontos = fontes.limpar(buscar_pontos(comp, buscar, hoje, pausa), hoje_iso)
             if not pontos:
                 raise ValueError("nenhum ponto válido")
             idade_max = comp.get("idade_maxima_dias")
@@ -272,7 +334,13 @@ def nome_fonte(serie: dict, catalogo: list[dict]) -> str:
     if serie["fonte"] == "derivada":
         nomes = {s["id"]: s["nome"] for s in catalogo}
         return "Cálculo do market-lab a partir de: " + "; ".join(nomes[i] for i in serie["derivada_de"])
-    return NOME_FONTE[serie["fonte"]].format(**serie)
+    campos = dict(serie)
+    if serie["fonte"] == "frb":
+        campos["publicacao"] = PUBLICACOES_FRB[serie["release"]]
+    if serie["fonte"] == "composta":  # nomes das fontes dos componentes, sem repetir
+        nomes = [NOME_FONTE[c["fonte"]].split(" (")[0] for c in serie["componentes"]]
+        campos["fontes_componentes"] = " e ".join(dict.fromkeys(nomes))
+    return NOME_FONTE[serie["fonte"]].format(**campos)
 
 
 def semana_corrente(data_iso: str | None, hoje: dt.date) -> bool:
@@ -307,6 +375,9 @@ def _reaproveitar(serie: dict, catalogo: list[dict], anterior: dict | None, hoje
 
     Com motivo, grava o motivo da falha no bloco (campo "motivo")."""
     antigo = ((anterior or {}).get("series") or {}).get(serie["id"])
+    # Bloco antigo obtido no FRED não é reaproveitado: os termos dele proíbem guardar e republicar.
+    if antigo and ("FRED" in str(antigo.get("fonte")) or "stlouisfed" in str(antigo.get("url_fonte"))):
+        antigo = None
     if antigo and antigo.get("pontos"):
         novo = dict(antigo)
         novo["status"] = "anterior"
@@ -333,6 +404,19 @@ def desde_herdado(bases: list[dict], hoje: dt.date | None) -> str | None:
     return min(datas) if datas else (hoje.isoformat() if hoje else None)
 
 
+def reaproveitando(buscar):
+    """Guarda as respostas dos endereços que atendem várias séries (só as bem-sucedidas)."""
+    guardadas = {}
+
+    def com_memoria(url: str):
+        if url not in guardadas:
+            if not url.startswith(HOSTS_REAPROVEITADOS):
+                return buscar(url)
+            guardadas[url] = buscar(url)
+        return guardadas[url]
+    return com_memoria
+
+
 def coletar(catalogo: list[dict], buscar=baixar, anterior: dict | None = None,
             agora_utc: dt.datetime | None = None, pausa: float = 0.0) -> dict | None:
     """Monta o conteúdo de mercados.json. Devolve None se todas as séries coletadas falharem."""
@@ -340,6 +424,7 @@ def coletar(catalogo: list[dict], buscar=baixar, anterior: dict | None = None,
     hoje = agora_utc.date()
     carimbo = agora_utc.isoformat(timespec="minutes")
     series, tentadas, obtidas = {}, 0, 0
+    buscar = reaproveitando(buscar)
     for s in catalogo:
         if s["fonte"] == "derivada":
             continue

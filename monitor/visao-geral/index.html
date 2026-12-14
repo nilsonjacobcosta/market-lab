@@ -241,7 +241,11 @@ const GRAFICOS = [["EUR/BRL", "FX_IDC:EURBRL"], ["USD/BRL", "FX_IDC:USDBRL"], ["
 function quadroTV(titulo, arquivo, config) {
   const caixa = document.createElement("section"), h = document.createElement("h3"), cont = document.createElement("div");
   const alvo = document.createElement("div"), s = document.createElement("script");
-  h.textContent = titulo; cont.className = "tradingview-widget-container"; alvo.className = "tradingview-widget-container__widget";
+  const credito = document.createElement("a");   // crédito exigido pelo TradingView
+  credito.href = "https://www.tradingview.com/" + (config.symbol ? "symbols/" + encodeURIComponent(config.symbol.replace(":", "-")) + "/" : "");
+  credito.target = "_blank"; credito.rel = "noopener nofollow"; credito.textContent = "ver no TradingView";
+  credito.style.cssText = "font-weight:400;font-size:.78em;margin-left:8px;color:inherit";
+  h.textContent = titulo; h.append(credito); cont.className = "tradingview-widget-container"; alvo.className = "tradingview-widget-container__widget";
   s.async = true; s.src = "https://s3.tradingview.com/external-embedding/" + arquivo; s.text = JSON.stringify(config);
   s.onerror = () => { cont.textContent = "O TradingView não carregou."; };
   cont.append(alvo); caixa.append(h, cont);

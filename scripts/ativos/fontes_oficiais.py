@@ -5,7 +5,7 @@ Cada fonte recebe (baixar, hoje) e devolve essa lista; `resumir` escolhe a últi
 calcula a variação sobre a anterior e recusa série parada.
 
 Conferência: a sonda no GitHub Actions de 14/12/2026 leu NY Fed, Tesouro dos EUA, Banco da Inglaterra,
-Bundesbank, Japão (MoF) e ChinaBond. A MOEX fica só para conferência (sem linha no painel).
+Bundesbank, Japão (MoF). A MOEX fica só para conferência (sem linha no painel).
 """
 import csv
 import datetime as dt
@@ -122,19 +122,6 @@ class _Tabela(HTMLParser):
             self._celula.append(data)
 
 
-def ler_chinabond(texto, prazo="10Y"):
-    """Tabela 'Yield Curve Name | Date | ... | 10Y | 30Y'; só a curva de títulos do governo."""
-    t = _Tabela()
-    t.feed(texto)
-    pontos, idx = [], None
-    for campos in t.linhas:
-        if "Date" in campos and prazo in campos:
-            idx = campos.index("Date"), campos.index(prazo)
-        elif idx and len(campos) > max(idx) and any("Government Bond" in c for c in campos):
-            pontos.append((_data(campos[idx[0]]), _numero(campos[idx[1]])))
-    return _ordenar(pontos)
-
-
 def ler_nyfed(texto):
     """Teto da meta dos fed funds. O piso de cada data fica em ler_nyfed_pisos."""
     return _ordenar((_data(r.get("effectiveDate", "")), _numero(r.get("targetRateTo")))
@@ -190,13 +177,6 @@ def fonte_jp10(baixar, hoje):
     return pontos
 
 
-def fonte_cn10(baixar, hoje):
-    ini = hoje - dt.timedelta(days=30)
-    return ler_chinabond(baixar(
-        "https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/historyQuery?"
-        f"startDate={ini.isoformat()}&endDate={hoje.isoformat()}&gjqx=10&qxId=hzsylqx&locale=en_US"))
-
-
 def url_nyfed(hoje):
     ini = hoje - dt.timedelta(days=30)
     return ("https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?"
@@ -221,7 +201,6 @@ FONTES = {
     "gb10": ("Bank of England", fonte_gb10),
     "de10": ("Bundesbank", fonte_de10),
     "jp10": ("MoF Japão", fonte_jp10),
-    "cn10": ("ChinaBond/CCDC", fonte_cn10),
     "moex": ("MOEX ISS", fonte_moex),
 }
 

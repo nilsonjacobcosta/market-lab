@@ -23,7 +23,7 @@ Manter o `mercados.json` da branch `dados-mercados` atualizado, ou deixar a pág
 ## 4. Fontes, em ordem de confiança
 | Ordem | Fonte | Observação |
 |---|---|---|
-| 1 | BCB (SGS), FRED, Eurostat, BCE | oficiais; ver a tabela de verificação em `monitor/mercados/README.md` |
+| 1 | BCB (SGS), Eurostat, BCE, Tesouro dos EUA, BLS, Federal Reserve Board, New York Fed, BEA | oficiais; ver a tabela de verificação em `monitor/mercados/README.md` |
 | 2 | Yahoo Finance (endpoint chart) | não é oficial; pode bloquear o IP do Actions ou mudar sem aviso |
 
 ## 5. Passo a passo
@@ -32,7 +32,7 @@ Manter o `mercados.json` da branch `dados-mercados` atualizado, ou deixar a pág
 3. Coleta com muitas séries "anterior": rode localmente `MERCADOS_SAIDA=/tmp/m.json python3 scripts/mercados/coletar_mercados.py` num computador com acesso às fontes e veja os avisos; ambientes de IA costumam receber 403.
 4. Yahoo bloqueando o Actions (429 ou 403 nas 25 séries do Yahoo): aguardar e rodar de novo pelo botão "Run workflow"; se persistir, registrar e avaliar outra fonte (não contornar bloqueio).
 5. Se uma série foi descontinuada ou mudou de código: corrigir o catálogo, atualizar o campo `verificado` com a data e a evidência, e rodar os testes.
-6. Séries compostas de liquidez bancária (`liq_reservas_pib`, `liq_sofr_iorb`): o campo `motivo` do bloco no `mercados.json` diz qual componente falhou (ex.: "componente GDP: ..."). Uma falha de qualquer componente mantém a série inteira como "anterior"; não há mistura de componente novo com antigo. "componente GDP: último ponto há N dias, máximo 300" indica atraso de divulgação do PIB: confira o calendário do BEA antes de mudar `idade_maxima_dias`. O spread só ganha o dia na coleta das 23h10 UTC (o SOFR sai por volta das 8h de Nova York).
+6. Séries compostas de liquidez bancária (`liq_reservas_pib`, `liq_sofr_iorb`): o campo `motivo` do bloco no `mercados.json` diz qual componente falhou (ex.: "componente A191RC: ..."). Uma falha de qualquer componente mantém a série inteira como "anterior"; não há mistura de componente novo com antigo. "componente A191RC: ... último ponto há N dias, máximo 300" indica atraso de divulgação do PIB: confira o calendário do BEA antes de mudar `idade_maxima_dias`. O spread só ganha o dia na coleta das 23h10 UTC (o SOFR sai por volta das 8h de Nova York).
 
 ## 6. Como validar
 ```bash
@@ -52,5 +52,5 @@ Acrescente a linha em `manutencao/registro.md` no mesmo commit.
 
 ## 8. Se a fonte mudar ou falhar
 - Não reprovar o painel inteiro por uma série secundária: marque `coletar: false` no catálogo, registre o motivo em `observacao` e avise na página (a série sai como "sem dados").
-- Se o FRED, o Eurostat ou o BCE mudarem o formato, atualize `scripts/mercados/fontes.py` e o teste com uma amostra real da nova resposta.
+- Se uma fonte oficial mudar o formato ou o endereço (o Federal Reserve Board encerra o Data Download Program em 2027; a coleta usa os XML das páginas das publicações), atualize `scripts/mercados/fontes.py` e o teste com uma amostra real da nova resposta.
 - A branch `dados-mercados` cresce a cada commit (o arquivo tem cerca de 1 MB); se ficar pesada, faça o squash do histórico da branch de dados (ela não tem código).

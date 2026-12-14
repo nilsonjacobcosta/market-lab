@@ -1,6 +1,7 @@
 """Testes do painel Mercados e ciclos. Sem rede: as amostras abaixo reproduzem o formato real
 de cada fonte (trechos conferidos em 16/11/2026) e a busca é injetada por função."""
 import datetime as dt
+import io
 import json
 import os
 import sys
@@ -8,6 +9,7 @@ import tempfile
 import threading
 import time
 import unittest
+import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -23,14 +25,28 @@ HOJE = AGORA.date()
 
 # ---------------------------------------------------------------- amostras no formato real
 
-FRED_DIARIA = (
-    "observation_date,BAMLH0A0HYM2\n2023-12-22,3.39\n2023-12-25,\n2023-12-26,3.36\n"
-    "2026-11-09,3.34\n2026-11-11,3.30\n2026-11-12,3.20\n"
+TESOURO_CSV = (  # trecho no formato real; as colunas mudam de um ano para outro
+    'Date,"3 Mo","2 Yr","10 Yr"\n11/13/2026,4.30,4.80,5.07\n11/12/2026,4.29,4.86,5.10\n11/11/2026,4.29,N/A,5.09\n'
 )
-FRED_SEMANAL = (
-    "observation_date,WALCL\n2002-12-18,719542\n2002-12-25,732059\n2003-01-01,730994\n"
-    "2026-10-28,6745635\n2026-11-04,6748145\n2026-11-11,6758867\n"
-)
+
+
+def frb_zip(series, rel="h41"):
+    """Zip no formato do XML das publicações do Federal Reserve Board.
+
+    series: {nome: (unit_mult, [(data, valor, status)])}."""
+    corpo = "".join(
+        f'<kf:Series SERIES_NAME="{nome}" UNIT_MULT="{mult}">'
+        + "".join(f'<frb:Obs OBS_STATUS="{st}" OBS_VALUE="{v}" TIME_PERIOD="{d}"/>' for d, v, st in obs)
+        + "</kf:Series>" for nome, (mult, obs) in series.items())
+    xml = ('<message:MessageGroup xmlns:message="urn:m" xmlns:frb="urn:f" xmlns:kf="urn:k">'
+           f"<frb:DataSet>{corpo}</frb:DataSet></message:MessageGroup>")
+    saida = io.BytesIO()
+    with zipfile.ZipFile(saida, "w") as z:
+        z.writestr(f"{rel.upper()}_data.xml", xml)
+        z.writestr(f"{rel.upper()}_struct.xml", "<x/>")
+    return saida.getvalue()
+
+
 BCB_M2 = ('[{"data":"01/08/2001","valor":null},{"data":"01/09/2026","valor":"7870395191"},'
           '{"data":"01/07/2026","valor":"7737572166"},{"data":"01/08/2026","valor":"7804873388"}]')
 BCB_SELIC = ('[{"data":"12/11/2026","valor":"13.75"},{"data":"13/11/2026","valor":"13.75"},'
@@ -78,21 +94,51 @@ def yahoo_json(pares, desloc=0, granularidade="1wk", fuso=None):
 
 
 class LeitoresTests(unittest.TestCase):
-    def test_fred_trata_vazio_e_ponto_como_ausente(self):
-        s = fontes.ler_fred(FRED_DIARIA + "2026-11-13,.\n")
-        self.assertEqual(s[0], ("2023-12-22", 3.39))
-        self.assertNotIn("2023-12-25", dict(s))
-        self.assertNotIn("2026-11-13", dict(s))
-        self.assertEqual(s[-1], ("2026-11-12", 3.20))
-
-    def test_fred_semanal(self):
-        s = fontes.ler_fred(FRED_SEMANAL)
-        self.assertEqual(len(s), 6)
-        self.assertEqual(s[-1], ("2026-11-11", 6758867.0))
-
-    def test_fred_cabecalho_inesperado_falha(self):
+    def test_tesouro_por_nome_de_coluna_e_diferenca(self):
+        self.assertEqual(fontes.ler_tesouro(TESOURO_CSV, "2 Yr"), [("2026-11-12", 4.86), ("2026-11-13", 4.80)])
+        self.assertEqual(len(fontes.ler_tesouro(TESOURO_CSV, "10 Yr")), 3)
+        self.assertEqual(fontes.ler_tesouro(TESOURO_CSV, "10 Yr - 2 Yr"), [("2026-11-12", 0.24), ("2026-11-13", 0.27)])
+        self.assertEqual(fontes.ler_tesouro("", "2 Yr"), [])
         with self.assertRaises(ValueError):
-            fontes.ler_fred("<html>erro</html>")
+            fontes.ler_tesouro("<html>erro</html>", "2 Yr")
+
+    def test_bls_ignora_media_anual_e_mes_sem_valor(self):
+        itens = [{"year": "2025", "period": p, "value": v} for p, v in
+                 (("M13", "300"), ("M11", "325.0"), ("M10", "-"), ("M09", "324.4"))]
+        texto = json.dumps({"status": "REQUEST_SUCCEEDED", "Results": {"series": [{"data": itens}]}})
+        self.assertEqual(fontes.ler_bls(texto), [("2025-09-01", 324.4), ("2025-11-01", 325.0)])
+        with self.assertRaises(ValueError):
+            fontes.ler_bls(json.dumps({"status": "REQUEST_NOT_PROCESSED", "message": ["daily threshold"]}))
+
+    def test_federal_reserve_board_le_a_serie_pedida(self):
+        z = frb_zip({"OUTRA.M": (1e9, [("2026-09-30", 1, "A")]),
+                     "M2.M": ("1e+09", [("2026-09-30", "23414.3", "A"), ("2026-10-31", "-9999", "ND")])}, "h6")
+        self.assertEqual(fontes.ler_frb(z, "M2.M", 1000000000), [("2026-09-01", 23414.3)])
+        with self.assertRaises(ValueError):
+            fontes.ler_frb(z, "M2.M", 1000000)  # multiplicador inesperado
+        with self.assertRaises(ValueError):
+            fontes.ler_frb(z, "NAO_EXISTE", 1)
+
+    def test_sofr_do_new_york_fed(self):
+        texto = json.dumps({"refRates": [{"effectiveDate": "2026-12-10", "type": "SOFR", "percentRate": 4.15},
+                                         {"effectiveDate": "2026-12-09", "type": "SOFR", "percentRate": 3.91}]})
+        self.assertEqual(fontes.ler_sofr(texto), [("2026-12-09", 3.91), ("2026-12-10", 4.15)])
+
+    def test_recompra_reversa_soma_so_a_facilidade_em_titulos_do_tesouro(self):
+        def op(metodo, valor, prazo="Overnight", tipo="Treasury", dia="2026-12-10"):
+            return {"operationDate": dia, "operationType": "Reverse Repo", "term": prazo, "operationMethod": metodo,
+                    "auctionStatus": "Results", "details": [{"securityType": tipo, "amtAccepted": valor}]}
+        ops = [op("Fixed Rate", 2645000000), op("Full Allotment", 1000000), op("Multiple Price", 220000000),
+               op("Fixed Rate", 5e9, prazo="Term"), op("Fixed Rate", 7e9, tipo="Mortgage-Backed"),
+               op("Single Price", 3e11, dia="2014-09-30")]
+        self.assertEqual(fontes.ler_onrrp(json.dumps({"repo": {"operations": ops}})),
+                         [("2014-09-30", 300.0), ("2026-12-10", 2.645)])
+
+    def test_bea_le_o_codigo_com_virgula_de_milhar(self):
+        texto = '%SeriesCode,Period,Value\r\nA001RC,2026Q3,"1"\r\nA191RC,2026Q3,"33,056,203"\r\n'
+        self.assertEqual(fontes.ler_bea(texto, "A191RC"), [("2026-07-01", 33056203.0)])
+        with self.assertRaises(ValueError):
+            fontes.ler_bea("<html></html>", "A191RC")
 
     def test_bcb_ordena_e_ignora_nulo(self):
         s = fontes.ler_bcb(BCB_M2)
@@ -274,7 +320,7 @@ class CatalogoTests(unittest.TestCase):
         for s in CATALOGO:
             for c in self.OBRIGATORIOS:
                 self.assertIn(c, s, f"{s.get('id')}: falta {c}")
-            self.assertIn(s["fonte"], ("yahoo", "fred", "bcb", "eurostat", "bce", "derivada", "composta",
+            self.assertIn(s["fonte"], ("yahoo", "tesouro", "bls", "frb", "nyfed", "bea", "ice", "bcb", "eurostat", "bce", "derivada", "composta",
                                        "coinmetrics"), s["id"])
             self.assertIn(s["periodicidade"], ("diária", "semanal", "mensal"), s["id"])
             self.assertIn(s["ajuste_sazonal"], (True, False, None), s["id"])
@@ -302,7 +348,7 @@ class CatalogoTests(unittest.TestCase):
             self.assertIn(s["calculo"], ("razao_trimestral", "diferenca_pb"), s["id"])
             self.assertGreaterEqual(len(s["componentes"]), 2, s["id"])
             for c in s["componentes"]:
-                self.assertIn(c["fonte"], ("fred",), s["id"])
+                self.assertIn(c["fonte"], ("frb", "nyfed", "bea"), s["id"])
                 self.assertTrue(c["codigo"], s["id"])
             self.assertIn("faixa", s, s["id"])
             self.assertIn("min_pontos", s, s["id"])
@@ -313,8 +359,14 @@ class CatalogoTests(unittest.TestCase):
         self.assertIn("/chart/%5EGSPC?period1=946684800&period2=", u)
         self.assertIn("interval=1wk", u)
         self.assertNotIn("range=max", u)
-        self.assertEqual(col.enderecos(por_id["cpi_eua"], HOJE),
-                         ["https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL"])
+        base = "https://api.bls.gov/publicAPI/v1/timeseries/data/#seriesid=CUSR0000SA0&startyear="
+        self.assertEqual(col.enderecos(por_id["cpi_eua"], HOJE),  # janelas de até 10 anos
+                         [base + "2000&endyear=2009", base + "2010&endyear=2019", base + "2020&endyear=2026"])
+        tesouro = col.enderecos(por_id["juros_eua_2a"], HOJE)
+        self.assertEqual(len(tesouro), 27)  # um arquivo por ano, 2000 a 2026
+        self.assertIn("/daily-treasury-rates.csv/2000/all?", tesouro[0])
+        self.assertEqual(col.enderecos(por_id["liq_fed_balanco"], HOJE),
+                         ["https://www.federalreserve.gov/releases/h41/data/FRB_h41_xml.zip"])
         self.assertIn("geo=PT", col.enderecos(por_id["infl_pt_12m"], HOJE)[0])
         self.assertEqual(col.enderecos(por_id["liq_ea_m3"], HOJE)[0],
                          "https://data-api.ecb.europa.eu/service/data/BSI/M.U2.Y.V.M30.X.1.U2.2300.Z01.E?format=csvdata")
@@ -371,44 +423,82 @@ def dias_uteis(inicio, fim):
     return saida
 
 
-def fred_liquidez(cod):
-    """Linhas no formato do CSV do FRED para as séries de liquidez bancária, com histórico longo."""
-    if cod == "WRESBAL":  # semanal, quarta-feira, US$ milhões
+def sintetica(nome):
+    """[(data, valor ou None)] sintéticos das séries dos EUA, com histórico longo."""
+    if nome == "RESH4R_XAW_N.WW":  # semanal, quarta-feira, US$ milhões
         d, linhas = dt.date(2002, 12, 18), []
         while d <= HOJE - dt.timedelta(days=5):
-            linhas.append(f"{d.isoformat()},{2900000 + (d.toordinal() % 7) * 1000}")
+            linhas.append((d, 2900000 + (d.toordinal() % 7) * 1000))
             d += dt.timedelta(days=7)
         return linhas
-    if cod == "GDP":  # trimestral, dia 1 do trimestre, US$ bilhões
-        return [f"{a}-{m:02d}-01,{30000 + (a - 2002) * 100 + m}" for a in range(2002, 2027) for m in (1, 4, 7, 10)
-                if (a, m) >= (2002, 10) and (a, m) <= (2026, 7)]
-    if cod == "SOFR":  # dias úteis desde 03/04/2018, com um feriado vazio e o pico de 17/09/2019
+    if nome == "A191RC":  # trimestral, dia 1 do trimestre, US$ milhões
+        return [(dt.date(a, m, 1), 30000000 + ((a - 2002) * 100 + m) * 1000)
+                for a in range(2002, 2027) for m in (1, 4, 7, 10) if (2002, 10) <= (a, m) <= (2026, 7)]
+    if nome == "SOFR":  # dias úteis desde 03/04/2018, com um feriado vazio e o pico de 17/09/2019
         linhas = []
         for d in dias_uteis(dt.date(2018, 4, 3), HOJE - dt.timedelta(days=1)):
             v = {dt.date(2019, 9, 17): 5.25, dt.date(2019, 12, 31): 2.40}.get(
                 d, 2.12 if d < dt.date(2021, 7, 29) else 3.91)
-            linhas.append(f"{d.isoformat()}," + ("" if d == dt.date(2018, 5, 28) else f"{v}"))
+            linhas.append((d, None if d == dt.date(2018, 5, 28) else v))
         return linhas
-    if cod == "IOER":  # diária (todos os dias), até 28/07/2021
-        d, linhas = dt.date(2008, 10, 9), []
-        while d <= dt.date(2021, 7, 28):
-            linhas.append(f"{d.isoformat()},2.10")
+    if nome in ("RESBME_N.D", "RESBM_N.D"):  # diárias (todos os dias): IOER até 28/07/2021, IORB depois
+        d, fim, v = ((dt.date(2008, 10, 9), dt.date(2021, 7, 28), 2.10) if nome == "RESBME_N.D"
+                     else (dt.date(2021, 7, 29), HOJE, 3.90))
+        linhas = []
+        while d <= fim:
+            linhas.append((d, v))
             d += dt.timedelta(days=1)
         return linhas
-    if cod == "IORB":  # diária (todos os dias), desde 29/07/2021
-        d, linhas = dt.date(2021, 7, 29), []
-        while d <= HOJE:
-            linhas.append(f"{d.isoformat()},3.90")
-            d += dt.timedelta(days=1)
-        return linhas
-    if cod == "RRPONTSYD":  # dias úteis; antes de 23/09/2013 só datas vazias
-        return [f"{d.isoformat()}," + ("" if d < dt.date(2013, 9, 23) else "120.5")
-                for d in dias_uteis(dt.date(2013, 9, 2), HOJE - dt.timedelta(days=1))]
-    return None
+    if nome == "ONRRP":
+        return [(d, 120.5) for d in dias_uteis(dt.date(2013, 9, 23), HOJE - dt.timedelta(days=1))]
+    if nome == "RESPPMA_N.WW":
+        return [(d + dt.timedelta(days=2), v) for d, v in semanas(120, 6000000.0, HOJE - dt.timedelta(days=7), 1000.0)]
+    raise AssertionError(nome)
+
+
+def tesouro_csv(ano):
+    """CSV anual com 2 Yr e 10 Yr desde 2000: cinco dias úteis por semana, do mais novo para o mais antigo."""
+    linhas = []
+    for seg, v in semanas(1450, 4.0, HOJE - dt.timedelta(days=7), 0.001):
+        for k in range(5):
+            d = seg + dt.timedelta(days=k)
+            if d.year == ano and d >= dt.date(2000, 1, 1):
+                linhas.append(f"{d:%m/%d/%Y},{v + k / 1000:.3f},{v + 0.5 + k / 1000:.3f}")
+    return 'Date,"2 Yr","10 Yr"\n' + "\n".join(reversed(linhas)) + "\n"
+
+
+ZIPS = {"h6": ("M2.M",), "h41": ("RESPPMA_N.WW", "RESH4R_XAW_N.WW"), "prates": ("RESBME_N.D", "RESBM_N.D")}
+
+
+def resposta_frb(release, sem=(), trocar=None):
+    """Zip sintético de uma publicação; `sem` omite séries e `trocar` substitui os pontos de algumas."""
+    series = {}
+    for nome in ZIPS[release]:
+        if nome in sem:
+            continue
+        if nome == "M2.M":  # o XML data o mês no último dia
+            pontos = [(dt.date(a, m, 28), v) for a, m, v in meses(40, 300.0)]
+        else:
+            pontos = (trocar or {}).get(nome) or sintetica(nome)
+        mult = {"h6": "1e+09", "h41": "1000000", "prates": "1"}[release]
+        series[nome] = (mult, [(d.isoformat(), v, "A") for d, v in pontos])
+    return frb_zip(series, release)
+
+
+def resposta_sofr(pontos):
+    return json.dumps({"refRates": [{"effectiveDate": d.isoformat(), "type": "SOFR", "percentRate": v}
+                                    for d, v in reversed(pontos)]})
+
+
+def resposta_bea(pontos):
+    return "%SeriesCode,Period,Value\r\n" + "".join(
+        f'A191RC,{d.year}Q{(d.month - 1) // 3 + 1},"{v:,.0f}"\r\n' for d, v in pontos)
 
 
 def busca_falsa(falhar=()):
-    """Devolve uma função de busca que responde no formato real de cada fonte, sem rede."""
+    """Devolve uma função de busca que responde no formato real de cada fonte, sem rede.
+
+    `falhar`: trechos de endereço (ou nomes de série do Federal Reserve Board, que somem do zip)."""
     chamadas = []
 
     def buscar(url):
@@ -420,21 +510,24 @@ def busca_falsa(falhar=()):
                                for d, v in semanas(260, 100.0)])
         if "coinmetrics.io" in url:
             return pagina_coinmetrics(INICIO_CM, HOJE - dt.timedelta(days=1))
-        if "fred.stlouisfed.org" in url:
-            cod = url.split("id=")[1]
-            liquidez = fred_liquidez(cod)
-            if liquidez is not None:
-                linhas = liquidez
-            elif cod in ("CPIAUCSL", "M2SL"):
-                linhas = [f"{a}-{m:02d}-01,{v}" for a, m, v in meses(40, 300.0)]
-            elif cod == "WALCL":
-                linhas = [f"{(d + dt.timedelta(days=2)).isoformat()},{v}" for d, v in semanas(120, 6000000.0, HOJE - dt.timedelta(days=7), 1000.0)]
-            else:  # diárias: cinco dias úteis por semana, com um feriado vazio
-                linhas = []
-                for d, v in semanas(60, 4.0, HOJE - dt.timedelta(days=7), 0.01):
-                    linhas += [f"{(d + dt.timedelta(days=k)).isoformat()},{v + k / 1000:.3f}" for k in range(5)]
-                linhas.insert(3, "2025-01-01,")
-            return f"observation_date,{cod}\n" + "\n".join(linhas) + "\n"
+        if "home.treasury.gov" in url:
+            return tesouro_csv(int(url.split("field_tdr_date_value=")[1][:4]))
+        if "api.bls.gov" in url:
+            ini, fim = (int(url.split(k)[1][:4]) for k in ("startyear=", "endyear="))
+            itens = [{"year": str(a), "period": f"M{m:02d}", "value": str(v)}
+                     for a, m, v in meses(322, 300.0) if ini <= a <= fim]
+            return json.dumps({"status": "REQUEST_SUCCEEDED", "Results": {"series": [{"data": itens[::-1]}]}})
+        if "federalreserve.gov" in url:
+            return resposta_frb(url.split("/releases/")[1].split("/")[0], sem=falhar)
+        if "rates/secured/sofr" in url:
+            return resposta_sofr([p for p in sintetica("SOFR") if p[1] is not None])
+        if "rp/results" in url:
+            return json.dumps({"repo": {"operations": [
+                {"operationDate": d.isoformat(), "operationType": "Reverse Repo", "term": "Overnight",
+                 "operationMethod": "Fixed Rate", "auctionStatus": "Results",
+                 "details": [{"securityType": "Treasury", "amtAccepted": v * 1e9}]} for d, v in sintetica("ONRRP")]}})
+        if "apps.bea.gov" in url:
+            return resposta_bea(sintetica("A191RC"))
         if "api.bcb.gov.br" in url:
             if "sgs.432/" in url:
                 ini = int(url.split("dataInicial=01/01/")[1][:4])
@@ -510,7 +603,7 @@ class ColetaTests(unittest.TestCase):
         s = col.coletar(CATALOGO, buscar, None, AGORA)
         self.assertEqual(s["series"]["risco_hy"]["status"], "sem dados")
         self.assertEqual(s["series"]["risco_hy"]["pontos"], [])
-        self.assertFalse(any("BAMLH0A0HYM2" in u for u in buscar.chamadas))
+        self.assertFalse(any("ice.com" in u for u in buscar.chamadas))
         self.assertEqual(s["series_ok"], len(CATALOGO) - 1)
 
     def test_selic_sem_datas_futuras_e_semanal(self):
@@ -518,9 +611,10 @@ class ColetaTests(unittest.TestCase):
         self.assertEqual(p[0][0], "2000-01-05")
         self.assertEqual(p[-1][0], "2026-11-15")
 
-    def test_diaria_do_fred_reduzida_para_semanal(self):
+    def test_diaria_do_tesouro_reduzida_para_semanal(self):
         p = self.completa["series"]["juros_eua_10a"]["pontos"]
-        self.assertEqual(len(p), 60)
+        self.assertEqual(p[0][0], "2000-01-07")
+        self.assertEqual(len(p), (dt.date(2026, 11, 13) - dt.date(2000, 1, 7)).days // 7 + 1)
         self.assertTrue(all(dt.date.fromisoformat(d).weekday() == 4 for d, _ in p))
 
     def test_yahoo_ultimo_parcial(self):
@@ -537,7 +631,7 @@ class ColetaTests(unittest.TestCase):
         s = self.completa["series"]
         esperado = fontes.arredondar_pontos(fontes.variacao_12m([tuple(p) for p in s["cpi_eua"]["pontos"]]))
         self.assertEqual(s["infl_eua_12m"]["pontos"], esperado)
-        self.assertEqual(len(esperado), 28)
+        self.assertEqual(len(esperado), 310)
         real = dict(map(tuple, s["juros_br_real"]["pontos"]))
         ipca = dict(map(tuple, s["infl_br_12m"]["pontos"]))
         self.assertAlmostEqual(real["2026-10-01"], 13.75 - ipca["2026-10-01"])
@@ -551,7 +645,7 @@ class ColetaTests(unittest.TestCase):
         anterior = json.loads(json.dumps(self.completa))
         anterior["series"]["cpi_eua"]["pontos"][-1][1] = 999.0  # marca para reconhecer o bloco antigo
         depois = AGORA + dt.timedelta(days=1)
-        s = col.coletar(CATALOGO, busca_falsa(falhar=("CPIAUCSL",)), anterior, depois)
+        s = col.coletar(CATALOGO, busca_falsa(falhar=("CUSR0000SA0",)), anterior, depois)
         b = s["series"]["cpi_eua"]
         self.assertEqual(b["status"], "anterior")
         self.assertEqual(b["pontos"], anterior["series"]["cpi_eua"]["pontos"])
@@ -566,11 +660,11 @@ class ColetaTests(unittest.TestCase):
 
     def test_anterior_desde_marca_o_primeiro_dia_e_e_mantido(self):
         dia1 = AGORA + dt.timedelta(days=1)
-        s1 = col.coletar(CATALOGO, busca_falsa(falhar=("CPIAUCSL",)), self.completa, dia1)
+        s1 = col.coletar(CATALOGO, busca_falsa(falhar=("CUSR0000SA0",)), self.completa, dia1)
         self.assertEqual(s1["series"]["cpi_eua"]["anterior_desde"], dia1.date().isoformat())
         self.assertNotIn("anterior_desde", s1["series"]["liq_eua_m2"])
         dia4 = AGORA + dt.timedelta(days=4)
-        s4 = col.coletar(CATALOGO, busca_falsa(falhar=("CPIAUCSL",)), s1, dia4)
+        s4 = col.coletar(CATALOGO, busca_falsa(falhar=("CUSR0000SA0",)), s1, dia4)
         self.assertEqual(s4["series"]["cpi_eua"]["anterior_desde"], dia1.date().isoformat())
         # Voltando a responder, o bloco novo não carrega a marca.
         s5 = col.coletar(CATALOGO, busca_falsa(), s4, AGORA + dt.timedelta(days=5))
@@ -578,12 +672,12 @@ class ColetaTests(unittest.TestCase):
 
     def test_derivada_herda_anterior_desde_da_base(self):
         dia1 = AGORA + dt.timedelta(days=1)
-        s1 = col.coletar(CATALOGO, busca_falsa(falhar=("CPIAUCSL",)), self.completa, dia1)
+        s1 = col.coletar(CATALOGO, busca_falsa(falhar=("CUSR0000SA0",)), self.completa, dia1)
         d1 = s1["series"]["infl_eua_12m"]
         self.assertEqual((d1["status"], d1["anterior_desde"]), ("anterior", dia1.date().isoformat()))
         self.assertNotIn("anterior_desde", s1["series"]["liq_eua_m2_var12m"])  # base ok
         dia4 = AGORA + dt.timedelta(days=4)
-        s4 = col.coletar(CATALOGO, busca_falsa(falhar=("CPIAUCSL",)), s1, dia4)
+        s4 = col.coletar(CATALOGO, busca_falsa(falhar=("CUSR0000SA0",)), s1, dia4)
         self.assertEqual(s4["series"]["infl_eua_12m"]["anterior_desde"], dia1.date().isoformat())
         s5 = col.coletar(CATALOGO, busca_falsa(), s4, AGORA + dt.timedelta(days=5))
         self.assertEqual(s5["series"]["infl_eua_12m"]["status"], "ok")
@@ -603,7 +697,7 @@ class ColetaTests(unittest.TestCase):
 
     def test_derivada_reaproveitada_mantem_a_data_herdada(self):
         dia1, dia3 = AGORA + dt.timedelta(days=1), AGORA + dt.timedelta(days=3)
-        s1 = col.coletar(CATALOGO, busca_falsa(falhar=("CPIAUCSL",)), self.completa, dia1)
+        s1 = col.coletar(CATALOGO, busca_falsa(falhar=("CUSR0000SA0",)), self.completa, dia1)
         original = fontes.calcular_derivada
         cpi = s1["series"]["cpi_eua"]["pontos"]
         disparos = []
@@ -615,7 +709,7 @@ class ColetaTests(unittest.TestCase):
             return original(calculo, bases)
         fontes.calcular_derivada = falha_na_inflacao
         try:
-            s3 = col.coletar(CATALOGO, busca_falsa(falhar=("CPIAUCSL",)), s1, dia3)
+            s3 = col.coletar(CATALOGO, busca_falsa(falhar=("CUSR0000SA0",)), s1, dia3)
         finally:
             fontes.calcular_derivada = original
         self.assertEqual(disparos, [1])  # passou pelo caminho de _reaproveitar
@@ -625,9 +719,9 @@ class ColetaTests(unittest.TestCase):
     def test_arquivo_anterior_sem_o_campo_nas_derivadas(self):
         # Arquivo da versão antiga: derivada "anterior" sem anterior_desde; a base tem a data.
         dia1, dia2 = AGORA + dt.timedelta(days=1), AGORA + dt.timedelta(days=2)
-        s1 = col.coletar(CATALOGO, busca_falsa(falhar=("CPIAUCSL",)), self.completa, dia1)
+        s1 = col.coletar(CATALOGO, busca_falsa(falhar=("CUSR0000SA0",)), self.completa, dia1)
         del s1["series"]["infl_eua_12m"]["anterior_desde"]
-        s2 = col.coletar(CATALOGO, busca_falsa(falhar=("CPIAUCSL",)), s1, dia2)
+        s2 = col.coletar(CATALOGO, busca_falsa(falhar=("CUSR0000SA0",)), s1, dia2)
         self.assertEqual(s2["series"]["infl_eua_12m"]["anterior_desde"], dia1.date().isoformat())
 
     def test_amostra_derivada_de_base_anterior_tem_data(self):
@@ -652,9 +746,62 @@ class ColetaTests(unittest.TestCase):
         self.assertEqual(s["series"]["juros_br_real"]["status"], "sem dados")
         self.assertEqual(s["series"]["infl_br_12m"]["status"], "ok")
 
+    def test_bloco_antigo_do_fred_nao_e_reaproveitado(self):
+        anterior = json.loads(json.dumps(self.completa))
+        anterior["series"]["cpi_eua"].update(fonte="FRED, Federal Reserve Bank of St. Louis (CPIAUCSL)",
+                                             url_fonte="https://fred.stlouisfed.org/series/CPIAUCSL")
+        anterior["series"]["infl_eua_12m"]["url_fonte"] = "https://fred.stlouisfed.org/series/CPIAUCSL"
+        s = col.coletar(CATALOGO, busca_falsa(falhar=("CUSR0000SA0",)), anterior, AGORA)
+        for sid in ("cpi_eua", "infl_eua_12m"):
+            self.assertEqual((s["series"][sid]["status"], s["series"][sid]["pontos"]), ("sem dados", []), sid)
+
+    def test_nenhum_endereco_do_fred(self):
+        buscar = busca_falsa()
+        s = col.coletar(CATALOGO, buscar, None, AGORA)
+        textos = buscar.chamadas + [b["url_fonte"] + b["fonte"] for b in s["series"].values()]
+        self.assertFalse([t for t in textos if "stlouis" in t.lower() or "FRED" in t])
+        # O arquivo do Tesouro e os zips do Federal Reserve Board são baixados uma vez só.
+        repetidos = [u for u in buscar.chamadas if u.startswith(col.HOSTS_REAPROVEITADOS)]
+        self.assertEqual(len(repetidos), len(set(repetidos)))
+
+    def test_ano_passado_vazio_no_tesouro_derruba_a_serie(self):
+        base = busca_falsa()
+
+        def buscar(url):
+            if "field_tdr_date_value=2010" in url:
+                return 'Date,"2 Yr","10 Yr"\n'
+            return base(url)
+        s = col.coletar(CATALOGO, buscar, self.completa, AGORA)
+        b = s["series"]["juros_eua_2a"]
+        self.assertEqual(b["status"], "anterior")
+        self.assertIn("2010", b["motivo"])
+
+    def test_bls_vai_como_post(self):
+        pedidos = []
+
+        class Resposta:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return b"{}"
+
+        def abrir(req, timeout):
+            pedidos.append(req)
+            return Resposta()
+        with mock.patch.object(col.urllib.request, "urlopen", abrir):
+            col.baixar(col.URL_BLS + "#seriesid=CUSR0000SA0&startyear=2000&endyear=2009")
+        self.assertEqual(pedidos[0].full_url, col.URL_BLS)
+        self.assertEqual(pedidos[0].get_method(), "POST")
+        self.assertEqual(json.loads(pedidos[0].data),
+                         {"seriesid": ["CUSR0000SA0"], "startyear": "2000", "endyear": "2009"})
+
     def test_resposta_malformada_conta_como_falha(self):
         def buscar(url):
-            if "M2SL" in url:
+            if "/releases/h6/" in url:
                 return "<html>Too many requests</html>"
             return busca_falsa()(url)
         s = col.coletar(CATALOGO, buscar, self.completa, AGORA)
@@ -681,7 +828,7 @@ class ColetaTests(unittest.TestCase):
             bruto = Path(caminho).read_text(encoding="utf-8")
             self.assertNotIn("\n", bruto)
             self.assertNotIn('", "', bruto)
-            self.assertEqual(col.main(busca_falsa(falhar=("WALCL",)), caminho, pausa=0), 0)
+            self.assertEqual(col.main(busca_falsa(falhar=("RESPPMA_N.WW",)), caminho, pausa=0), 0)
             s = json.loads(Path(caminho).read_text(encoding="utf-8"))
             self.assertEqual(s["series"]["liq_fed_balanco"]["status"], "anterior")
             self.assertTrue(s["series"]["liq_fed_balanco"]["pontos"])
@@ -932,34 +1079,26 @@ class LiquidezBancariaTests(unittest.TestCase):
         com = dict(fontes.diferenca_pb([("2026-12-09", 3.91), ("2026-12-10", 4.16)], iorb))
         self.assertAlmostEqual(com["2026-12-10"], 1.0)
 
-    # 5. leitura: vazio, ".", só cabeçalho, HTML
-    def test_leitura_de_ausentes_e_respostas_invalidas(self):
-        self.assertEqual(fontes.ler_fred("observation_date,SOFR\n2018-05-28,\n2018-05-29,.\n2018-05-30,1.75\n"),
-                         [("2018-05-30", 1.75)])
-        with self.assertRaises(ValueError):
-            fontes.ler_fred("observation_date,SOFR\n")
-        with self.assertRaises(ValueError):
-            fontes.ler_fred("<html><body>erro</body></html>")
-
+    # 5. resposta que não é o formato esperado
     def test_html_num_componente_derruba_a_composta(self):
         def buscar(url):
-            if url.endswith("id=IORB"):
-                return "<html>Too many requests</html>"
+            if "/releases/prates/" in url:
+                return b"<html>Too many requests</html>"
             return busca_falsa()(url)
         s = col.coletar(CATALOGO, buscar, None, AGORA)
         b = s["series"]["liq_sofr_iorb"]
         self.assertEqual(b["status"], "sem dados")
-        self.assertIn("IORB", b["motivo"])
+        self.assertIn("RESBME_N.D", b["motivo"])
 
     # 6. falha parcial: atomicidade
     def test_falha_de_um_componente_mantem_o_bloco_anterior_inteiro(self):
         anterior = json.loads(json.dumps(self.completa))
         anterior["series"]["liq_reservas_pib"]["pontos"][-1][1] = 7.77  # marca o bloco antigo
-        s = col.coletar(CATALOGO, busca_falsa(falhar=("id=GDP",)), anterior, AGORA + dt.timedelta(days=1))
+        s = col.coletar(CATALOGO, busca_falsa(falhar=("apps.bea.gov",)), anterior, AGORA + dt.timedelta(days=1))
         b = s["series"]["liq_reservas_pib"]
         self.assertEqual(b["status"], "anterior")
         self.assertEqual(b["pontos"], anterior["series"]["liq_reservas_pib"]["pontos"])
-        self.assertIn("GDP", b["motivo"])
+        self.assertIn("A191RC", b["motivo"])
         self.assertEqual(b["anterior_desde"], (AGORA + dt.timedelta(days=1)).date().isoformat())
         self.assertEqual(s["series"]["liq_sofr_iorb"]["status"], "ok")
         # Voltando a responder, o bloco novo não carrega motivo nem marca.
@@ -1000,26 +1139,20 @@ class LiquidezBancariaTests(unittest.TestCase):
         self.assertEqual(aceite.validar(revisado, CATALOGO, HOJE, anterior=self.completa), [])
 
     # 10. idade do PIB
-    @staticmethod
-    def _busca_pib_com_idade(dias):
-        """GDP cujo último ponto tem `dias` de idade em AGORA; o resto vem da busca falsa."""
-        base = busca_falsa()
-        ultimo = HOJE - dt.timedelta(days=dias)
-
-        def buscar(url):
-            if url.endswith("id=GDP"):
-                return "observation_date,GDP\n2002-10-01,11061.433\n" + f"{ultimo.isoformat()},33056.203\n"
-            return base(url)
-        return buscar
+    def _coletar_com_pib_de_idade(self, dias, anterior=None):
+        """Coleta com o PIB cujo último ponto tem `dias` de idade em AGORA; o resto vem da busca falsa."""
+        pib = [("2002-10-01", 11061.433), ((HOJE - dt.timedelta(days=dias)).isoformat(), 33056.203)]
+        with mock.patch.object(fontes, "ler_bea", lambda texto, codigo: [(d, v * 1000) for d, v in pib]):
+            return col.coletar(CATALOGO, busca_falsa(), anterior, AGORA)
 
     def test_idade_maxima_do_pib(self):
         self.assertEqual(self.POR_ID["liq_reservas_pib"]["componentes"][1]["idade_maxima_dias"], 300)
         for dias, status in ((299, "ok"), (300, "ok"), (301, "sem dados")):
-            b = col.coletar(CATALOGO, self._busca_pib_com_idade(dias), None, AGORA)["series"]["liq_reservas_pib"]
+            b = self._coletar_com_pib_de_idade(dias)["series"]["liq_reservas_pib"]
             self.assertEqual(b["status"], status, dias)
-        self.assertIn("GDP", b["motivo"])
+        self.assertIn("A191RC", b["motivo"])
         # Com arquivo anterior, o PIB velho deixa a série em "anterior" (o aceite continua aprovando).
-        s = col.coletar(CATALOGO, self._busca_pib_com_idade(301), self.completa, AGORA)
+        s = self._coletar_com_pib_de_idade(301, self.completa)
         self.assertEqual(s["series"]["liq_reservas_pib"]["status"], "anterior")
         self.assertEqual(aceite.validar(s, CATALOGO, HOJE), [])
 
@@ -1034,21 +1167,20 @@ class LiquidezBancariaTests(unittest.TestCase):
         base = busca_falsa()
 
         def sofr_parado(url):
-            texto = base(url)
-            if url.endswith("id=SOFR"):
-                texto = "\n".join(l for l in texto.split("\n") if not l.startswith("2026-11"))
-            return texto
+            if "rates/secured/sofr" in url:
+                return resposta_sofr([p for p in sintetica("SOFR")
+                                      if p[1] is not None and p[0] < dt.date(2026, 11, 1)])
+            return base(url)
 
-        def ioer_truncado(url):
-            texto = base(url)
-            if url.endswith("id=IOER"):
-                texto = "\n".join(l for l in texto.split("\n") if l < "2019-01-01" or l.startswith("obs"))
-            return texto
-        def ioer_cortado_em_2021(url):  # ainda acima de min_pontos, mas encolhe mais de 5%
-            texto = base(url)
-            if url.endswith("id=IOER"):
-                texto = "\n".join(l for l in texto.split("\n") if l < "2021-01-01" or l.startswith("obs"))
-            return texto
+        def ioer_ate(corte):
+            def buscar(url):
+                if "/releases/prates/" in url:
+                    ioer = [p for p in sintetica("RESBME_N.D") if p[0] < corte]
+                    return resposta_frb("prates", trocar={"RESBME_N.D": ioer})
+                return base(url)
+            return buscar
+        ioer_truncado = ioer_ate(dt.date(2019, 1, 1))
+        ioer_cortado_em_2021 = ioer_ate(dt.date(2021, 1, 1))  # acima de min_pontos, mas encolhe mais de 5%
         self.assertEqual(col.MAX_ENCOLHIMENTO, aceite.MAX_ENCOLHIMENTO)
         for buscar, trecho in ((sofr_parado, "parado"), (ioer_truncado, "mínimo 2000"),
                                (ioer_cortado_em_2021, "encolheu")):
@@ -1060,7 +1192,7 @@ class LiquidezBancariaTests(unittest.TestCase):
 
     # 11. primeira coleta sem bloco anterior
     def test_primeira_coleta_com_falha_sai_sem_dados(self):
-        s = col.coletar(CATALOGO, busca_falsa(falhar=("id=SOFR",)), None, AGORA)
+        s = col.coletar(CATALOGO, busca_falsa(falhar=("rates/secured/sofr",)), None, AGORA)
         b = s["series"]["liq_sofr_iorb"]
         self.assertEqual((b["status"], b["pontos"], b["ultimo_dado"]), ("sem dados", [], None))
         self.assertIn("SOFR", b["motivo"])

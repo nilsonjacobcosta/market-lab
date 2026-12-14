@@ -84,7 +84,6 @@ ITENS = [
     ("Outros ativos", "GB 10 anos (%)", None, 5.1130, -0.35, False, False),
     ("Outros ativos", "DE 10 anos (%)", None, 3.2412, -0.80, False, False),
     ("Outros ativos", "JP 10 anos (%)", None, 2.695, 1.13, False, False),
-    ("Outros ativos", "CN 10 anos (%)", None, 1.584, -1.00, False, False),
     ("Outros ativos", "EWZ (ETF Brasil)", "EWZ", 32.64, 0.09, False, False),
     ("Outros ativos", "Bitcoin", "BTC-USD", 74304.8, -0.54, False, True),
 
@@ -132,7 +131,6 @@ FONTE_OFICIAL = {
     "GB 10 anos (%)": "gb10",
     "DE 10 anos (%)": "de10",
     "JP 10 anos (%)": "jp10",
-    "CN 10 anos (%)": "cn10",
 }
 # Sem linha no painel por falta de fonte utilizável: BCOM, minério de ferro, CDS Brasil 5 anos e MOEX
 # (a oferta de dados da bolsa de Moscou veda publicar em site: https://moex.com/s3435/).
@@ -208,7 +206,6 @@ DETALHES = {
     "GB 10 anos (%)": "Reino Unido · rendimento do título do governo britânico (gilt) de 10 anos, em % ao ano. Estimativa da curva do Banco da Inglaterra (taxa par), pode diferir um pouco da cotação do título de referência.",
     "DE 10 anos (%)": "Alemanha · rendimento do título do governo alemão (Bund) de 10 anos, em % ao ano. Estimativa da curva do Bundesbank (método Svensson), pode diferir um pouco da cotação do título de referência.",
     "JP 10 anos (%)": "Japão · rendimento do título do governo japonês de 10 anos, em % ao ano.",
-    "CN 10 anos (%)": "China · rendimento do título do governo chinês de 10 anos, em % ao ano.",
     "EWZ (ETF Brasil)": "EUA · fundo negociado em Nova York que replica ações brasileiras. Preço em dólares.",
     "Bitcoin": "Criptomoeda descentralizada. Preço em dólares americanos por unidade.",
 

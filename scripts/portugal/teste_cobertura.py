@@ -4,20 +4,18 @@
 NÃO publica nada. Gera um relatório para os juízes decidirem se a fonte serve para a Euronext Lisbon.
 
 O que faz:
-  1. Monta o universo: tenta a lista oficial de ações da Euronext Lisbon (mercado regulamentado, MIC XLIS);
-     se falhar, usa a semente manual dados/portugal/semente_lisboa.csv (e diz no relatório qual usou).
+  1. Monta o universo pela semente manual dados/portugal/semente_lisboa.csv.
   2. Para cada papel, baixa preços diários e proventos desde 2019 (mesma API usada no Monitor BESST, sufixo .LS).
   3. Mede: tem preço recente? quantos anos de histórico? proventos por ano (5 anos), anos sem provento,
      desdobramentos, moeda, liquidez (mediana do volume financeiro diário em 12 meses) e dias sem negócio.
   4. Grava saida/cobertura.csv e saida/relatorio.md (o workflow anexa ambos como artefato da execução).
 
-Uso: python3 scripts/portugal/teste_cobertura.py [--saida DIR] [--so-semente]
+Uso: python3 scripts/portugal/teste_cobertura.py [--saida DIR]
 """
 import argparse
 import csv
 import io
 import json
-import re
 import statistics
 import sys
 import time
@@ -28,7 +26,6 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]
 SEMENTE = RAIZ / "dados" / "portugal" / "semente_lisboa.csv"
 UA = {"User-Agent": "Mozilla/5.0 (market-lab)"}
-EURONEXT_LISTA = "https://live.euronext.com/pd_es/data/stocks/download?mics=XLIS"
 ANOS = [str(a) for a in range(datetime.now(timezone.utc).year - 5, datetime.now(timezone.utc).year)]  # 5 anos fechados
 CORTES_LIQ = [25_000, 50_000, 100_000, 250_000, 500_000, 1_000_000]  # EUR/dia, para o E1 propor o corte
 
@@ -37,24 +34,6 @@ def baixar(url, timeout=30):
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
-
-
-def universo_euronext():
-    """Lê o CSV de ações da Euronext Lisbon. Formato não documentado: parse tolerante (linhas com ISIN)."""
-    bruto = baixar(EURONEXT_LISTA).decode("utf-8-sig", errors="replace")
-    sep = ";" if bruto.count(";") > bruto.count(",") else ","
-    papeis = []
-    for linha in csv.reader(io.StringIO(bruto), delimiter=sep):
-        isin_i = next((i for i, c in enumerate(linha) if re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", c.strip())), None)
-        if isin_i is None or isin_i + 1 >= len(linha):
-            continue
-        nome, isin, simbolo = linha[0].strip(), linha[isin_i].strip(), linha[isin_i + 1].strip()
-        if not re.fullmatch(r"[A-Z0-9]{1,8}", simbolo):
-            continue
-        papeis.append({"simbolo": simbolo, "nome": nome, "isin": isin, "yahoo": f"{simbolo}.LS"})
-    if len(papeis) < 20:  # sanidade: Lisboa tem bem mais de 20 ações
-        raise ValueError(f"lista da Euronext com só {len(papeis)} linhas reconhecidas")
-    return papeis
 
 
 def universo_semente():
@@ -155,20 +134,12 @@ def relatorio(linhas, fonte_universo, aviso, gerado):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--saida", default=str(RAIZ / "saida"))
-    ap.add_argument("--so-semente", action="store_true")
     a = ap.parse_args()
     saida = Path(a.saida)
     saida.mkdir(parents=True, exist_ok=True)
 
     aviso = ""
-    if a.so_semente:
-        papeis, fonte = universo_semente(), "semente manual (dados/portugal/semente_lisboa.csv)"
-    else:
-        try:
-            papeis, fonte = universo_euronext(), "lista oficial da Euronext Lisbon (MIC XLIS)"
-        except Exception as e:
-            papeis, fonte = universo_semente(), "semente manual (dados/portugal/semente_lisboa.csv)"
-            aviso = f"lista da Euronext indisponível ({str(e)[:80]})."
+    papeis, fonte = universo_semente(), "semente manual (dados/portugal/semente_lisboa.csv)"
     print(f"Universo: {len(papeis)} papéis — {fonte}")
 
     agora = datetime.now(timezone.utc)

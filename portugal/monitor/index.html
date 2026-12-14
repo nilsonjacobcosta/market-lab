@@ -296,7 +296,7 @@ details.card li+li{margin-top:4px}
     <ul>
       <li><b>Autor</b>: <span id="autor"></span>. Sem relação comercial com as empresas listadas e sem remuneração ligada a este conteúdo.</li>
       <li><b>Produzido em</b>: <span id="gerado"></span> (cálculo automático diário; qualidade financeira semanal).</li>
-      <li><b>Fontes</b>: lista de ações da <a href="https://live.euronext.com/pt/markets/lisbon" target="_blank" rel="noopener">Euronext Lisbon</a>; juro de longo prazo do <a href="https://data.ecb.europa.eu/" target="_blank" rel="noopener">BCE</a>; relatórios anuais ESEF via <a href="https://filings.xbrl.org/" target="_blank" rel="noopener">filings.xbrl.org</a>; proventos com link para o comunicado de cada empresa (na ficha); preços de fecho da fonte de cotações pública (sufixo .LS).</li>
+      <li><b>Fontes</b>: lista de ações em cadastro próprio do market-lab, sem atualização automática; juro de longo prazo do <a href="https://data.ecb.europa.eu/" target="_blank" rel="noopener">BCE</a>; relatórios anuais ESEF via <a href="https://filings.xbrl.org/" target="_blank" rel="noopener">filings.xbrl.org</a>; proventos com link para o comunicado de cada empresa (na ficha); preços de fecho da fonte de cotações pública (sufixo .LS).</li>
       <li><b>Metodologia</b> completa e manutenção: <a href="https://github.com/nilsonjacobcosta/market-lab/tree/main/manutencao/portugal" target="_blank" rel="noopener">manutencao/portugal</a> e <a href="https://github.com/nilsonjacobcosta/market-lab/tree/main/docs/monitor-portugal" target="_blank" rel="noopener">docs/monitor-portugal</a> no GitHub.</li>
       <li>Enquadramento: Regulamento (UE) n.º 596/2014, art. 20.º, e Regulamento Delegado (UE) 2016/958 (apresentação objetiva).</li>
     </ul>
@@ -524,7 +524,7 @@ function extras(){
   const t=P.taxa,u=P.universo;
   $("taxa-h").textContent=pct(t.taxa_exigida_pct,2);
   $("taxa").innerHTML=`<p>Juro das obrigações do Tesouro português a 10 anos, média de ${t.n_obs||"–"} meses: <b>${pct(t.ot10_media12m_pct,2)}</b>${t.ultima_obs?` (última observação ${t.ultima_obs[0]}: ${pct(t.ultima_obs[1],2)})`:""}, mais ${fmt(t.premio_pp,1)} pontos de prémio. Origem: ${esc(t.origem)}${t.lida_em?", lida em "+dpt(t.lida_em):""}. O prémio é um parâmetro do método, não uma estimativa de retorno.</p>`+(P.universo_alertas&&P.universo_alertas.length?`<p><b>Universo:</b> ${P.universo_alertas.map(esc).join(" ")}</p>`:"");
-  $("univ").textContent=`${u.criterio} Revisto em ${dpt(u.revisado_em)}; próxima revisão em ${dpt(u.proxima_revisao)}. ${P.linhas.length} de ${P.n_euronext_xlis||"–"} ações do mercado regulamentado de Lisboa.`;
+  $("univ").textContent=`${u.criterio} Revisto em ${dpt(u.revisado_em)}; próxima revisão em ${dpt(u.proxima_revisao)}. ${P.linhas.length} ações do mercado regulamentado de Lisboa.`;
   if(P.controlo_meta){$("ctrl-rev").textContent=dpt(P.controlo_meta.atualizado);$("ctrl-prox").textContent=dpt(P.controlo_meta.proxima_revisao)}
   document.querySelectorAll(".p-premio").forEach(x=>x.textContent=fmt(t.premio_pp,1));
   document.querySelectorAll(".p-min").forEach(x=>x.textContent=fmt(t.taxa_minima_pct,1));

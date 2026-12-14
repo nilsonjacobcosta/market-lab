@@ -249,7 +249,9 @@ footer p{color:var(--mut);max-width:90ch}
     <p id="rod-fontes">Fontes: indicadas em cada gráfico, com link.</p>
     <p><b>Widgets do TradingView.</b> Os gráficos de câmbio e de criptoativos marcados como “TradingView” carregam scripts de terceiros (tradingview.com). Segundo a documentação do TradingView, esses widgets registram o endereço da página, o tipo de widget, o símbolo exibido e o endereço IP do visitante, e não gravam cookies. O botão “Gráfico próprio” de cada cartão mostra a série coletada pelo painel, sem scripts de terceiros.</p>
     <p><b>Atraso das cotações.</b> As séries próprias são semanais ou mensais (uma é diária: o juro do dinheiro de um dia, no conjunto Liquidez bancária dos EUA) e são coletadas uma vez por dia útil; a data do último dado aparece em cada gráfico e pode ter semanas de defasagem nas séries mensais. Nos widgets, a documentação do TradingView informa dados em tempo real para forex e criptoativos e dados atrasados para ações.</p>
-    <p><b>Aviso exigido pelo <a href="https://www.newyorkfed.org/privacy/termsofuse">Federal Reserve Bank of New York</a> (SOFR, obtido via FRED), no original em inglês:</b> <span lang="en">The Secured Overnight Financing Rate (SOFR) data is subject to the Terms of Use posted at newyorkfed.org. The New York Fed is not responsible for publication of the Secured Overnight Financing Rate (SOFR) data by market-lab, does not sanction or endorse any particular republication, and has no liability for your use.</span></p>
+    <p><b>Avisos do <a href="https://www.newyorkfed.org/privacy/termsofuse">Federal Reserve Bank of New York</a> (SOFR e recompra reversa de um dia), no original em inglês:</b> <span lang="en">© <span id="ano-nyfed">2026</span> Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org. The Secured Overnight Financing Rate (SOFR) data is subject to the Terms of Use posted at newyorkfed.org. The New York Fed is not responsible for publication of the Secured Overnight Financing Rate (SOFR) data by market-lab, does not sanction or endorse any particular republication, and has no liability for your use. market-lab is not affiliated with the New York Fed. The New York Fed does not sanction, endorse, or recommend any products or services offered by market-lab.</span></p>
+    <p><b>Aviso exigido pelos <a href="https://www.bls.gov/developers/termsOfService.htm" rel="noopener">termos da API do BLS</a></b> (CPI dos EUA; dados obtidos pela API em <span id="data-bls">data indicada no gráfico</span>): <span lang="en">BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.</span></p>
+    <p><b>Licenças.</b> Banco Central do Brasil: <a href="https://opendatacommons.org/licenses/odbl/summary/" rel="noopener">ODbL</a> (conferida na série da meta Selic). Eurostat: <span lang="en">Source: Eurostat</span>, <a href="https://ec.europa.eu/eurostat/help/copyright-notice" rel="noopener">CC BY 4.0</a>. Banco Central Europeu: <span lang="en">Source: ECB statistics</span>. A licença do código do market-lab não se estende aos dados.</p>
     <p>Metodologia, lista de séries, símbolos e limitações: <a href="README.md">README deste painel</a> · código no <a href="https://github.com/nilsonjacobcosta/market-lab">GitHub</a>.</p>
     <p>Material educativo. Não é recomendação de investimento. Rentabilidade passada não garante resultado futuro.</p>
   </footer>
@@ -1072,8 +1074,11 @@ function desenharGlossario(todos) {
 function desenharRodapeFontes() {
   const d = estado.dados; if (!d || !d.series) return;
   const mapa = new Map();
+  if (d.gerado_utc) $("ano-nyfed").textContent = d.gerado_utc.slice(0, 4);
+  const cpi = d.series.cpi_eua;   // os termos do BLS pedem a data em que os dados foram obtidos
+  if (cpi && cpi.coletado_utc && /Bureau of Labor/.test(cpi.fonte)) $("data-bls").textContent = cpi.coletado_utc.slice(0, 10).split("-").reverse().join("/");
   // agrupa por instituição: "Yahoo Finance (^GSPC)" e "Yahoo Finance (^NDX)" viram uma entrada só
-  Object.values(d.series).forEach(s => { if (!s.fonte) return;
+  Object.values(d.series).forEach(s => { if (!s.fonte || !(s.pontos && s.pontos.length)) return;   // série sem dados não conta como fonte
     const f = /^Cálculo do market-lab/i.test(s.fonte) ? "cálculos do market-lab sobre essas séries" : s.fonte.split(" (")[0].trim();
     mapa.set(f, (mapa.get(f) || 0) + 1); });
   $("rod-fontes").innerHTML = "<b>Fontes das séries próprias.</b> " + [...mapa].map(([f, n]) => `${esc(f)} (${n} ${n === 1 ? "série" : "séries"})`).join(" · ")

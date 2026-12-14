@@ -28,7 +28,7 @@ jobs:
           python-version: "3.12"
       - name: Testes (antes da coleta)
         run: python3 -m unittest tests/test_portugal.py -v
-      - name: Coletar preços, taxa do BCE e lista da Euronext; recalcular
+      - name: Coletar preços e taxa do BCE; recalcular
         run: python3 scripts/portugal/painel_pt.py --coletar
       - name: Critérios de aceite (depois da coleta) — se falhar, nada é publicado
         run: python3 -m unittest tests/test_portugal.py -v
