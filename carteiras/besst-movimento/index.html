@@ -4,43 +4,87 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Como o preço se moveu (BESST) · market-lab</title>
-<meta name="description" content="Página didática: como o preço de ações do Monitor BESST se moveu no mês, na semana e no dia. Não é recomendação de investimento.">
+<meta name="description" content="Mapa de Leitura das ações do Monitor BESST: mês, semana e dia em linguagem simples. Não é recomendação de investimento.">
 <style>
-:root{--bg:#f2f4f7;--card:#ffffff;--card-2:#e9edf2;--line:#cbd5e0;--txt:#152131;--txt-2:#3d4b5c;--mut:#566577;--acc:#0b6e66;--on-acc:#ffffff;--warn:#7a4f00;--lnk:#1a56b8;color-scheme:light}
-@media (prefers-color-scheme: dark){:root{--bg:#0b0d10;--card:#14181d;--card-2:#1a2027;--line:#28313b;--txt:#e6edf3;--txt-2:#b6c2cf;--mut:#93a1af;--acc:#4fd1c5;--on-acc:#04201d;--warn:#f0b429;--lnk:#7fb0ff;color-scheme:dark}}
+:root{
+  --bg:#f2f4f7; --card:#ffffff; --card-2:#e9edf2; --line:#cbd5e0; --txt:#152131; --txt-2:#3d4b5c; --mut:#566577;
+  --acc:#0b6e66; --on-acc:#ffffff; --warn:#7a4f00; --warn-bg:#fff3d6; --lnk:#1a56b8; --alta:#0b6e66; --baixa:#a52a2a; --mm50:#d0611b; --mm200:#7b2fb5;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0b0d10; --card:#14181d; --card-2:#1a2027; --line:#28313b; --txt:#e6edf3; --txt-2:#b6c2cf; --mut:#93a1af;
+  --acc:#4fd1c5; --on-acc:#04201d; --warn:#f0b429; --warn-bg:#2b2210; --lnk:#7fb0ff; --alta:#4fd1c5; --baixa:#ff8a80; --mm50:#e0671f; --mm200:#a06ee0;
+  color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-.wrap{max-width:980px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:16px}
-a{color:var(--acc)}
-h1{font-size:clamp(1.45rem,4.4vw,2rem);margin:4px 0 6px;line-height:1.15}
-h2{font-size:1.1rem;margin:0 0 6px}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:14px}
+a{color:var(--lnk)}
+h1{margin:4px 0 6px;font-size:clamp(1.45rem,4.4vw,2rem)}
+h2{margin:0;font-size:1.25rem}
 p{margin:0;color:var(--txt-2)}
-.eyebrow{font:.72rem/1.5 ui-monospace,Menlo,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
-.eyebrow a{color:inherit}
-.aviso{margin-top:10px;border-left:3px solid var(--warn);background:var(--card);padding:8px 12px;font-size:.9rem;color:var(--txt);border-radius:0 6px 6px 0}
-.cartao{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
-label{font-size:.8rem;color:var(--mut);display:block;margin-bottom:4px}
-.escolha{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
-.escolha > div{flex:1 1 260px;min-width:0}
-select,button{font:inherit;color:var(--txt);background:var(--card-2);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 12px}
-select{width:100%}
-button{cursor:pointer;background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:700}
-button:disabled{opacity:.55;cursor:default}
-select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.vazio{border:1px dashed var(--line);border-radius:8px;padding:28px 12px;text-align:center;color:var(--mut);font-size:.9rem}
-.tvbox{height:min(520px,70vh);min-height:360px}
+.eyebrow,.meta{font-size:.78rem;color:var(--mut)}
+.aviso{border-left:3px solid var(--warn);background:var(--card);padding:8px 12px;font-size:.88rem}
+.alerta{color:var(--warn);background:var(--warn-bg);border-radius:6px;padding:8px 10px;font-size:.88rem}
+.amostra{background:var(--baixa);color:var(--bg);font-weight:700;text-align:center;padding:10px;border-radius:6px}
+.painel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.barra{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:.86rem;color:var(--txt-2);background:var(--card-2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;min-height:38px}
+.seg button[aria-pressed="true"]{background:var(--txt);color:var(--bg);font-weight:600}
+button:focus-visible,a:focus-visible,canvas:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tom-alta h2{color:var(--alta)} .tom-baixa h2{color:var(--baixa)} .tom-atencao h2{color:var(--warn)}
+.prazos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.prazos div{background:var(--card-2);border-radius:8px;padding:8px 10px;font-size:.9rem}
+.prazos span{display:block;font-size:.76rem;color:var(--mut)}
+canvas{width:100%;height:280px;display:block;touch-action:pan-y;cursor:crosshair}
+.ind{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-size:.86rem;color:var(--txt-2)}
+.ind label{display:inline-flex;align-items:center;gap:6px;min-height:32px}
+.legenda{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:.78rem;color:var(--mut)}
+.legenda i{display:inline-block;width:20px;margin-right:8px;vertical-align:middle;border-top:2px solid var(--acc)}
+.legenda i.ponto{width:8px;height:8px;margin:0 14px 0 6px;border:0;border-radius:50%;background:var(--txt)}
+.legenda i.nivel{border-top:2px dashed var(--warn)} .legenda i.regua{border-top:1px solid var(--line)}
+.legenda i.volume{height:8px;border:0;background:var(--line)}
+.legenda i.mm50{height:2px;border:0;background:repeating-linear-gradient(90deg,var(--mm50) 0 9px,transparent 9px 12px,var(--mm50) 12px 14px,transparent 14px 17px)}
+.legenda i.rsi14{border-top:2px solid var(--txt-2)}
+.quadro h3{margin:4px 0 0;font-size:.95rem} .legenda i.mm200{border-top:3px dotted var(--mm200)}
+.quadro dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0}
+.quadro dl>div{background:var(--card-2);border-radius:8px;padding:8px 10px;font-size:.9rem}
+.quadro dt{font-size:.76rem;color:var(--mut)} .quadro dd{margin:0}
+.cartoes{display:flex;flex-direction:column;gap:6px}
+.cartoes details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+.cartoes summary{cursor:pointer;min-height:28px}
+.cartoes h3{display:inline;font-size:.95rem}
+.cartoes p{font-size:.88rem;margin-top:6px}
+.tvbox{height:240px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tvbox.av{height:440px}
 .tradingview-widget-container,.tradingview-widget-container__widget{height:100%;width:100%}
-/* quadro de terceiros transparente: esquema de cor igual ao dele evita fundo branco no tema escuro */
-.tradingview-widget-container iframe{color-scheme:light}
-.nota{font-size:.8rem;color:var(--mut)}
-dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.9rem}
-dt{font-weight:700}
-dd{margin:0;color:var(--txt-2)}
-ul{margin:0;padding-left:18px;font-size:.9rem;color:var(--txt-2)}
-li{margin:4px 0}
-footer{font-size:.8rem;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:8px}
+footer{font-size:.8rem;color:var(--mut);display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px}
 footer p{color:var(--mut)}
 [hidden]{display:none!important}
+select,input[type=search]{font:inherit;color:var(--txt);background:var(--card-2);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 12px;width:100%}
+select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.campo label{font-size:.8rem;color:var(--mut);display:block;margin-bottom:4px}
+.tvbox{height:min(520px,70vh);min-height:360px}
+.tradingview-widget-container iframe{color-scheme:light}
+.tabela{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{font-size:.76rem;color:var(--mut)}
+td button{font:inherit;background:none;border:0;color:var(--lnk);text-decoration:underline;cursor:pointer;padding:6px 0;text-align:left;min-height:32px}
+tr[aria-current="true"]{background:var(--card-2)}
+.legenda i.e-alta{height:8px;border:0;background:var(--alta)} .legenda i.e-baixa{height:8px;border:0;background:var(--baixa)}
+.legenda i.e-atencao{height:8px;border:0;background:var(--warn)} .legenda i.e-neutro{height:8px;border:0;background:var(--mut)}
+.legenda i.prov{width:0;height:0;margin:0 11px 0 3px;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid var(--txt-2);border-top:0}
+.topo-graf{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+body.tc-aberta{overflow:hidden}
+#grafico.tc{position:fixed;inset:0;z-index:50;margin:0;border:0;border-radius:0;overflow:auto;padding:12px max(14px,env(safe-area-inset-right,0px)) 24px max(14px,env(safe-area-inset-left,0px))}
+#grafico.tc > *{flex:none}
+#todas summary{cursor:pointer;min-height:32px}
+#todas summary h2{display:inline}
+#todas details > :not(summary){margin-top:10px}
+tr.grupo th{color:var(--txt);font-size:.82rem;padding-top:14px}
+table.todas abbr{text-decoration:none}
+@media (max-width:480px){table.todas th,table.todas td{padding-left:3px;padding-right:3px}}
 </style>
 </head>
 <body>
@@ -48,123 +92,599 @@ footer p{color:var(--mut)}
   <header>
     <div class="eyebrow"><a href="../../">market-lab</a> · carteiras de dividendos · <a href="../besst-cotacoes/">Cotações do BESST</a></div>
     <h1>Como o preço se moveu</h1>
-    <p>Escolha uma ação do BESST (Bancos, Energia, Seguros, Saneamento e Telecomunicações) e veja como o preço andou no mês, na semana e no dia.</p>
-    <div class="aviso"><b>Material educativo.</b> Não é recomendação de investimento. O que o preço já fez não diz o que ele fará.</div>
+    <p>Mapa de Leitura das ações do BESST (Bancos, Energia, Seguros, Saneamento e Telecomunicações): como o preço vem se movendo no mês, na semana e no dia, em linguagem simples.</p>
   </header>
-
-  <main class="cartao">
-    <div class="escolha">
-      <div>
-        <label for="ativo">Empresa (código da ação)</label>
-        <select id="ativo" disabled><option>Carregando a lista…</option></select>
-      </div>
-      <button type="button" id="mostrar" disabled>Mostrar gráfico</button>
-    </div>
-    <p class="nota" id="privacidade">O gráfico vem do TradingView, um site de terceiros, que só é carregado depois do clique.</p>
-    <div id="host"><div class="vazio">Escolha a empresa e toque em “Mostrar gráfico”.</div></div>
-    <p class="nota" id="link" hidden></p>
-  </main>
-
-  <section class="cartao" aria-labelledby="h-ler">
-    <h2 id="h-ler">Como ler</h2>
-    <dl>
-      <dt>1M</dt><dd><b>Mês:</b> o caminho do preço no último mês.</dd>
-      <dt>5D</dt><dd><b>Semana:</b> os últimos 5 dias de negociação.</dd>
-      <dt>1D</dt><dd><b>Dia:</b> o último dia de negociação.</dd>
-    </dl>
-    <ul>
-      <li>Toque em cada botão no alto do gráfico. A porcentagem mostra quanto o preço subiu ou caiu no período escolhido.</li>
-      <li>Os três períodos podem apontar para lados diferentes. Isso é comum e não é um sinal.</li>
-      <li>Quando a empresa paga provento, o preço costuma cair na data em que a ação passa a ser negociada sem ele (data ex). O gráfico não soma o provento de volta, então essa queda pode parecer maior do que a perda de quem tinha a ação.</li>
-      <li>Esta página não mostra preço-teto: o teto olha proventos de vários anos, e este gráfico olha o preço recente.</li>
-    </ul>
-    <p class="nota" id="regra">Na lista há uma ação por empresa, a mais negociada entre as que o painel não marca como de baixa liquidez.</p>
-  </section>
-
+  <div class="aviso"><b>Material educativo.</b> Não é recomendação de investimento. A leitura descreve dias já fechados e não prevê o futuro.</div>
+  <div class="amostra" id="amostra" hidden></div>
+  <div class="campo"><label for="ativo">Empresa (código da ação)</label><select id="ativo" disabled><option>Carregando a lista…</option></select></div>
+  <div class="barra">
+    <div class="seg" id="modos" role="group" aria-label="Modo de leitura"></div>
+    <div class="seg" id="fontes" role="group" aria-label="Origem do gráfico"></div>
+  </div>
+  <div id="status" role="status" aria-live="polite" class="meta">Carregando dados…</div>
+  <section class="painel" id="cartao" aria-label="Leitura" hidden></section>
+  <section class="painel" id="grafico" aria-label="Gráfico" hidden></section>
+  <section class="painel quadro" id="quadro" aria-label="O que os preços mostram até agora" hidden></section>
+  <section class="painel" id="todas" aria-label="Todas as ações" hidden></section>
+  <div class="cartoes">
+    <details id="c-ler"><summary><h3>Como ler o cartão</h3></summary>
+      <p>O título é o estado da leitura. Mês, Semana e Dia mostram para onde os dias já fechados apontam em cada prazo. “Neste estado desde” é o primeiro dia da sequência atual com a mesma leitura.</p>
+      <p>Alta, baixa e sem direção descrevem o que já aconteceu, não o que vem depois.</p></details>
+    <details id="c-nivel"><summary><h3>O que é o nível</h3></summary>
+      <p>O nível da leitura é um preço de fim de dia que muda a leitura. Só conta o fechamento: passar por ele durante o dia não basta.</p>
+      <p>Às vezes o primeiro nível já foi ultrapassado e o cartão mostra o seguinte. Não é alvo, ordem nem sugestão de compra ou venda.</p></details>
+    <details id="c-grafico"><summary><h3>Como ler o gráfico</h3></summary>
+      <p>No gráfico próprio, a linha cheia liga um fechamento por dia. As linhas cinza são só régua de preço. Quando há nível, o tracejado curto à direita é o nível da leitura atual; ele não vale para o passado.</p>
+      <p>Toque, passe o cursor ou use as setas do teclado para ver a data e o fechamento.</p>
+      <p>No Avançado, o resumo acima do gráfico vale só para o período escolhido e usa os preços ajustados. O botão de tela cheia amplia o gráfico próprio; para sair, use o mesmo botão ou a tecla Esc.</p></details>
+    <details id="c-ind"><summary><h3>Médias e RSI (só no Avançado)</h3></summary>
+      <p>A média de 50 ou de 200 dias é a média desses últimos fechamentos. O RSI 14 vai de 0 a 100 e compara o tamanho das altas e das baixas recentes. Ligar ou desligar não muda a leitura.</p></details>
+    <details id="c-osc"><summary><h3>Oscilação típica</h3></summary>
+      <p>Quanto o preço costuma percorrer em um dia, da mínima à máxima, nos dias recentes. Costuma ser maior que a diferença entre um fechamento e o seguinte. Não é um limite.</p></details>
+    <details id="c-prov"><summary><h3>Proventos e preço ajustado</h3></summary>
+      <p>Quando a empresa paga um provento (dividendo ou juros sobre capital próprio), o preço costuma cair na data ex, o primeiro dia em que a ação é negociada sem ele. Para essa queda não ser lida como baixa, a leitura e o gráfico próprio usam preços ajustados por proventos e desdobramentos.</p>
+      <p>Por isso, preços antigos aqui podem ser diferentes dos que você viu na corretora no dia. O último fechamento é o preço normal.</p></details>
+    <details id="c-teto"><summary><h3>Leitura e preço-teto são coisas diferentes</h3></summary>
+      <p>O preço-teto do Monitor BESST olha os proventos de vários anos. Esta leitura olha só o movimento recente do preço. Uma não confirma nem desmente a outra, por isso não são mostradas juntas.</p></details>
+    <details id="c-estados"><summary><h3>Os estados possíveis</h3></summary><p id="lista-estados"></p></details>
+    <details id="c-nao"><summary><h3>O que isto não diz</h3></summary>
+      <p>Não prevê o preço, não dá alvo e não diz se ou quando comprar ou vender. A regra não passou por teste histórico, e a falta de um nível não indica segurança nem risco.</p></details>
+  </div>
   <footer>
-    <p>Cotações e gráficos: TradingView, possivelmente com atraso. A lista vem do <a href="../monitor-besst/">Monitor BESST</a>.</p>
-    <p>Material educativo. Não é recomendação de investimento.</p>
+    <p>A leitura é calculada uma vez por dia, depois do fechamento, com dados do Yahoo Finance, por uma regra que <b>não é publicada</b>. Por isso estes números não podem ser recalculados a partir deste repositório.</p>
+    <p>Na lista há uma ação por empresa: a mais negociada entre as que o <a href="../monitor-besst/">Monitor BESST</a> não marca como de baixa liquidez.</p>
+    <p>No modo “TradingView”, a página carrega um script de terceiros (tradingview.com). O gráfico dele não é ajustado por proventos como o gráfico próprio, e as cotações podem diferir.</p>
   </footer>
 </div>
+<script src="../../monitor/mercados/calculos.js"></script>
 <script>
 "use strict";
+const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+const BASE = LOCAL ? "./_amostra/" : "https://raw.githubusercontent.com/nilsonjacobcosta/market-lab-dados/dados-leitura/besst/";
 const SETORES = ["Bancos", "Energia", "Seguros", "Saneamento", "Telecomunicações"];
-const $ = (id) => document.getElementById(id);
-const escuro = window.matchMedia("(prefers-color-scheme: dark)");
-let carregado = false;
+const MODOS = [["iniciante", "Iniciante"], ["avancado", "Avançado"]];
+const FONTES = [["proprio", "Gráfico próprio"], ["tv", "TradingView"]];
+const PERIODOS = [["6m", "6 meses", 182], ["1a", "1 ano", 365], ["2a", "2 anos", 732]];
+const q = new URLSearchParams(location.search);
+const escolha = (v, lista, padrao) => lista.includes(v) ? v : padrao;
+const estado = {
+  ativo: String(q.get("ativo") || "").toUpperCase(),
+  modo: escolha(q.get("modo"), MODOS.map(m => m[0]), "iniciante"),
+  fonte: escolha(q.get("grafico"), FONTES.map(f => f[0]), "proprio"),
+  periodo: "1a", setor: "", todasAbertas: false,
+  leitura: null, series: new Map(),
+  ind: {mm50: false, mm200: false, rsi14: false, prov: false, estados: false},   // sempre desligados ao abrir
+};
+let geracao = 0, redesenho = null;
 
-// uma ação por empresa: a de maior liquidez, sem baixa liquidez, cotada e já testada no TradingView
-function escolher(papeis, aprovados) {
-  const por = new Map();
-  for (const p of papeis) {
-    if (!p || p.status === "sem_cotacao" || p.baixa_liquidez !== false || !aprovados.has(p.ticker)) continue;
-    const atual = por.get(p.empresa);
-    if (!atual || (p.liquidez_mil || 0) > (atual.liquidez_mil || 0)) por.set(p.empresa, p);
-  }
-  return [...por.values()].sort((a, b) => String(a.empresa).localeCompare(String(b.empresa), "pt-BR"));
+const $ = (id) => document.getElementById(id);
+const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto != null) e.textContent = texto; if (classe) e.className = classe; return e; };
+const num = (v, casas) => Number(v).toLocaleString("pt-BR", {minimumFractionDigits: casas, maximumFractionDigits: casas});
+const dataBR = (iso) => iso ? String(iso).slice(0, 10).split("-").reverse().join("/") : "—";
+const horaBR = (iso) => new Date(iso).toLocaleString("pt-BR", {timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
+const cor = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// os botões são criados uma vez só, para o foco do teclado não se perder
+function botoes(host, lista, atual, aoEscolher) {
+  if (host.children.length !== lista.length) host.replaceChildren(...lista.map(([id]) => {
+    const b = el("button"); b.type = "button"; b.addEventListener("click", () => aoEscolher(id)); return b;
+  }));
+  lista.forEach(([id, rotulo, desligado], i) => {
+    const b = host.children[i];
+    b.textContent = rotulo; b.disabled = Boolean(desligado); b.setAttribute("aria-pressed", String(id === atual));
+  });
 }
-function preencher(lista) {
+
+function explicaEstado(lt) {
+  const e = String(lt.estado).toLowerCase();
+  const dia = lt.prazos && lt.prazos.dia;
+  if (e === "alta em teste" && dia !== "baixa") return "“Em teste”: o último fechamento ficou abaixo de um preço que a leitura acompanhava. Os quadros abaixo medem outra coisa e podem continuar mostrando alta.";
+  if (e === "baixa em teste" && dia !== "alta") return "“Em teste”: o último fechamento ficou acima de um preço que a leitura acompanhava. Os quadros abaixo medem outra coisa e podem continuar mostrando baixa.";
+  if (e === "alta em teste") return "“Em teste”: o prazo maior ainda aponta para cima, mas o preço recuou a ponto de pôr essa direção em dúvida. Por isso o gráfico pode mostrar uma queda recente.";
+  if (e === "baixa em teste") return "“Em teste”: o prazo maior ainda aponta para baixo, mas o preço avançou a ponto de pôr essa direção em dúvida. Por isso o gráfico pode mostrar uma alta recente.";
+  if (e.includes("correção")) return "“Correção”: dentro de uma alta no prazo maior, o dia anda para baixo.";
+  if (e.includes("repique")) return "“Repique”: dentro de uma baixa no prazo maior, o dia anda para cima.";
+  if (e.includes("sem apoio")) return "“Sem apoio”: o dia aponta para um lado, mas o prazo maior não confirma essa direção.";
+  return "";
+}
+
+const PALAVRAS = {"alta": "▲ alta", "baixa": "▼ baixa", "sem direção": "■ sem direção"};
+
+// régua com valores redondos (1, 2, 2,5 ou 5 vezes uma potência de 10)
+function regua(min, max, alvo = 4) {
+  const bruto = (max - min) / alvo, base = 10 ** Math.floor(Math.log10(bruto));
+  const passo = [1, 2, 2.5, 5, 10].map(m => m * base).find(v => v >= bruto * (1 - 1e-9));
+  let casas = 0;
+  while (casas < 8 && Math.abs(passo * 10 ** casas - Math.round(passo * 10 ** casas)) > 1e-6) casas++;
+  const marcas = [];
+  for (let k = Math.ceil(min / passo - 1e-9); k * passo <= max + passo * 1e-9; k++) marcas.push(k * passo);
+  return {marcas, casas};
+}
+
+// resumo só dos preços publicados: variação em 30 dias e extremos dos fechamentos em 12 meses
+function resumoPrecos(fechamentos) {
+  const p = (fechamentos || []).filter(x => Number.isFinite(x[1]));
+  if (p.length < 2) return null;
+  const ult = p[p.length - 1], fim = Date.parse(ult[0]);
+  const antes = p.filter(x => Date.parse(x[0]) <= fim - 30 * 864e5).pop();
+  const ano = p.filter(x => Date.parse(x[0]) > fim - 365 * 864e5);
+  const maior = ano.reduce((m, x) => x[1] > m[1] ? x : m), menor = ano.reduce((m, x) => x[1] < m[1] ? x : m);
+  return {ult, antes: antes || null, var30: antes ? (ult[1] / antes[1] - 1) * 100 : null, maior, menor, distMaior: (ult[1] / maior[1] - 1) * 100};
+}
+
+const item = (t, ...d) => { const caixa = el("div"), dd = el("dd"); dd.append(...d); caixa.append(el("dt", t), dd); return caixa; };
+const link = (texto, url) => { const l = el("a", texto); if (/^(https:\/\/|\.\.\/)/.test(url || "")) l.href = url; l.rel = "noopener"; return l; };
+
+
+// null = arquivo ainda não existe; false = falha ao carregar
+async function carregar(url) {
+  try {
+    const r = await fetch(url, {cache: "no-store"});
+    if (r.status === 404) return null;
+    return r.ok ? await r.json() : false;
+  } catch (e) { return false; }
+}
+
+const CASAS = 2, UNIDADE = "R$";
+const SEM_NIVEL = "Esta leitura não tem um nível a acompanhar. Isso não indica segurança nem risco.";
+const ESTADOS = [
+  ["Alta alinhada", "prazo maior e dia apontam para cima"], ["Pausa dentro de alta", "prazo maior para cima, dia sem força"],
+  ["Correção forte dentro de alta", "dia para baixo, contra a alta do prazo maior"], ["Alta em teste", "prazo maior para cima, mas o dia terminou abaixo do primeiro nível"],
+  ["Baixa alinhada", "prazo maior e dia apontam para baixo"], ["Pausa dentro de baixa", "prazo maior para baixo, dia sem força"],
+  ["Repique contra a tendência maior", "dia para cima, contra a baixa do prazo maior"], ["Baixa em teste", "prazo maior para baixo, mas o dia terminou acima do primeiro nível"],
+  ["Alta sem apoio do prazo maior", "dia para cima, sem direção no prazo maior"], ["Baixa sem apoio do prazo maior", "dia para baixo, sem direção no prazo maior"],
+  ["Ação sem direção definida", "nem o dia nem o prazo maior mostram direção"],
+];
+const nomeEstado = (e) => e === "Mercado sem direção" ? "Ação sem direção definida" : e;
+const tomSeguro = (t) => String(t).replace(/[^a-z]/g, "");
+const antiga = (lt) => Date.now() - Date.parse(lt.data_candle) > 5 * 864e5;
+const atualLeitura = () => estado.leitura && estado.leitura.ativos.find(x => x.id === estado.ativo);
+
+function distancia(lt, fechamento) {
+  if (lt.nivel_anula == null) return [lt.direcao ? "O primeiro nível (um preço que já ficou para trás e não é mostrado) já foi ultrapassado, e não há um próximo nível para mostrar. Isso não indica segurança nem risco." : SEM_NIVEL];
+  const lado = lt.direcao > 0 ? "abaixo" : "acima";
+  const linhas = [`Nível da leitura: R$ ${num(lt.nivel_anula, CASAS)}. ` + (lt.tipo_nivel === "referencia"
+    ? `O primeiro nível já foi ultrapassado e este é o seguinte. A leitura muda se o preço terminar um dia ${lado} dele.`
+    : `A leitura deixa de valer se o preço terminar o dia ${lado} dele.`)];
+  if (Number.isFinite(fechamento)) linhas.push(`O nível está ${num(Math.abs(lt.nivel_anula - fechamento) / fechamento * 100, 1)}% ${lt.nivel_anula > fechamento ? "acima" : "abaixo"} do último fechamento. Não é alvo, stop nem sugestão de compra ou venda.`);
+  return linhas;
+}
+
+function desenharCartao(lt, serie) {
+  const c = $("cartao"); c.hidden = false;
+  if (!lt.estado) {
+    c.className = "painel";
+    c.replaceChildren(el("h2", "Sem leitura para esta ação"), el("p", lt.motivo === "histórico curto"
+      ? "A ação ainda não tem histórico suficiente para a leitura." : "Não foi possível obter os dados desta ação na última atualização."));
+    return;
+  }
+  c.className = "painel tom-" + tomSeguro(lt.tom);
+  const ult = serie && serie.fechamentos.at(-1);
+  const itens = [el("div", `${lt.nome} (${lt.id}) · leitura do fechamento de ${dataBR(lt.data_candle)} · neste estado desde ${dataBR(lt.estado_desde)}`, "meta")];
+  if (ult) itens.push(el("div", `Último fechamento: R$ ${num(ult[1], CASAS)}, em ${dataBR(ult[0])}`, "meta"));
+  itens.push(el("h2", nomeEstado(lt.estado)), el("p", lt.texto));
+  const explica = explicaEstado(lt);
+  if (explica) itens.push(el("p", explica, "meta"));
+  const prazos = el("div", null, "prazos");
+  for (const [k, rot] of [["mes", "Mês"], ["semana", "Semana"], ["dia", "Dia"]]) {
+    const caixa = el("div");
+    caixa.append(el("span", rot), el("b", PALAVRAS[lt.prazos[k]] || "—"));
+    prazos.append(caixa);
+  }
+  itens.push(prazos, el("p", "“Dia” não é a alta ou a queda do último pregão: é a direção no prazo curto, vista nos dias já fechados.", "meta"), el("p", "Prazo maior = mês e semana vistos juntos; por isso pode ser diferente de cada um.", "meta"), ...distancia(lt, ult && ult[1]).map(t => el("p", t)));
+  itens.push(el("p", `Oscilação típica: ${num(lt.oscilacao_pct, 2)}% (da mínima à máxima de um dia recente).`));
+  if (lt.situacao_dado === "anterior") itens.push(el("div", "A última atualização falhou: esta é a leitura anterior.", "alerta"));
+  if (antiga(lt)) itens.push(el("div", `Leitura antiga, do fechamento de ${dataBR(lt.data_candle)}: confira a data antes de usar.`, "alerta"));
+  c.replaceChildren(...itens);
+}
+
+function desenharQuadro(serie) {
+  const host = $("quadro"), r = serie && resumoPrecos(serie.fechamentos);
+  host.hidden = !r; host.replaceChildren();
+  if (!r) return;
+  const sinal = (v) => (v > 0 ? "+" : "") + num(v, 1) + "%", valor = (p) => `R$ ${num(p[1], CASAS)} (${dataBR(p[0])})`;
+  const dl = el("dl");
+  dl.append(item("Variação em 30 dias", r.antes ? `${sinal(r.var30)}, de ${dataBR(r.antes[0])} a ${dataBR(r.ult[0])}` : "sem histórico suficiente"),
+    item("Maior fechamento em 12 meses", valor(r.maior)), item("Menor fechamento em 12 meses", valor(r.menor)),
+    item("Distância do maior", Math.abs(r.distMaior) < .05 ? "o último fechamento está no maior" : `último fechamento ${num(-r.distMaior, 1)}% abaixo`));
+  if (estado.modo === "avancado") {
+    const ano = (serie.proventos || []).filter(p => Date.parse(p[0]) > Date.parse(r.ult[0]) - 365 * 864e5);
+    dl.append(item("Proventos com data ex em 12 meses", ano.length ? `${ano.length}, o mais recente em ${dataBR(ano.at(-1)[0])}` : "nenhum informado pela fonte"));
+  }
+  host.append(el("h2", "O que os preços mostram até agora"), el("p", "Preços ajustados por proventos. Descreve o passado; não faz parte da leitura.", "meta"), dl);
+}
+
+const INDICADORES = [["mm50", "Média de 50 dias"], ["mm200", "Média de 200 dias"], ["rsi14", "RSI 14"], ["prov", "Datas ex de proventos"], ["estados", "Faixa dos estados"]];
+const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+
+// calculados com os 2 anos publicados e só depois recortados no período escolhido
+function calcularIndicadores(pontos) {
+  const series = {}, v = pontos.map(p => p[1]);
+  for (const [k, n] of [["mm50", 50], ["mm200", 200]]) {
+    if (v.length < n) continue;
+    let soma = 0;
+    series[k] = v.map((x, i) => { soma += x - (i >= n ? v[i - n] : 0); return i >= n - 1 ? soma / n : null; });
+  }
+  if (window.Calculos && v.length > 14) series.rsi14 = Array(14).fill(null).concat(window.Calculos.rsiWilder(pontos, 14).map(p => p[1]));
+  return series;
+}
+
+// tela cheia da seção do gráfico próprio: API do navegador ou, sem ela (iPhone), camada sobre a página
+const emTela = () => $("grafico").classList.contains("tc");
+function marcarTela(ligada) {
+  const s = $("grafico");
+  s.classList.toggle("tc", ligada); document.body.classList.toggle("tc-aberta", ligada);
+  for (const x of s.parentElement.children) if (x !== s) x.inert = ligada;
+  const b = $("telacheia");
+  if (b) { b.textContent = ligada ? "Sair da tela cheia" : "Gráfico em tela cheia"; b.setAttribute("aria-pressed", String(ligada)); }
+}
+function alternarTela(ligada) {
+  const s = $("grafico");
+  marcarTela(ligada);
+  if (ligada) {
+    s.scrollTop = 0;
+    if (s.requestFullscreen) { const r = s.requestFullscreen(); if (r && r.catch) r.catch(() => {}); }
+  } else {
+    if (document.fullscreenElement === s && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    $("telacheia")?.scrollIntoView({block: "nearest"});
+  }
+  if (redesenho) redesenho();
+}
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && emTela()) alternarTela(false); });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !ev.defaultPrevented && emTela()) alternarTela(false); });
+
+// só descreve o trecho desenhado: variação entre as pontas e distância do maior fechamento dele
+function resumoPeriodo(pontos) {
+  const a = pontos[0], b = pontos.at(-1), maior = pontos.reduce((m, x) => x[1] > m[1] ? x : m);
+  const v = (b[1] / a[1] - 1) * 100, abaixo = (1 - b[1] / maior[1]) * 100;
+  const dl = el("dl");
+  dl.append(item("Variação no período", `${v >= .05 ? "+" : ""}${num(Math.abs(v) < .05 ? 0 : v, 1)}%, de ${dataBR(a[0])} a ${dataBR(b[0])}`),
+    item("Maior fechamento do período", `R$ ${num(maior[1], CASAS)} (${dataBR(maior[0])})`),
+    item("Distância do maior do período", abaixo < .05 ? "o último fechamento está no maior" : `último fechamento ${num(abaixo, 1)}% abaixo`));
+  const caixa = el("div", null, "quadro"); caixa.append(dl);
+  return caixa;
+}
+
+function canvasProprio(host, lt, serie) {
+  const todos = serie && serie.fechamentos || [];
+  if (todos.length < 2) { host.replaceChildren(el("p", "Sem preços para o gráfico próprio no momento.")); return; }
+  const avancado = estado.modo === "avancado";
+  const dias = PERIODOS.find(p => p[0] === (avancado ? estado.periodo : "1a"))[2];
+  const corte = Date.parse(todos.at(-1)[0]) - dias * 864e5;
+  const ini = Math.max(0, todos.findIndex(p => Date.parse(p[0]) > corte));
+  const pontos = todos.slice(ini), inteiras = calcularIndicadores(todos), series = {};
+  for (const k in inteiras) series[k] = inteiras[k].slice(ini);
+  const ex = new Map((serie.proventos || []).map(p => [p[0], p[1]]));
+  const estados = serie.estados || [];
+  const estadoEm = (d) => estados.find(s => d >= s[0] && d <= s[1]);
+  const disponivel = (k) => k === "prov" ? ex.size > 0 : k === "estados" ? estados.length > 0 : Boolean(series[k] && series[k].some(v => v != null));
+  const ligado = (k) => avancado && estado.ind[k] && disponivel(k);
+  const nivel = lt.nivel_anula, temVolume = pontos.some(p => p[2] > 0);
+  const extra = [];
+
+  if (avancado) {
+    const per = el("div", null, "seg"); per.setAttribute("role", "group"); per.setAttribute("aria-label", "Período do gráfico");
+    for (const [id, rotulo] of PERIODOS) {
+      const b = el("button", rotulo); b.type = "button"; b.setAttribute("aria-pressed", String(id === estado.periodo));
+      b.addEventListener("click", () => { estado.periodo = id; host.replaceChildren(); canvasProprio(host, lt, serie); host.querySelector('[aria-pressed="true"]').focus(); });
+      per.append(b);
+    }
+    const barra = el("div", null, "ind"); barra.setAttribute("role", "group"); barra.setAttribute("aria-label", "Indicadores");
+    for (const [k, rotulo] of INDICADORES) {
+      const l = el("label"), c = document.createElement("input");
+      c.type = "checkbox"; c.id = "ind-" + k; c.checked = ligado(k); c.disabled = !disponivel(k);
+      c.addEventListener("change", () => { estado.ind[k] = c.checked; pintar(); legendar(); });
+      l.append(c, rotulo); barra.append(l);
+    }
+    barra.append(el("b", "Só para estudo: ligar ou desligar não muda a leitura."));
+    const tela = el("button", emTela() ? "Sair da tela cheia" : "Gráfico em tela cheia"); tela.type = "button"; tela.id = "telacheia";
+    tela.setAttribute("aria-pressed", String(emTela())); tela.addEventListener("click", () => alternarTela(!emTela()));
+    const topoBarra = el("div", null, "topo-graf"), telaCaixa = el("div", null, "seg"); telaCaixa.append(tela); topoBarra.append(per, telaCaixa);
+    extra.push(topoBarra, barra, resumoPeriodo(pontos));
+  }
+
+  const cv = document.createElement("canvas");
+  cv.tabIndex = 0;
+  cv.setAttribute("role", "application");
+  const periodoTxt = PERIODOS.find(p => p[2] === dias)[1];
+  cv.setAttribute("aria-label", `Fechamentos diários de ${lt.id} em ${periodoTxt}, em reais` + (nivel == null ? "" : `; nível da leitura ${num(nivel, CASAS)}`) + ". Use as setas para ver cada dia.");
+  const DICA = "Toque, passe o cursor ou use as setas do teclado para ver data e fechamento.";
+  const leitor = el("div", DICA, "meta"); leitor.id = "leitor"; leitor.setAttribute("aria-live", "polite");
+  const legenda = el("ul", null, "legenda");
+  function legendar() {
+    const linha = (classe, texto) => { const li = el("li"), i = el("i", null, classe); i.setAttribute("aria-hidden", "true"); li.append(i, texto); return li; };
+    const itens = [linha("", "fechamentos diários, ajustados por proventos (dividendos e juros pagos pela empresa)"), linha("ponto", "último fechamento")];
+    if (nivel != null) itens.push(linha("nivel", `nível da leitura de ${dataBR(lt.data_candle).slice(0, 5)}; não vale para o passado; não é alvo nem ordem`));
+    itens.push(linha("regua", "linhas cinza: só régua de preço"));
+    if (temVolume) itens.push(linha("volume", "volume informado pelo Yahoo (quantidade de ações)"));
+    if (ligado("mm50")) itens.push(linha("mm50", "média móvel de 50 dias"));
+    if (ligado("mm200")) itens.push(linha("mm200", "média móvel de 200 dias"));
+    if (ligado("rsi14")) itens.push(linha("rsi14", "quadro de baixo: RSI 14 diário, de 0 a 100; réguas em 30, 50 e 70"));
+    if (ligado("prov")) itens.push(linha("prov", "data ex de provento (o preço já está ajustado)"));
+    if (ligado("estados")) itens.push(linha("e-alta", "faixa: estados de alta"), linha("e-baixa", "faixa: estados de baixa"),
+      linha("e-atencao", "faixa: correção, repique ou em teste"), linha("e-neutro", "faixa: sem apoio ou sem direção"),
+      el("li", "A faixa cobre cerca de 12 meses. Ela mostra o que a regra diria em cada dia passado; não é teste de acerto."));
+    legenda.replaceChildren(...itens);
+  }
+
+  let marca = null, geo = null;
+  function pintar() {
+    const comRsi = ligado("rsi14");
+    let alturaTotal = comRsi ? 384 : 280;
+    if (avancado && emTela()) {   // ocupa o que sobra da tela abaixo dos controles
+      const s = $("grafico"), acima = cv.getBoundingClientRect().top - s.getBoundingClientRect().top + s.scrollTop;
+      alturaTotal = Math.max(comRsi ? 320 : 240, Math.floor(innerHeight - acima - 64));   // em tela baixa, rola
+    }
+    cv.style.height = alturaTotal + "px";
+    const W = cv.clientWidth || 320, H = alturaTotal, escala = window.devicePixelRatio || 1;
+    cv.width = W * escala; cv.height = H * escala;
+    const g = cv.getContext("2d");
+    if (!g) return;
+    g.scale(escala, escala);
+    const fonte = "11px system-ui", topo = 20, faixa = nivel == null ? 6 : 54, dir = 44;   // sem nível, o gráfico usa a largura toda
+    const xFim = W - dir - faixa, passoX = (xFim - 4) / (pontos.length - 1);
+    const x = (i) => 4 + i * passoX;
+    const baseVol = H - 18 - (comRsi ? 104 : 0), base = temVolume ? baseVol - 44 : baseVol;
+    let valores = pontos.map(p => p[1]).concat(nivel == null ? [] : [nivel]);
+    for (const k of ["mm50", "mm200"]) if (ligado(k)) valores = valores.concat(series[k].filter(v => v != null));
+    let min = Math.min(...valores), max = Math.max(...valores);
+    const folga = (max - min || 1) * .06; min -= folga; max += folga;
+    const y = (v) => topo + (max - v) / (max - min) * (base - topo);
+    const traco = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+    g.font = fonte; g.lineWidth = 1; g.strokeStyle = cor("--line"); g.fillStyle = cor("--mut");
+    g.textAlign = "right"; g.fillText(UNIDADE, W - 2, 11); g.textAlign = "left";
+    const r = regua(min, max);
+    for (const v of r.marcas) { traco(4, y(v), xFim, y(v)); g.fillText(num(v, r.casas), W - dir + 4, y(v) + 4); }
+    const inicios = pontos.map((p, i) => i).filter(i => i && pontos[i][0].slice(5, 7) !== pontos[i - 1][0].slice(5, 7));
+    // passo que divide o ano: janeiro (com o ano) aparece sempre e os rótulos ficam igualmente espaçados
+    const passoMes = [1, 2, 3, 4, 6, 12].find(m => m * (xFim - 4) / (dias / 30.4) >= 36) || 12;
+    let livre = 0;
+    for (const i of inicios) {
+      const mes = Number(pontos[i][0].slice(5, 7)) - 1;
+      if (mes % passoMes || x(i) > xFim - 14) continue;
+      traco(x(i), baseVol, x(i), baseVol + 4);
+      const rotulo = mes ? MESES[mes] : pontos[i][0].slice(0, 4), meia = g.measureText(rotulo).width / 2, cx = Math.max(meia, x(i));
+      if (cx - meia < livre) continue;
+      livre = cx + meia + 6;
+      g.textAlign = "center"; g.fillText(rotulo, cx, baseVol + 15); g.textAlign = "left";
+    }
+    if (temVolume) {
+      const vmax = Math.max(...pontos.map(p => p[2] || 0)) || 1;
+      g.fillStyle = cor("--line");
+      pontos.forEach((p, i) => { const h = (p[2] || 0) / vmax * 36; g.fillRect(x(i), baseVol - h, Math.max(1, passoX - 1), h); });
+    }
+    if (ligado("estados")) {
+      const nomes = {alta: "--alta", baixa: "--baixa", atencao: "--warn", neutro: "--mut"};
+      pontos.forEach((p, i) => { const s = estadoEm(p[0]); if (s) { g.fillStyle = cor(nomes[s[3]] || "--mut"); g.fillRect(x(i) - passoX / 2, 6, passoX + .6, 8); } });
+    }
+    const linha = (vals, escalaY, nomeCor, largura, padrao) => {
+      g.strokeStyle = cor(nomeCor); g.lineWidth = largura; g.setLineDash(padrao); g.beginPath();
+      let aberta = false;
+      vals.forEach((v, i) => { if (v == null) aberta = false; else { aberta ? g.lineTo(x(i), escalaY(v)) : g.moveTo(x(i), escalaY(v)); aberta = true; } });
+      g.stroke(); g.setLineDash([]);
+    };
+    linha(pontos.map(p => p[1]), y, "--acc", 2, []);
+    if (ligado("mm50")) linha(series.mm50, y, "--mm50", 1.5, [8, 3, 2, 3]);
+    if (ligado("mm200")) linha(series.mm200, y, "--mm200", 2, [2, 3]);
+    if (ligado("prov")) {
+      g.fillStyle = cor("--txt-2");
+      pontos.forEach((p, i) => { if (ex.has(p[0])) { const yp = y(p[1]) + 8; g.beginPath(); g.moveTo(x(i), yp); g.lineTo(x(i) - 5, yp + 9); g.lineTo(x(i) + 5, yp + 9); g.fill(); } });
+    }
+    if (nivel != null) {
+      const yn = y(nivel);
+      g.strokeStyle = cor("--warn"); g.lineWidth = 2; g.setLineDash([6, 3]); traco(xFim + 10, yn, xFim + faixa - 2, yn); g.setLineDash([]);
+      g.fillStyle = cor("--warn"); g.font = "bold " + fonte; g.textAlign = "right";
+      g.fillText(num(nivel, CASAS), xFim + faixa - 2, yn < topo + 14 ? yn + 13 : yn - 5);
+      g.textAlign = "left"; g.font = fonte;
+    }
+    g.fillStyle = cor("--txt"); g.strokeStyle = cor("--card"); g.lineWidth = 2;
+    g.beginPath(); g.arc(x(pontos.length - 1), y(pontos.at(-1)[1]), 4, 0, 2 * Math.PI); g.fill(); g.stroke();
+    if (comRsi) {
+      const alto = H - 84, baixo = H - 8, yR = (v) => baixo - v / 100 * (baixo - alto);
+      g.fillStyle = cor("--mut"); g.fillText("RSI 14", 4, alto - 8);
+      g.strokeStyle = cor("--line"); g.lineWidth = 1;
+      for (const v of [30, 50, 70]) { traco(4, yR(v), xFim, yR(v)); g.fillText(String(v), W - dir + 4, yR(v) + 4); }
+      linha(series.rsi14, yR, "--txt-2", 1.5, []);
+    }
+    if (marca != null) {
+      g.strokeStyle = cor("--mut"); g.lineWidth = 1; traco(x(marca), topo, x(marca), comRsi ? H - 8 : baseVol);
+      g.fillStyle = cor("--acc"); g.beginPath(); g.arc(x(marca), y(pontos[marca][1]), 4, 0, 2 * Math.PI); g.fill();
+    }
+    geo = {passoX};
+  }
+
+  function marcar(i) {
+    marca = i == null ? null : Math.max(0, Math.min(pontos.length - 1, i));
+    if (marca == null) leitor.textContent = DICA;
+    else {
+      const d = pontos[marca][0];
+      const partes = [dataBR(d), "fechamento R$ " + num(pontos[marca][1], CASAS)];
+      for (const k of ["mm50", "mm200", "rsi14"]) if (ligado(k) && series[k][marca] != null) partes.push(`${INDICADORES.find(x => x[0] === k)[1]}: ${num(series[k][marca], k === "rsi14" ? 1 : CASAS)}`);
+      if (ligado("prov") && ex.has(d)) partes.push(`data ex: R$ ${num(ex.get(d), 4)} por ação`);
+      if (ligado("estados") && estadoEm(d)) partes.push("estado: " + nomeEstado(estadoEm(d)[2]));
+      leitor.textContent = partes.join(" · ");
+    }
+    pintar();
+  }
+  const apontar = (ev) => { if (geo) marcar(Math.round((ev.clientX - cv.getBoundingClientRect().left - 4) / geo.passoX)); };
+  cv.addEventListener("pointerdown", apontar);
+  cv.addEventListener("pointermove", apontar);
+  cv.addEventListener("pointerleave", (ev) => { if (ev.pointerType === "mouse" && document.activeElement !== cv) marcar(null); });
+  cv.addEventListener("keydown", (ev) => {
+    const fim = pontos.length - 1, atual = marca == null ? fim : marca;
+    const destino = {ArrowLeft: atual - 1, ArrowRight: atual + 1, PageUp: atual - 20, PageDown: atual + 20, Home: 0, End: fim}[ev.key];
+    if (ev.key === "Escape") { if (marca != null) { ev.preventDefault(); marcar(null); } }
+    else if (destino !== undefined) { ev.preventDefault(); marcar(marca == null && ev.key.startsWith("Arrow") ? fim : destino); }
+  });
+
+  const fim = [cv, leitor, legenda];
+  if (!avancado) fim.push(el("div", `Fechamentos de ${dataBR(pontos[0][0])} a ${dataBR(pontos.at(-1)[0])}.`, "meta"));   // no Avançado as datas vão no resumo
+  if (avancado && estados.length) fim.push(mudancas(estados));
+  host.replaceChildren(...extra, ...fim);
+  legendar(); pintar();
+  redesenho = () => cv.isConnected && pintar();
+}
+
+function mudancas(estados) {
+  const d = el("details"); d.append(el("summary", "Ver as mudanças de estado dos últimos 12 meses"));
+  const t = el("table"), cab = el("tr");
+  for (const h of ["De", "Até", "Estado"]) cab.append(el("th", h));
+  t.append(cab);
+  for (const s of [...estados].reverse()) { const tr = el("tr"); tr.append(el("td", dataBR(s[0])), el("td", dataBR(s[1])), el("td", nomeEstado(s[2]))); t.append(tr); }
+  const caixa = el("div", null, "tabela"); caixa.append(t); d.append(caixa);
+  return d;
+}
+
+function widget(host, lt, serie) {
+  const minha = geracao;
+  const nivel = el("p", lt.nivel_anula == null ? SEM_NIVEL : `Nível da leitura: R$ ${num(lt.nivel_anula, CASAS)}. A cotação do widget pode diferir um pouco.`);
+  const caixa = el("div", null, "tvbox");
+  const cont = el("div", null, "tradingview-widget-container");
+  cont.title = `Gráfico do TradingView: ${lt.id}`;
+  cont.append(el("div", null, "tradingview-widget-container__widget"));
+  const credito = el("a", `Cotação de ${lt.id} no TradingView`);
+  credito.href = "https://www.tradingview.com/symbols/BMFBOVESPA-" + encodeURIComponent(lt.id) + "/";
+  credito.target = "_blank"; credito.rel = "noopener nofollow";
+  const s = document.createElement("script"); s.async = true;
+  s.src = "https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js";
+  const tema = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  s.text = JSON.stringify({symbols: [[`BMFBOVESPA:${lt.id}|1M`]], dateRanges: ["1m|60", "5d|15", "1d|1"], chartOnly: false,
+    width: "100%", height: "100%", autosize: true, locale: "br", colorTheme: tema, isTransparent: true, chartType: "area"});
+  const espera = el("div", "Carregando TradingView…", "meta");
+  const planoB = () => {
+    if (minha !== geracao || cont.querySelector("iframe") || host.querySelector("canvas")) return;
+    host.replaceChildren(el("div", "O widget do TradingView não carregou. Abaixo está o gráfico próprio.", "alerta"));
+    const onde = el("div"); onde.style.display = "contents"; host.append(onde); canvasProprio(onde, lt, serie);
+  };
+  s.onerror = planoB;
+  caixa.append(cont); host.replaceChildren(nivel, el("p", "Os botões 1M, 5D e 1D mudam só o período mostrado no gráfico. Eles não são os quadros Mês, Semana e Dia da leitura.", "meta"), espera, caixa, credito);
+  cont.append(s);
+  const visto = setInterval(() => { if (cont.querySelector("iframe") || !espera.isConnected) { espera.remove(); clearInterval(visto); } }, 300);
+  setTimeout(() => { clearInterval(visto); planoB(); }, 8000);
+}
+
+// Avançado: todas as ações, em ordem de setor e nome (nunca por estado, para não virar ordenação de "melhores")
+function desenharTodas() {
+  const host = $("todas");
+  host.hidden = estado.modo !== "avancado"; host.replaceChildren();
+  if (host.hidden) return;
+  const campo = el("div", null, "campo"), rot = el("label", "Setor"), sel = document.createElement("select");
+  rot.htmlFor = sel.id = "setor";
+  sel.append(new Option("Todos os setores", ""), ...SETORES.map(s => new Option(s, s)));
+  sel.value = estado.setor;
+  sel.addEventListener("change", () => { estado.setor = sel.value; desenharTodas(); $("setor").focus(); });
+  campo.append(rot, sel);
+  const t = el("table"), cab = el("tr");
+  t.className = "todas";
+  for (const [h, curto] of [["Ação"], ["Estado"], ["Mês"], ["Semana", "Sem."], ["Dia"]]) {
+    const th = el("th", curto ? null : h); th.scope = "col";
+    if (curto) { const a = el("abbr", curto); a.title = h; th.append(a); }
+    cab.append(th);
+  }
+  t.append(cab);
+  const curta = {"alta": "▲", "baixa": "▼", "sem direção": "■"};
+  const ativos = estado.leitura.ativos.filter(x => !estado.setor || x.setor === estado.setor);
+  let setor = null;
+  for (const lt of ativos) {
+    if (lt.setor !== setor) {
+      setor = lt.setor;
+      const linha = el("tr", null, "grupo"), th = el("th", `${setor} (${ativos.filter(x => x.setor === setor).length})`);
+      th.colSpan = 5; th.scope = "colgroup"; linha.append(th); t.append(linha);
+    }
+    const tr = el("tr"); if (lt.id === estado.ativo) tr.setAttribute("aria-current", "true");
+    const b = el("button", lt.id); b.type = "button"; b.title = lt.nome;
+    b.addEventListener("click", () => { trocar("ativo", lt.id); $("ativo").scrollIntoView({block: "start"}); $("ativo").focus({preventScroll: true}); });
+    const td = el("td"); td.append(b); tr.append(td, el("td", nomeEstado(lt.estado) || "sem leitura"));
+    for (const k of ["mes", "semana", "dia"]) { const p = lt.prazos && lt.prazos[k], c = el("td", curta[p] || "—"); if (p) { c.title = p; c.setAttribute("aria-label", p); } tr.append(c); }
+    t.append(tr);
+  }
+  const caixa = el("div", null, "tabela"); caixa.append(t);
+  const d = el("details"), titulo = el("summary");
+  titulo.append(el("h2", `Todas as ações (${estado.leitura.ativos.length})`));
+  d.open = estado.todasAbertas;
+  d.addEventListener("toggle", () => { if (d.isConnected) estado.todasAbertas = d.open; });
+  d.append(titulo, el("p", "▲ alta · ▼ baixa · ■ sem direção. A ordem é por setor e nome; não é classificação nem sugestão.", "meta"), campo, caixa);
+  host.append(d);
+}
+
+// no Iniciante, três cartões começam abertos; só muda ao trocar de modo, para respeitar o que a pessoa abriu
+let modoCartoes = null;
+function abrirCartoes() {
+  if (modoCartoes === estado.modo) return;
+  modoCartoes = estado.modo;
+  for (const d of document.querySelectorAll(".cartoes details")) d.open = estado.modo === "iniciante" && ["c-ler", "c-nivel", "c-nao"].includes(d.id);
+}
+
+function trocar(chave, v) {
+  estado[chave] = v;
+  history.replaceState(null, "", `?ativo=${estado.ativo}&modo=${estado.modo}&grafico=${estado.fonte}`);
+  desenhar();
+}
+
+function buscarSerie(id) {
+  if (!estado.series.has(id)) estado.series.set(id, carregar(BASE + "precos/" + encodeURIComponent(id) + ".json").then(s => {
+    if (!s || !Array.isArray(s.fechamentos)) { estado.series.delete(id); return null; }
+    s.fechamentos = s.fechamentos.filter(p => Array.isArray(p) && Number.isFinite(Date.parse(p[0])) && Number.isFinite(p[1]));
+    return s;
+  }));
+  return estado.series.get(id);
+}
+
+async function desenhar() {
+  const minha = ++geracao; redesenho = null;
+  if (emTela()) alternarTela(false);
+  abrirCartoes();
+  botoes($("modos"), MODOS, estado.modo, (v) => trocar("modo", v));
+  botoes($("fontes"), FONTES, estado.fonte, (v) => trocar("fonte", v));
+  const lt = atualLeitura();
+  if (!lt) return;
+  $("ativo").value = estado.ativo;
+  $("status").textContent = `${lt.id}: carregando…`;
+  const serie = lt.estado ? await buscarSerie(lt.id) : null;
+  if (minha !== geracao) return;   // a pessoa já escolheu outra coisa
+  $("status").textContent = `${lt.id}: página atualizada em ${horaBR(estado.leitura.gerado_em)} (Brasília)` + (lt.data_candle ? `, com o fechamento de ${dataBR(lt.data_candle)}.` : ".");
+  if (lt.estado && lt.nivel_anula == null) $("c-nivel").open = false;
+  desenharCartao(lt, serie);
+  const host = $("grafico");
+  host.hidden = !lt.estado; host.replaceChildren();
+  if (lt.estado) { if (estado.fonte === "tv") widget(host, lt, serie); else canvasProprio(host, lt, serie); }
+  desenharQuadro(serie);
+  desenharTodas();
+}
+
+function preencher(ativos) {
   const sel = $("ativo");
   sel.replaceChildren();
   for (const setor of SETORES) {
-    const itens = lista.filter(p => p.setor === setor);
+    const itens = ativos.filter(a => a.setor === setor);
     if (!itens.length) continue;
     const g = document.createElement("optgroup"); g.label = setor;
-    for (const p of itens) g.append(new Option(`${p.empresa} (${p.ticker})`, p.ticker));
+    for (const a of itens) g.append(new Option(`${a.nome} (${a.id})`, a.id));
     sel.append(g);
   }
-  const pedido = new URLSearchParams(location.search).get("ativo");
-  if (pedido && lista.some(p => p.ticker === pedido.toUpperCase())) sel.value = pedido.toUpperCase();
-  sel.disabled = $("mostrar").disabled = false;
+  sel.disabled = false;
+  sel.addEventListener("change", () => trocar("ativo", sel.value));
 }
-function montar() {
-  const ticker = $("ativo").value;
-  if (!ticker) return;
-  carregado = true;
-  const caixa = document.createElement("div"); caixa.className = "tvbox";
-  const cont = document.createElement("div"); cont.className = "tradingview-widget-container";
-  cont.title = `Gráfico do TradingView: ${ticker}`;
-  const alvo = document.createElement("div"); alvo.className = "tradingview-widget-container__widget";
-  const s = document.createElement("script"); s.async = true; s.type = "text/javascript";
-  s.src = "https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js";
-  s.text = JSON.stringify({symbols: [[`BMFBOVESPA:${ticker}|1M`]], dateRanges: ["1m|60", "5d|15", "1d|1"],
-    chartOnly: false, width: "100%", height: "100%", autosize: true, locale: "br", colorTheme: escuro.matches ? "dark" : "light",
-    isTransparent: true, chartType: "area", showVolume: false, lineColor: "#2962ff",
-    topColor: "rgba(41,98,255,0.25)", bottomColor: "rgba(41,98,255,0)"});
-  cont.append(alvo, s); caixa.append(cont);
-  $("host").replaceChildren(caixa);
-  const a = document.createElement("a");
-  a.href = `https://www.tradingview.com/symbols/BMFBOVESPA-${encodeURIComponent(ticker)}/`;
-  a.rel = "noopener nofollow"; a.target = "_blank"; a.textContent = `abrir ${ticker} no TradingView`;
-  $("link").replaceChildren("Se o gráfico não aparecer: ", a, "."); $("link").hidden = false;
-}
-$("mostrar").addEventListener("click", montar);
-$("ativo").addEventListener("change", () => {
-  const u = new URL(location.href); u.searchParams.set("ativo", $("ativo").value);
-  try { history.replaceState(null, "", u); } catch (e) {}
-  if (carregado) montar();
-});
-if (escuro.addEventListener) escuro.addEventListener("change", () => { if (carregado) montar(); });
 
-async function ler(url) {
-  if (window.DADOS_PREVIA) return window.DADOS_PREVIA[url];
-  const r = await fetch(url, {cache: "no-store"});
-  if (!r.ok) throw new Error(url + " " + r.status);
-  return r.json();
-}
-(async () => {
-  try {
-    const [painel, cfg] = await Promise.all([ler("../../dados/besst/painel.json"), ler("../besst-cotacoes/conjuntos.json")]);
-    const m = cfg.matriz_teste, reprovados = new Set((m.reprovados || []).map(x => x.ticker || x));
-    const lista = escolher(painel.papeis, new Set(m.simbolos_aprovados.filter(t => !reprovados.has(t))));
-    if (!lista.length) throw new Error("lista vazia");
-    preencher(lista);
-  } catch (e) {
-    const d = document.createElement("div"); d.className = "vazio"; d.setAttribute("role", "alert");
-    d.textContent = "Não foi possível carregar a lista de ações. Recarregue a página.";
-    $("host").replaceChildren(d); $("ativo").replaceChildren(new Option("Lista indisponível"));
+$("lista-estados").replaceChildren(...ESTADOS.flatMap(([n, d]) => [el("b", n), `: ${d}.`, document.createElement("br")]));
+carregar(BASE + "leitura.json").then((leitura) => {
+  if (!leitura || !Array.isArray(leitura.ativos) || !leitura.ativos.length) {
+    $("status").textContent = leitura === false ? "Não foi possível carregar a leitura; tente recarregar." : "Ainda não há leitura publicada.";
+    $("ativo").replaceChildren(new Option("Lista indisponível"));
+    botoes($("modos"), MODOS, estado.modo, () => {});
+    return;
   }
-})();
+  estado.leitura = leitura;
+  preencher(leitura.ativos);
+  if (!leitura.ativos.some(a => a.id === estado.ativo)) estado.ativo = $("ativo").value;
+  desenhar();
+});
+// no celular a barra do navegador muda a altura ao rolar; a altura só importa em tela cheia
+let pausa, largura = innerWidth, altura = innerHeight;
+addEventListener("resize", () => { clearTimeout(pausa); pausa = setTimeout(() => {
+  if (redesenho && (innerWidth !== largura || (emTela() && innerHeight !== altura))) redesenho();
+  largura = innerWidth; altura = innerHeight;
+}, 200); });
 </script>
 </body>
 </html>
