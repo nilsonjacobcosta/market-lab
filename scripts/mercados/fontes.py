@@ -1,7 +1,7 @@
 """Funções puras do painel Mercados e ciclos: leitura das respostas de cada fonte,
 limpeza, redução de frequência e séries derivadas. Nenhuma função aqui usa rede.
 
-Cada leitor recebe o texto bruto da resposta e devolve [(data_iso, valor)] em ordem
+Cada leitor recebe a resposta bruta (texto; zip em bytes no Federal Reserve Board) e devolve [(data_iso, valor)] em ordem
 crescente de data. Sem dependências externas (biblioteca padrão).
 """
 from __future__ import annotations
@@ -14,6 +14,8 @@ import io
 import json
 import math
 import re
+import xml.etree.ElementTree as ET
+import zipfile
 from zoneinfo import ZoneInfo
 
 # ---------------------------------------------------------------- utilidades
@@ -101,21 +103,130 @@ def ler_yahoo(texto: str, granularidade: str | None = "1wk") -> list[tuple[str, 
     return _ordenar(pontos)
 
 
-def ler_fred(texto: str) -> list[tuple[str, float]]:
-    """CSV do fredgraph: cabeçalho 'observation_date,CODIGO'; ausente vem vazio ou '.'."""
-    linhas = list(csv.reader(io.StringIO(texto.strip())))
-    if not linhas or len(linhas[0]) < 2 or "date" not in linhas[0][0].lower():
-        raise ValueError("FRED: cabeçalho inesperado")
+def ler_tesouro(texto: str, coluna: str) -> list[tuple[str, float]]:
+    """CSV anual das taxas "Daily Treasury Par Yield Curve Rates" (Date em mm/dd/aaaa).
+
+    `coluna` é o nome no cabeçalho ("2 Yr", "10 Yr") ou a diferença entre duas colunas
+    ("10 Yr - 2 Yr", só nas datas com as duas). As colunas mudam de um ano para outro, por
+    isso são localizadas pelo nome. Ano ainda sem dados devolve lista vazia (quem chama decide)."""
+    if not texto.strip():
+        return []
+    leitor = csv.DictReader(io.StringIO(texto.strip()))
+    colunas = coluna.split(" - ")
+    if not leitor.fieldnames or any(c not in leitor.fieldnames for c in ["Date"] + colunas):
+        raise ValueError("Tesouro: cabeçalho inesperado")
     pontos = []
-    for lin in linhas[1:]:
-        if len(lin) < 2:
+    for lin in leitor:
+        valores = [_numero(lin[c]) for c in colunas]
+        if any(v is None for v in valores):
             continue
-        v = _numero(lin[1])
-        if v is None:
-            continue
-        pontos.append((data_do_periodo(lin[0]), v))
+        m, d, a = lin["Date"].split("/")
+        valor = valores[0] if len(valores) == 1 else round(valores[0] - valores[1], 2)
+        pontos.append((dt.date(int(a), int(m), int(d)).isoformat(), valor))
+    return _ordenar(pontos)
+
+
+def ler_bls(texto: str) -> list[tuple[str, float]]:
+    """JSON da API pública do BLS (uma série mensal). Mês sem valor ("-") fica de fora.
+
+    Janela ainda sem dados devolve lista vazia (quem chama decide)."""
+    dados = json.loads(texto)
+    if dados.get("status") != "REQUEST_SUCCEEDED":  # ex.: limite diário da API sem cadastro
+        raise ValueError(f"BLS: {dados.get('status')}: {' '.join(dados.get('message') or [])[:200]}")
+    pontos = []
+    for item in dados["Results"]["series"][0]["data"]:
+        mes = re.fullmatch(r"M(0[1-9]|1[0-2])", item.get("period", ""))  # M13 é a média anual
+        v = _numero(item.get("value"))
+        if mes and v is not None:
+            pontos.append((dt.date(int(item["year"]), int(mes.group(1)), 1).isoformat(), v))
+    return _ordenar(pontos)
+
+
+def ler_frb(conteudo: bytes, codigo: str, unit_mult: float) -> list[tuple[str, float]]:
+    """Zip com o XML (SDMX) de uma publicação do Federal Reserve Board; lê a série `codigo`.
+
+    Confere o multiplicador da unidade (UNIT_MULT). Observações sem dado (OBS_STATUS "N...")
+    ficam de fora. Séries mensais vêm datadas no último dia do mês e passam ao dia 1.
+    O XML é lido em fluxo (o do H.4.1 passa de 100 MB descompactado)."""
+    with zipfile.ZipFile(io.BytesIO(conteudo)) as z:
+        nomes = [n for n in z.namelist() if n.endswith("_data.xml")]
+        if len(nomes) != 1:
+            raise ValueError("Federal Reserve Board: zip sem o arquivo de dados esperado")
+        with z.open(nomes[0]) as f:
+            for _, el in ET.iterparse(f):
+                if el.tag.rsplit("}", 1)[-1] != "Series":
+                    continue
+                if el.get("SERIES_NAME") != codigo:
+                    el.clear()
+                    continue
+                if float(el.get("UNIT_MULT")) != float(unit_mult):
+                    raise ValueError(f"Federal Reserve Board: {codigo} com multiplicador {el.get('UNIT_MULT')}")
+                mensal = codigo.endswith(".M")
+                pontos = []
+                for obs in el:
+                    if obs.tag.rsplit("}", 1)[-1] != "Obs" or obs.get("OBS_STATUS", "").startswith("N"):
+                        continue
+                    v = _numero(obs.get("OBS_VALUE"))
+                    if v is None:
+                        continue
+                    data = data_do_periodo(obs.get("TIME_PERIOD"))
+                    pontos.append((data[:8] + "01" if mensal else data, v))
+                if not pontos:
+                    raise ValueError(f"Federal Reserve Board: {codigo} sem valores")
+                return _ordenar(pontos)
+    raise ValueError(f"Federal Reserve Board: série {codigo} não encontrada")
+
+
+def ler_sofr(texto: str) -> list[tuple[str, float]]:
+    """JSON da API de mercados do New York Fed (rates/secured/sofr)."""
+    pontos = []
+    for item in json.loads(texto)["refRates"]:
+        v = _numero(item.get("percentRate"))
+        if item.get("type") == "SOFR" and v is not None:
+            pontos.append((data_do_periodo(item["effectiveDate"]), v))
     if not pontos:
-        raise ValueError("FRED: resposta sem valores")
+        raise ValueError("New York Fed: SOFR sem valores")
+    return _ordenar(pontos)
+
+
+def ler_onrrp(texto: str) -> list[tuple[str, float]]:
+    """Recompra reversa de um dia (API de mercados do New York Fed, rp/results), em US$ bilhões.
+
+    Soma, por dia, o valor aceito em títulos do Tesouro nas operações de um dia da facilidade:
+    taxa fixa ou leilão de preço único (usado em 30/09/2014, quando o limite foi atingido).
+    Exercícios de pequeno valor (outros métodos) e operações a prazo ficam de fora."""
+    soma: dict[str, float] = {}
+    for op in json.loads(texto)["repo"]["operations"]:
+        if ((op.get("operationType"), op.get("term"), op.get("auctionStatus")) != ("Reverse Repo", "Overnight", "Results")
+                or op.get("operationMethod") not in ("Fixed Rate", "Single Price")):
+            continue
+        for det in op.get("details") or []:
+            v = _numero(det.get("amtAccepted"))
+            if det.get("securityType") == "Treasury" and v is not None:
+                data = data_do_periodo(op["operationDate"])
+                soma[data] = soma.get(data, 0.0) + v
+    if not soma:
+        raise ValueError("New York Fed: recompra reversa sem valores")
+    return _ordenar([(d, v / 1e9) for d, v in soma.items()])
+
+
+def ler_bea(texto: str, codigo: str) -> list[tuple[str, float]]:
+    """Arquivo NipaDataQ.txt do BEA ("%SeriesCode,Period,Value"; valor com vírgula de milhar).
+
+    Devolve a série `codigo` na unidade do arquivo, datada no primeiro dia do trimestre."""
+    linhas = io.StringIO(texto)
+    if not linhas.readline().startswith("%SeriesCode,Period,Value"):
+        raise ValueError("BEA: cabeçalho inesperado")
+    pontos = []
+    for lin in csv.reader(linhas):
+        if len(lin) < 3 or lin[0] != codigo:
+            continue
+        m = re.fullmatch(r"(\d{4})Q([1-4])", lin[1])
+        v = _numero(lin[2].replace(",", ""))
+        if m and v is not None:
+            pontos.append((dt.date(int(m.group(1)), 3 * int(m.group(2)) - 2, 1).isoformat(), v))
+    if not pontos:
+        raise ValueError(f"BEA: série {codigo} sem valores")
     return _ordenar(pontos)
 
 
@@ -198,7 +309,7 @@ def ler_coinmetrics(texto: str) -> tuple[list[tuple[str, float, float]], str | N
     return out, dados.get("next_page_url")
 
 
-LEITORES = {"yahoo": ler_yahoo, "fred": ler_fred, "bcb": ler_bcb, "eurostat": ler_eurostat, "bce": ler_bce}
+LEITORES = {"yahoo": ler_yahoo, "bcb": ler_bcb, "eurostat": ler_eurostat, "bce": ler_bce}
 
 # ---------------------------------------------------------------- limpeza e redução
 
@@ -316,7 +427,7 @@ def media_movel(pontos, janela: int = 200) -> list[tuple[str, float]]:
 
 
 def inicio_do_trimestre(data_iso: str) -> str:
-    """Primeiro dia do trimestre da data (o FRED data o PIB trimestral por esse dia)."""
+    """Primeiro dia do trimestre da data (o PIB trimestral é datado por esse dia)."""
     d = dt.date.fromisoformat(data_iso)
     return dt.date(d.year, 3 * ((d.month - 1) // 3) + 1, 1).isoformat()
 

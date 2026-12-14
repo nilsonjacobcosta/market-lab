@@ -4,7 +4,7 @@
 Material educativo. Não é recomendação de investimento.
 
 Uso:
-  python3 scripts/portugal/painel_pt.py --coletar   # baixa preços (fonte de cotações), lista da Euronext e taxa do BCE; recalcula
+  python3 scripts/portugal/painel_pt.py --coletar   # baixa preços (fonte de cotações) e taxa do BCE; recalcula
   python3 scripts/portugal/painel_pt.py             # só recalcula a partir de dados/portugal/brutos/ultimo.json
 
 Regras (decididas na fase 0, ver docs/monitor-portugal/):
@@ -29,7 +29,6 @@ RAIZ = Path(__file__).resolve().parents[2]
 DADOS = RAIZ / "dados" / "portugal"
 BRUTOS = DADOS / "brutos"
 UA = {"User-Agent": "Mozilla/5.0 (market-lab)"}
-EURONEXT_LISTA = "https://live.euronext.com/pd_es/data/stocks/download?mics=XLIS"
 
 # Feriados da Euronext Lisbon (bolsa fechada): 1/1, Sexta-feira Santa, Segunda-feira de Páscoa, 1/5, 25/12, 26/12.
 def _pascoa(a):
@@ -132,17 +131,6 @@ def _medias_mensais(serie):
     for d, c, _ in serie:
         acc.setdefault(d[:7], []).append(c)
     return {m: round(sum(v) / len(v), 4) for m, v in acc.items()}
-
-
-def coletar_euronext():
-    bruto = baixar(EURONEXT_LISTA).decode("utf-8-sig", errors="replace")
-    sep = ";" if bruto.count(";") > bruto.count(",") else ","
-    lista = {}
-    for linha in csv.reader(io.StringIO(bruto), delimiter=sep):
-        i = next((k for k, c in enumerate(linha) if re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", c.strip())), None)
-        if i is not None and i + 1 < len(linha):
-            lista[linha[i + 1].strip()] = {"nome": linha[0].strip(), "isin": linha[i].strip()}
-    return lista
 
 
 def coletar_taxa_bce(serie):
@@ -423,24 +411,12 @@ def main():
         except Exception as e:
             print("BCE indisponível:", e)
             brutos["taxa_bce"] = anterior.get("taxa_bce")
-        try:
-            brutos["euronext"] = coletar_euronext()
-        except Exception as e:
-            print("Lista Euronext indisponível:", e)
-            brutos["euronext"] = anterior.get("euronext")
         ult.write_text(json.dumps(brutos, ensure_ascii=False), encoding="utf-8")
     else:
         brutos = anterior
 
     res = calcular(universo, params, eventos, brutos, agora)
-    euronext = brutos.get("euronext") or {}
     universo_alertas = []
-    for p in universo["papeis"]:
-        e = euronext.get(p["papel"])
-        if euronext and not e:
-            universo_alertas.append(f"{p['papel']} não aparece na lista atual da Euronext Lisbon (saída da bolsa ou mudança de código?).")
-        elif e and e["isin"] != p["isin"]:
-            universo_alertas.append(f"{p['papel']}: ISIN no cadastro ({p['isin']}) difere da Euronext ({e['isin']}).")
     fund_arq = DADOS / "fundamentos.json"
     fund = json.loads(fund_arq.read_text(encoding="utf-8")) if fund_arq.exists() else {}
     for l in res["linhas"]:
@@ -486,7 +462,6 @@ def main():
         "universo": {k: universo[k] for k in ("revisado_em", "proxima_revisao", "criterio", "corte_liquidez_eur", "corte_media_eur",
                                              "corte_saida_eur", "max_pct_dias_sem_negocio", "regra_grupo")},
         "universo_alertas": universo_alertas,
-        "n_euronext_xlis": len(euronext) or None,
         **res,
         "historico_status": hist,
         "controlo_meta": {k: ctrl.get(k) for k in ("atualizado", "proxima_revisao", "criterio")} if ctrl else None,

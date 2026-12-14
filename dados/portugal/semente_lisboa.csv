@@ -1,5 +1,5 @@
 simbolo,nome,isin,yahoo,observacao
-# Semente manual montada de memória em 04/11/2026 — NÃO CONFERIDA. Só é usada se a lista oficial da Euronext falhar.,,,,
+# Semente manual montada de memória em 04/11/2026 — NÃO CONFERIDA. Usada só pelo teste de cobertura; a lista da Euronext não é coletada (os termos dela proíbem).,,,,
 # Inclui de propósito papéis que podem ter saído da bolsa (GVOLT, INA, CFN) como controle: devem aparecer como falha.,,,,
 ALTR,Altri,,ALTR.LS,
 BCP,Banco Comercial Português,,BCP.LS,

@@ -500,7 +500,7 @@
      "iniciante": true,
      "o_que_e": "É a taxa do título de 10 anos menos a taxa do título de 2 anos, em pontos percentuais. Uma diferença entre duas taxas chama-se spread. Quando o resultado é negativo, diz-se que a curva de juros está invertida.",
      "como_ler": "Acima de zero: o prazo longo pagou mais do que o curto. Abaixo de zero: o prazo curto pagou mais. A linha horizontal do zero aparece marcada no gráfico.",
-     "ja_se_observou": "Desde 2000, a diferença ficou negativa por períodos longos em três ocasiões: de fevereiro a dezembro de 2000, de janeiro de 2006 a junho de 2007 (com interrupções) e de julho de 2022 a agosto de 2024; em agosto de 2019 ficou negativa por apenas três dias, com valores muito pequenos (dados diários do FRED). Pela datação do NBER, as recessões nos EUA começaram em março de 2001, dezembro de 2007 e fevereiro de 2020. Houve recessão depois das duas primeiras ocasiões, com intervalos diferentes; na tabela do NBER consultada em 16/11/2026, a última recessão listada é a de 2020. Três casos longos são poucos, e uma inversão não garante que uma recessão virá.",
+     "ja_se_observou": "Desde 2000, a diferença ficou negativa por períodos longos em três ocasiões: de fevereiro a dezembro de 2000, de janeiro de 2006 a junho de 2007 (com interrupções) e de julho de 2022 a agosto de 2024; em agosto de 2019 ficou negativa por apenas três dias, com valores muito pequenos (dados diários do Tesouro dos EUA). Pela datação do NBER, as recessões nos EUA começaram em março de 2001, dezembro de 2007 e fevereiro de 2020. Houve recessão depois das duas primeiras ocasiões, com intervalos diferentes; na tabela do NBER consultada em 16/11/2026, a última recessão listada é a de 2020. Três casos longos são poucos, e uma inversão não garante que uma recessão virá.",
      "termos": [
       "spread",
       "curva_de_juros"
@@ -680,7 +680,7 @@
      "escala": "linear",
      "janela_padrao": "tudo",
      "iniciante": false,
-     "o_que_e": "É a variação em 12 meses do CPI, o índice de preços ao consumidor dos EUA, na versão dessazonalizada publicada pelo órgão de estatísticas do trabalho americano e distribuída pelo FRED (banco de dados do Fed de St. Louis).",
+     "o_que_e": "É a variação em 12 meses do CPI, o índice de preços ao consumidor dos EUA, na versão dessazonalizada publicada pelo órgão de estatísticas do trabalho americano e identificada pelo órgão como CUSR0000SA0.",
      "como_ler": "Cada ponto mostra a variação dos preços nos 12 meses terminados naquele mês. Por usar a série dessazonalizada, o número pode diferir um pouco da taxa divulgada na imprensa, calculada com a série sem ajuste.",
      "ja_se_observou": "Em 2022 a taxa chegou ao nível mais alto em várias décadas e recuou nos anos seguintes. Um episódio, que pode não se repetir.",
      "termos": [
@@ -826,9 +826,9 @@
    "nao_diz": "Não existe linha de referência oficial para as reservas em % do PIB. Em 13/04/2026, um texto do Fed de Nova York descreveu a avaliação das reservas com base em juros e volumes do mercado de dinheiro de curto prazo, pesquisas e conversas com participantes do mercado, sem citar uma razão em % do PIB. A razão muda quando o PIB é revisado; as reservas são publicadas sem retirar os efeitos da época do ano, e o PIB, com esse ajuste. No modo Avançado: um saldo perto de zero na recompra reversa de um dia (dinheiro que fundos aplicam no Fed por um dia) não mostra, sozinho, falta de reservas nos bancos; o gráfico da diferença entre o juro do dinheiro de um dia e o juro sobre reservas não mostra a causa de cada pico (pagamento de títulos novos do governo, impostos, fim de trimestre) nem antecipa movimentos de juros, e os valores dessa diferença em anos diferentes vêm de períodos com quantidades de reservas muito diferentes e com regras diferentes para o juro que o Fed paga sobre as reservas (o nome e a forma de cálculo mudaram em 29/07/2021). Estes gráficos não explicam sozinhos o preço de ações, do dólar ou do Bitcoin.",
    "notas": [
     {
-     "texto": "Dados do FRED (Federal Reserve Bank of St. Louis). Unidades: bilhão = 10⁹ (em Portugal, mil milhões); trilhão = 10¹² (em Portugal, bilião). No modo Avançado, o gráfico da diferença de juros tem um ponto por dia útil; os outros gráficos deste conjunto têm um ponto por semana.",
-     "link_rotulo": "Página da série de reservas no FRED",
-     "link_url": "https://fred.stlouisfed.org/series/WRESBAL"
+     "texto": "Dados do Federal Reserve Board, do Fed de Nova York e do BEA (Bureau of Economic Analysis, PIB). Unidades: bilhão = 10⁹ (em Portugal, mil milhões); trilhão = 10¹² (em Portugal, bilião). No modo Avançado, o gráfico da diferença de juros tem um ponto por dia útil; os outros gráficos deste conjunto têm um ponto por semana.",
+     "link_rotulo": "Publicação H.4.1 do Federal Reserve Board (reservas)",
+     "link_url": "https://www.federalreserve.gov/releases/h41/"
     },
     {
      "texto": "Episódio de setembro de 2019 citado no cartão das reservas: nota de economistas do Fed de 27/02/2020.",
@@ -842,8 +842,8 @@
     },
     {
      "texto": "Juro sobre reservas (IORB) usado no gráfico da diferença de juros, no modo Avançado.",
-     "link_rotulo": "Página da série IORB no FRED",
-     "link_url": "https://fred.stlouisfed.org/series/IORB"
+     "link_rotulo": "Juro sobre reservas na página do Federal Reserve Board",
+     "link_url": "https://www.federalreserve.gov/monetarypolicy/prates/default.htm"
     }
    ],
    "graficos": [
@@ -896,7 +896,7 @@
      "iniciante": false,
      "o_que_e": "O total que fundos do mercado monetário e outras instituições autorizadas aplicaram no Fed por um dia, em operações com títulos do Tesouro americano (recompra reversa de um dia, ON RRP). A série diária aparece reduzida ao último dia útil de cada semana e de cada mês.",
      "como_ler": "A linha mostra, em US$ bilhões, o total aplicado no último dia útil de cada semana e de cada mês.",
-     "ja_se_observou": "Os testes da facilidade começaram em 23/09/2013; como a série aparece semanal, o primeiro ponto exibido é o de 27/09/2013. A facilidade passou a instrumento de política em 17/12/2015. Em 30/12/2022, o saldo registrado foi de US$ 2.553,7 bilhões; em 10/12/2026, de US$ 2,6 bilhões (dado diário do FRED). Um único ciclo de alta e queda dessa dimensão, com contexto próprio, que pode não se repetir.",
+     "ja_se_observou": "Os testes da facilidade começaram em 23/09/2013; como a série aparece semanal, o primeiro ponto exibido é o de 27/09/2013. A facilidade passou a instrumento de política em 17/12/2015. Em 30/12/2022, o saldo registrado foi de US$ 2.553,7 bilhões; em 10/12/2026, de US$ 2,6 bilhões (dado diário do Fed de Nova York). Um único ciclo de alta e queda dessa dimensão, com contexto próprio, que pode não se repetir.",
      "termos": [
       "on_rrp",
       "fundo_monetario",
@@ -965,7 +965,7 @@
      "iniciante": true,
      "o_que_e": "É a taxa do título de 10 anos do Tesouro dos EUA menos a taxa do título de 2 anos, em pontos percentuais. Uma diferença entre duas taxas chama-se spread. Quando o resultado é negativo, diz-se que a curva de juros está invertida.",
      "como_ler": "Acima de zero: o prazo longo pagou mais do que o curto. Abaixo de zero: o prazo curto pagou mais. A linha do zero aparece em destaque no gráfico.",
-     "ja_se_observou": "Desde 2000, a diferença ficou negativa por períodos longos em três ocasiões: de fevereiro a dezembro de 2000, de janeiro de 2006 a junho de 2007 (com interrupções) e de julho de 2022 a agosto de 2024; em agosto de 2019 ficou negativa por apenas três dias, com valores muito pequenos (dados diários do FRED). Pela datação do NBER, as recessões nos EUA começaram em março de 2001, dezembro de 2007 e fevereiro de 2020. Houve recessão depois das duas primeiras ocasiões, com intervalos diferentes; na tabela do NBER consultada em 16/11/2026, a última recessão listada é a de 2020. Três casos longos são poucos, e uma inversão não garante que uma recessão virá.",
+     "ja_se_observou": "Desde 2000, a diferença ficou negativa por períodos longos em três ocasiões: de fevereiro a dezembro de 2000, de janeiro de 2006 a junho de 2007 (com interrupções) e de julho de 2022 a agosto de 2024; em agosto de 2019 ficou negativa por apenas três dias, com valores muito pequenos (dados diários do Tesouro dos EUA). Pela datação do NBER, as recessões nos EUA começaram em março de 2001, dezembro de 2007 e fevereiro de 2020. Houve recessão depois das duas primeiras ocasiões, com intervalos diferentes; na tabela do NBER consultada em 16/11/2026, a última recessão listada é a de 2020. Três casos longos são poucos, e uma inversão não garante que uma recessão virá.",
      "termos": [
       "spread",
       "curva_de_juros",
@@ -1052,9 +1052,9 @@
    ],
    "notas": [
     {
-     "texto": "O spread de crédito high yield (prêmio de juros de empresas de maior risco) ficou fora deste conjunto por restrição de licença da fonte: a página da série informa que a reprodução dos dados exige autorização por escrito da ICE.",
-     "link_rotulo": "Página da série BAMLH0A0HYM2 no FRED",
-     "link_url": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"
+     "texto": "O spread de crédito high yield (prêmio de juros de empresas de maior risco) ficou fora deste conjunto por restrição de licença da fonte: a ICE Data Indices, dona do índice, exige autorização por escrito para reproduzir os dados.",
+     "link_rotulo": "Documento da ICE sobre a família de índices",
+     "link_url": "https://www.ice.com/publicdocs/ICE_Fixed_Income_Index_Family.pdf"
     }
    ]
   },
@@ -1598,7 +1598,7 @@
   },
   "cpi": {
    "termo": "CPI",
-   "definicao": "Consumer Price Index, o índice de preços ao consumidor dos EUA. A série usada neste painel (CPIAUCSL) é dessazonalizada."
+   "definicao": "Consumer Price Index, o índice de preços ao consumidor dos EUA. A série usada neste painel (CUSR0000SA0) é dessazonalizada."
   },
   "dessazonalizado": {
    "termo": "Dessazonalizado",

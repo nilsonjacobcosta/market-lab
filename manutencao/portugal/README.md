@@ -10,7 +10,7 @@ Página: `portugal/monitor/` (publicada como material de estudo; cartão na pág
 
 ## O que é automático
 - `.github/workflows/monitor-portugal.yml`, dias úteis às 17h23, 17h48, 18h37 e 20h12 UTC (depois do fecho de Lisboa, 16h30 locais):
-  testes → coleta (preços .LS, taxa do BCE, lista da Euronext) → critérios de aceite → commit de `painel.json`, `brutos/ultimo.json`, `historico_status.json`.
+  testes → coleta (preços .LS, taxa do BCE) → critérios de aceite → commit de `painel.json`, `brutos/ultimo.json`, `historico_status.json`.
 - Se uma fonte falhar, o script mantém o último dado guardado (preço por papel, taxa, lista) e a página mostra a data real.
 - Se os testes falharem, **nada é publicado** e a página continua com a versão anterior.
 
@@ -57,7 +57,7 @@ Universo atual: 30 emitentes (16 no núcleo, 14 em observação). Campos em `dad
 
 1. Rode o workflow **"Portugal - teste de cobertura"** (manual). Leia no log a tabela de liquidez e o detalhe por papel.
 2. Regra: mediana do volume financeiro diário ≥ 100 mil € e ≤ 5% de dias sem negócio; sem emitentes estrangeiros.
-3. Papel novo: acrescente em `universo.json` (ISIN da lista da Euronext) **e** os proventos de 5 anos no cadastro antes de publicar.
+3. Papel novo: acrescente em `universo.json` (ISIN conferido no documento oficial da empresa) **e** os proventos de 5 anos no cadastro antes de publicar.
 4. Atualize `revisado_em` e `proxima_revisao`; registo em `manutencao/registro.md`.
 
 ## Runbook 5 — controlo acionista (`dados/portugal/controlo.json`)
@@ -74,7 +74,7 @@ Jerónimo Martins (relatório anual interativo), Navigator e Sonae (bloqueio a l
 
 ## Runbook 3 — falha da rotina
 - Selo "Atrasado" na página: veja a última execução em Actions. Erro de fonte (403/timeout) → espere a próxima tentativa; repetido 2 dias → registe e abra investigação.
-- Teste vermelho: leia qual. `J1Cadastro` = erro no CSV; `Aceite.test_cobertura_de_precos` = mais de um papel sem preço (fonte fora do ar ou código mudou → ver lista da Euronext).
+- Teste vermelho: leia qual. `J1Cadastro` = erro no CSV; `Aceite.test_cobertura_de_precos` = mais de um papel sem preço (fonte fora do ar ou código mudou → conferir na página da empresa se o papel ou o código mudou; a lista da Euronext não é coletada automaticamente, porque os termos dela proíbem).
 - Taxa com origem "reserva": a API do BCE falhou e não havia valor guardado; confira a série `IRS/M.PT.L.L40.CI.0000.EUR.N.Z`.
 
 ## Pendências (04/11/2026)

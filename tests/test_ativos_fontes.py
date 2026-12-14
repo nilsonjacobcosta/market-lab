@@ -1,6 +1,6 @@
 """Fontes do Painel de ativos. Sem rede: amostras pequenas no formato de cada fonte.
 
-Japão e ChinaBond: formato lido da fonte em 12/2026. Demais: formato documentado (ver
+Japão: formato lido da fonte em 12/2026. Demais: formato documentado (ver
 scripts/ativos/fontes_oficiais.py); a sonda no GitHub Actions confirma na prática."""
 import datetime as dt
 import json
@@ -26,10 +26,6 @@ TESOURO = 'Date,"1 Mo","2 Yr","10 Yr"\n12/11/2026,4.0,4.50,4.90\n12/10/2026,4.0,
 BOE = "DATE,IUDMNPY\n10 Dec 2026,5.0000\n11 Dec 2026,5.1000\n"
 BBK = ('"",BBSIS.D.I.ZST,BBSIS.D.I.ZST_FLAGS\n"",Term structure,\nunit,PROZENT,\n'
        "2026-12-10,3.20,\n2026-12-11,3.24,\n2026-12-12,.,No value available\n")
-CHINA = """<table><tr><th>Yield Curve Name</th><th>Date</th><th>3M</th><th>10Y</th></tr>
-<tr><td>ChinaBond Government Bond Yield Curve</td><td>2026-12-11</td><td></td><td> 1.6000 </td></tr>
-<tr><td>ChinaBond CP&amp;Note Yield Curve (AAA)</td><td>2026-12-11</td><td></td><td>9.9</td></tr>
-<tr><td>ChinaBond Government Bond Yield Curve</td><td>2026-12-10</td><td></td><td>1.6400</td></tr></table>"""
 NYFED = json.dumps({"refRates": [
     {"effectiveDate": "2026-12-11", "percentRate": 4.08, "targetRateFrom": 4.0, "targetRateTo": 4.25},
     {"effectiveDate": "2026-12-10", "percentRate": 4.08, "targetRateFrom": 4.0, "targetRateTo": 4.25}]})
@@ -46,7 +42,6 @@ class Leitores(unittest.TestCase):
             (fo.ler_boe(BOE), [("2026-12-10", 5.0), ("2026-12-11", 5.1)]),
             (fo.ler_bundesbank(BBK), [("2026-12-10", 3.20), ("2026-12-11", 3.24)]),
             (fo.ler_bundesbank(BBK.replace(",", ";")), [("2026-12-10", 3.20), ("2026-12-11", 3.24)]),
-            (fo.ler_chinabond(CHINA), [("2026-12-10", 1.64), ("2026-12-11", 1.60)]),
             (fo.ler_nyfed(NYFED), [("2026-12-10", 4.25), ("2026-12-11", 4.25)]),
             (fo.ler_moex(MOEX), [("2026-12-10", 2500.0), ("2026-12-11", 2525.0)]),
         ]
@@ -54,7 +49,7 @@ class Leitores(unittest.TestCase):
             self.assertEqual(lido, esperado)
 
     def test_resposta_estranha_levanta(self):
-        for leitor in (fo.ler_mof, fo.ler_tesouro, fo.ler_boe, fo.ler_bundesbank, fo.ler_chinabond,
+        for leitor in (fo.ler_mof, fo.ler_tesouro, fo.ler_boe, fo.ler_bundesbank,
                        fo.ler_nyfed, fo.ler_moex):
             with self.assertRaises(Exception, msg=leitor.__name__):
                 leitor("<html>Access denied</html>")
