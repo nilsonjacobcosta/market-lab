@@ -184,7 +184,7 @@ class Coleta(unittest.TestCase):
 class SerieSoComHoje(unittest.TestCase):
     def test_usa_o_fechamento_anterior_da_janela(self):
         epoch = int(dt.datetime(2026, 12, 14, 11, 40, tzinfo=dt.timezone.utc).timestamp())
-        r = {"meta": {"regularMarketTime": epoch, "gmtoffset": 3600, "chartPreviousClose": 4007.53},
+        r = {"meta": {"regularMarketTime": epoch, "gmtoffset": 3600, "chartPreviousClose": 4007.53, "regularMarketPrice": 4041.11},
              "timestamp": [epoch], "indicators": {"quote": [{"close": [4041.11]}]}}
         self.assertEqual(col.fechamento_anterior(r), 4007.53)
         r["timestamp"], r["indicators"]["quote"][0]["close"] = [], []
