@@ -214,6 +214,7 @@ footer p{color:var(--mut);max-width:90ch}
     <div class="status" id="status" role="status" aria-live="polite">Carregando dados…</div>
     <div class="aviso" id="aviso"><b>Material educativo.</b> Não é recomendação de investimento. Rentabilidade passada não garante resultado futuro.</div>
   </header>
+<div id="selo-dados" data-painel="mercados"></div>
 
   <div class="amostra" id="amostra" role="alert" hidden>DADOS SINTÉTICOS DE TESTE — os números abaixo são inventados e não representam o mercado.</div>
 
@@ -1131,5 +1132,6 @@ Promise.all([buscar(CONJ_URL), buscar(DADOS_URL).catch(() => null)]).then(([cfg,
   $("painel").innerHTML = '<div class="vazio">Painel indisponível no momento.</div>';
 });
 </script>
+<script src="../../comum/selo.js"></script>
 </body>
 </html>

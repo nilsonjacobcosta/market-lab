@@ -84,7 +84,12 @@ test("validar descarta linha sem papel ou grupo inválido", () => {
 });
 
 test("data predominante e defasados com o painel real", () => {
-  assert.equal(O.dataPredominante(painel.linhas), "2026-11-20");
+  // o painel real muda a cada coleta: a data esperada sai dele, não fica escrita no teste
+  const contagem = {};
+  for (const l of painel.linhas) if (l.data_preco) contagem[l.data_preco] = (contagem[l.data_preco] || 0) + 1;
+  const d = O.dataPredominante(painel.linhas);
+  assert.equal(contagem[d], Math.max(...Object.values(contagem)));
+  assert.ok(d <= painel.fecho_esperado);
   assert.ok(O.defasados(painel.linhas, painel.fecho_esperado) >= 0);
   assert.equal(O.defasados([base({data_preco: "2026-11-18"})], "2026-11-20"), 1);
 });

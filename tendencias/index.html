@@ -86,6 +86,7 @@ footer{font-size:.78rem;color:var(--muted);display:flex;flex-direction:column;ga
     <p>Nove grupos de ações americanas (porte × estilo), cada um representado por um ETF público, comparados com o mercado amplo (IWV, Russell 3000).</p>
     <div class="status" id="status" role="status" aria-live="polite">Carregando dados…</div>
   </header>
+<div id="selo-dados" data-painel="tendencias"></div>
 
   <section class="panel" aria-label="Controles">
     <div class="controls">
@@ -324,5 +325,6 @@ fetch(DADOS_URL + "?v=" + Date.now(), {cache:"no-store"})
     document.getElementById("matriz").innerHTML = "";
   });
 </script>
+<script src="../comum/selo.js"></script>
 </body>
 </html>

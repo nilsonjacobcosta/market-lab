@@ -135,6 +135,7 @@ tr:last-child td{border-bottom:0}
     <div class="faixa" id="faixa" role="note">Para estudo. Não use para operar. Cotações atrasadas podem diferir das de um intermediário financeiro.</div>
     <div class="aviso" id="aviso-fixo"><b>Material educativo.</b> Lista organizada por critério matemático sobre dividendos passados. Não é recomendação de investimento. O preço-teto depende de proventos passados, que podem não se repetir.</div>
   </header>
+<div id="selo-dados" data-painel="lisboa-cotacoes"></div>
 
   <section class="privac" aria-labelledby="h-priv">
     <h2 id="h-priv" style="font-size:1rem">Privacidade</h2>
@@ -442,5 +443,6 @@ Promise.all([buscar(CONJ_URL), buscar(PAINEL_URL)]).catch(() => null).then(res =
   }
 });
 </script>
+<script src="../../comum/selo.js"></script>
 </body>
 </html>
