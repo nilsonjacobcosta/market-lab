@@ -138,6 +138,8 @@ button.recolher{flex:none;font:inherit;font-size:.76rem;color:var(--txt-2);backg
 .gloss summary h2{display:inline}
 .grade.encaixe{grid-auto-rows:4px;row-gap:0}
 .grade.encaixe > .largo,.grade.encaixe > .principal{grid-column:1 / -1}
+/* o widget do TradingView é um quadro transparente: com esquema de cor diferente do dele, o navegador pinta o fundo de branco */
+.grade.encaixe .tradingview-widget-container iframe{color-scheme:light}
 .cartao.principal .quadro .termos{margin-top:8px}
 .cab-conj.curto{gap:8px}
 .cab-conj.curto .naodiz{font-size:.82rem;line-height:1.4;padding:8px 12px}
