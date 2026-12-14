@@ -181,6 +181,13 @@ class Coleta(unittest.TestCase):
         self.assertIsNone(item["valor"])
 
 
+class VesperaDaFonte(unittest.TestCase):
+    def test_previous_close_vale_mais_que_a_serie(self):
+        d = chart([("2026-12-11T09:30-05:00", 3.6349), ("2026-12-14T09:30-05:00", 3.7544)], "2026-12-14T12:00-05:00")
+        d["chart"]["result"][0]["meta"]["previousClose"] = 3.7532
+        self.assertEqual(col.ler_chart(d, AGORA)[1], 3.7532)
+
+
 class SerieSoComHoje(unittest.TestCase):
     def test_usa_o_fechamento_anterior_da_janela(self):
         epoch = int(dt.datetime(2026, 12, 14, 11, 40, tzinfo=dt.timezone.utc).timestamp())

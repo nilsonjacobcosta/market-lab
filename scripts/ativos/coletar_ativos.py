@@ -27,7 +27,7 @@ from catalogo import DETALHES, FONTE_OFICIAL, ITENS, SECOES  # noqa: E402
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SAIDA = os.environ.get("COTACOES_SAIDA") or os.path.join(RAIZ, "monitor", "ativos", "dados", "cotacoes.json")
 BRT = ZoneInfo("America/Sao_Paulo")
-URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}?interval=1d&range=1mo"
+URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}?interval=1h&range=5d"
 UA = "Mozilla/5.0 (X11; Linux x86_64) painel-ativos/1.0"
 
 
@@ -39,7 +39,7 @@ def _fuso(meta):
 
 
 def fechamento_anterior(resultado):
-    """Último fechamento diário não nulo de data anterior à da sessão atual (fuso da bolsa), ou None."""
+    """Último fechamento não nulo de data anterior à da sessão atual (fuso da bolsa), ou None."""
     meta = resultado["meta"]
     fuso = _fuso(meta)
 
@@ -74,7 +74,9 @@ def ler_chart(dados, agora=None):
         raise ValueError("sem preço")
     if epoch and velho(epoch, agora):
         raise ValueError("cotação parada há mais de 10 dias")
-    anterior = fechamento_anterior(resultado)
+    # previousClose da consulta horária é a véspera que a própria fonte informa; a série diária erra em
+    # várias moedas (ex.: USD/SAR) e nos futuros quando o contrato muda de vencimento
+    anterior = meta.get("previousClose") or fechamento_anterior(resultado)
     return float(preco), None if anterior is None else float(anterior), epoch
 
 
