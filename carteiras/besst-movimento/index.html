@@ -683,7 +683,7 @@ carregar(BASE + "leitura.json").then((leitura) => {
   if (!leitura.ativos.some(a => a.id === estado.ativo)) estado.ativo = $("ativo").value;
   desenhar();
 });
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (estado.leitura) desenhar(); });
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (estado.leitura) desenhar(); }); } catch (e) { /* sem matchMedia */ }
 // no celular a barra do navegador muda a altura ao rolar; a altura só importa em tela cheia
 let pausa, largura = innerWidth, altura = innerHeight;
 addEventListener("resize", () => { clearTimeout(pausa); pausa = setTimeout(() => {
