@@ -236,7 +236,8 @@ function quadroTV(titulo, arquivo, config) {
   h.textContent = titulo; cont.className = "tradingview-widget-container"; alvo.className = "tradingview-widget-container__widget";
   s.async = true; s.src = "https://s3.tradingview.com/external-embedding/" + arquivo; s.text = JSON.stringify(config);
   s.onerror = () => { cont.textContent = "O TradingView não carregou."; };
-  cont.append(alvo, s); caixa.append(h, cont);
+  cont.append(alvo); caixa.append(h, cont);
+  setTimeout(() => cont.append(s), 500);   // só depois de a tela estar no tamanho final, para o gráfico não sair cortado
   return caixa;
 }
 function telaGraficos(origem) {
