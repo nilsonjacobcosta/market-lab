@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Como o preço se moveu (BESST) · market-lab</title>
+<meta name="description" content="Página didática: como o preço de ações do Monitor BESST se moveu no mês, na semana e no dia. Não é recomendação de investimento.">
+<style>
+:root{--bg:#f2f4f7;--card:#ffffff;--card-2:#e9edf2;--line:#cbd5e0;--txt:#152131;--txt-2:#3d4b5c;--mut:#566577;--acc:#0b6e66;--on-acc:#ffffff;--warn:#7a4f00;--lnk:#1a56b8;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--bg:#0b0d10;--card:#14181d;--card-2:#1a2027;--line:#28313b;--txt:#e6edf3;--txt-2:#b6c2cf;--mut:#93a1af;--acc:#4fd1c5;--on-acc:#04201d;--warn:#f0b429;--lnk:#7fb0ff;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:16px}
+a{color:var(--acc)}
+h1{font-size:clamp(1.45rem,4.4vw,2rem);margin:4px 0 6px;line-height:1.15}
+h2{font-size:1.1rem;margin:0 0 6px}
+p{margin:0;color:var(--txt-2)}
+.eyebrow{font:.72rem/1.5 ui-monospace,Menlo,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+.eyebrow a{color:inherit}
+.aviso{margin-top:10px;border-left:3px solid var(--warn);background:var(--card);padding:8px 12px;font-size:.9rem;color:var(--txt);border-radius:0 6px 6px 0}
+.cartao{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+label{font-size:.8rem;color:var(--mut);display:block;margin-bottom:4px}
+.escolha{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.escolha > div{flex:1 1 260px;min-width:0}
+select,button{font:inherit;color:var(--txt);background:var(--card-2);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 12px}
+select{width:100%}
+button{cursor:pointer;background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:700}
+button:disabled{opacity:.55;cursor:default}
+select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.vazio{border:1px dashed var(--line);border-radius:8px;padding:28px 12px;text-align:center;color:var(--mut);font-size:.9rem}
+.tvbox{height:min(520px,70vh);min-height:360px}
+.tradingview-widget-container,.tradingview-widget-container__widget{height:100%;width:100%}
+/* quadro de terceiros transparente: esquema de cor igual ao dele evita fundo branco no tema escuro */
+.tradingview-widget-container iframe{color-scheme:light}
+.nota{font-size:.8rem;color:var(--mut)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.9rem}
+dt{font-weight:700}
+dd{margin:0;color:var(--txt-2)}
+ul{margin:0;padding-left:18px;font-size:.9rem;color:var(--txt-2)}
+li{margin:4px 0}
+footer{font-size:.8rem;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:8px}
+footer p{color:var(--mut)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow"><a href="../../">market-lab</a> · carteiras de dividendos · <a href="../besst-cotacoes/">Cotações do BESST</a></div>
+    <h1>Como o preço se moveu</h1>
+    <p>Escolha uma ação do BESST (Bancos, Energia, Seguros, Saneamento e Telecomunicações) e veja como o preço andou no mês, na semana e no dia.</p>
+    <div class="aviso"><b>Material educativo.</b> Não é recomendação de investimento. O que o preço já fez não diz o que ele fará.</div>
+  </header>
+
+  <main class="cartao">
+    <div class="escolha">
+      <div>
+        <label for="ativo">Empresa (código da ação)</label>
+        <select id="ativo" disabled><option>Carregando a lista…</option></select>
+      </div>
+      <button type="button" id="mostrar" disabled>Mostrar gráfico</button>
+    </div>
+    <p class="nota" id="privacidade">O gráfico vem do TradingView, um site de terceiros, que só é carregado depois do clique.</p>
+    <div id="host"><div class="vazio">Escolha a empresa e toque em “Mostrar gráfico”.</div></div>
+    <p class="nota" id="link" hidden></p>
+  </main>
+
+  <section class="cartao" aria-labelledby="h-ler">
+    <h2 id="h-ler">Como ler</h2>
+    <dl>
+      <dt>1M</dt><dd><b>Mês:</b> o caminho do preço no último mês.</dd>
+      <dt>5D</dt><dd><b>Semana:</b> os últimos 5 dias de negociação.</dd>
+      <dt>1D</dt><dd><b>Dia:</b> o último dia de negociação.</dd>
+    </dl>
+    <ul>
+      <li>Toque em cada botão no alto do gráfico. A porcentagem mostra quanto o preço subiu ou caiu no período escolhido.</li>
+      <li>Os três períodos podem apontar para lados diferentes. Isso é comum e não é um sinal.</li>
+      <li>Quando a empresa paga provento, o preço costuma cair na data em que a ação passa a ser negociada sem ele (data ex). O gráfico não soma o provento de volta, então essa queda pode parecer maior do que a perda de quem tinha a ação.</li>
+      <li>Esta página não mostra preço-teto: o teto olha proventos de vários anos, e este gráfico olha o preço recente.</li>
+    </ul>
+    <p class="nota" id="regra">Na lista há uma ação por empresa, a mais negociada entre as que o painel não marca como de baixa liquidez.</p>
+  </section>
+
+  <footer>
+    <p>Cotações e gráficos: TradingView, possivelmente com atraso. A lista vem do <a href="../monitor-besst/">Monitor BESST</a>.</p>
+    <p>Material educativo. Não é recomendação de investimento.</p>
+  </footer>
+</div>
+<script>
+"use strict";
+const SETORES = ["Bancos", "Energia", "Seguros", "Saneamento", "Telecomunicações"];
+const $ = (id) => document.getElementById(id);
+const escuro = window.matchMedia("(prefers-color-scheme: dark)");
+let carregado = false;
+
+// uma ação por empresa: a de maior liquidez, sem baixa liquidez, cotada e já testada no TradingView
+function escolher(papeis, aprovados) {
+  const por = new Map();
+  for (const p of papeis) {
+    if (!p || p.status === "sem_cotacao" || p.baixa_liquidez !== false || !aprovados.has(p.ticker)) continue;
+    const atual = por.get(p.empresa);
+    if (!atual || (p.liquidez_mil || 0) > (atual.liquidez_mil || 0)) por.set(p.empresa, p);
+  }
+  return [...por.values()].sort((a, b) => String(a.empresa).localeCompare(String(b.empresa), "pt-BR"));
+}
+function preencher(lista) {
+  const sel = $("ativo");
+  sel.replaceChildren();
+  for (const setor of SETORES) {
+    const itens = lista.filter(p => p.setor === setor);
+    if (!itens.length) continue;
+    const g = document.createElement("optgroup"); g.label = setor;
+    for (const p of itens) g.append(new Option(`${p.empresa} (${p.ticker})`, p.ticker));
+    sel.append(g);
+  }
+  const pedido = new URLSearchParams(location.search).get("ativo");
+  if (pedido && lista.some(p => p.ticker === pedido.toUpperCase())) sel.value = pedido.toUpperCase();
+  sel.disabled = $("mostrar").disabled = false;
+}
+function montar() {
+  const ticker = $("ativo").value;
+  if (!ticker) return;
+  carregado = true;
+  const caixa = document.createElement("div"); caixa.className = "tvbox";
+  const cont = document.createElement("div"); cont.className = "tradingview-widget-container";
+  cont.title = `Gráfico do TradingView: ${ticker}`;
+  const alvo = document.createElement("div"); alvo.className = "tradingview-widget-container__widget";
+  const s = document.createElement("script"); s.async = true; s.type = "text/javascript";
+  s.src = "https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js";
+  s.text = JSON.stringify({symbols: [[`BMFBOVESPA:${ticker}|1M`]], dateRanges: ["1m|60", "5d|15", "1d|1"],
+    chartOnly: false, width: "100%", height: "100%", autosize: true, locale: "br", colorTheme: escuro.matches ? "dark" : "light",
+    isTransparent: true, chartType: "area", showVolume: false, lineColor: "#2962ff",
+    topColor: "rgba(41,98,255,0.25)", bottomColor: "rgba(41,98,255,0)"});
+  cont.append(alvo, s); caixa.append(cont);
+  $("host").replaceChildren(caixa);
+  const a = document.createElement("a");
+  a.href = `https://www.tradingview.com/symbols/BMFBOVESPA-${encodeURIComponent(ticker)}/`;
+  a.rel = "noopener nofollow"; a.target = "_blank"; a.textContent = `abrir ${ticker} no TradingView`;
+  $("link").replaceChildren("Se o gráfico não aparecer: ", a, "."); $("link").hidden = false;
+}
+$("mostrar").addEventListener("click", montar);
+$("ativo").addEventListener("change", () => {
+  const u = new URL(location.href); u.searchParams.set("ativo", $("ativo").value);
+  try { history.replaceState(null, "", u); } catch (e) {}
+  if (carregado) montar();
+});
+if (escuro.addEventListener) escuro.addEventListener("change", () => { if (carregado) montar(); });
+
+async function ler(url) {
+  if (window.DADOS_PREVIA) return window.DADOS_PREVIA[url];
+  const r = await fetch(url, {cache: "no-store"});
+  if (!r.ok) throw new Error(url + " " + r.status);
+  return r.json();
+}
+(async () => {
+  try {
+    const [painel, cfg] = await Promise.all([ler("../../dados/besst/painel.json"), ler("../besst-cotacoes/conjuntos.json")]);
+    const m = cfg.matriz_teste, reprovados = new Set((m.reprovados || []).map(x => x.ticker || x));
+    const lista = escolher(painel.papeis, new Set(m.simbolos_aprovados.filter(t => !reprovados.has(t))));
+    if (!lista.length) throw new Error("lista vazia");
+    preencher(lista);
+  } catch (e) {
+    const d = document.createElement("div"); d.className = "vazio"; d.setAttribute("role", "alert");
+    d.textContent = "Não foi possível carregar a lista de ações. Recarregue a página.";
+    $("host").replaceChildren(d); $("ativo").replaceChildren(new Option("Lista indisponível"));
+  }
+})();
+</script>
+</body>
+</html>
