@@ -161,6 +161,7 @@ footer p{color:var(--mut);max-width:90ch}
     <div class="naodiz" id="naodiz"><b>O que este quadro não diz</b><ul id="naodiz-lista"></ul></div>
     <p class="sub" style="margin-top:8px">Um mapa das empresas do <a href="../monitor-besst/">Monitor BESST</a> inspirado na forma de ler a tabela periódica: cada setor é um bloco de células encostadas, na ordem da distância até o preço-teto robusto calculado pelo Monitor. <a class="pular" href="#quadro">Pular para o quadro</a></p>
   </header>
+<div id="selo-dados" data-painel="besst-quadro"></div>
 
   <section class="painel" aria-labelledby="h-como">
     <h2 id="h-como">Como ler</h2>
@@ -523,5 +524,6 @@ Promise.allSettled([buscar(LEG_URL), buscar(PAINEL_URL), buscar(ESTATAIS_URL), b
   }
 });
 </script>
+<script src="../../comum/selo.js"></script>
 </body>
 </html>

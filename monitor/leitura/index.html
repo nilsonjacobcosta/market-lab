@@ -70,6 +70,7 @@ footer p{color:var(--mut)}
     <h1>Mapa de Leitura</h1>
     <p>Como o preço vem se movendo no mês, na semana e no dia, em linguagem simples.</p>
   </header>
+<div id="selo-dados" data-painel="leitura"></div>
   <div class="aviso"><b>Material educativo.</b> Não é recomendação de investimento. A leitura descreve dias já fechados e não prevê o futuro.</div>
   <div class="amostra" id="amostra" hidden>DADOS SINTÉTICOS DE TESTE — os números abaixo são inventados.</div>
   <div class="seg" id="ativos" role="group" aria-label="Ativo"></div>
@@ -84,6 +85,7 @@ footer p{color:var(--mut)}
   <div class="cartoes">
     <details id="c-ler"><summary><h3>Como ler o cartão</h3></summary>
       <p>O título é o estado da leitura. Mês, Semana e Dia mostram para onde os dias já fechados apontam em cada prazo. “Neste estado desde” é o primeiro dia da sequência atual com a mesma leitura.</p>
+      <p><b>Em teste:</b> o prazo maior mantém a direção, mas o último fechamento passou para o outro lado de um preço acompanhado.</p>
       <p>Alta, baixa e sem direção descrevem o que já aconteceu, não o que vem depois. DXY é um índice que compara o dólar com uma cesta de outras moedas.</p></details>
     <details id="c-nivel"><summary><h3>O que é o nível</h3></summary>
       <p>O nível da leitura é um preço de fim de dia que muda a leitura. Só conta o fechamento: passar por ele durante o dia não basta.</p>
@@ -101,7 +103,7 @@ footer p{color:var(--mut)}
   </div>
   <footer>
     <p>A leitura é calculada uma vez por dia, a partir de dados do Yahoo Finance, por uma regra que <b>não é publicada</b>. Por isso, ao contrário dos outros painéis do market-lab, estes números não podem ser recalculados a partir deste repositório.</p>
-    <p>A regra não passou por teste histórico. Os preços do gráfico próprio são atualizados em intervalos de cerca de 30 minutos, sujeitos a atraso.</p>
+    <p>A regra não passou por teste histórico. Os preços do gráfico próprio são atualizados algumas vezes ao dia, sujeitos a atraso.</p>
     <p>No modo “TradingView”, a página carrega um script de terceiros (tradingview.com). As cotações do widget podem diferir das usadas na leitura.</p>
   </footer>
 </div>
@@ -537,5 +539,6 @@ Promise.all([carregar(BASE_LEITURA + "leitura.json"), carregar(BASE_PRECOS + "pr
 let pausa, largura = innerWidth;
 addEventListener("resize", () => { clearTimeout(pausa); pausa = setTimeout(() => { if (innerWidth !== largura && redesenho) { largura = innerWidth; redesenho(); } }, 200); });
 </script>
+<script src="../../comum/selo.js"></script>
 </body>
 </html>

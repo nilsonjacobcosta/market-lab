@@ -184,7 +184,10 @@ function botaoTela() {
 
 function lista(itens) {
   const ul = el("ul");
-  for (const a of itens) ul.append(el("li", `${a.nome}${a.id && a.setor ? ` (${a.id})` : ""}: passou a “${nomeEstado(a.estado)}” no fechamento de ${dataBR(a.data_candle)}.`));
+  for (const a of itens) {
+    const antes = a.estado_anterior ? `de “${nomeEstado(a.estado_anterior)}” para` : "passou a";
+    ul.append(el("li", `${a.nome}${a.id && a.setor ? ` (${a.id})` : ""}: ${antes} “${nomeEstado(a.estado)}” no fechamento de ${dataBR(a.data_candle)}.`));
+  }
   return ul;
 }
 

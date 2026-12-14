@@ -44,6 +44,7 @@
   <h1>Painel de Ativos</h1>
   <div class="status" id="status">Carregando dados…</div>
 </header>
+<div id="selo-dados" data-painel="ativos"></div>
 
 <section class="cards" id="cards"></section>
 <section class="grid" id="grid"></section>
@@ -103,5 +104,6 @@ fetch(DADOS_URL + "?v=" + Date.now(), {cache: "no-store"})
   .then(render)
   .catch(() => { document.getElementById("status").textContent = "Não foi possível carregar as cotações (branch dados-ativos)."; });
 </script>
+<script src="../../comum/selo.js"></script>
 </body>
 </html>

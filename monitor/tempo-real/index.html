@@ -120,6 +120,7 @@ footer p{color:var(--mut);max-width:90ch}
     <div class="faixa" id="faixa" role="note">Para estudo. Não use para operar. Preços atrasados ou de referência podem diferir dos de uma corretora.</div>
     <div class="aviso"><b>Material educativo.</b> Não é recomendação de investimento. Rentabilidade passada não garante resultado futuro.</div>
   </header>
+<div id="selo-dados" data-painel="tempo-real"></div>
 
   <section class="privac" aria-labelledby="h-priv">
     <h2 id="h-priv" style="font-size:1rem">Privacidade</h2>
@@ -394,5 +395,6 @@ fetch(CONJ_URL + "?v=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok)
     }
   });
 </script>
+<script src="../../comum/selo.js"></script>
 </body>
 </html>
