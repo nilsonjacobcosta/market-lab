@@ -184,6 +184,11 @@ body.tc-aberta{overflow:hidden}
   .cartao.tc.tc-lado:not(.tc-grafico) > .reserva{grid-column:1;grid-row:3}
   .cartao.tc.tc-lado:not(.tc-grafico) > .reserva:not([hidden]) ~ .txt,.cartao.tc.tc-lado:not(.tc-grafico) > .reserva:not([hidden]) ~ details{grid-row:4}
   .cartao.tc.tc-lado:not(.tc-grafico) > .corpo > .tvbox{flex:1 1 0;height:auto;min-height:220px}
+  /* cartão principal: como fora da tela cheia, o gráfico à esquerda e o quadro à direita */
+  .cartao.tc.tc-lado.principal:not(.tc-grafico){grid-template-columns:minmax(0,1fr) minmax(300px,360px)}
+  .cartao.tc.tc-lado.principal:not(.tc-grafico) > .corpo{grid-column:1}
+  .cartao.tc.tc-lado.principal:not(.tc-grafico) > .quadro{margin-top:12px}   /* os botões do topo ficam acima desta coluna */
+  .cartao.tc.tc-lado.principal:not(.tc-grafico) > .quadro,.cartao.tc.tc-lado.principal:not(.tc-grafico) > .reserva,.cartao.tc.tc-lado.principal:not(.tc-grafico) > .txt,.cartao.tc.tc-lado.principal:not(.tc-grafico) > details{grid-column:2}
   /* sem quadro e com os textos recolhidos: uma coluna só, o gráfico ocupa o que sobra */
   .cartao.tc:not(.tc-grafico):not(.tc-lado) > .corpo{flex:1 0 260px;display:flex;flex-direction:column;gap:6px}
   .cartao.tc:not(.tc-grafico):not(.tc-lado) > .corpo > *{flex:none}
