@@ -1322,6 +1322,15 @@
      "id": "btc-tv",
      "titulo": "Bitcoin em dólares (cotação recente)",
      "tipo": "tv",
+     "em_reais": {
+      "cambio": "fx_usdbrl",
+      "simbolo_tv": "BINANCE:BTCBRL",
+      "titulo": "Bitcoin em reais (cotação recente)",
+      "nome": "Bitcoin em reais",
+      "o_que_e": "Cotação do bitcoin em reais. No TradingView, é o preço negociado em reais em uma plataforma; no Gráfico próprio, é o preço em dólar multiplicado pelo dólar em reais da mesma semana. Os dois podem diferir entre si e do preço de cada corretora brasileira. O Bitcoin é negociado sem parar, inclusive em fins de semana.",
+      "como_ler": "Este cartão tem duas origens, e os valores em reais não são iguais entre elas. “TradingView” mostra a cotação recente negociada em reais na plataforma. “Gráfico próprio” mostra a série semanal calculada pelo painel, com o RSI embaixo: um número de 0 a 100 que compara o tamanho das altas e das baixas; as linhas em 30 e 70 são convenções, não limites nem previsões. Oscilações de vários por cento em um único dia foram comuns no histórico do Bitcoin.",
+      "ja_se_observou": "Em dólares, quedas de mais da metade em relação ao pico anterior já ocorreram, como em 2018, em 2022 e em 2026. Em reais o tamanho de cada queda é diferente, porque o câmbio também muda. São poucos episódios em um histórico curto; o passado não indica o que vem depois."
+     },
      "simbolo_tv": "BITSTAMP:BTCUSD",
      "serie_alternativa": "btc_usd",
      "padrao": "tv",
