@@ -182,7 +182,7 @@ function espacar(it,g,lo,hi){it.sort((p,q)=>p.y0-q.y0);let prev=lo-g;it.forEach(
 let CHIPS=[],GEO=null,hovZ=-1;
 function desenhar(){
  const dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
- const cel=W<520,zon=$('f-zonas').checked;M.r=zon?(cel?38:84):12;
+ const cel=W<520,zon=$('f-zonas').checked,FIBW=($('f-fib').checked&&L.fibonacci)?(cel?30:36):0;M.r=(zon?(cel?38:84):12)+FIBW;
  const lo=Math.log(Math.min(...B.map(b=>b.l))*.98),hi=Math.log(Math.max(...B.map(b=>b.h))*1.02);
  const X=i=>M.l+(i+.5)*(W-M.l-M.r)/B.length,Y=p=>M.t+(hi-Math.log(p))*(H-M.t-M.b)/(hi-lo),cw=Math.max(1,(W-M.l-M.r)/B.length*.7);
  GEO={X,Y};
@@ -207,10 +207,10 @@ function desenhar(){
  if(zon)L.zonas.forEach(z=>{const ym=Y((z.superior+z.inferior)/2);z.toques_datas.forEach(t=>{cx.beginPath();cx.arc(X(idx[t]),ym,3.5,0,7);cx.fillStyle=cz;cx.fill();cx.lineWidth=1.5;cx.strokeStyle=card;cx.stroke();cx.lineWidth=1})});
  // 4) rótulos de Fibonacci com contorno, sem colidir entre si
  if(F){cx.textAlign='left';const a=X(idx[F.fim.t]),it=F.razoes_de_preco.map(r=>({y0:Y(r.preco),r}));espacar(it,13,M.t+8,H-M.b-4);
-  it.forEach(o=>halo(String(o.r.razao).replace('.',','),M.l+4,o.y+4,cf))}
+  it.forEach(o=>{cx.save();cx.strokeStyle=cf;cx.globalAlpha=.4;cx.beginPath();cx.moveTo(W-M.r,o.y0);cx.lineTo(W-M.r+3,o.y);cx.stroke();cx.restore();halo(String(o.r.razao).replace('.',','),W-M.r+5,o.y+4,cf)})}
  // 5) chips de toques na margem direita: barra da faixa + chip + linha-guia quando deslocado
  CHIPS=[];
- if(zon){cx.font='600 11px system-ui';const gx=W-M.r+3,ch=17,it=L.zonas.map((z,k)=>({k,z,y0:(Y(z.superior)+Y(z.inferior))/2}));espacar(it,ch+2,M.t+ch/2,H-M.b-ch/2);
+ if(zon){cx.font='600 11px system-ui';const gx=W-M.r+3+FIBW,ch=17,it=L.zonas.map((z,k)=>({k,z,y0:(Y(z.superior)+Y(z.inferior))/2}));espacar(it,ch+2,M.t+ch/2,H-M.b-ch/2);
   it.forEach(o=>{const z=o.z,on=o.k===hovZ,t=cel?z.toques+'×':z.toques+' toques',w=Math.ceil(cx.measureText(t).width)+10,x=gx+8,y1=Y(z.superior),y2=Y(z.inferior);
    cx.globalAlpha=hovZ>=0&&!on?.45:1;
    cx.fillStyle=cz;cx.fillRect(gx,y1,3,Math.max(2,y2-y1));
