@@ -115,7 +115,7 @@ const $=i=>document.getElementById(i),css=n=>getComputedStyle(document.documentE
 const FONTE=["localhost","127.0.0.1"].includes(location.hostname)?"./_amostra/btc.json":"https://raw.githubusercontent.com/nilsonjacobcosta/market-lab-dados/dados-leitura/price-action/btc.json";
 const fmt=v=>v.toLocaleString("pt-BR",{maximumFractionDigits:v<1000?2:0}),pc=v=>v.toLocaleString("pt-BR",{maximumFractionDigits:v<10?1:0})+"%";
 const on=id=>$(id).getAttribute("aria-pressed")==="true",PASSO={diario:1,semanal:7,mensal:30.4};
-const PA=window.PA={$,css,fmt,on,vz:1,vx:1,px:1,py:null,hov:-1,j:365,prazo:"diario",ext:null,B:null,L:null,idx:{},geo:null};
+const PA=window.PA={$,css,fmt,on,vz:1,vx:1,px:1,py:null,hov:-1,hy:null,j:365,prazo:"diario",ext:null,B:null,L:null,idx:{},geo:null};
 let D,B,L,sel="";
 // zonas mais próximas do preço atual: até n acima e n abaixo
 function pick(n,p){const Z=L.zonas.map(z=>({z,d:z.inferior>p?z.inferior/p-1:z.superior<p?1-z.superior/p:0,up:(z.inferior+z.superior)/2>p}));
@@ -153,6 +153,7 @@ function desenhar(){if(!B)return;const cv=$("g"),cx=cv.getContext("2d"),dpr=devi
  cx.strokeStyle=c.txt;cx.setLineDash([2,3]);cx.beginPath();cx.moveTo(M.l,yp);cx.lineTo(x2,yp);cx.stroke();cx.setLineDash([]);
  PA.ext&&PA.ext.draw(g,"cima");
  if(PA.hov>=0&&PA.hov<N){const k=B[PA.hov],x=X(PA.hov);cx.strokeStyle=c.mut;cx.setLineDash([2,3]);cx.beginPath();cx.moveTo(x,M.t);cx.lineTo(x,H-M.b);cx.stroke();cx.setLineDash([]);
+  const hy=Math.max(M.t,Math.min(H-M.b,PA.hy==null?Y(k.c):PA.hy));cx.beginPath();cx.moveTo(M.l,hy);cx.lineTo(x2,hy);cx.stroke();PA.mira={y:hy,p:Math.exp(hi-(hy-M.t)*(hi-lo)/(H-M.t-M.b))};
   halo(k.t,M.l+6,M.t+12,c.txt);halo("ab. "+fmt(k.o)+" · máx. "+fmt(k.h)+" · mín. "+fmt(k.l)+" · fech. "+fmt(k.c),M.l+6,M.t+26,c.txt)}
  cx.restore();
  const used=[];cx.font="600 11px system-ui";
@@ -161,9 +162,11 @@ function desenhar(){if(!B)return;const cv=$("g"),cx=cv.getContext("2d"),dpr=devi
   halo((fora?(up?"↑ ":"↓ "):"")+(up?"Acima":"Abaixo")+(o.n>1?" "+(o.k+1):"")+" · "+(cel?"":"reagiu ")+o.z.toques+"×",M.l+6,y,up?c.acc:c.ap)});
  PA.ext&&PA.ext.draw(g,"rotulos");
  const py=Math.max(M.t+9,Math.min(H-M.b-9,yp));cx.fillStyle=c.txt;cx.fillRect(x2+1,py-9,W-x2-1,18);cx.fillStyle=c.bg;cx.textAlign="center";cx.fillText(fmt(PA.p),x2+1+(W-x2-1)/2,py+4);
+ if(PA.hov>=0&&PA.hov<N&&PA.mira){const m=PA.mira,my=Math.max(M.t+9,Math.min(H-M.b-9,m.y)),d=(m.p/PA.p-1)*100;cx.fillStyle=c.mut;cx.fillRect(x2+1,my-9,W-x2-1,18);cx.fillStyle=c.bg;cx.textAlign="center";cx.fillText(fmt(Math.round(m.p)),x2+1+(W-x2-1)/2,my+4);
+  halo((d<0?"−":"+")+pc(Math.abs(d))+" do último",x2-6,Math.max(M.t+24,my-5),c.txt,"right")}
  PA.pan=pan;PA.ext&&PA.ext.sync&&PA.ext.sync()}
 PA.desenhar=desenhar;
-function zerar(){PA.vz=PA.vx=PA.px=1;PA.py=null;PA.hov=-1;PA.ext&&PA.ext.reset&&PA.ext.reset()}
+function zerar(){PA.vz=PA.vx=PA.px=1;PA.py=null;PA.hov=-1;PA.hy=null;PA.ext&&PA.ext.reset&&PA.ext.reset()}
 function aplicar(n){const bl=n==="diario"?D:D.prazos[n];PA.prazo=n;B=PA.B=bl.barras;L=PA.L=bl.leitura;PA.idx={};B.forEach((k,i)=>PA.idx[k.t]=i);
  ["diario","semanal","mensal"].forEach(m=>$("p-"+m).setAttribute("aria-pressed",String(m===n)));zerar();PA.ext&&PA.ext.dados();desenhar()}
 function iniciar(d){D=PA.D=d;const u=d.barras[d.barras.length-1];PA.p=u.c;
@@ -180,9 +183,9 @@ document.querySelectorAll("[data-j]").forEach(b=>b.addEventListener("click",()=>
 document.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>{b.setAttribute("aria-pressed",String(!on(b.id)));desenhar()}));
 // leitura pelo cursor, toque ou teclado
 const cv=$("g");
-function ponteiro(e){const r=cv.getBoundingClientRect(),G=PA.geo;if(!G)return;PA.hov=Math.max(0,Math.min(PA.B.length-1,Math.round(G.s0+(e.clientX-r.left-G.M.l)/G.pw-.5)));desenhar()}
-cv.addEventListener("pointermove",ponteiro);cv.addEventListener("pointerdown",ponteiro);cv.addEventListener("pointerleave",()=>{PA.hov=-1;desenhar()});
-cv.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();PA.hov=Math.max(0,Math.min(B.length-1,(PA.hov<0?B.length-1:PA.hov)+(e.key==="ArrowLeft"?-1:1)));desenhar()}else if(e.key==="Escape"){PA.hov=-1;desenhar()}});
+function ponteiro(e){const r=cv.getBoundingClientRect(),G=PA.geo;if(!G)return;PA.hov=Math.max(0,Math.min(PA.B.length-1,Math.round(G.s0+(e.clientX-r.left-G.M.l)/G.pw-.5)));PA.hy=e.clientY-r.top;desenhar()}
+cv.addEventListener("pointermove",ponteiro);cv.addEventListener("pointerdown",ponteiro);cv.addEventListener("pointerleave",()=>{PA.hov=-1;PA.hy=null;desenhar()});
+cv.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();PA.hov=Math.max(0,Math.min(B.length-1,(PA.hov<0?B.length-1:PA.hov)+(e.key==="ArrowLeft"?-1:1)));PA.hy=null;desenhar()}else if(e.key==="Escape"){PA.hov=-1;PA.hy=null;desenhar()}});
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",desenhar)}catch(e){}
 addEventListener("resize",desenhar);
 // tela cheia: o aviso fixo fica dentro da área
