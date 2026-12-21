@@ -161,7 +161,7 @@ def isolar_opcionais(dados: dict, catalogo: list[dict], hoje: dt.date) -> list[s
         try:
             pontos = b["pontos"]
             datas = [dt.date.fromisoformat(p[0]) for p in pontos]
-            valido = (b["status"] == "ok" and len(pontos) >= 2 and all(c in b for c in CAMPOS_SERIE)
+            valido = (b["status"] == "ok" and len(pontos) >= item.get("min_pontos", 2) and all(c in b for c in CAMPOS_SERIE)
                       and all(x < y for x, y in zip(datas, datas[1:])) and datas[-1] <= hoje
                       and (hoje - datas[-1]).days <= item["defasagem_max_dias"]
                       and b["ultimo_dado"] == pontos[-1][0]
@@ -171,7 +171,7 @@ def isolar_opcionais(dados: dict, catalogo: list[dict], hoje: dt.date) -> list[s
         if not valido:
             avisos.append(f"{sid}: série opcional com defeito ou velha; publicada sem dados")
             vazio = {c: item.get(c) for c in CAMPOS_SERIE}
-            vazio.update(fonte="Coin Metrics", ultimo_dado=None, coletado_utc=None, status="sem dados", pontos=[])
+            vazio.update(fonte="CoinPaprika" if item["fonte"] == "coinpaprika" else "Coin Metrics", ultimo_dado=None, coletado_utc=None, status="sem dados", pontos=[])
             series[sid] = vazio
     if "series_ok" in dados:
         dados["series_ok"] = sum(1 for b in series.values() if isinstance(b, dict) and b.get("status") == "ok")

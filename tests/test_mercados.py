@@ -321,7 +321,7 @@ class CatalogoTests(unittest.TestCase):
             for c in self.OBRIGATORIOS:
                 self.assertIn(c, s, f"{s.get('id')}: falta {c}")
             self.assertIn(s["fonte"], ("yahoo", "tesouro", "bls", "frb", "nyfed", "bea", "ice", "bcb", "eurostat", "bce", "derivada", "composta",
-                                       "coinmetrics"), s["id"])
+                                       "coinmetrics", "coinpaprika"), s["id"])
             self.assertIn(s["periodicidade"], ("diária", "semanal", "mensal"), s["id"])
             self.assertIn(s["ajuste_sazonal"], (True, False, None), s["id"])
             self.assertTrue(s["verificado"].strip(), s["id"])
@@ -495,6 +495,14 @@ def resposta_bea(pontos):
         f'A191RC,{d.year}Q{(d.month - 1) // 3 + 1},"{v:,.0f}"\r\n' for d, v in pontos)
 
 
+def global_coinpaprika(quando=None, total=2704.5e9, dominancia=58.37):
+    """Resposta do GET /global do CoinPaprika (campos conforme a documentação)."""
+    quando = quando or AGORA
+    return json.dumps({"market_cap_usd": total, "volume_24h_usd": 6.4e10, "bitcoin_dominance_percentage": dominancia,
+                       "cryptocurrencies_number": 1587, "market_cap_change_24h": 1.98,
+                       "last_updated": int(quando.timestamp())})
+
+
 def busca_falsa(falhar=()):
     """Devolve uma função de busca que responde no formato real de cada fonte, sem rede.
 
@@ -510,6 +518,8 @@ def busca_falsa(falhar=()):
                                for d, v in semanas(260, 100.0)])
         if "coinmetrics.io" in url:
             return pagina_coinmetrics(INICIO_CM, HOJE - dt.timedelta(days=1))
+        if "api.coinpaprika.com" in url:
+            return global_coinpaprika()
         if "home.treasury.gov" in url:
             return tesouro_csv(int(url.split("field_tdr_date_value=")[1][:4]))
         if "api.bls.gov" in url:
@@ -1292,8 +1302,11 @@ class ConjuntosMercadosTests(unittest.TestCase):
             self.assertTrue(bit[gid].get("tv_tela_cheia"), gid)
         for gid in ("btc-tv", "btc-ethbtc"):   # os dois com série própria abrem nela, com o cursor com quadro
             self.assertEqual((bit[gid]["padrao"], bit[gid]["cursor"]), ("proprio", "rico"), gid)
-        for gid in ("btc-dominancia", "btc-total"):   # sem série própria, ficam no widget; só ganham o ícone
-            self.assertEqual((bit[gid]["series"], bit[gid]["padrao"]), ([], "tv"), gid)
+        for gid, serie in (("btc-dominancia", "cripto_dominancia_btc"), ("btc-total", "cripto_valor_total")):
+            # série própria de instantâneos diários: o cartão fica no widget até haver 30 dias de histórico
+            self.assertEqual((bit[gid]["series"], bit[gid]["serie_alternativa"], bit[gid]["padrao"], bit[gid]["minimo_pontos_proprio"]),
+                             ([serie], serie, "proprio", 30), gid)
+            self.assertEqual((bit[gid]["cursor"], bit[gid]["cursor_topo"]), ("rico", False), gid)
         palavras_proibidas = (" vai ", " deve ", "sinal", "oportunidade", "barato", " alvo")
         for gid in ("btc-tv", "btc-ethbtc", "btc-dominancia", "btc-total"):
             g = bit[gid]
@@ -1475,7 +1488,11 @@ class CoinMetricsTests(unittest.TestCase):
             self.assertEqual(aceite.main([caminho]), 0)
             dados = json.loads(Path(caminho).read_text(encoding="utf-8"))
             self.assertEqual(dados["series"]["btc_realizado"]["status"], "sem dados")
-            self.assertEqual(dados["series_ok"], s["series_ok"] - 1)
+            # Pela linha de comando a referência é o dia de hoje de verdade: toda série opcional com dado "velho"
+            # (a do Coin Metrics, estragada de propósito, e as de instantâneo, de defasagem curta) sai sem dados.
+            opcionais = sum(1 for i in CATALOGO if i.get("opcional") and s["series"][i["id"]]["status"] == "ok")
+            self.assertEqual(dados["series_ok"], s["series_ok"] - opcionais)
+            self.assertEqual(dados["series"]["cripto_valor_total"]["status"], "sem dados")
 
 
 # ---------------------------------------------------------------- textos do conjunto Bitcoin e ciclos
@@ -1520,3 +1537,77 @@ class TextosBitcoinTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+# ---------------------------------------------------------------- CoinPaprika (instantâneo diário acumulado)
+
+
+class InstantaneoCriptoTests(unittest.TestCase):
+    DOM, TOT = ({s["id"]: s for s in CATALOGO}[i] for i in ("cripto_dominancia_btc", "cripto_valor_total"))
+
+    def coletar(self, quando=AGORA, anterior=None, falhar=(), **resposta):
+        base = busca_falsa(falhar)
+
+        def buscar(url):
+            if "api.coinpaprika.com" in url and not falhar:
+                return global_coinpaprika(quando, **resposta)
+            return base(url)
+        return col.coletar(CATALOGO, buscar, anterior, quando)
+
+    def test_leitor_extrai_data_utc_valor_total_e_dominancia(self):
+        data, total, dom = fontes.ler_coinpaprika(global_coinpaprika(), HOJE.isoformat())
+        self.assertEqual((data, total, dom), (HOJE.isoformat(), 2704.5e9, 58.37))
+
+    def test_leitor_recusa_resposta_defeituosa_ou_velha(self):
+        bom = json.loads(global_coinpaprika())
+        for mudanca in ({"market_cap_usd": None}, {"bitcoin_dominance_percentage": 0}, {"bitcoin_dominance_percentage": 120},
+                        {"market_cap_usd": 5}, {"last_updated": int((AGORA - dt.timedelta(days=5)).timestamp())},
+                        {"last_updated": int((AGORA + dt.timedelta(days=3)).timestamp())}):
+            with self.assertRaises(ValueError, msg=str(mudanca)):
+                fontes.ler_coinpaprika(json.dumps({**bom, **mudanca}), HOJE.isoformat())
+        with self.assertRaises(ValueError):
+            fontes.ler_coinpaprika("[1, 2]", HOJE.isoformat())
+
+    def test_primeira_coleta_cria_um_ponto_por_serie(self):
+        s = self.coletar()["series"]
+        self.assertEqual(s["cripto_dominancia_btc"]["pontos"], [[HOJE.isoformat(), 58.37]])
+        self.assertEqual(s["cripto_valor_total"]["pontos"], [[HOJE.isoformat(), 2704.5]])   # em US$ bilhões
+        for i in ("cripto_dominancia_btc", "cripto_valor_total"):
+            self.assertEqual((s[i]["status"], s[i]["periodicidade"], s[i]["ultimo_dado"]), ("ok", "diária", HOJE.isoformat()))
+            self.assertEqual(s[i]["fonte"], "CoinPaprika (API gratuita, /global)")
+            self.assertNotIn("ultimo_parcial", s[i])
+
+    def test_cada_coleta_acrescenta_o_dia_e_o_mesmo_dia_substitui(self):
+        d1 = self.coletar()
+        d2 = self.coletar(AGORA + dt.timedelta(days=1), d1, dominancia=57.0)
+        self.assertEqual(d2["series"]["cripto_dominancia_btc"]["pontos"],
+                         [[HOJE.isoformat(), 58.37], [(HOJE + dt.timedelta(days=1)).isoformat(), 57.0]])
+        d3 = self.coletar(AGORA + dt.timedelta(days=1, minutes=30), d2, dominancia=56.5)   # segunda coleta do mesmo dia
+        self.assertEqual([p[1] for p in d3["series"]["cripto_dominancia_btc"]["pontos"]], [58.37, 56.5])
+
+    def test_falha_mantem_o_historico_como_anterior(self):
+        d1 = self.coletar()
+        d2 = self.coletar(AGORA + dt.timedelta(days=1), d1, falhar=("api.coinpaprika.com",))
+        for i in ("cripto_dominancia_btc", "cripto_valor_total"):
+            self.assertEqual(d2["series"][i]["status"], "anterior")
+            self.assertEqual(d2["series"][i]["pontos"], d1["series"][i]["pontos"])
+        d0 = self.coletar(falhar=("api.coinpaprika.com",))   # sem histórico publicado
+        self.assertEqual(d0["series"]["cripto_valor_total"]["status"], "sem dados")
+
+    def test_falha_so_das_cripto_nao_derruba_a_coleta(self):
+        self.assertIsNotNone(self.coletar(falhar=("api.coinpaprika.com",)))
+
+    def test_aceite_aprova_serie_com_um_ponto_e_esvazia_a_defeituosa(self):
+        d = self.coletar()
+        self.assertEqual(aceite.isolar_opcionais(d, CATALOGO, HOJE), [])
+        self.assertEqual(len(d["series"]["cripto_valor_total"]["pontos"]), 1)
+        d["series"]["cripto_valor_total"]["pontos"][0][1] = -3
+        avisos = aceite.isolar_opcionais(d, CATALOGO, HOJE)
+        self.assertEqual(len(avisos), 1)
+        self.assertEqual(d["series"]["cripto_valor_total"]["status"], "sem dados")
+        self.assertEqual(d["series"]["cripto_valor_total"]["fonte"], "CoinPaprika")
+
+    def test_catalogo_das_duas_series(self):
+        for s in (self.DOM, self.TOT):
+            self.assertEqual((s["fonte"], s["periodicidade"], s["opcional"], s["acumulativa"], s["min_pontos"]),
+                             ("coinpaprika", "diária", True, True, 1))
+            self.assertIn("TradingView", s["observacao"])   # avisa que os números diferem dos do widget

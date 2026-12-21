@@ -309,6 +309,26 @@ def ler_coinmetrics(texto: str) -> tuple[list[tuple[str, float, float]], str | N
     return out, dados.get("next_page_url")
 
 
+def ler_coinpaprika(texto: str, hoje_iso: str, tolerancia_dias: int = 2) -> tuple[str, float, float]:
+    """Instantâneo do /global do CoinPaprika: (data UTC de last_updated, valor de mercado total em US$,
+    dominância do Bitcoin em %). Falha se faltar campo, se o valor não for plausível ou se o dado for velho.
+
+    O endpoint devolve só o valor atual (não há histórico): o histórico é formado pela coleta diária."""
+    dados = json.loads(texto)
+    if not isinstance(dados, dict):
+        raise ValueError("CoinPaprika: resposta não é um objeto")
+    total, dom, quando = (_numero(dados.get("market_cap_usd")), _numero(dados.get("bitcoin_dominance_percentage")),
+                          _numero(dados.get("last_updated")))
+    if total is None or dom is None or quando is None:
+        raise ValueError("CoinPaprika: faltam market_cap_usd, bitcoin_dominance_percentage ou last_updated")
+    if not total > 1e10 or not 0 < dom < 100:
+        raise ValueError(f"CoinPaprika: valores implausíveis (total={total}, dominância={dom})")
+    data = dt.datetime.fromtimestamp(quando, dt.timezone.utc).date()
+    if not 0 <= (dt.date.fromisoformat(hoje_iso) - data).days <= tolerancia_dias:
+        raise ValueError(f"CoinPaprika: last_updated de {data.isoformat()} fora da tolerância")
+    return data.isoformat(), total, dom
+
+
 LEITORES = {"yahoo": ler_yahoo, "bcb": ler_bcb, "eurostat": ler_eurostat, "bce": ler_bce}
 
 # ---------------------------------------------------------------- limpeza e redução
