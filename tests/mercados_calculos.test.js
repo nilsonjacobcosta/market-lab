@@ -72,3 +72,18 @@ test("converter multiplica pelo câmbio da mesma semana e descarta semana sem c�
   const cambio = [[d("2026-12-04"), 5], [d("2026-12-13"), 6]];
   assert.deepStrictEqual(C.converter(preco, cambio), [[d("2026-11-30"), 500], [d("2026-12-07"), 1200]]);
 });
+
+test("leitura do cursor: variação, posição na data e dias desde o último halving", () => {
+  const p = serie([100, 110, 99, 120]);
+  assert.equal(Math.round(C.variacaoPct(p, 1, 1)), 10);
+  assert.equal(Math.round(C.variacaoPct(p, 3, 3)), 20);
+  assert.equal(C.variacaoPct(p, 2, 3), null, "sem o ponto de comparação");
+  assert.equal(C.variacaoPct(serie([0, 5]), 1, 1), null, "base zero não gera variação");
+  assert.equal(C.indiceNaData(p, T0 + 2 * SEMANA), 2);
+  assert.equal(C.indiceNaData(p, T0 + 3), -1);
+  const h = [{data: "2016-07-09", rotulo: "Halving 2016"}, {data: "2020-05-11", rotulo: "Halving 2020"}];
+  assert.deepEqual(C.desdeHalving(h, Date.UTC(2020, 4, 21)), {data: "2020-05-11", rotulo: "Halving 2020", dias: 10});
+  assert.equal(C.desdeHalving(h, Date.UTC(2020, 4, 11)).dias, 0, "no próprio dia");
+  assert.equal(C.desdeHalving(h, Date.UTC(2014, 0, 1)), null, "antes do primeiro halving");
+  assert.equal(C.desdeHalving(undefined, Date.UTC(2020, 0, 1)), null);
+});

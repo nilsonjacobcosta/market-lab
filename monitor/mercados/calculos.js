@@ -87,7 +87,36 @@
     return p.filter(([t]) => m.has(semanaDe(t))).map(([t, v]) => [t, v * m.get(semanaDe(t))]);
   }
 
-  const api = {converter, semanaDe, distanciaTopo, topoDe, rsiWilder, resumoMedia, textoMedia200, alinharPorSemana, coinMetricsAtual};
+  // Variação percentual do ponto i frente ao ponto i - n. null se não houver o ponto de comparação ou se ele for zero.
+  function variacaoPct(p, i, n) {
+    if (i - n < 0 || i >= p.length || !p[i - n][1]) return null;
+    return (p[i][1] / p[i - n][1] - 1) * 100;
+  }
+
+  // Posição do ponto com a data t (milissegundos); -1 se a série não tiver essa data.
+  function indiceNaData(p, t) {
+    let a = 0, b = p.length - 1;
+    while (a <= b) {
+      const m = (a + b) >> 1;
+      if (p[m][0] === t) return m;
+      if (p[m][0] < t) a = m + 1; else b = m - 1;
+    }
+    return -1;
+  }
+
+  // Último halving até a data t (inclusive): {data, rotulo, dias} ou null se t for anterior ao primeiro.
+  // itens vêm de eventos.halvings.itens, com data AAAA-MM-DD.
+  function desdeHalving(itens, t) {
+    let h = null;
+    for (const x of itens || []) {
+      const d = Date.parse(x.data + "T00:00:00Z");
+      if (d <= t && (!h || d > h.t)) h = {t: d, data: x.data, rotulo: x.rotulo};
+    }
+    return h && {data: h.data, rotulo: h.rotulo, dias: Math.floor((t - h.t) / DIA)};
+  }
+
+  const api = {converter, semanaDe, distanciaTopo, topoDe, rsiWilder, resumoMedia, textoMedia200, alinharPorSemana, coinMetricsAtual,
+    variacaoPct, indiceNaData, desdeHalving};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Calculos = api;
 })(this);
