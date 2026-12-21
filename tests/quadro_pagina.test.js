@@ -131,7 +131,8 @@ test("painel malformado e controle indisponível não quebram a página", async 
 });
 
 test("dados atrasados geram aviso em texto", async () => {
-  const agora = Date.parse("2026-12-18T15:00:00Z");
+  // relativo ao pregão de referência do painel (que os coletores atualizam), para o teste não envelhecer
+  const agora = Date.parse(painel0.pregao_referencia + "T15:00:00Z") + 10 * 864e5;
   const {d, fechar} = await abrir({agora});
   const st = d.getElementById("status");
   assert.ok(st.classList.contains("alerta")); assert.match(st.textContent, /faltam \d+ pregão/);
