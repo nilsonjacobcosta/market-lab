@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Price Action — estudos · market-lab</title>
+<meta name="description" content="Estudo de price action no Bitcoin: zonas de reação do preço e razões de Fibonacci, com explicação de cada ferramenta. Material de estudo, não é recomendação.">
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--card-2:#e9edf2;--line:#cbd5e0;--txt:#152131;--txt-2:#3d4b5c;--mut:#566577;--acc:#0b6e66;--warn:#7a4f00;--warn-bg:#fff3d6;--zona:#0b6e66;--fib:#7b2fb5;--mm:#d0611b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0d10;--card:#14181d;--card-2:#1a2027;--line:#28313b;--txt:#e6edf3;--txt-2:#b6c2cf;--mut:#93a1af;--acc:#4fd1c5;--warn:#f0b429;--warn-bg:#2b2210;--zona:#4fd1c5;--fib:#a06ee0;--mm:#e0671f;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:14px}
+h1{margin:4px 0 6px;font-size:clamp(1.45rem,4.4vw,2rem)} h2{margin:0;font-size:1.15rem} h3{margin:0;font-size:.95rem}
+p{margin:0;color:var(--txt-2)} .eyebrow,.meta{font-size:.78rem;color:var(--mut)}
+.estudo{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:10px 12px;font-size:.92rem;font-weight:600}
+.amostra{background:var(--txt);color:var(--bg);font-weight:700;text-align:center;padding:10px;border-radius:8px}
+.painel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.seg label{font:inherit;font-size:.86rem;color:var(--txt-2);background:var(--card-2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;min-height:38px;display:inline-flex;align-items:center;gap:6px}
+.seg button[aria-pressed="true"]{background:var(--txt);color:var(--bg);font-weight:600}
+.seg button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,summary:focus-visible,canvas:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+canvas{width:100%;height:420px;display:block;touch-action:pan-y;cursor:crosshair}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--mut)}
+.leg i{display:inline-block;width:18px;height:10px;margin-right:6px;vertical-align:middle;border-radius:2px}
+.sel{font-size:.86rem;color:var(--txt-2);min-height:1.4em}
+.cartoes{display:flex;flex-direction:column;gap:6px}
+.cartoes details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+.cartoes summary{cursor:pointer;min-height:28px;font-weight:600}
+.cartoes dl{margin:8px 0 2px;display:grid;gap:6px;font-size:.88rem}
+.cartoes dt{font-size:.76rem;color:var(--mut)} .cartoes dd{margin:0;color:var(--txt-2)}
+table{border-collapse:collapse;width:100%;font-size:.82rem} th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left} th{color:var(--mut);font-weight:600}
+.oculto{display:none}
+footer p{font-size:.82rem}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div><span class="eyebrow">market-lab · Price Action — estudos</span>
+  <h1>Bitcoin: leitura de price action</h1>
+  <p>Espaço de estudo das ferramentas que analistas usam para ler gráficos. Aqui o gráfico descreve o que o preço fez; ele não indica o que vem depois.</p></div>
+  <div class="estudo" role="note">Material de estudo, não é recomendação. Descreve o que o preço fez. Não prevê nem recomenda. Conteúdo pessoal do autor.</div>
+  <div class="amostra" id="amostra" hidden>PRÉVIA COM DADOS SINTÉTICOS · não são preços do Bitcoin · só mostra o desenho da página</div>
+
+  <section class="painel" aria-label="Gráfico de estudo">
+    <div class="seg" role="group" aria-label="Prazo">
+      <button aria-pressed="true">Diário</button>
+      <button disabled title="Em preparação">Semanal (em preparação)</button>
+      <button disabled title="Em preparação">Mensal (em preparação)</button>
+    </div>
+    <div class="seg" role="group" aria-label="Ferramentas">
+      <label><input type="checkbox" id="f-zonas" checked> Zonas de reação</label>
+      <label><input type="checkbox" id="f-fib"> Razões de Fibonacci</label>
+      <label><input type="checkbox" id="f-mm"> Média móvel 50</label>
+      <label><input type="checkbox" id="f-piv"> Pivôs confirmados</label>
+      <label><input type="checkbox" id="f-av"> Modo avançado</label>
+    </div>
+    <canvas id="g" tabindex="0" role="img" aria-label="Gráfico de velas do Bitcoin com zonas de reação do preço"></canvas>
+    <div class="sel" id="sel" aria-live="polite">Passe o cursor ou toque no gráfico para ver os valores do dia.</div>
+    <div class="leg">
+      <span><i style="border:1px solid var(--txt)"></i>vela vazada: fechou acima da abertura</span>
+      <span><i style="background:var(--txt)"></i>vela cheia: fechou abaixo da abertura</span>
+      <span><i style="background:var(--zona);opacity:.25"></i>zona de reação (entre o 1º e o último toque)</span>
+      <span><i style="border-top:2px dashed var(--fib);height:0"></i>razão de Fibonacci</span>
+    </div>
+    <p class="meta" id="meta"></p>
+  </section>
+
+  <section class="painel oculto" id="avancado" aria-label="Modo avançado">
+    <h2>Modo avançado: parâmetros e toques</h2>
+    <p id="params" class="meta"></p>
+    <div style="overflow-x:auto"><table id="tab"><thead><tr><th>Zona</th><th>Toques</th><th>Datas dos toques</th><th>Travessias</th></tr></thead><tbody></tbody></table></div>
+    <p class="meta">A contagem de toques descreve o passado e não prova que a região funcione. Zonas e razões são recalculadas a cada atualização, porque dependem da volatilidade da última barra; os pivôs, uma vez confirmados, não mudam.</p>
+  </section>
+
+  <section class="cartoes" aria-label="Como ler cada ferramenta">
+    <h2>O que cada ferramenta mede</h2>
+    <details><summary>Zonas de reação do preço (suporte e resistência)</summary><dl>
+      <div><dt>O que mede</dt><dd>Faixas de preço onde topos ou fundos anteriores ficaram próximos uns dos outros, em escala logarítmica. A largura da faixa acompanha a volatilidade (ATR).</dd></div>
+      <div><dt>Como se lê</dt><dd>Cada faixa mostra quantas vezes o preço reagiu ali, em que datas, e quantas vezes o fechamento atravessou a faixa. São contagens do passado.</dd></div>
+      <div><dt>Limites</dt><dd>O corte em 8 zonas é para a tela ficar legível, não é grau de importância. Contar toques não prova que a região volte a funcionar.</dd></div>
+      <div><dt>Evidência</dt><dd>Osler (2000), câmbio intradiário: B (estudo revisado por pares ou documento de instituição oficial); o estudo usa níveis divulgados por corretoras e não valida este cálculo. Eficácia geral da análise técnica: controverso (evidências em conflito).</dd></div></dl></details>
+    <details><summary>Razões de Fibonacci</summary><dl>
+      <div><dt>O que mede</dt><dd>Razões geométricas (0,236 a 0,786) entre dois pivôs confirmados: o último fundo e o último topo, ou o contrário, em escala logarítmica.</dd></div>
+      <div><dt>Como se lê</dt><dd>As linhas mostram em que preços ficariam essas razões do movimento passado. Os dois pontos são uma convenção; outra escolha muda os valores.</dd></div>
+      <div><dt>Limites</dt><dd>Não há extensões nem projeção à frente. As linhas param na última barra. Não indicam onde o preço irá.</dd></div>
+      <div><dt>Evidência</dt><dd>Referência de estudo específica para as razões: [referência não verificada]. Eficácia geral: controverso (evidências em conflito).</dd></div></dl></details>
+    <details><summary>Média móvel de 50 dias</summary><dl>
+      <div><dt>O que mede</dt><dd>A média simples dos últimos 50 fechamentos, que suaviza o ruído do dia a dia.</dd></div>
+      <div><dt>Como se lê</dt><dd>Mostra se o preço recente está acima ou abaixo da média do período. É uma descrição, e atrasa em relação ao preço.</dd></div>
+      <div><dt>Limites</dt><dd>Depende da janela escolhida. Janelas diferentes contam histórias diferentes.</dd></div>
+      <div><dt>Evidência</dt><dd>Park e Irwin (2007), revisão de 95 estudos: B (estudo revisado por pares); resultados mistos entre mercados e períodos, com ressalvas de data snooping.</dd></div></dl></details>
+    <details><summary>Pivôs confirmados</summary><dl>
+      <div><dt>O que mede</dt><dd>Topos e fundos locais: uma máxima maior que as 5 barras anteriores e não menor que as 5 seguintes (o contrário para fundos).</dd></div>
+      <div><dt>Como se lê</dt><dd>Um pivô só aparece 5 barras depois de ocorrer. Por isso nunca é redesenhado depois de confirmado.</dd></div>
+      <div><dt>Limites</dt><dd>O número de barras (5) é uma escolha. O motor tem três ajustes fixos, definidos de antemão.</dd></div></dl></details>
+    <details><summary>Velas</summary><dl>
+      <div><dt>O que mede</dt><dd>Abertura, máxima, mínima e fechamento de cada dia.</dd></div>
+      <div><dt>Como se lê</dt><dd>O corpo cobre o trecho entre a abertura e o fechamento; as hastes chegam até a máxima e a mínima. Vela vazada: fechou acima da abertura. Vela cheia: fechou abaixo.</dd></div></dl></details>
+  </section>
+
+  <footer class="painel"><p>Fontes: Yahoo Finance (BTC-USD, barras diárias em UTC; os termos do Yahoo restringem redistribuição, por isso o site mostra só o resultado) e cálculo próprio em Python, com parâmetros e versão registrados no arquivo de resultado. A regra de coleta e cálculo não é publicada. Esta página é estudo; não é recomendação, não indica compra nem venda e não prevê preços.</p></footer>
+</main>
+<script>
+const LOCAL=["localhost","127.0.0.1"].includes(location.hostname);
+const FONTE=LOCAL?"./_amostra/btc.json":"https://raw.githubusercontent.com/nilsonjacobcosta/market-lab-dados/dados-leitura/price-action/btc.json";
+fetch(FONTE,{cache:"no-store"}).then(r=>r.status===404?null:(r.ok?r.json():false)).then(d=>{
+  const msg=document.getElementById("sel");
+  if(d===null){msg.textContent="Os dados desta página ainda não foram publicados.";return}
+  if(d===false||!d.barras||!d.leitura){msg.textContent="Os dados não puderam ser carregados agora. Tente de novo mais tarde.";return}
+  iniciar(d)}).catch(()=>{document.getElementById("sel").textContent="Os dados não puderam ser carregados agora. Tente de novo mais tarde."});
+function iniciar(D){
+const B=D.barras,L=D.leitura;
+if(D.amostra)document.getElementById('amostra').hidden=false;
+const cv=document.getElementById('g'),cx=cv.getContext('2d'),sel=document.getElementById('sel');
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const idx={};B.forEach((b,i)=>idx[b.t]=i);
+const sma=(n)=>B.map((_,i)=>i<n-1?null:B.slice(i-n+1,i+1).reduce((a,b)=>a+b.c,0)/n);
+const MM=sma(50);
+const fmt=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:2});
+let W,H,hov=-1;const M={l:62,r:12,t:10,b:24};
+function pivos(n){const o=[];for(let i=n;i<B.length-n;i++){let h=B[i].h,l=B[i].l,eh=true,el=true;
+ for(let j=i-n;j<i;j++){if(B[j].h>=h)eh=false;if(B[j].l<=l)el=false}
+ for(let j=i+1;j<=i+n;j++){if(B[j].h>h)eh=false;if(B[j].l<l)el=false}
+ if(eh)o.push({i,p:h});if(el)o.push({i,p:l})}return o}
+const PIV=pivos(L.parametros.n_pivo);
+function desenhar(){
+ const dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+ const lo=Math.log(Math.min(...B.map(b=>b.l))*.98),hi=Math.log(Math.max(...B.map(b=>b.h))*1.02);
+ const X=i=>M.l+(i+.5)*(W-M.l-M.r)/B.length,Y=p=>M.t+(hi-Math.log(p))*(H-M.t-M.b)/(hi-lo),cw=Math.max(1,(W-M.l-M.r)/B.length*.7);
+ const txt=css('--txt'),mut=css('--mut'),line=css('--line');
+ cx.font='11px system-ui';cx.fillStyle=mut;cx.strokeStyle=line;cx.lineWidth=1;
+ for(let k=0;k<=5;k++){const lp=lo+(hi-lo)*k/5,y=Y(Math.exp(lp));cx.beginPath();cx.moveTo(M.l,y);cx.lineTo(W-M.r,y);cx.stroke();cx.textAlign='right';cx.fillText(fmt(Math.round(Math.exp(lp))),M.l-6,y+4)}
+ const NR=W<520?2:5;for(let k=0;k<=NR;k++){const i=Math.round((B.length-1)*k/NR);cx.textAlign=k==NR?'right':(k==0?'left':'center');cx.fillText(B[i].t.slice(0,7),k==NR?W-M.r:(k==0?M.l:X(i)),H-8)}
+ if($('f-zonas').checked)L.zonas.forEach(z=>{const a=X(idx[z.primeiro_toque]),b=X(idx[z.ultimo_toque]);cx.globalAlpha=.22;cx.fillStyle=css('--zona');cx.fillRect(a,Y(z.superior),Math.max(b-a,2),Y(z.inferior)-Y(z.superior));cx.globalAlpha=1;
+  cx.strokeStyle=css('--zona');cx.strokeRect(a,Y(z.superior),Math.max(b-a,2),Y(z.inferior)-Y(z.superior));
+  z.toques_datas.forEach(t=>{cx.beginPath();cx.arc(X(idx[t]),Y((z.superior+z.inferior)/2),3,0,7);cx.fillStyle=css('--zona');cx.fill()});
+  cx.fillStyle=css('--zona');cx.textAlign='left';cx.fillText(z.toques+' toques',a+3,Y(z.superior)-3)});
+ if($('f-mm').checked){cx.beginPath();cx.strokeStyle=css('--mm');cx.setLineDash([6,3]);cx.lineWidth=1.5;let s=false;MM.forEach((v,i)=>{if(v==null)return;s?cx.lineTo(X(i),Y(v)):cx.moveTo(X(i),Y(v));s=true});cx.stroke();cx.setLineDash([]);cx.lineWidth=1}
+ B.forEach((b,i)=>{const x=X(i);cx.strokeStyle=txt;cx.fillStyle=b.c<b.o?txt:css('--card');cx.beginPath();cx.moveTo(x,Y(b.h));cx.lineTo(x,Y(b.l));cx.stroke();
+  const y1=Y(Math.max(b.o,b.c)),y2=Y(Math.min(b.o,b.c));cx.fillRect(x-cw/2,y1,cw,Math.max(1,y2-y1));cx.strokeRect(x-cw/2,y1,cw,Math.max(1,y2-y1))});
+ if($('f-fib').checked&&L.fibonacci){const f=L.fibonacci,a=X(idx[f.fim.t]);cx.setLineDash([5,4]);cx.strokeStyle=css('--fib');cx.fillStyle=css('--fib');cx.textAlign='left';
+  f.razoes_de_preco.forEach(r=>{cx.beginPath();cx.moveTo(a,Y(r.preco));cx.lineTo(X(B.length-1),Y(r.preco));cx.stroke();cx.fillText(String(r.razao).replace('.',','),Math.max(M.l+2,a-30),Y(r.preco)-3)});cx.setLineDash([])}
+ if($('f-piv').checked)PIV.forEach(q=>{cx.beginPath();cx.arc(X(q.i),Y(q.p),3,0,7);cx.strokeStyle=txt;cx.stroke()});
+ if(hov>=0){cx.strokeStyle=mut;cx.setLineDash([2,3]);cx.beginPath();cx.moveTo(X(hov),M.t);cx.lineTo(X(hov),H-M.b);cx.stroke();cx.setLineDash([])}
+}
+function ponteiro(e){const r=cv.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;let i=Math.round((x-M.l)/((W-M.l-M.r)/B.length)-.5);i=Math.max(0,Math.min(B.length-1,i));hov=i;const b=B[i];
+ sel.textContent=b.t+' · abertura '+fmt(b.o)+' · máxima '+fmt(b.h)+' · mínima '+fmt(b.l)+' · fechamento '+fmt(b.c);desenhar()}
+cv.addEventListener('mousemove',ponteiro);cv.addEventListener('touchstart',ponteiro,{passive:true});cv.addEventListener('touchmove',ponteiro,{passive:true});
+cv.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();hov=Math.max(0,Math.min(B.length-1,(hov<0?B.length-1:hov)+(e.key==='ArrowLeft'?-1:1)));const b=B[hov];sel.textContent=b.t+' · abertura '+fmt(b.o)+' · máxima '+fmt(b.h)+' · mínima '+fmt(b.l)+' · fechamento '+fmt(b.c);desenhar()}});
+['f-zonas','f-fib','f-mm','f-piv'].forEach(id=>$(id).addEventListener('change',desenhar));
+$('f-av').addEventListener('change',e=>$('avancado').classList.toggle('oculto',!e.target.checked));
+addEventListener('resize',desenhar);
+$('meta').textContent='Motor '+L.versao+' · perfil '+L.perfil+' · '+L.n_barras+' barras diárias · último dia: '+B[B.length-1].t+' · '+L.descartadas+' região(ões) com poucos toques ou fora do limite de 8 ficaram de fora.'+(L.fibonacci?' Razões entre '+L.fibonacci.inicio.t+' e '+L.fibonacci.fim.t+' (movimento de '+L.fibonacci.amplitude_atr+' ATR).':'');
+$('params').textContent='Parâmetros: '+JSON.stringify(L.parametros);
+const tb=document.querySelector('#tab tbody');L.zonas.forEach((z,k)=>{const tr=document.createElement('tr');[fmt(z.inferior)+' a '+fmt(z.superior),z.toques,z.toques_datas.join(', '),z.travessias.length?z.travessias.map(t=>t.t+' ('+t.sentido+')').join(', '):'nenhuma'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
+desenhar();
+}
+</script>
+</body>
+</html>
