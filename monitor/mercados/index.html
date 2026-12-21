@@ -154,6 +154,31 @@ button.recolher{flex:none;font:inherit;font-size:.76rem;color:var(--txt-2);backg
   .cartao.principal:not(.tc) .plot.comsub{height:540px}
   .cartao.principal:not(.tc) > .quadro{grid-column:2;grid-row:3;align-self:start;font-size:.8rem}
 }
+.cab-acoes{display:flex;align-items:center;gap:2px;flex:none}
+button.abre-candle{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;background:none;border:0;border-radius:50%;color:var(--mut);cursor:pointer}
+button.abre-candle:hover{color:var(--txt);background:var(--card-2)}
+button.abre-candle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dica-cursor{position:absolute;z-index:2;pointer-events:none;width:max-content;max-width:min(340px,86%);background:var(--pop-bg);color:var(--txt);border:1px solid var(--pop-bd);border-radius:8px;padding:6px 9px;font-size:.74rem;line-height:1.3;box-shadow:0 6px 18px var(--sombra);font-variant-numeric:tabular-nums}
+.dica-cursor b{display:block;margin-bottom:3px;font-size:.78rem}
+@media(max-width:479px){.dica-cursor{font-size:.68rem;padding:5px 7px}.dica-cursor b{font-size:.72rem}.dica-cursor dl{gap:0 8px}}
+.dica-cursor dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px}
+.dica-cursor dt{color:var(--mut)}
+.dica-cursor dd{margin:0;text-align:right;white-space:nowrap}
+.dica-cursor.estreito{max-width:none}
+.dica-cursor.compacto .aviso-dica{display:none}
+.dica-cursor.compacto{padding:3px 6px}.dica-cursor.compacto b{margin-bottom:1px}.dica-cursor.compacto dl{gap:0 6px}
+.dica-cursor .aviso-dica{display:block;margin-top:4px;font-size:.68rem;color:var(--mut)}
+.dica-cursor dt:first-of-type,.dica-cursor dd:nth-of-type(1){font-weight:600;color:var(--txt)}
+/* candle em tela cheia (TradingView): camada sobre a página, montada só depois do clique */
+#candle{position:fixed;inset:0;z-index:80;background:var(--bg);color:var(--txt);display:flex;flex-direction:column;gap:6px;padding:8px max(8px,env(safe-area-inset-right,0px)) 8px max(8px,env(safe-area-inset-left,0px))}
+#candle header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#candle header b{margin-right:auto;font-size:.95rem;min-width:0}
+#candle header button{font:inherit;font-size:.84rem;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 14px;min-height:36px;cursor:pointer}
+#candle .caixa{flex:1;min-height:0;position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+#candle .reserva{margin:12px}
+#candle p{margin:0;font-size:.74rem;color:var(--mut)}
+@media (pointer:coarse){.cab-acoes{gap:10px}button.abre-candle{width:44px;height:44px;margin:-6px 0}}
+@media print{.abre-candle,#candle{display:none}}
 .tc-botoes > button{font:inherit;font-size:.8rem;color:var(--txt);background:var(--card-2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
 .tc-botoes > button[aria-pressed="true"]{background:var(--txt);color:var(--bg);font-weight:600}
 /* tela cheia: a mesma aparência com a API do navegador ou, sem ela, como camada sobre a página */
@@ -454,7 +479,8 @@ function criarGrafico(host, g, ids) {
   const vis = series.filter(cabe), fora = series.filter(x => !cabe(x));
   const unidades = [...new Set(vis.map(x => x.s.unidade || ""))];
   const unidade = unidades.length > 1 ? `${g.unidade_eixo} (${unidades.join("; ")})` : u0;
-  vis.forEach((x, i) => { x.casas = casasSerie(x.p); x.cor = corVar("--s" + (i + 1)); x.traco = TRACOS[x.traco ?? i]; x.tracoNome = TRACO_NOME[TRACOS.indexOf(x.traco)]; });
+  vis.forEach((x, i) => { x.casas = g.casas ?? casasSerie(x.p); x.cor = corVar("--s" + (i + 1)); x.traco = TRACOS[x.traco ?? i]; x.tracoNome = TRACO_NOME[TRACOS.indexOf(x.traco)]; });
+  const rico = g.cursor === "rico" && !!CALC;   // cursor com quadro de leitura (variações, distância do topo, média, RSI, halving)
   const precoUnico = !!g.preco && vis.length === 1;
   const podeMM = avanc && precoUnico && vis[0].s.periodicidade === "semanal";
   let janela = avanc ? (estado.janela[g.id] || g.janela_padrao || "10a") : (g.janela_padrao || "10a");
@@ -477,13 +503,13 @@ function criarGrafico(host, g, ids) {
     </div>` : ""}
     <div class="meta" data-r="meta"></div>
     <ul class="legenda" data-r="leg" aria-label="Legenda"></ul>
-    <div class="plot${subp ? " comsub" : ""}" role="img" tabindex="0" data-r="plot"><canvas aria-hidden="true"></canvas></div>
-    <div class="leitura vazia" data-r="leitura" aria-live="polite"></div>
+    <div class="plot${subp ? " comsub" : ""}" role="img" tabindex="0" data-r="plot"><canvas aria-hidden="true"></canvas>${rico ? '<div class="dica-cursor" data-r="dica" aria-hidden="true" hidden></div>' : ""}</div>
+    <div class="leitura vazia" data-r="leitura"${rico ? "" : ' aria-live="polite"'}></div>${rico ? '<div class="sr" data-r="leitura-sr" aria-live="polite"></div>' : ""}
     <div class="nota" data-r="notas"></div>
     <ul class="fontes" data-r="fontes"></ul>
     <details><summary>Ver dados em tabela</summary><div class="tbl" data-r="tabela"></div></details>`;
   const R = (k) => host.querySelector(`[data-r="${k}"]`);
-  const plot = R("plot"), canvas = plot.querySelector("canvas"), ctx = canvas.getContext("2d");
+  const plot = R("plot"), canvas = plot.querySelector("canvas"), ctx = canvas.getContext("2d"), dicaEl = R("dica");
   const DICA = "Passe o ponteiro ou toque no gráfico para ler data e valor. No teclado: foco no gráfico e setas ← →.";
   let V = null, cursor = null;   // V = dados da vista atual
 
@@ -527,7 +553,8 @@ function criarGrafico(host, g, ids) {
       else sMarcas = [0, ...S.refs, 100];
     }
     const rotS = sMarcas.map(v => fmtValor(v, 0));
-    const mEsq = Math.ceil(Math.max(28, ...[...rotY, ...rotS].map(r => ctx.measureText(r).width)) + 12), mDir = 12, mTopo = halvNaVista().length ? 30 : 10, mBase = 24;
+    const rotCursor = rico ? [fmtN(V.max, V.linhas[0].casas), fmtN(V.min, V.linhas[0].casas)] : [];
+    const mEsq = Math.ceil(Math.max(28, ...[...rotY, ...rotS, ...rotCursor].map(r => ctx.measureText(r).width)) + 12), mDir = 12, mTopo = halvNaVista().length ? 30 : 10, mBase = 24;
     const sH = S ? 84 : 0, sGap = S ? 26 : 0;
     const pw = cssW - mEsq - mDir, ph = cssH - mTopo - mBase - sH - sGap;
     const sTopo = mTopo + ph + sGap, base = S ? sTopo + sH : mTopo + ph;   // base = onde fica o eixo do tempo
@@ -557,11 +584,13 @@ function criarGrafico(host, g, ids) {
     };
     // eixo do tempo
     ctx.textBaseline = "top"; ctx.textAlign = "center"; ctx.lineWidth = 1;
-    let ultX = -Infinity;
+    let ultX = -Infinity, evita = null;   // com o cursor rico, o rótulo de tick sob a etiqueta de data é omitido
+    if (rico && cursor != null) { const pc = maisProximo(V.linhas[0].q, cursor); if (pc) evita = [X(pc[0]), ctx.measureText(dataBR(isoDe(pc[0]))).width / 2 + 10]; }
     marcasTempo(V.tIni, V.tFim, pw).forEach(([t, rot]) => {
       const x = Math.round(X(t)) + 0.5; if (x < mEsq || x > mEsq + pw) return;
       ctx.strokeStyle = cGrade; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, base + 4); ctx.stroke();
       const w = ctx.measureText(rot).width; if (x - w / 2 < ultX + 6 || x + w / 2 > cssW - 2) return;
+      if (evita && Math.abs(x - evita[0]) < evita[1] + w / 2) return;
       ctx.fillStyle = cEixo; ctx.fillText(rot, x, base + 7); ultX = x + w / 2;
     });
     ctx.strokeStyle = cEixo; ctx.beginPath(); ctx.moveTo(mEsq + 0.5, mTopo); ctx.lineTo(mEsq + 0.5, mTopo + ph + 0.5); ctx.lineTo(mEsq + pw, mTopo + ph + 0.5); ctx.stroke();
@@ -606,6 +635,18 @@ function criarGrafico(host, g, ids) {
       if (ps) { ctx.fillStyle = cs.getPropertyValue(S.cv).trim(); ctx.beginPath(); ctx.arc(X(ps[0]), YS(ps[1]), 3, 0, 6.2832); ctx.fill(); }
       V.linhas.forEach(l => { const pt = maisProximo(l.q, cursor); if (!pt) return;
         ctx.fillStyle = l.cor; ctx.strokeStyle = cFundo; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X(pt[0]), Y(pt[1]), 3.6, 0, 6.2832); ctx.fill(); ctx.stroke(); });
+      const p0 = rico && maisProximo(V.linhas[0].q, cursor);
+      if (p0) {   // guia horizontal e etiquetas do valor (eixo vertical) e da data (eixo do tempo)
+        const y = Y(p0[1]), yy = Math.round(y) + 0.5;
+        ctx.save(); ctx.strokeStyle = cTxt; ctx.globalAlpha = 0.35; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(mEsq, yy); ctx.lineTo(mEsq + pw, yy); ctx.stroke(); ctx.restore(); ctx.setLineDash([]);
+        const tv = fmtN(p0[1], V.linhas[0].casas), wv = ctx.measureText(tv).width + 8;
+        ctx.fillStyle = cTxt; ctx.fillRect(mEsq - wv - 2, y - 8, wv, 16);
+        ctx.fillStyle = cFundo; ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillText(tv, mEsq - 6, y);
+        const td = dataBR(isoDe(p0[0])), wd = ctx.measureText(td).width + 10, xd = Math.min(Math.max(x, mEsq + wd / 2), mEsq + pw - wd / 2);
+        ctx.fillStyle = cTxt; ctx.fillRect(xd - wd / 2, base + 3, wd, 17);
+        ctx.fillStyle = cFundo; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(td, xd, base + 12);
+      }
     }
   }
   function halvNaVista() {
@@ -659,7 +700,81 @@ function criarGrafico(host, g, ids) {
     host.querySelectorAll("[data-mm]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.mm === "1") === comMM)));
     leitura();
   }
-  function leitura() {
+  // Quadro de leitura junto ao cursor: tudo calculado da própria série, sem número de fora dela.
+  const semanal = vis[0].s.periodicidade === "semanal";
+  const janelasVar = {semanal: [[1, "Na semana"], [4, "Em 4 semanas"], [52, "Em 52 semanas"]], mensal: [[1, "No mês"], [3, "Em 3 meses"], [12, "Em 12 meses"]]}[vis[0].s.periodicidade] || [];
+  const fmtPct = (x) => (x > 0.05 ? "+" : "") + fmtValor(x, 1) + "%";
+  // moeda vai antes do número; outras unidades (R$ por US$, BTC por ETH) ficam só na linha "Unidade" acima do gráfico, para o quadro não ficar largo
+  const fmtUn = (v, casas) => /^(US\$|R\$)$/.test(unidade) ? `${unidade} ${fmtValor(v, casas)}` : fmtValor(v, casas);
+  const topos = new Map(), mapaMedia = rico && g.cursor_media ? new Map(mediaMovel(vis[0].p, g.cursor_media)) : null;
+  if (rico) { let tp = -Infinity; vis[0].p.forEach(([t, v]) => { if (v > tp) tp = v; topos.set(t, tp); }); }
+  const halvCursor = rico && g.cursor_halving && estado.cfg.eventos && estado.cfg.eventos.halvings ? estado.cfg.eventos.halvings.itens : null;
+  function infoCursor() {
+    if (!rico || cursor == null || !V) return null;
+    const pt = maisProximo(V.linhas[0].q, cursor), p = vis[0].p, i = pt ? CALC.indiceNaData(p, pt[0]) : -1;
+    if (i < 0) return null;
+    const casas = V.linhas[0].casas, linhas = [];
+    linhas.push([semanal ? "Fechamento" : "Valor", fmtUn(pt[1], casas) + (i === p.length - 1 && vis[0].s.ultimo_parcial ? " (parcial)" : "")]);
+    janelasVar.forEach(([n, rot]) => { const v = CALC.variacaoPct(p, i, n); if (v != null) linhas.push([rot, fmtPct(v)]); });
+    if (g.cursor_topo !== false) {   // pares de moedas não têm topo natural: usam a faixa de 52 semanas
+      const topo = topos.get(pt[0]), dt = (pt[1] / topo - 1) * 100;
+      linhas.push([`Maior desde ${new Date(p[0][0]).getUTCFullYear()}`, Math.abs(dt) < 0.05 ? "é este ponto" : `${fmtUn(topo, casas)} (${fmtPct(dt)})`]);   // até a data do cursor, sobre a série inteira
+    }
+    if (g.cursor_faixa52 && i >= 51) {
+      let lo = Infinity, hi = -Infinity;
+      for (let k = i - 51; k <= i; k++) { if (p[k][1] < lo) lo = p[k][1]; if (p[k][1] > hi) hi = p[k][1]; }
+      if (hi > lo) {   // fechamentos semanais, não as máximas e mínimas diárias das velas
+        linhas.push(["Faixa de 52 semanas", `${fmtValor(lo, casas)} – ${fmtValor(hi, casas)}`]);
+        linhas.push(["Posição na faixa", `${Math.round((pt[1] - lo) / (hi - lo) * 100)}% (0% = menor)`]);
+      }
+    }
+    const mm = mapaMedia && mapaMedia.get(pt[0]);
+    if (mm) linhas.push([`Vs. média ${g.cursor_media} sem.`, fmtPct((pt[1] / mm - 1) * 100)]);
+    const rs = V.sub && V.sub.tipo === "rsi" && maisProximo(V.sub.q, cursor);
+    if (rs && rs[0] === pt[0]) linhas.push([V.sub.rot, `${fmtValor(rs[1], 0)} de 100`]);
+    const h = halvCursor && CALC.desdeHalving(halvCursor, pt[0]);
+    if (h) linhas.push([`Desde o ${h.rotulo.charAt(0).toLowerCase() + h.rotulo.slice(1)}`, `${fmtValor(h.dias, 0)} dias`]);
+    return {titulo: (semanal ? "Semana de " : "") + dataBR(isoDe(pt[0])), linhas, y: pt[1]};
+  }
+  function quadroCursor() {
+    if (!rico) return;
+    const info = infoCursor();
+    const lido = info ? `${info.titulo}. ` + info.linhas.map(([k, v]) => `${k}: ${v}`).join(". ") : "", sr = R("leitura-sr");
+    if (sr.textContent !== lido) sr.textContent = lido;
+    if (!info || !V.geo) { dicaEl.hidden = true; return; }
+    dicaEl.innerHTML = `<b>${esc(info.titulo)}</b><dl>${info.linhas.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl><span class="aviso-dica">Medidas do passado, não previsões.</span>`;
+    dicaEl.hidden = false;
+    // Regras: (1) o quadro nunca cobre o ponto lido; (2) em gráfico estreito, ou quando ao lado do cursor só cabe um quadro
+    // espremido, ele ocupa a largura toda do gráfico, no extremo vertical oposto ao ponto, com as linhas do fim
+    // retiradas (e a nota) até caber; o texto completo continua na região de leitura para leitores de tela.
+    const gx = V.geo, x = gx.X(cursor), cw = plot.clientWidth, yp = gx.Y(info.y), base = gx.mTopo + gx.ph;
+    const sobraD = cw - x - 14 - 4, sobraE = x - 14 - 4;
+    const preparar = (largo) => {
+      dicaEl.classList.toggle("estreito", largo); dicaEl.classList.remove("compacto");
+      dicaEl.querySelectorAll("[hidden]").forEach(e => { e.hidden = false; });
+      dicaEl.style.width = largo ? (cw - 8) + "px" : ""; dicaEl.style.maxWidth = "";
+    };
+    let largo = cw < 420, lado = "d"; preparar(largo);
+    if (!largo) {
+      lado = sobraD >= dicaEl.offsetWidth || sobraD >= sobraE ? "d" : "e";
+      const sobra = lado === "d" ? sobraD : sobraE;
+      if (dicaEl.offsetWidth > sobra) {
+        dicaEl.style.maxWidth = Math.max(120, sobra) + "px";
+        if (dicaEl.offsetHeight > gx.ph * 0.6) { largo = true; preparar(true); }
+      }
+    }
+    if (largo) {
+      const livre = Math.max(yp - gx.mTopo, base - yp) - 10, limite = Math.min(livre, gx.ph * 0.6);
+      if (dicaEl.offsetHeight > limite) dicaEl.classList.add("compacto");
+      const dts = [...dicaEl.querySelectorAll("dt")], dds = [...dicaEl.querySelectorAll("dd")];
+      for (let i = dts.length - 1; i >= 3 && dicaEl.offsetHeight > limite; i--) { dts[i].hidden = true; dds[i].hidden = true; }
+    }
+    const w = dicaEl.offsetWidth, h = dicaEl.offsetHeight;
+    dicaEl.style.left = largo ? "4px" : Math.max(4, lado === "d" ? x + 14 : x - 14 - w) + "px";
+    dicaEl.style.top = Math.max(4, yp < gx.mTopo + gx.ph / 2 ? base - h - 4 : gx.mTopo + 4) + "px";
+  }
+  function leitura() { leituraLinha(); quadroCursor(); }
+  function leituraLinha() {
     const el = R("leitura");
     if (cursor == null) { el.textContent = DICA; el.classList.add("vazia"); return; }
     const itens = V.linhas.map(l => { const pt = maisProximo(l.q, cursor); return pt ? {nome: l.nome, pt, casas: l.casas} : null; }).filter(Boolean);
@@ -680,6 +795,7 @@ function criarGrafico(host, g, ids) {
   const mover = (e) => { const t = tDoEvento(e); if (t == null) return; const pt = maisProximo(V.linhas[0].q, t); cursor = pt ? pt[0] : t; leitura(); desenhar(); };
   plot.addEventListener("pointermove", mover);
   plot.addEventListener("pointerdown", mover);
+  plot.addEventListener("limpar-cursor", () => { if (cursor != null) { cursor = null; leitura(); desenhar(); } });
   plot.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { cursor = null; leitura(); desenhar(); } });
   plot.addEventListener("keydown", (e) => {
     if (!["ArrowLeft", "ArrowRight", "Home", "End", "Escape"].includes(e.key)) return;
@@ -697,7 +813,7 @@ function criarGrafico(host, g, ids) {
     else if (m) { comMM = m.dataset.mm === "1"; estado.mm[g.id] = comMM; atualizar(); }
   });
   let quadro = 0;
-  const ro = new ResizeObserver(() => { cancelAnimationFrame(quadro); quadro = requestAnimationFrame(desenhar); });
+  const ro = new ResizeObserver(() => { cancelAnimationFrame(quadro); quadro = requestAnimationFrame(() => { desenhar(); if (cursor != null) quadroCursor(); }); });
   ro.observe(plot);
   const mq = window.matchMedia ? matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`) : null;
   const aoMudarDPR = () => desenhar();
@@ -759,6 +875,7 @@ function marcarTC() {
 }
 function sairTC() {
   if (!tcAtual) return;
+  if (candleAberto && candleAberto.emTC) candleAberto.sair();   // a camada mora dentro do cartão
   const {art} = tcAtual; tcAtual = null;
   fecharPop(); document.body.appendChild($("pop"));
   art.classList.remove("tc", "tc-grafico"); document.body.classList.remove("tc-aberta");
@@ -778,7 +895,71 @@ function alternarTC(art, vista) {
   if (!jaAberta && art.requestFullscreen) { const r = art.requestFullscreen(); if (r && r.catch) r.catch(() => {}); }
 }
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) sairTC(); });
+// O quadro do cursor sai com um toque fora do gráfico ou com Esc, mesmo sem o foco no gráfico.
+const limparCursores = () => document.querySelectorAll(".plot").forEach(p => p.dispatchEvent(new Event("limpar-cursor")));
+document.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" && !e.target.closest(".plot")) limparCursores(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented) limparCursores(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tcAtual && !popBtn && !e.defaultPrevented) sairTC(); });
+
+/* ---------- candle em tela cheia (TradingView), carregado só depois do clique ---------- */
+let candleAberto = null;
+function abrirCandle(art, origem) {
+  const g = art._g;
+  if (!g || !g.simbolo_tv || candleAberto) return;
+  fecharPop();
+  const codigo = String(g.simbolo_tv).split(":").pop(), emTC = !!tcAtual && tcAtual.art === art;
+  // Com o cartão já em tela cheia, a camada entra dentro dele: só o elemento em tela cheia aparece.
+  const hosp = emTC ? art : document.body;
+  const tela = document.createElement("div"), topo = document.createElement("header"), titulo = document.createElement("b");
+  const caixa = document.createElement("div"), fechar = document.createElement("button"), rodape = document.createElement("p");
+  tela.id = "candle"; tela.setAttribute("role", "dialog"); tela.setAttribute("aria-modal", "true"); tela.setAttribute("aria-label", `Candle em tela cheia: ${g.titulo}`);
+  titulo.textContent = `${g.titulo} · velas diárias (TradingView)`;
+  fechar.type = "button"; fechar.textContent = "Fechar (Esc)"; caixa.className = "caixa";
+  rodape.innerHTML = `Cotações do TradingView, um site de terceiros, que registra o seu endereço IP. Podem diferir das séries do painel. Se o quadro mostrar “símbolo disponível somente no TradingView”, <a href="${esc(urlSimbolo(g.simbolo_tv))}" rel="noopener nofollow" target="_blank">abra ${esc(codigo)} no TradingView</a>.`;
+  topo.append(titulo, fechar); tela.append(topo, caixa, rodape);
+  let encerrado = false, timer = 0, olho = 0;
+  const montar = () => {   // o widget não troca de tema depois de aberto: é montado de novo
+    clearTimeout(timer); clearInterval(olho);
+    const cont = document.createElement("div"); cont.className = "tradingview-widget-container";
+    cont.title = `Widget do TradingView (Advanced Chart, velas diárias): ${g.titulo}, símbolo ${codigo}`;
+    cont.innerHTML = `<div class="tradingview-widget-container__widget"></div>
+      <div class="tradingview-widget-copyright"><a href="${esc(urlSimbolo(g.simbolo_tv))}" rel="noopener nofollow" target="_blank"><span class="blue-text">Cotação de ${esc(codigo)}</span></a><span class="trademark"> by TradingView</span></div>`;
+    const s = document.createElement("script"); s.type = "text/javascript"; s.async = true; s.src = TV_BASE + "embed-widget-advanced-chart.js";
+    s.text = JSON.stringify({autosize: true, symbol: g.simbolo_tv, interval: "D", timezone: "America/Sao_Paulo", theme: temaSistema(), style: "1", locale: "br",
+      allow_symbol_change: false, hide_side_toolbar: false, withdateranges: true, save_image: false, calendar: false, studies: [], support_host: "https://www.tradingview.com"});
+    caixa.replaceChildren(cont); cont.appendChild(s);
+    olho = setInterval(() => { if (cont.querySelector("iframe")) { clearInterval(olho); clearTimeout(timer); } }, 400);
+    timer = setTimeout(() => {
+      clearInterval(olho);
+      if (encerrado || cont.querySelector("iframe")) return;
+      caixa.innerHTML = `<div class="reserva"><b>O widget do TradingView não carregou.</b> Causas possíveis: bloqueador de conteúdo, rede ou símbolo indisponível no widget. <a href="${esc(urlSimbolo(g.simbolo_tv))}" rel="noopener nofollow" target="_blank">Abrir ${esc(codigo)} no TradingView</a>.</div>`;
+    }, ESPERA_TV_MS);
+  };
+  const escuro = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+  const irmaos = (alvo) => { const l = []; for (let n = alvo; n && n.parentElement && n !== document.body; n = n.parentElement) [...n.parentElement.children].forEach(e => { if (e !== n) l.push(e); }); return l; };
+  const outros = emTC ? [...art.children, ...irmaos(art)] : [...document.body.children], inertAntes = outros.map(e => e.inert), overflowAntes = document.body.style.overflow;
+  const tecla = (e) => { if (e.key === "Escape") { e.preventDefault(); sair(); } };   // antes do Esc do cartão em tela cheia
+  const mudou = () => { if (!document.fullscreenElement) sair(); };
+  const sair = () => {
+    if (encerrado) return; encerrado = true; candleAberto = null;
+    clearTimeout(timer); clearInterval(olho);
+    if (escuro && escuro.removeEventListener) escuro.removeEventListener("change", montar);
+    document.removeEventListener("keydown", tecla, true); document.removeEventListener("fullscreenchange", mudou);
+    tela.remove(); outros.forEach((e, i) => { e.inert = inertAntes[i]; }); document.body.style.overflow = overflowAntes;
+    if (!emTC && document.fullscreenElement === tela && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    const volta = origem && origem.isConnected ? origem : art.isConnected ? art.querySelector("[data-candle]") : document.querySelector(`[data-grafico="${art.dataset.grafico}"] [data-candle]`);
+    if (volta) volta.focus({preventScroll: true});
+  };
+  candleAberto = {sair, emTC, gid: art.dataset.grafico};
+  if (emTC) limpezas.push(sair);   // o cartão em tela cheia é recriado com a troca de aba ou de tema: a camada sai junto
+  fechar.addEventListener("click", sair);
+  document.addEventListener("keydown", tecla, true);
+  if (escuro && escuro.addEventListener) escuro.addEventListener("change", montar);
+  outros.forEach(e => { e.inert = true; }); document.body.style.overflow = "hidden";
+  hosp.appendChild(tela); montar(); fechar.focus();
+  // Sem a API (ou se o navegador recusar), a camada sobre a página continua valendo.
+  if (!emTC && tela.requestFullscreen) tela.requestFullscreen().then(() => { if (!encerrado) document.addEventListener("fullscreenchange", mudou); }).catch(() => {});
+}
 
 /* ---------- aba com cartão em destaque ---------- */
 const conjuntoAtual = () => estado.cfg.conjuntos.find(x => x.id === estado.conjunto);
@@ -913,8 +1094,9 @@ function montarCartao(original) {
   art.setAttribute("aria-labelledby", "t-" + original.id);
   preencherCartao(art, original);
   art.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-tc]"), m = e.target.closest("button[data-moeda]"), r = e.target.closest("button[data-recolher]");
-    if (r) recolher(art, original, !estado.recolhido[original.id]);
+    const t = e.target.closest("[data-tc]"), m = e.target.closest("button[data-moeda]"), r = e.target.closest("button[data-recolher]"), c = e.target.closest("button[data-candle]");
+    if (c) abrirCandle(art, c);
+    else if (r) recolher(art, original, !estado.recolhido[original.id]);
     else if (t) alternarTC(art, t.dataset.tc);
     else if (m && m.getAttribute("aria-pressed") !== "true") {
       estado.moeda[original.id] = m.dataset.moeda; guardar("mercados-moeda", JSON.stringify(estado.moeda));
@@ -939,10 +1121,13 @@ function preencherCartao(art, original) {
   if (anterior && anterior._encerrarTV) anterior._encerrarTV();
   const reais = emReais(original), moeda = reais && estado.moeda[original.id] === "BRL" ? "BRL" : "USD";
   const g = moeda === "BRL" ? reais : original;
+  art._g = g;   // o ícone do candle lê daqui o símbolo e o título da moeda em uso
   art.dataset.moeda = moeda;
   const fechado = !!estado.recolhido[original.id];
   art.classList.toggle("recolhido", fechado);
-  const cabecalho = (extra) => `<div><div class="cab-cartao"><h3 id="t-${esc(g.id)}">${esc(g.titulo)}</h3><button type="button" class="recolher" data-recolher aria-expanded="${!fechado}" aria-label="${fechado ? "Expandir" : "Recolher"} o cartão ${esc(g.titulo)}">${fechado ? "▸ Expandir" : "▾ Recolher"}</button></div>${extra}</div>`;
+  const iconeCandle = g.tv_tela_cheia && g.simbolo_tv && !fechado
+    ? `<button type="button" class="abre-candle" data-candle title="Ver as velas (candle) em tela cheia (TradingView)" aria-label="Ver as velas (candle) em tela cheia (TradingView): ${esc(g.titulo)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v3M7 14v3M5 7h4v7H5zM12 8v2M12 17v3M10 10h4v7h-4zM18 3v3M18 12v3M16 6h4v6h-4z"/></svg></button>` : "";
+  const cabecalho = (extra) => `<div><div class="cab-cartao"><h3 id="t-${esc(g.id)}">${esc(g.titulo)}</h3><div class="cab-acoes">${iconeCandle}<button type="button" class="recolher" data-recolher aria-expanded="${!fechado}" aria-label="${fechado ? "Expandir" : "Recolher"} o cartão ${esc(g.titulo)}">${fechado ? "▸ Expandir" : "▾ Recolher"}</button></div></div>${extra}</div>`;
   // Recolhido: só o título. O gráfico (e o widget) só é montado quando o cartão é expandido.
   if (fechado) { art.innerHTML = cabecalho(""); art.onclick = null; return; }
   const ehTV = g.tipo === "tv" && g.simbolo_tv;
@@ -990,6 +1175,8 @@ function preencherCartao(art, original) {
 }
 
 function desenharPainel() {
+  const refoco = candleAberto ? candleAberto.gid : null;
+  if (candleAberto) candleAberto.sair();   // a camada refere-se a um cartão que vai ser recriado
   sairTC();   // o cartão vai ser recriado; o balão volta para a página antes
   limpezas.forEach(f => { try { f(); } catch (e) {} }); limpezas = [];
   fecharPop();
@@ -1046,6 +1233,7 @@ function desenharPainel() {
   }
   desenharGlossario();
   document.title = `${c.nome} · Mercados e ciclos · market-lab`;
+  if (refoco) { const b = document.querySelector(`[data-grafico="${refoco}"] [data-candle]`); if (b) b.focus({preventScroll: true}); }
 }
 function desenharTudo() { desenharSeletores(); desenharPainel(); }
 

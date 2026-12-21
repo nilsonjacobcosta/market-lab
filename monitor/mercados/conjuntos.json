@@ -124,7 +124,12 @@
      "tipo": "tv",
      "simbolo_tv": "FX_IDC:USDBRL",
      "serie_alternativa": "fx_usdbrl",
-     "padrao": "tv",
+     "padrao": "proprio",
+     "tv_tela_cheia": true,
+     "cursor": "rico",
+     "cursor_topo": false,
+     "cursor_faixa52": true,
+     "casas": 4,
      "series": [
       "fx_usdbrl"
      ],
@@ -132,8 +137,9 @@
      "janela_padrao": "10a",
      "iniciante": true,
      "o_que_e": "USD/BRL é um par de moedas: mostra quantos reais custa um dólar americano. O mercado em que moedas são trocadas umas pelas outras chama-se forex (de foreign exchange, câmbio em inglês).",
-     "como_ler": "A linha subindo significa que foram necessários mais reais para cada dólar, ou seja, o real ficou mais fraco frente ao dólar. A linha descendo significa real mais forte. O par não mostra, sozinho, se o movimento veio do real ou do dólar.",
-     "ja_se_observou": "Em 2015 e em 2020 o dólar subiu com força frente ao real; cada episódio coincidiu com um contexto diferente (recessão e pandemia, respectivamente), sempre com mais de um fator em jogo. Houve outra alta forte em 2002, antes do início da série deste gráfico. Poucos episódios não formam regra e o padrão pode não se repetir.",
+     "como_ler": "A linha subindo significa que foram necessários mais reais para cada dólar, ou seja, o real ficou mais fraco frente ao dólar. A linha descendo significa real mais forte. O par não mostra, sozinho, se o movimento veio do real ou do dólar. Por padrão, o cartão abre com a série semanal coletada pelo painel (o fechamento de cada semana; a última pode ser parcial). Ao passar o ponteiro (ou tocar) no gráfico, o cursor mostra o fechamento da semana, as variações em 1, 4 e 52 semanas, a faixa de 52 semanas (menor e maior fechamento semanal) e a posição do valor nela, de 0% (na menor) a 100% (na maior); são medidas do passado. O ícone de velas, no canto do cartão, abre em tela cheia o gráfico de velas diárias do TradingView. Em “Origem do gráfico”, “TradingView” mostra a versão do TradingView dentro do cartão e “Gráfico próprio” volta a esta série semanal.",
+     "como_ler_avancado": "Nas velas diárias do TradingView, cada vela resume um dia: o corpo se estende do preço de abertura ao de fechamento e os traços finos chegam à máxima e à mínima. As velas diárias do TradingView e o gráfico próprio (semanal) não coincidem ponto a ponto.",
+     "ja_se_observou": "Em 2015 e em 2020 o dólar subiu com força frente ao real, em contextos diferentes e sempre com mais de um fator em jogo. Houve outra alta forte em 2002, antes do início da série deste gráfico. Poucos episódios não formam regra e o padrão pode não se repetir.",
      "termos": [
       "forex",
       "par_de_moedas"
@@ -145,7 +151,11 @@
      "tipo": "tv",
      "simbolo_tv": "BITSTAMP:BTCUSD",
      "serie_alternativa": "btc_usd",
-     "padrao": "tv",
+     "padrao": "proprio",
+     "tv_tela_cheia": true,
+     "cursor": "rico",
+     "cursor_media": 200,
+     "cursor_halving": true,
      "series": [
       "btc_usd"
      ],
@@ -153,12 +163,14 @@
      "escala": "log",
      "janela_padrao": "tudo",
      "iniciante": true,
-     "o_que_e": "É o preço de um bitcoin em dólares. O Bitcoin é um ativo digital criado em 2009, sem emissor, sem lucro e sem juros próprios: o preço resulta apenas de quanto compradores e vendedores aceitaram pagar e receber.",
-     "como_ler": "A linha mostra o preço ao longo do tempo. As oscilações são muito maiores do que as de índices de ações ou moedas: quedas de mais da metade do valor já ocorreram mais de uma vez. O gráfico próprio deste painel começa em 2014.",
-     "ja_se_observou": "Entre 2014 e hoje, o preço passou por fases de alta rápida seguidas de quedas profundas, como em 2018 e em 2022. O histórico é curto e o ativo tem riscos específicos (falha ou fraude em corretoras, mudanças de regulação, perda de chaves de acesso). O que ocorreu nesses anos pode não se repetir.",
+     "o_que_e": "É o preço de um bitcoin em dólares. O Bitcoin é um ativo digital criado em 2009, sem emissor, sem lucro e sem juros próprios: o preço reflete quanto compradores e vendedores aceitaram pagar e receber.",
+     "como_ler": "A linha mostra o preço ao longo do tempo. As oscilações costumam ser bem maiores do que as de índices de ações ou moedas: quedas de mais da metade do valor já ocorreram mais de uma vez. Por padrão, o cartão abre com a série semanal coletada pelo painel (o fechamento de cada semana; a última pode ser parcial), que começa em setembro de 2014. Ao passar o ponteiro (ou tocar) no gráfico, o cursor mostra o fechamento da semana, as variações em 1, 4 e 52 semanas, a distância até o maior fechamento semanal da série até aquela data, a diferença em relação à média dos últimos 200 fechamentos semanais (cerca de quatro anos; só aparece a partir de meados de 2018) e os dias desde o último halving (redução programada da criação de novos bitcoins; só referência de calendário); são medidas do passado e não indicam o que vem depois. O ícone de velas, no canto do cartão, abre em tela cheia o gráfico de velas diárias do TradingView. Em “Origem do gráfico”, “TradingView” mostra a versão do TradingView dentro do cartão e “Gráfico próprio” volta a esta série semanal.",
+     "como_ler_avancado": "Nas velas diárias do TradingView, cada vela resume um dia: o corpo se estende do preço de abertura ao de fechamento e os traços finos chegam à máxima e à mínima. As velas diárias do TradingView e o gráfico próprio (semanal) não coincidem ponto a ponto.",
+     "ja_se_observou": "Entre 2014 e hoje, o preço passou por fases de alta rápida seguidas de quedas profundas, como em 2018, em 2022 e em 2026. O histórico é curto e o ativo tem riscos específicos (falha ou fraude em corretoras, mudanças de regulação, perda de chaves de acesso). O que ocorreu nesses anos pode não se repetir.",
      "termos": [
       "escala_log",
       "halving",
+      "media_movel",
       "volatilidade"
      ]
     },
@@ -1070,7 +1082,12 @@
      "tipo": "tv",
      "simbolo_tv": "FX_IDC:USDBRL",
      "serie_alternativa": "fx_usdbrl",
-     "padrao": "tv",
+     "padrao": "proprio",
+     "tv_tela_cheia": true,
+     "cursor": "rico",
+     "cursor_topo": false,
+     "cursor_faixa52": true,
+     "casas": 4,
      "series": [
       "fx_usdbrl"
      ],
@@ -1078,7 +1095,7 @@
      "janela_padrao": "10a",
      "iniciante": true,
      "o_que_e": "Forex é o mercado em que moedas são trocadas umas pelas outras. Um par de moedas, como USD/BRL, mostra quantas unidades da segunda moeda (real) custa uma unidade da primeira (dólar americano).",
-     "como_ler": "USD/BRL subindo significa real mais fraco: foram necessários mais reais para cada dólar. USD/BRL descendo significa real mais forte. O gráfico não mostra se o movimento veio do Brasil ou dos EUA.",
+     "como_ler": "USD/BRL subindo significa real mais fraco: foram necessários mais reais para cada dólar. USD/BRL descendo significa real mais forte. O gráfico não mostra se o movimento veio do Brasil ou dos EUA. Por padrão, o cartão abre com a série semanal coletada pelo painel (o fechamento de cada semana; a última pode ser parcial). Ao passar o ponteiro (ou tocar) no gráfico, o cursor mostra o fechamento da semana, as variações em 1, 4 e 52 semanas, a faixa de 52 semanas (menor e maior fechamento semanal) e a posição do valor nela, de 0% (na menor) a 100% (na maior); são medidas do passado. O ícone de velas, no canto do cartão, abre em tela cheia o gráfico de velas diárias do TradingView. Em “Origem do gráfico”, “TradingView” mostra a versão do TradingView dentro do cartão e “Gráfico próprio” volta a esta série semanal.",
      "ja_se_observou": "Em 2015 e em 2020 o dólar subiu com força frente ao real, em contextos diferentes e sempre com mais de um fator. Houve outra alta forte em 2002, antes do início da série própria deste painel. Poucos episódios não formam regra e o padrão pode não se repetir.",
      "termos": [
       "forex",
@@ -1091,7 +1108,12 @@
      "tipo": "tv",
      "simbolo_tv": "FX_IDC:EURBRL",
      "serie_alternativa": "fx_eurbrl",
-     "padrao": "tv",
+     "padrao": "proprio",
+     "tv_tela_cheia": true,
+     "cursor": "rico",
+     "cursor_topo": false,
+     "cursor_faixa52": true,
+     "casas": 4,
      "series": [
       "fx_eurbrl"
      ],
@@ -1099,7 +1121,7 @@
      "janela_padrao": "10a",
      "iniciante": true,
      "o_que_e": "Mostra quantos reais custa um euro. É o par de quem vive, trabalha ou tem contas entre o Brasil e Portugal ou outro país do euro.",
-     "como_ler": "EUR/BRL subindo significa real mais fraco frente ao euro. Este par resulta de dois outros: o euro frente ao dólar e o dólar frente ao real; por isso pode se mexer mesmo quando nada mudou no Brasil.",
+     "como_ler": "EUR/BRL subindo significa real mais fraco frente ao euro. Este par resulta de dois outros: o euro frente ao dólar e o dólar frente ao real; por isso pode se mexer mesmo quando nada mudou no Brasil. Por padrão, o cartão abre com a série semanal coletada pelo painel (o fechamento de cada semana; a última pode ser parcial). Ao passar o ponteiro (ou tocar) no gráfico, o cursor mostra o fechamento da semana, as variações em 1, 4 e 52 semanas, a faixa de 52 semanas (menor e maior fechamento semanal) e a posição do valor nela, de 0% (na menor) a 100% (na maior); são medidas do passado. O ícone de velas, no canto do cartão, abre em tela cheia o gráfico de velas diárias do TradingView. Em “Origem do gráfico”, “TradingView” mostra a versão do TradingView dentro do cartão e “Gráfico próprio” volta a esta série semanal.",
      "ja_se_observou": "Em 2020 o euro subiu frente ao real no mesmo período em que o dólar também subiu frente ao real. Um episódio, que pode não se repetir.",
      "termos": [
       "par_de_moedas",
@@ -1112,7 +1134,12 @@
      "tipo": "tv",
      "simbolo_tv": "FX:EURUSD",
      "serie_alternativa": "fx_eurusd",
-     "padrao": "tv",
+     "padrao": "proprio",
+     "tv_tela_cheia": true,
+     "cursor": "rico",
+     "cursor_topo": false,
+     "cursor_faixa52": true,
+     "casas": 4,
      "series": [
       "fx_eurusd"
      ],
@@ -1120,7 +1147,7 @@
      "janela_padrao": "10a",
      "iniciante": true,
      "o_que_e": "Mostra quantos dólares americanos custa um euro. Na pesquisa trienal do BIS de abril de 2025, foi o par mais negociado do mundo (cerca de 21% do giro diário).",
-     "como_ler": "EUR/USD subindo significa euro mais forte frente ao dólar; descendo, euro mais fraco. Atenção à ordem: aqui o dólar é a segunda moeda, ao contrário do USD/BRL.",
+     "como_ler": "EUR/USD subindo significa euro mais forte frente ao dólar; descendo, euro mais fraco. Atenção à ordem: aqui o dólar é a segunda moeda, ao contrário do USD/BRL. Por padrão, o cartão abre com a série semanal coletada pelo painel (o fechamento de cada semana; a última pode ser parcial). Ao passar o ponteiro (ou tocar) no gráfico, o cursor mostra o fechamento da semana, as variações em 1, 4 e 52 semanas, a faixa de 52 semanas (menor e maior fechamento semanal) e a posição do valor nela, de 0% (na menor) a 100% (na maior); são medidas do passado. O ícone de velas, no canto do cartão, abre em tela cheia o gráfico de velas diárias do TradingView. Em “Origem do gráfico”, “TradingView” mostra a versão do TradingView dentro do cartão e “Gráfico próprio” volta a esta série semanal.",
      "ja_se_observou": "Em 2022 o euro chegou a valer menos de um dólar por algumas semanas, período em que os juros americanos subiram mais depressa do que os da zona do euro; a diferença de juros foi um dos fatores apontados. Um episódio, que pode não se repetir.",
      "termos": [
       "par_de_moedas",
@@ -1151,7 +1178,12 @@
      "tipo": "tv",
      "simbolo_tv": "FX:USDJPY",
      "serie_alternativa": "fx_usdjpy",
-     "padrao": "tv",
+     "padrao": "proprio",
+     "tv_tela_cheia": true,
+     "cursor": "rico",
+     "cursor_topo": false,
+     "cursor_faixa52": true,
+     "casas": 2,
      "series": [
       "fx_usdjpy"
      ],
@@ -1159,7 +1191,7 @@
      "janela_padrao": "10a",
      "iniciante": false,
      "o_que_e": "Mostra quantos ienes japoneses custa um dólar americano.",
-     "como_ler": "USD/JPY subindo significa iene mais fraco frente ao dólar; descendo, iene mais forte.",
+     "como_ler": "USD/JPY subindo significa iene mais fraco frente ao dólar; descendo, iene mais forte. Por padrão, o cartão abre com a série semanal coletada pelo painel (o fechamento de cada semana; a última pode ser parcial). Ao passar o ponteiro (ou tocar) no gráfico, o cursor mostra o fechamento da semana, as variações em 1, 4 e 52 semanas, a faixa de 52 semanas (menor e maior fechamento semanal) e a posição do valor nela, de 0% (na menor) a 100% (na maior); são medidas do passado. O ícone de velas, no canto do cartão, abre em tela cheia o gráfico de velas diárias do TradingView. Em “Origem do gráfico”, “TradingView” mostra a versão do TradingView dentro do cartão e “Gráfico próprio” volta a esta série semanal.",
      "ja_se_observou": "Entre 2022 e 2024 o iene se enfraqueceu frente ao dólar, período em que os juros americanos subiram e os japoneses ficaram perto de zero; a diferença de juros foi um dos fatores apontados. Um episódio, que pode não se repetir.",
      "termos": [
       "par_de_moedas",
@@ -1174,7 +1206,12 @@
      "tipo": "tv",
      "simbolo_tv": "FX:GBPUSD",
      "serie_alternativa": "fx_gbpusd",
-     "padrao": "tv",
+     "padrao": "proprio",
+     "tv_tela_cheia": true,
+     "cursor": "rico",
+     "cursor_topo": false,
+     "cursor_faixa52": true,
+     "casas": 4,
      "series": [
       "fx_gbpusd"
      ],
@@ -1182,7 +1219,7 @@
      "janela_padrao": "10a",
      "iniciante": false,
      "o_que_e": "Mostra quantos dólares americanos custa uma libra esterlina, a moeda do Reino Unido.",
-     "como_ler": "GBP/USD subindo significa libra mais forte frente ao dólar; descendo, libra mais fraca.",
+     "como_ler": "GBP/USD subindo significa libra mais forte frente ao dólar; descendo, libra mais fraca. Por padrão, o cartão abre com a série semanal coletada pelo painel (o fechamento de cada semana; a última pode ser parcial). Ao passar o ponteiro (ou tocar) no gráfico, o cursor mostra o fechamento da semana, as variações em 1, 4 e 52 semanas, a faixa de 52 semanas (menor e maior fechamento semanal) e a posição do valor nela, de 0% (na menor) a 100% (na maior); são medidas do passado. O ícone de velas, no canto do cartão, abre em tela cheia o gráfico de velas diárias do TradingView. Em “Origem do gráfico”, “TradingView” mostra a versão do TradingView dentro do cartão e “Gráfico próprio” volta a esta série semanal.",
      "ja_se_observou": "Em 2016, logo depois do referendo sobre a saída do Reino Unido da União Europeia, a libra caiu frente ao dólar. Um episódio, que pode não se repetir.",
      "termos": [
       "par_de_moedas",
@@ -1328,12 +1365,16 @@
       "titulo": "Bitcoin em reais (cotação recente)",
       "nome": "Bitcoin em reais",
       "o_que_e": "Cotação do bitcoin em reais. No TradingView, é o preço negociado em reais em uma plataforma; no Gráfico próprio, é o preço em dólar multiplicado pelo dólar em reais da mesma semana. Os dois podem diferir entre si e do preço de cada corretora brasileira. O Bitcoin é negociado sem parar, inclusive em fins de semana.",
-      "como_ler": "Este cartão tem duas origens, e os valores em reais não são iguais entre elas. “TradingView” mostra a cotação recente negociada em reais na plataforma. “Gráfico próprio” mostra a série semanal calculada pelo painel, com o RSI embaixo: um número de 0 a 100 que compara o tamanho das altas e das baixas; as linhas em 30 e 70 são convenções, não limites nem previsões. Oscilações de vários por cento em um único dia foram comuns no histórico do Bitcoin.",
+      "como_ler": "Por padrão, o cartão abre com a série semanal calculada pelo painel (preço em dólar vezes o dólar em reais da mesma semana), com o RSI embaixo: um número de 0 a 100 que compara o tamanho das altas e das baixas; as linhas em 30 e 70 são convenções, não limites nem previsões. Ao passar o ponteiro (ou tocar) no gráfico, o cursor mostra o fechamento da semana, as variações, a distância até o maior fechamento semanal da série até aquela data, a posição frente à média de 200 semanas, o RSI e o tempo em dias desde o último halving (só referência de calendário). O ícone de velas, no canto do cartão, abre em tela cheia as velas diárias do par em reais negociado em uma plataforma (TradingView); os valores em reais da série do painel e do par negociado na plataforma não são iguais. Oscilações de vários por cento em um único dia foram comuns no histórico do Bitcoin.",
       "ja_se_observou": "Em dólares, quedas de mais da metade em relação ao pico anterior já ocorreram, como em 2018, em 2022 e em 2026. Em reais o tamanho de cada queda é diferente, porque o câmbio também muda. São poucos episódios em um histórico curto; o passado não indica o que vem depois."
      },
      "simbolo_tv": "BITSTAMP:BTCUSD",
      "serie_alternativa": "btc_usd",
-     "padrao": "tv",
+     "padrao": "proprio",
+     "tv_tela_cheia": true,
+     "cursor": "rico",
+     "cursor_media": 200,
+     "cursor_halving": true,
      "series": [
       "btc_usd"
      ],
@@ -1341,9 +1382,9 @@
      "escala": "log",
      "janela_padrao": "1a",
      "iniciante": true,
-     "o_que_e": "Cotação do bitcoin em dólares em uma plataforma de negociação. O Bitcoin é negociado sem parar, inclusive em fins de semana, e o preço varia um pouco de uma plataforma para outra.",
-     "como_ler": "Este cartão tem duas origens. “TradingView” mostra a cotação recente da plataforma. “Gráfico próprio” mostra a série semanal coletada pelo painel, com o RSI embaixo: um número de 0 a 100 que compara o tamanho das altas e das baixas; as linhas em 30 e 70 são convenções, não limites nem previsões. Oscilações de vários por cento em um único dia foram comuns no histórico do Bitcoin.",
-     "como_ler_avancado": "No Avançado, o TradingView mostra velas diárias: cada vela resume um dia; o corpo vai do preço de abertura ao de fechamento e os traços finos chegam à máxima e à mínima; a cor separa os dias que fecharam acima da abertura dos que fecharam abaixo. MA é a média móvel simples dos últimos 9 dias, e o RSI compara as altas e as baixas em 14 dias. O gráfico próprio usa 14 semanas: os valores diferem.",
+     "o_que_e": "Preço de um bitcoin em dólares. O cartão mostra a série semanal coletada pelo painel; o ícone de velas, no canto do cartão, abre a cotação recente de uma plataforma de negociação em velas diárias (TradingView). O Bitcoin é negociado sem parar, inclusive em fins de semana, e o preço varia um pouco de uma plataforma para outra.",
+     "como_ler": "Por padrão, o cartão abre com a série semanal coletada pelo painel (o fechamento de cada semana), com o RSI embaixo: um número de 0 a 100 que compara o tamanho das altas e das baixas; as linhas em 30 e 70 são convenções, não limites nem previsões. Ao passar o ponteiro (ou tocar) no gráfico, o cursor mostra o fechamento da semana, as variações em 1, 4 e 52 semanas, a distância até o maior fechamento semanal da série até aquela data, a posição frente à média de 200 semanas, o RSI e o tempo em dias desde o último halving (só referência de calendário). São medidas do passado; não indicam o que vem depois. O ícone de velas, no canto do cartão, abre em tela cheia o gráfico de velas diárias do TradingView. Em “Origem do gráfico”, “TradingView” mostra a versão do TradingView dentro do cartão e “Gráfico próprio” volta a esta série semanal. Oscilações de vários por cento em um único dia foram comuns no histórico do Bitcoin.",
+     "como_ler_avancado": "Nas velas diárias do TradingView (pelo ícone de velas, ou dentro do cartão, em “Origem do gráfico” → “TradingView”), cada vela resume um dia: o corpo se estende do preço de abertura ao de fechamento e os traços finos chegam à máxima e à mínima; a cor separa os dias que fecharam acima da abertura dos que fecharam abaixo. No widget dentro do cartão, MA é a média móvel simples dos últimos 9 dias, e o RSI compara as altas e as baixas em 14 dias. O gráfico próprio usa 14 semanas: os valores diferem.",
      "ja_se_observou": "Quedas de mais da metade em relação ao pico anterior já ocorreram, como em 2018, em 2022 e em 2026. São poucos episódios em um histórico curto; o passado não indica o que vem depois.",
      "termos": [
       "volatilidade",
@@ -1358,7 +1399,12 @@
      "tipo": "tv",
      "simbolo_tv": "BINANCE:ETHBTC",
      "serie_alternativa": "eth_btc",
-     "padrao": "tv",
+     "padrao": "proprio",
+     "tv_tela_cheia": true,
+     "cursor": "rico",
+     "cursor_topo": false,
+     "cursor_faixa52": true,
+     "casas": 5,
      "series": [
       "eth_btc"
      ],
@@ -1366,8 +1412,8 @@
      "janela_padrao": "tudo",
      "iniciante": false,
      "o_que_e": "Mostra quantos bitcoins custa um ether, a moeda da rede Ethereum. É um par entre dois criptoativos, sem dólar no meio.",
-     "como_ler": "A linha subindo significa que o ether se valorizou mais (ou caiu menos) do que o bitcoin no período; descendo, o contrário. O par não mostra se os dois subiram ou caíram em dólares.",
-     "ja_se_observou": "Este cartão não descreve episódios passados do par. O botão “Gráfico próprio” mostra a série semanal desde novembro de 2017 (Yahoo Finance). Nenhum padrão é afirmado aqui, e nenhum padrão passado garante repetição.",
+     "como_ler": "A linha subindo significa que o ether se valorizou mais (ou caiu menos) do que o bitcoin no período; descendo, o contrário. O par não mostra se os dois subiram ou caíram em dólares. Por padrão, o cartão abre com a série semanal coletada pelo painel (Yahoo Finance; o fechamento de cada semana, a última pode ser parcial), que começa em novembro de 2017. Ao passar o ponteiro (ou tocar) no gráfico, o cursor mostra o fechamento da semana, as variações em 1, 4 e 52 semanas, a faixa de 52 semanas (menor e maior fechamento semanal) e a posição do valor nela, de 0% (na menor) a 100% (na maior); são medidas do passado. O ícone de velas, no canto do cartão, abre em tela cheia o gráfico de velas diárias do TradingView. Em “Origem do gráfico”, “TradingView” mostra a versão do TradingView dentro do cartão e “Gráfico próprio” volta a esta série semanal.",
+     "ja_se_observou": "Este cartão não descreve episódios passados do par. Nenhum padrão é afirmado aqui, e nenhum padrão passado garante repetição.",
      "termos": [
       "par_de_moedas",
       "dominancia"
@@ -1379,12 +1425,13 @@
      "tipo": "tv",
      "simbolo_tv": "CRYPTOCAP:BTC.D",
      "padrao": "tv",
+     "tv_tela_cheia": true,
      "series": [],
      "escala": "linear",
      "janela_padrao": "tudo",
      "iniciante": false,
      "o_que_e": "Dominância é a parcela, em porcentagem, que o valor de mercado do Bitcoin representa no valor de mercado somado de todos os criptoativos acompanhados pelo TradingView. Este gráfico existe só como widget: não há série própria equivalente neste painel.",
-     "como_ler": "A linha subindo significa que o Bitcoin ganhou participação no total; descendo, que os demais criptoativos ganharam participação. A dominância pode subir com o preço do Bitcoin caindo, se os outros caírem mais.",
+     "como_ler": "A linha subindo significa que o Bitcoin ganhou participação no total; descendo, que os demais criptoativos ganharam participação. A dominância pode subir com o preço do Bitcoin caindo, se os outros caírem mais. No cartão, a linha é a do widget do TradingView; o ícone de velas, no canto do cartão, abre em tela cheia o gráfico de velas diárias do TradingView.",
      "ja_se_observou": "Este gráfico existe só como widget: o painel não coleta série própria de dominância e, por isso, não descreve episódios passados dela. Nenhum padrão é afirmado aqui, e nenhum padrão passado garante repetição.",
      "termos": [
       "dominancia"
@@ -1396,12 +1443,13 @@
      "tipo": "tv",
      "simbolo_tv": "CRYPTOCAP:TOTAL",
      "padrao": "tv",
+     "tv_tela_cheia": true,
      "series": [],
      "escala": "log",
      "janela_padrao": "tudo",
      "iniciante": false,
      "o_que_e": "Soma, em dólares, do valor de mercado (preço multiplicado pela quantidade em circulação) dos criptoativos acompanhados pelo TradingView. Este gráfico existe só como widget: não há série própria equivalente neste painel.",
-     "como_ler": "A linha mostra o tamanho do mercado de criptoativos como um todo. A soma inclui ativos de pouca negociação, cujo valor de mercado calculado pode não ser realizável na prática.",
+     "como_ler": "A linha mostra o tamanho do mercado de criptoativos como um todo. A soma inclui ativos de pouca negociação, cujo valor de mercado calculado pode não ser realizável na prática. No cartão, a linha é a do widget do TradingView; o ícone de velas, no canto do cartão, abre em tela cheia o gráfico de velas diárias do TradingView.",
      "ja_se_observou": "Este gráfico existe só como widget: o painel não coleta série própria do valor total e, por isso, não descreve episódios passados dele. Nenhum padrão é afirmado aqui, e nenhum padrão passado garante repetição.",
      "termos": [
       "dominancia",

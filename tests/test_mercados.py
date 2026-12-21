@@ -1003,7 +1003,8 @@ class TemaTests(unittest.TestCase):
         self.assertIn("prefers-color-scheme: dark", self.HTML)
         self.assertNotIn('colorTheme: "dark"', self.HTML)
         self.assertNotIn('theme: "dark"', self.HTML)
-        self.assertEqual(self.HTML.count("temaSistema()"), 2)
+        # dois widgets dentro dos cartões (montarTV) e o candle em tela cheia (abrirCandle)
+        self.assertEqual(self.HTML.count("temaSistema()"), 3)
 
     def test_cores_so_nas_variaveis(self):
         import re
@@ -1017,6 +1018,39 @@ class TemaTests(unittest.TestCase):
         js = self.HTML[self.HTML.index("<script>"):]
         self.assertEqual(re.findall(r'"#[0-9a-fA-F]{6}"', js), [])
         self.assertIn('corVar("--s" + (i + 1))', self.HTML)
+
+
+class CandleTelaCheiaTests(unittest.TestCase):
+    """Teste TEXTUAL do index.html: o candle em tela cheia só carrega depois do clique e usa o widget Advanced Chart em velas."""
+    HTML = (Path(__file__).resolve().parents[1] / "monitor" / "mercados" / "index.html").read_text(encoding="utf-8")
+
+    def corpo(self, nome):
+        i = self.HTML.index(f"function {nome}(")
+        return self.HTML[i:self.HTML.index("\nfunction ", i + 10)] if "\nfunction " in self.HTML[i + 10:] else self.HTML[i:]
+
+    def test_widget_so_no_clique_e_em_velas(self):
+        f = self.corpo("abrirCandle")
+        self.assertIn("embed-widget-advanced-chart.js", f)
+        self.assertIn('style: "1"', f)       # velas
+        self.assertIn('interval: "D"', f)
+        self.assertIn("temaSistema()", f)
+        # nenhum script do TradingView é criado fora de funções chamadas por clique
+        self.assertEqual(self.HTML.count("embed-widget-advanced-chart.js"), 2)   # montarTV (modo Avançado) e abrirCandle
+
+    def test_icone_discreto_com_nome_acessivel(self):
+        self.assertIn('class="abre-candle" data-candle', self.HTML)
+        self.assertIn("Ver as velas (candle) em tela cheia (TradingView)", self.HTML)
+        self.assertIn("button.abre-candle", self.HTML)
+
+    def test_esc_fecha_a_camada_antes_do_cartao(self):
+        f = self.corpo("abrirCandle")
+        self.assertIn('document.addEventListener("keydown", tecla, true)', f)   # captura: roda antes do Esc do cartão
+        self.assertIn("e.preventDefault()", f)
+
+    def test_camada_com_foco_preso_e_restaurado(self):
+        f = self.corpo("abrirCandle")
+        for trecho in ('role", "dialog"', "aria-modal", "inert", "fechar.focus()", "volta.focus"):
+            self.assertIn(trecho, f)
 
 
 # ---------------------------------------------------------------- liquidez bancária dos EUA (séries compostas)
@@ -1241,6 +1275,60 @@ class ConjuntosMercadosTests(unittest.TestCase):
             for g in c.get("graficos", []):
                 for t in g.get("termos", []):
                     self.assertIn(t, glossario, f"{c['id']}/{g['id']}: termo {t}")
+
+    def test_cartoes_cripto_com_candle_em_tela_cheia_e_cursor(self):
+        # Os campos novos só valem com o que a página exige para usá-los.
+        for c in self.CFG["conjuntos"]:
+            for g in c.get("graficos", []):
+                if g.get("tv_tela_cheia"):
+                    self.assertTrue(g.get("simbolo_tv"), f"{g['id']}: o ícone abre o símbolo do TradingView")
+                if g.get("padrao") == "proprio":
+                    self.assertTrue(g.get("serie_alternativa"), f"{g['id']}: padrão próprio exige série própria")
+                if "cursor" in g:
+                    self.assertEqual(g["cursor"], "rico", g["id"])
+                    self.assertTrue(g.get("series"), f"{g['id']}: o cursor com quadro lê a série própria")
+        bit = {g["id"]: g for g in {x["id"]: x for x in self.CFG["conjuntos"]}["bitcoin-ciclos"]["graficos"]}
+        for gid in ("btc-tv", "btc-ethbtc", "btc-dominancia", "btc-total"):
+            self.assertTrue(bit[gid].get("tv_tela_cheia"), gid)
+        for gid in ("btc-tv", "btc-ethbtc"):   # os dois com série própria abrem nela, com o cursor com quadro
+            self.assertEqual((bit[gid]["padrao"], bit[gid]["cursor"]), ("proprio", "rico"), gid)
+        for gid in ("btc-dominancia", "btc-total"):   # sem série própria, ficam no widget; só ganham o ícone
+            self.assertEqual((bit[gid]["series"], bit[gid]["padrao"]), ([], "tv"), gid)
+        palavras_proibidas = (" vai ", " deve ", "sinal", "oportunidade", "barato", " alvo")
+        for gid in ("btc-tv", "btc-ethbtc", "btc-dominancia", "btc-total"):
+            g = bit[gid]
+            textos = [g.get(k, "") for k in ("o_que_e", "como_ler", "como_ler_avancado", "ja_se_observou")]
+            if g.get("em_reais"):
+                textos += [g["em_reais"].get(k, "") for k in ("o_que_e", "como_ler", "ja_se_observou")]
+            for p in palavras_proibidas:
+                self.assertNotIn(p, " " + " ".join(textos).lower() + " ", f"{gid}: {p!r}")
+
+    def test_cartoes_forex_e_visao_geral_com_candle_em_tela_cheia_e_cursor(self):
+        por_conjunto = {x["id"]: {g["id"]: g for g in x["graficos"]} for x in self.CFG["conjuntos"]}
+        fx = por_conjunto["forex"]
+        ids_fx = ("fx-usdbrl", "fx-eurbrl", "fx-eurusd", "fx-usdjpy", "fx-gbpusd")
+        vg = por_conjunto["visao-geral"]
+        cartoes = [fx[i] for i in ids_fx] + [vg["vg-usdbrl"], vg["vg-btc"]]
+        palavras_proibidas = (" vai ", " deve ", "sinal", "oportunidade", "barato", " alvo")
+        for g in cartoes:
+            gid = g["id"]
+            self.assertTrue(g.get("tv_tela_cheia"), gid)
+            self.assertEqual((g["padrao"], g["cursor"]), ("proprio", "rico"), gid)
+            texto = " ".join(g.get(k, "") for k in ("o_que_e", "como_ler", "como_ler_avancado", "ja_se_observou"))
+            self.assertIn("ícone de velas, no canto do cartão", texto, gid)   # o cartão explica o ícone
+            self.assertIn("Origem do gráfico", texto, gid)
+            for p in palavras_proibidas:
+                self.assertNotIn(p, " " + texto.lower() + " ", f"{gid}: {p!r}")
+        # pares de moedas: "maior desde" não faz sentido; usam a faixa de 52 semanas e mostram o par com a precisão certa
+        for g in [fx[i] for i in ids_fx] + [vg["vg-usdbrl"]]:
+            self.assertEqual((g["cursor_topo"], g["cursor_faixa52"]), (False, True), g["id"])
+        self.assertEqual(fx["fx-usdjpy"]["casas"], 2)
+        for i in ("fx-usdbrl", "fx-eurbrl", "fx-eurusd", "fx-gbpusd"):
+            self.assertEqual(fx[i]["casas"], 4, i)
+        self.assertEqual(vg["vg-usdbrl"]["casas"], 4)
+        # Bitcoin: mantém "maior desde", média de 200 semanas e o calendário do halving
+        self.assertEqual((vg["vg-btc"]["cursor_media"], vg["vg-btc"]["cursor_halving"]), (200, True))
+        self.assertNotIn("cursor_topo", vg["vg-btc"])
 
     def test_conjunto_de_liquidez_bancaria(self):
         c = {x["id"]: x for x in self.CFG["conjuntos"]}["liquidez-bancaria-eua"]
