@@ -37,6 +37,21 @@ class TestPriceAction(unittest.TestCase):
         for b in DADOS["barras"]:
             self.assertTrue(b["l"] <= min(b["o"], b["c"]) and b["h"] >= max(b["o"], b["c"]))
 
+    def test_prazos_semanal_e_mensal_existem_e_sao_coerentes(self):
+        pr = DADOS["prazos"]
+        self.assertEqual(set(pr), {"semanal", "mensal"})
+        for nome, bl in pr.items():
+            self.assertEqual(bl["leitura"]["status"], "ok", nome)
+            datas = [b["t"] for b in bl["barras"]]
+            self.assertEqual(datas, sorted(set(datas)), nome)
+        self.assertTrue(all(__import__("datetime").date.fromisoformat(b["t"]).weekday() == 0 for b in pr["semanal"]["barras"]))
+        self.assertTrue(all(b["t"].endswith("-01") for b in pr["mensal"]["barras"]))
+
+    def test_botoes_de_prazo_ativos_na_pagina(self):
+        for nome in ("p-diario", "p-semanal", "p-mensal"):
+            self.assertIn('id="%s"' % nome, PAGINA)
+        self.assertNotIn("em preparação", PAGINA.lower())
+
     def test_card_na_pagina_inicial(self):
         self.assertIn('href="monitor/price-action/"', (RAIZ / "index.html").read_text(encoding="utf-8"))
 
