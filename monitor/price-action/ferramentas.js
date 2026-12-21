@@ -48,7 +48,7 @@ const CARTOES = {
     "não se aplica: é uma definição de cálculo, não uma afirmação sobre o mercado."],
   "c-velas": [
     "Abertura, máxima, mínima e fechamento de cada período (dia, semana ou mês, em UTC).",
-    "Vela vazada: fechou acima da abertura. Vela cheia: fechou abaixo. A direção vem só da forma, sem cor de compra ou venda. A linha pontilhada e a etiqueta à direita marcam o último fechamento. Toque ou passe o cursor no gráfico para ler os valores do período; as setas do teclado também funcionam.",
+    "Vela vazada: fechou acima da abertura. Vela cheia: fechou abaixo. A direção vem só da forma, sem cor de compra ou venda. A linha pontilhada e a etiqueta à direita marcam o último fechamento. Toque ou passe o cursor no gráfico para ler os valores do período; a linha horizontal e a etiqueta na escala mostram o preço do ponto e a distância até o último fechamento; as setas do teclado também funcionam.",
     "Uma vela isolada diz pouco. O prazo semanal e o mensal usam só períodos completos.",
     "Visual enxuto: B (estudo empírico revisado por pares) de que a desordem visual afetou atenção e julgamento (Ognjanovic et al. 2019; Burnay et al. 2023)."]
 };
