@@ -54,6 +54,11 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3p
 @media (max-width:600px){.ferr .btn{font-size:.82rem;padding:7px 10px}}
 @media (forced-colors:active){.btn[aria-pressed="true"]{outline:2px solid Highlight}}
 button:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.grafico{position:relative}
+.tc{position:absolute;top:4px;right:4px;z-index:2;width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:8px;opacity:.75;cursor:pointer}.tc:hover,.tc:focus-visible{opacity:1;color:var(--txt)}
+.area-g{display:flex;flex-direction:column;gap:10px}
+.area-g.cheia{position:fixed;inset:0;z-index:100;background:var(--card);padding:12px 14px;overflow:auto}
+.area-g.cheia canvas{height:calc(100dvh - 230px);min-height:260px}
 canvas{width:100%;height:420px;display:block;touch-action:pan-y;cursor:crosshair}
 .grafico{display:flex;gap:8px;align-items:stretch}.grafico canvas{flex:1;min-width:0}
 .escala{display:flex;flex-direction:column;align-items:center;gap:6px;width:50px;flex:none}
@@ -120,6 +125,7 @@ footer p{font-size:.82rem}
     </div></div>
     </div>
     <p class="meta" id="nota-prazo" aria-live="polite"></p>
+    <div class="area-g" id="area-g">
     <div class="prol-aviso oculto" id="aviso-prol" role="note">Estudo de técnica: traça retas e medidas com a geometria já desenhada e não diz o que o preço fará. Não prevê nem recomenda. A faixa à direita da última barra ainda não aconteceu.</div>
     <div class="grafico">
       <div class="escala" role="group" aria-label="Escala vertical do gráfico">
@@ -130,6 +136,7 @@ footer p{font-size:.82rem}
         </div>
         <button class="btn" type="button" id="zoom-1" title="Voltar à escala inteira">1×</button>
       </div>
+      <button type="button" class="tc" id="tela-cheia" aria-pressed="false" aria-label="Tela cheia" title="Tela cheia"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
       <canvas id="g" tabindex="0" role="img" aria-label="Gráfico de velas do Bitcoin com zonas de reação do preço, linhas de tendência e figuras quando ligadas"></canvas>
     </div>
     <div class="largura" role="group" aria-label="Escala horizontal do gráfico">
@@ -140,6 +147,7 @@ footer p{font-size:.82rem}
     </div>
     <ol class="figs" id="figlist" aria-label="Figuras desenhadas no gráfico"></ol>
     <ol class="figs" id="prollist" aria-label="Prolongamentos desenhados na faixa à frente"></ol>
+    </div>
     <div class="sel" id="sel" aria-live="polite">Passe o cursor ou toque no gráfico para ver os valores do dia.</div>
     <div class="leg" aria-label="Legenda do gráfico">
       <span><i class="sw" style="--c:var(--txt);background:var(--card)"></i>vela vazada: fechou acima da abertura</span>
@@ -383,6 +391,12 @@ $('zoom-1').addEventListener('click',()=>{$('zoom').value=0;panAuto=true;desenha
 $('f-av').addEventListener('change',e=>{$('avancado').classList.toggle('oculto',!e.target.checked);$('g-prol').classList.toggle('oculto',!e.target.checked||!L.prolongamentos);desenhar()});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',desenhar)}catch(e){}
 addEventListener('resize',desenhar);
+{const ar=$('area-g'),bt=$('tela-cheia');
+ const alt=(on)=>{ar.classList.toggle('cheia',on);bt.setAttribute('aria-pressed',on);const t=on?'Sair da tela cheia':'Tela cheia';bt.setAttribute('aria-label',t);bt.title=t;document.body.style.overflow=on?'hidden':'';desenhar()};
+ bt.addEventListener('click',()=>{const on=!ar.classList.contains('cheia');alt(on);if(on&&ar.requestFullscreen)ar.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&ar.classList.contains('cheia'))alt(false)});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&ar.classList.contains('cheia')&&!document.fullscreenElement)alt(false)})}
+
 const NOTA={
  diario:n=>'Prazo diário: cada vela é um dia (UTC). Um pivô precisa de '+n+' dias de cada lado.',
  semanal:n=>'Prazo semanal: cada vela é uma semana completa, de segunda a domingo (UTC). Um pivô precisa de '+n+' semanas de cada lado, então as zonas descrevem uma estrutura mais lenta que a do diário.',
