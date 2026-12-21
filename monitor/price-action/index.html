@@ -99,6 +99,7 @@ footer p{font-size:.82rem}
       <button class="btn" type="button" id="f-av" aria-pressed="false" aria-controls="avancado">Modo avançado<span class="ck" aria-hidden="true">✓</span></button>
     </div></div>
     </div>
+    <p class="meta" id="nota-prazo" aria-live="polite"></p>
     <div class="grafico">
       <div class="escala" role="group" aria-label="Escala vertical do gráfico">
         <span class="rot">escala</span>
@@ -150,6 +151,10 @@ footer p{font-size:.82rem}
       <div><dt>O que mede</dt><dd>Topos e fundos locais: uma máxima maior que as 5 barras anteriores e não menor que as 5 seguintes (o contrário para fundos).</dd></div>
       <div><dt>Como se lê</dt><dd>Um pivô só aparece 5 barras depois de ocorrer. Por isso nunca é redesenhado depois de confirmado.</dd></div>
       <div><dt>Limites</dt><dd>O número de barras (5) é uma escolha. O motor tem três ajustes fixos, definidos de antemão.</dd></div></dl></details>
+    <details id="c-prazos"><summary>Prazos: diário, semanal e mensal</summary><dl>
+      <div><dt>O que mede</dt><dd>O mesmo estudo em escalas de tempo diferentes. Cada vela resume um dia, uma semana completa ou um mês civil completo, sempre em UTC; a semana e o mês em andamento ficam de fora.</dd></div>
+      <div><dt>Como se lê</dt><dd>O número de barras de cada lado de um pivô é o mesmo nos três prazos, então no semanal ele cobre semanas e no mensal cobre meses. Por isso as zonas do mensal são poucas e descrevem estrutura de prazo longo.</dd></div>
+      <div><dt>Limites</dt><dd>Zonas de prazos diferentes não são comparáveis número a número, e coincidir entre prazos não prova que a região volte a funcionar. Janelas: cerca de 2 anos no diário, 10 nas semanas e até 20 nos meses.</dd></div></dl></details>
     <details id="c-velas"><summary>Velas</summary><dl>
       <div><dt>O que mede</dt><dd>Abertura, máxima, mínima e fechamento de cada dia.</dd></div>
       <div><dt>Como se lê</dt><dd>A barra vertical à esquerda do gráfico estica (para cima) ou comprime (para baixo) a escala de preços; ao esticar, a segunda barra sobe ou desce a janela, e o botão 1× volta à escala inteira. O corpo cobre o trecho entre a abertura e o fechamento; as hastes chegam até a máxima e a mínima. Vela vazada: fechou acima da abertura. Vela cheia: fechou abaixo.</dd></div></dl></details>
@@ -264,13 +269,17 @@ $('zoom-1').addEventListener('click',()=>{$('zoom').value=0;panAuto=true;desenha
 $('f-av').addEventListener('change',e=>$('avancado').classList.toggle('oculto',!e.target.checked));
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',desenhar)}catch(e){}
 addEventListener('resize',desenhar);
+const NOTA={
+ diario:n=>'Prazo diário: cada vela é um dia (UTC). Um pivô precisa de '+n+' dias de cada lado.',
+ semanal:n=>'Prazo semanal: cada vela é uma semana completa, de segunda a domingo (UTC). Um pivô precisa de '+n+' semanas de cada lado, então as zonas descrevem uma estrutura mais lenta que a do diário.',
+ mensal:n=>'Prazo mensal: cada vela é um mês civil completo (UTC). Um pivô precisa de '+n+' meses de cada lado, por isso aparecem poucas zonas. É um estudo de estrutura de prazo longo e não equivale ao do diário.'};
 const UN={diario:['diárias','último dia: '],semanal:['semanais','última semana completa, iniciada em '],mensal:['mensais','último mês completo: ']};
 function aplicar(nome){
  const bl=nome==='diario'?D:D.prazos[nome];B=bl.barras;L=bl.leitura;
  idx={};B.forEach((b,i)=>idx[b.t]=i);MM=sma(50);PIV=pivos(L.parametros.n_pivo);hov=-1;hovZ=-1;panAuto=true;
  sel.textContent='Passe o cursor ou toque no gráfico para ver os valores do período.';
  ['diario','semanal','mensal'].forEach(n=>$('p-'+n).setAttribute('aria-pressed',String(n===nome)));
- const u=UN[nome],ult=B[B.length-1].t;
+ const u=UN[nome],ult=B[B.length-1].t;$('nota-prazo').textContent=NOTA[nome](L.parametros.n_pivo);
  $('meta').textContent='Motor '+L.versao+' · perfil '+L.perfil+' · '+L.n_barras+' barras '+u[0]+' · '+u[1]+(nome==='mensal'?ult.slice(0,7):ult)+' · '+L.descartadas+' região(ões) com poucos toques ou fora do limite de 8 ficaram de fora.'+(L.fibonacci?' Razões entre '+L.fibonacci.inicio.t+' e '+L.fibonacci.fim.t+' (movimento de '+L.fibonacci.amplitude_atr+' ATR).':'');
  $('params').textContent='Parâmetros: '+JSON.stringify(L.parametros);
  const tb=document.querySelector('#tab tbody');tb.replaceChildren();
