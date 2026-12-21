@@ -1263,6 +1263,30 @@ class ConjuntosMercadosTests(unittest.TestCase):
             self.assertLessEqual(len(g), 6, c["id"])
             self.assertLessEqual(sum(1 for x in g if x.get("iniciante")), 4, c["id"])
 
+    def test_conjunto_de_tensao_financeira(self):
+        c = {x["id"]: x for x in self.CFG["conjuntos"]}["tensao-financeira"]
+        self.assertEqual(len(c["graficos"]), 4)
+        self.assertTrue(all(g.get("iniciante") for g in c["graficos"]))
+        # Só séries já coletadas por outros conjuntos; nada de FRED nem de spread de crédito (licença).
+        usadas = {s for g in c["graficos"] for s in g["series"]}
+        self.assertEqual(usadas, {"risco_vix", "idx_sp500", "juros_eua_10a2a", "liq_sofr_iorb"})
+        self.assertNotIn("risco_hy", usadas)
+        palavras_proibidas = (" vai ", " deve ", "sinal", "oportunidade", "barato", " alvo", "alerta")
+        for g in c["graficos"]:
+            for k in ("o_que_e", "como_ler", "ja_se_observou"):
+                self.assertTrue(g.get(k), f"{g['id']}: {k}")
+                for p in palavras_proibidas:
+                    self.assertNotIn(p, " " + g[k].lower() + " ", f"{g['id']}/{k}: {p!r}")
+        textos = [c["nao_diz"], c["subtitulo"]] + [n["texto"] for n in c["notas"]]
+        for t in textos:
+            for p in palavras_proibidas:
+                self.assertNotIn(p, " " + t.lower() + " ", p)
+        self.assertIn("Não é recomendação de investimento", c["nao_diz"])
+        # A opinião de terceiros fica separada, com nível D explicado, e sem imagem nem link da fonte.
+        opiniao = [n for n in c["notas"] if "Opinião de terceiros" in n["texto"]]
+        self.assertEqual(len(opiniao), 1)
+        self.assertIn("Nível D (opinião, imprensa, redes sociais)", opiniao[0]["texto"])
+
     def test_series_dos_graficos_existem_no_catalogo(self):
         for c in self.CFG["conjuntos"]:
             for g in c.get("graficos", []):

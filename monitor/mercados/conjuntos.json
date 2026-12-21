@@ -1071,6 +1071,102 @@
    ]
   },
   {
+   "id": "tensao-financeira",
+   "nome": "Indicadores de tensão financeira",
+   "subtitulo": "O que mudou: quatro medidas acompanhadas em períodos de tensão nos mercados, a partir de dados públicos.",
+   "nao_diz": "Material educativo. Não é recomendação de investimento. Rentabilidade passada não garante resultado futuro. Conteúdo pessoal do autor, que não representa nenhuma instituição. Estas medidas descrevem o que os preços e as taxas mostraram em cada data; não preveem crises, não dizem quando uma queda começa ou termina e não dizem o que fazer com uma carteira. Um valor alto de volatilidade, uma curva invertida ou uma queda grande já ocorreram sem crise depois, e crises já ocorreram sem que todas as medidas se movessem juntas. Cada gráfico tem unidade e eixo próprios, e as alturas das linhas não são comparáveis entre si. Medidas que dependem de dados dentro do dia (como a razão entre ações em alta e em baixa, o saldo de ações subindo e caindo e a diferença entre o contrato futuro e o índice na abertura) não estão aqui, porque não há fonte pública e gratuita com licença de reuso para este site. O spread de crédito de empresas de maior risco também fica de fora, por restrição de licença da fonte.",
+   "notas": [
+    {
+     "texto": "Opinião de terceiros, separada dos dados: em 21/10/2008, a Elliott Wave International, casa de análise técnica, publicou um gráfico do contrato futuro do S&P 500 em barras de 30 minutos, com notícias de resgate e de corte de juros seguidas de altas na abertura que depois recuaram. A imagem não é reproduzida aqui por ser material protegido. O exemplo foi escolhido já conhecendo o desfecho (viés retrospectivo) e mostra o que foi dito na época, não uma regra. Nível D (opinião, imprensa, redes sociais)."
+    },
+    {
+     "texto": "Os gráficos deste conjunto reaproveitam séries já coletadas para outros conjuntos do painel: VIX e S&P 500 (Yahoo Finance), curva de juros (Tesouro dos EUA) e a diferença entre SOFR e IORB (Fed de Nova York e Federal Reserve Board). Cada série mostra a data do último dado na lista de fontes."
+    }
+   ],
+   "graficos": [
+    {
+     "id": "tf-vix",
+     "titulo": "VIX",
+     "tipo": "proprio",
+     "series": [
+      "risco_vix"
+     ],
+     "escala": "linear",
+     "janela_padrao": "tudo",
+     "iniciante": true,
+     "o_que_e": "O VIX é um índice calculado pela bolsa de opções de Chicago a partir dos preços de opções sobre o S&P 500. Expressa, em pontos, a oscilação anualizada do S&P 500 que esses preços embutiam para os 30 dias seguintes.",
+     "como_ler": "Valores mais altos mostram opções mais custosas, o que acontece quando os participantes do mercado pagaram mais por proteção. O VIX não tem direção: sobe tanto com medo de queda quanto com incerteza em geral. Compare o último ponto com a história da própria linha, e não com um número fixo.",
+     "ja_se_observou": "Em 2008 e em março de 2020 o VIX subiu de forma abrupta enquanto o S&P 500 caía, e recuou nos meses seguintes. Dois episódios extremos; em outros momentos o VIX subiu sem queda grande das ações, e o padrão pode não se repetir.",
+     "termos": [
+      "vix",
+      "volatilidade",
+      "opcoes"
+     ]
+    },
+    {
+     "id": "tf-sp500",
+     "titulo": "S&P 500: queda desde o maior fechamento",
+     "tipo": "proprio",
+     "series": [
+      "idx_sp500"
+     ],
+     "preco": true,
+     "escala": "log",
+     "janela_padrao": "tudo",
+     "iniciante": true,
+     "subpainel_avancado": "distancia_topo",
+     "o_que_e": "O índice de cerca de 500 grandes empresas americanas, em pontos, com um ponto por semana (fechamento). No modo Avançado, a faixa inferior mostra a distância percentual do fechamento de cada semana até o maior fechamento semanal até então.",
+     "como_ler": "Quando a linha está no topo da sua história, a distância é zero. Quanto mais abaixo de zero, maior a queda desde o máximo anterior. A medida só descreve a queda já ocorrida; não diz se ela continua nem quando termina.",
+     "ja_se_observou": "Entre 2007 e 2009 e em 2020 o índice ficou muito abaixo do máximo anterior por semanas ou meses. Em outros períodos, quedas menores foram seguidas de novos máximos sem crise. Os episódios têm contextos diferentes e o padrão pode não se repetir.",
+     "termos": [
+      "indice_acoes",
+      "escala_log",
+      "media_movel"
+     ]
+    },
+    {
+     "id": "tf-curva",
+     "titulo": "Curva de juros dos EUA: 10 anos menos 2 anos",
+     "tipo": "proprio",
+     "series": [
+      "juros_eua_10a2a"
+     ],
+     "escala": "linear",
+     "janela_padrao": "tudo",
+     "iniciante": true,
+     "o_que_e": "É a taxa do título de 10 anos do Tesouro dos EUA menos a taxa do título de 2 anos, em pontos percentuais, com um ponto por semana.",
+     "como_ler": "Acima de zero: o prazo longo pagou mais do que o curto. Abaixo de zero a curva está \"invertida\": o prazo curto pagou mais. A medida compara dois prazos; não informa a causa da inversão nem o que vem depois.",
+     "ja_se_observou": "Desde 2000, a diferença ficou negativa por períodos longos e houve recessões nos EUA depois de alguns deles, com intervalos diferentes. Também houve inversões seguidas de desinversão sem recessão no período seguinte. Poucos episódios; o padrão pode não se repetir.",
+     "termos": [
+      "spread",
+      "curva_de_juros",
+      "yield"
+     ]
+    },
+    {
+     "id": "tf-sofr-iorb",
+     "titulo": "Juro do dinheiro de um dia menos juro sobre reservas (SOFR − IORB)",
+     "tipo": "proprio",
+     "series": [
+      "liq_sofr_iorb"
+     ],
+     "escala": "linear",
+     "janela_padrao": "tudo",
+     "iniciante": true,
+     "o_que_e": "A diferença, em pontos-base (0,01 ponto percentual), entre o SOFR e o IORB. O SOFR é a taxa mediana dos empréstimos de um dia garantidos por títulos do Tesouro americano. O IORB é o juro que o Fed paga aos bancos sobre o dinheiro depositado nele. Até 28/07/2021, usa-se o IOER, juro que o IORB substituiu.",
+     "como_ler": "Cada ponto é um dia útil. Acima de zero, o dinheiro de um dia custou mais do que o Fed pagava sobre as reservas naquele dia. Picos podem vir de pagamentos de impostos ou de títulos novos do governo, e não só de tensão entre bancos. O último ponto fica, normalmente, um dia útil atrás.",
+     "ja_se_observou": "Em 17/09/2019, o spread foi de +315 pb (contra o IOER), em um episódio com vários motivos ao mesmo tempo. Os valores de anos diferentes vêm de períodos com quantidades de reservas e regras de juros diferentes.",
+     "termos": [
+      "sofr",
+      "iorb",
+      "ponto_base",
+      "repo",
+      "spread"
+     ]
+    }
+   ]
+  },
+  {
    "id": "forex",
    "nome": "Forex",
    "subtitulo": "Câmbio: quanto vale uma moeda em relação a outra.",
