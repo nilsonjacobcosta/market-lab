@@ -78,9 +78,9 @@ footer p{font-size:.82rem}
   <section class="painel" aria-label="Gráfico de estudo">
     <div class="barra">
     <div class="grupo" role="group" aria-labelledby="r-prazo"><span class="rot" id="r-prazo">Prazo</span><div class="seg">
-      <button class="btn" type="button" aria-pressed="true">Diário</button>
-      <button class="btn" type="button" disabled title="Em preparação">Semanal (em preparação)</button>
-      <button class="btn" type="button" disabled title="Em preparação">Mensal (em preparação)</button>
+      <button class="btn" type="button" id="p-diario" aria-pressed="true">Diário</button>
+      <button class="btn" type="button" id="p-semanal" aria-pressed="false">Semanal</button>
+      <button class="btn" type="button" id="p-mensal" aria-pressed="false">Mensal</button>
     </div></div>
     <div class="grupo" role="group" aria-labelledby="r-ferr"><span class="rot" id="r-ferr">Ferramentas (liga e desliga)</span><div class="seg">
       <span class="ferr"><button class="btn" type="button" id="f-zonas" data-card="c-zonas" aria-pressed="true"><i class="sw zn" style="--c:var(--zona)"></i>Zonas de reação<span class="ck" aria-hidden="true">✓</span></button><a href="#c-zonas" data-card="c-zonas" aria-label="O que é: zonas de reação">o que é</a></span>
@@ -99,7 +99,7 @@ footer p{font-size:.82rem}
       <span><i class="sw" style="--c:var(--txt)"></i>vela cheia: fechou abaixo da abertura <a href="#c-velas" data-card="c-velas">o que é</a></span>
       <span data-leg="f-zonas"><i class="sw zn" style="--c:var(--zona)"></i>zona de reação (entre o 1º e o último toque); chip à direita: número de toques (N× no celular)</span>
       <span data-leg="f-fib"><i class="sw tr" style="--c:var(--fib)"></i>razão de Fibonacci</span>
-      <span data-leg="f-mm"><i class="sw tr" style="--c:var(--mm)"></i>média móvel de 50 dias</span>
+      <span data-leg="f-mm"><i class="sw tr" style="--c:var(--mm)"></i>média móvel de 50 períodos</span>
       <span data-leg="f-piv"><i class="sw pt" style="--c:var(--txt)"></i>pivô confirmado</span>
     </div>
     <p class="meta" id="meta"></p>
@@ -124,8 +124,8 @@ footer p{font-size:.82rem}
       <div><dt>Como se lê</dt><dd>As linhas mostram em que preços ficariam essas razões do movimento passado. Os dois pontos são uma convenção; outra escolha muda os valores.</dd></div>
       <div><dt>Limites</dt><dd>Não há extensões nem projeção à frente. As linhas atravessam o gráfico só até a última barra, sem seguir além dela, e servem para comparar com o que o preço já fez. Não indicam onde o preço irá.</dd></div>
       <div><dt>Evidência</dt><dd>Referência de estudo específica para as razões: [referência não verificada]. Eficácia geral: controverso (evidências em conflito).</dd></div></dl></details>
-    <details id="c-mm"><summary>Média móvel de 50 dias<span class="tag">ligada</span></summary><dl>
-      <div><dt>O que mede</dt><dd>A média simples dos últimos 50 fechamentos, que suaviza o ruído do dia a dia.</dd></div>
+    <details id="c-mm"><summary>Média móvel de 50 períodos<span class="tag">ligada</span></summary><dl>
+      <div><dt>O que mede</dt><dd>A média simples dos últimos 50 fechamentos do prazo escolhido (50 dias, 50 semanas ou 50 meses), que suaviza o ruído.</dd></div>
       <div><dt>Como se lê</dt><dd>Mostra se o preço recente está acima ou abaixo da média do período. É uma descrição, e atrasa em relação ao preço.</dd></div>
       <div><dt>Limites</dt><dd>Depende da janela escolhida. Janelas diferentes contam histórias diferentes.</dd></div>
       <div><dt>Evidência</dt><dd>Park e Irwin (2007), revisão de 95 estudos: B (estudo revisado por pares); resultados mistos entre mercados e períodos, com ressalvas de data snooping.</dd></div></dl></details>
@@ -138,7 +138,7 @@ footer p{font-size:.82rem}
       <div><dt>Como se lê</dt><dd>O corpo cobre o trecho entre a abertura e o fechamento; as hastes chegam até a máxima e a mínima. Vela vazada: fechou acima da abertura. Vela cheia: fechou abaixo.</dd></div></dl></details>
   </section>
 
-  <footer class="painel"><p>Fontes: Yahoo Finance (BTC-USD, barras diárias em UTC; os termos do Yahoo restringem redistribuição, por isso o site mostra só o resultado) e cálculo próprio em Python, com parâmetros e versão registrados no arquivo de resultado. A regra de coleta e cálculo não é publicada. Esta página é estudo; não é recomendação, não indica compra nem venda e não prevê preços.</p></footer>
+  <footer class="painel"><p>Fontes: Yahoo Finance (BTC-USD, barras diárias em UTC, agregadas em semanas e meses completos; os termos do Yahoo restringem redistribuição, por isso o site mostra só o resultado) e cálculo próprio em Python, com parâmetros e versão registrados no arquivo de resultado. A regra de coleta e cálculo não é publicada. Esta página é estudo; não é recomendação, não indica compra nem venda e não prevê preços.</p></footer>
 </main>
 <script>
 /* botões liga/desliga: expõem .checked para o código do gráfico continuar igual */
@@ -161,21 +161,21 @@ fetch(FONTE,{cache:"no-store"}).then(r=>r.status===404?null:(r.ok?r.json():false
   if(d===false||!d.barras||!d.leitura){msg.textContent="Os dados não puderam ser carregados agora. Tente de novo mais tarde.";return}
   iniciar(d)}).catch(()=>{document.getElementById("sel").textContent="Os dados não puderam ser carregados agora. Tente de novo mais tarde."});
 function iniciar(D){
-const B=D.barras,L=D.leitura;
+let B=D.barras,L=D.leitura;
 if(D.amostra)document.getElementById('amostra').hidden=false;
 const cv=document.getElementById('g'),cx=cv.getContext('2d'),sel=document.getElementById('sel');
 const $=id=>document.getElementById(id);
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const idx={};B.forEach((b,i)=>idx[b.t]=i);
+let idx={};
 const sma=(n)=>B.map((_,i)=>i<n-1?null:B.slice(i-n+1,i+1).reduce((a,b)=>a+b.c,0)/n);
-const MM=sma(50);
+let MM;
 const fmt=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:2});
 let W,H,hov=-1;const M={l:62,r:12,t:10,b:24};
 function pivos(n){const o=[];for(let i=n;i<B.length-n;i++){let h=B[i].h,l=B[i].l,eh=true,el=true;
  for(let j=i-n;j<i;j++){if(B[j].h>=h)eh=false;if(B[j].l<=l)el=false}
  for(let j=i+1;j<=i+n;j++){if(B[j].h>h)eh=false;if(B[j].l<l)el=false}
  if(eh)o.push({i,p:h});if(el)o.push({i,p:l})}return o}
-const PIV=pivos(L.parametros.n_pivo);
+let PIV;
 // espaça rótulos na vertical: itens {y} ordenados; garante distância mínima g dentro de [lo,hi]
 function espacar(it,g,lo,hi){it.sort((p,q)=>p.y0-q.y0);let prev=lo-g;it.forEach(o=>{o.y=Math.max(o.y0,prev+g);prev=o.y});
  let nxt=hi+g;for(let k=it.length-1;k>=0;k--){it[k].y=Math.min(it[k].y,nxt-g);nxt=it[k].y}return it}
@@ -238,10 +238,22 @@ cv.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
 $('f-av').addEventListener('change',e=>$('avancado').classList.toggle('oculto',!e.target.checked));
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',desenhar)}catch(e){}
 addEventListener('resize',desenhar);
-$('meta').textContent='Motor '+L.versao+' · perfil '+L.perfil+' · '+L.n_barras+' barras diárias · último dia: '+B[B.length-1].t+' · '+L.descartadas+' região(ões) com poucos toques ou fora do limite de 8 ficaram de fora.'+(L.fibonacci?' Razões entre '+L.fibonacci.inicio.t+' e '+L.fibonacci.fim.t+' (movimento de '+L.fibonacci.amplitude_atr+' ATR).':'');
-$('params').textContent='Parâmetros: '+JSON.stringify(L.parametros);
-const tb=document.querySelector('#tab tbody');L.zonas.forEach((z,k)=>{const tr=document.createElement('tr');[fmt(z.inferior)+' a '+fmt(z.superior),z.toques,z.toques_datas.join(', '),z.travessias.length?z.travessias.map(t=>t.t+' ('+t.sentido+')').join(', '):'nenhuma'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
-desenhar();
+const UN={diario:['diárias','último dia: '],semanal:['semanais','última semana completa, iniciada em '],mensal:['mensais','último mês completo: ']};
+function aplicar(nome){
+ const bl=nome==='diario'?D:D.prazos[nome];B=bl.barras;L=bl.leitura;
+ idx={};B.forEach((b,i)=>idx[b.t]=i);MM=sma(50);PIV=pivos(L.parametros.n_pivo);hov=-1;hovZ=-1;
+ sel.textContent='Passe o cursor ou toque no gráfico para ver os valores do período.';
+ ['diario','semanal','mensal'].forEach(n=>$('p-'+n).setAttribute('aria-pressed',String(n===nome)));
+ const u=UN[nome],ult=B[B.length-1].t;
+ $('meta').textContent='Motor '+L.versao+' · perfil '+L.perfil+' · '+L.n_barras+' barras '+u[0]+' · '+u[1]+(nome==='mensal'?ult.slice(0,7):ult)+' · '+L.descartadas+' região(ões) com poucos toques ou fora do limite de 8 ficaram de fora.'+(L.fibonacci?' Razões entre '+L.fibonacci.inicio.t+' e '+L.fibonacci.fim.t+' (movimento de '+L.fibonacci.amplitude_atr+' ATR).':'');
+ $('params').textContent='Parâmetros: '+JSON.stringify(L.parametros);
+ const tb=document.querySelector('#tab tbody');tb.replaceChildren();
+ L.zonas.forEach(z=>{const tr=document.createElement('tr');[fmt(z.inferior)+' a '+fmt(z.superior),z.toques,z.toques_datas.join(', '),z.travessias.length?z.travessias.map(t=>t.t+' ('+t.sentido+')').join(', '):'nenhuma'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
+ desenhar()}
+['diario','semanal','mensal'].forEach(n=>{const bt=$('p-'+n);
+ if(n!=='diario'&&!(D.prazos&&D.prazos[n])){bt.disabled=true;bt.title='Ainda sem histórico suficiente para este prazo';return}
+ bt.addEventListener('click',()=>aplicar(n))});
+aplicar('diario');
 }
 </script>
 </body>
