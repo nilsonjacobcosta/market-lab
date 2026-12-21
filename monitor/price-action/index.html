@@ -8,8 +8,8 @@
 <meta name="description" content="Estudo de price action no Bitcoin: zonas de reação do preço e razões de Fibonacci, com explicação de cada ferramenta. Material de estudo, não é recomendação.">
 <script src="../../comum/tema.js"></script>
 <style>
-:root{--bg:#f2f4f7;--card:#fff;--card-2:#e9edf2;--line:#cbd5e0;--txt:#152131;--txt-2:#3d4b5c;--mut:#566577;--acc:#b45309;--warn:#7a4f00;--warn-bg:#fff3d6;--zona:#b45309;--fib:#7c2d12;--mm:#e08a12;--lin:#8f6500;--fig:#4a2f12;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#0b0d10;--card:#14181d;--card-2:#1a2027;--line:#28313b;--txt:#e6edf3;--txt-2:#b6c2cf;--mut:#93a1af;--acc:#f7931a;--warn:#f0b429;--warn-bg:#2b2210;--zona:#f7931a;--fib:#ffc78a;--mm:#ffe0b8;--lin:#ffe066;--fig:#e07b39;color-scheme:dark}}
+:root{--bg:#f2f4f7;--card:#fff;--card-2:#e9edf2;--line:#cbd5e0;--txt:#152131;--txt-2:#3d4b5c;--mut:#566577;--acc:#b45309;--warn:#7a4f00;--warn-bg:#fff3d6;--zona:#b45309;--fib:#7c2d12;--mm:#e08a12;--lin:#8f6500;--fig:#1d4ed8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0d10;--card:#14181d;--card-2:#1a2027;--line:#28313b;--txt:#e6edf3;--txt-2:#b6c2cf;--mut:#93a1af;--acc:#f7931a;--warn:#f0b429;--warn-bg:#2b2210;--zona:#f7931a;--fib:#ffc78a;--mm:#ffe0b8;--lin:#ffe066;--fig:#6cb0ff;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:14px}
@@ -262,7 +262,7 @@ let CHIPS=[],GEO=null,hovZ=-1,PAN=0,panAuto=true,PANX=1,panxAuto=true,VX={s:0,n:
 const FUT=[];let HALO=null;
 function desenharProl(PP,g){const {X,Y,fc,lc,fb,halo}=g;FUT.length=0;
  cx.save();cx.globalAlpha=.07;cx.fillStyle=g.mut;cx.fillRect(X(B.length-.5),M.t,W-M.l-M.r,H-M.t-M.b);cx.restore();
- cx.save();cx.font='600 10px system-ui';cx.fillStyle=g.mut;cx.textAlign='right';cx.fillText('à frente · ainda não aconteceu',W-M.r-4,M.t+12);cx.restore();
+ cx.save();cx.font='600 10px system-ui';cx.fillStyle=g.mut;cx.textAlign='right';cx.fillText(W<520?'à frente':'à frente · ainda não aconteceu',W-M.r-4,M.t+12);cx.restore();
  cx.save();cx.strokeStyle=g.mut;cx.setLineDash([2,3]);cx.beginPath();cx.moveTo(X(B.length-.5),M.t);cx.lineTo(X(B.length-.5),H-M.b);cx.stroke();cx.restore();
  const L0=B.length-1,pat=(i0,p0,i1,p1,i)=>i1===i0?p1:Math.exp(Math.log(p0)+(Math.log(p1)-Math.log(p0))*(i-i0)/(i1-i0));
  const seg=(i0,p0,i1,p1,col,lab,w)=>{if(i1<=L0)return;if(i0<L0){p0=pat(i0,p0,i1,p1,L0);i0=L0}cx.save();cx.strokeStyle=col;cx.lineWidth=w||1.5;cx.setLineDash([2,4]);cx.beginPath();cx.moveTo(X(i0),Y(p0));cx.lineTo(X(i1),Y(p1));cx.stroke();cx.restore();if(lab)FUT.push({y0:Y(p1),x:X(i1),lab,col})};
