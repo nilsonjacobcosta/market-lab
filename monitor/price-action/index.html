@@ -112,7 +112,7 @@ footer p{font-size:.82rem}
         </div>
         <button class="btn" type="button" id="zoom-1" title="Voltar à escala inteira">1×</button>
       </div>
-      <canvas id="g" tabindex="0" role="img" aria-label="Gráfico de velas do Bitcoin com zonas de reação do preço"></canvas>
+      <canvas id="g" tabindex="0" role="img" aria-label="Gráfico de velas do Bitcoin com zonas de reação do preço, linhas de tendência e figuras quando ligadas"></canvas>
     </div>
     <div class="largura" role="group" aria-label="Escala horizontal do gráfico">
       <span class="rot">largura</span>
@@ -128,7 +128,7 @@ footer p{font-size:.82rem}
       <span data-leg="f-fib"><i class="sw tr" style="--c:var(--fib)"></i>razão de Fibonacci</span>
       <span data-leg="f-mm"><i class="sw tr" style="--c:var(--mm)"></i>média móvel de 50 períodos</span>
       <span data-leg="f-lin"><i class="sw tr" style="--c:var(--lin)"></i>linha de tendência (do 1º ao último toque, sem prolongar)</span>
-      <span data-leg="f-fig"><i class="sw tr" style="--c:var(--fig)"></i>formato parecido com uma figura clássica: pivôs ligados e linha do pescoço tracejada</span>
+      <span data-leg="f-fig"><i class="sw tr" style="--c:var(--fig)"></i>formato parecido com uma figura clássica: pivôs ligados, linha do pescoço tracejada, losango no dia do rompimento (só marca o dia)</span>
       <span data-leg="f-piv"><i class="sw pt" style="--c:var(--txt)"></i>pivô confirmado</span>
     </div>
     <p class="meta" id="meta"></p>
@@ -139,7 +139,7 @@ footer p{font-size:.82rem}
     <p id="params" class="meta"></p>
     <div style="overflow-x:auto"><table id="tab"><thead><tr><th>Zona</th><th>Toques</th><th>Datas dos toques</th><th>Travessias</th></tr></thead><tbody></tbody></table></div>
     <div style="overflow-x:auto"><table id="tab2"><thead><tr><th>Linha ou figura</th><th>Toques ou pivôs</th><th>Período</th><th>Travessias ou rompimento</th></tr></thead><tbody></tbody></table></div>
-    <p class="meta">A contagem de toques descreve o passado e não prova que a região funcione. Zonas e razões são recalculadas a cada atualização, porque dependem da volatilidade da última barra; os pivôs, uma vez confirmados, não mudam.</p>
+    <p class="meta">A contagem de toques descreve o passado e não prova que a região funcione. Zonas e razões são recalculadas a cada atualização, porque dependem da volatilidade da última barra. Linhas e figuras também, porque olham uma janela móvel das últimas 300 barras; os pivôs, uma vez confirmados, não mudam.</p>
   </section>
 
   <section class="cartoes" aria-label="Como ler cada ferramenta">
@@ -155,14 +155,14 @@ footer p{font-size:.82rem}
       <div><dt>Limites</dt><dd>Não há extensões nem projeção à frente. As linhas atravessam o gráfico só até a última barra, sem seguir além dela, e servem para comparar com o que o preço já fez. Não indicam onde o preço irá.</dd></div>
       <div><dt>Evidência</dt><dd>Referência de estudo específica para as razões: [referência não verificada]. Eficácia geral: controverso (evidências em conflito).</dd></div></dl></details>
     <details id="c-lin"><summary>Linhas de tendência<span class="tag">desligada</span></summary><dl>
-      <div><dt>O que mede</dt><dd>Retas, em escala logarítmica, que passam por pelo menos 3 fundos (suporte inclinado) ou 3 topos (resistência inclinada) confirmados, sem que nenhum fechamento entre o 1º e o último toque passe da reta além de uma tolerância medida em ATR.</dd></div>
-      <div><dt>Como se lê</dt><dd>A linha cobre o trecho entre o 1º e o último toque e não é prolongada à frente. A legenda mostra quantos toques e quantas travessias ela teve. São contagens do passado.</dd></div>
-      <div><dt>Limites</dt><dd>Escolher dois pontos para traçar uma reta tem muita liberdade, e as regras acham linhas também em séries aleatórias (contagem no README do cálculo). Há no máximo 3 linhas por lado, e o excedente é contado, não mostrado.</dd></div>
-      <div><dt>Evidência</dt><dd>Estas regras não foram validadas em estudo. Lo, Mamaysky e Wang (2000): B (estudo revisado por pares), usam regressão por kernel em ações dos EUA, não estas regras. Eficácia geral: controverso (evidências em conflito).</dd></div></dl></details>
+      <div><dt>O que mede</dt><dd>Retas, em escala logarítmica, que passam por pelo menos 3 fundos (suporte inclinado) ou 3 topos (resistência inclinada) confirmados. A reta é fixada pelos dois primeiros pivôs, separados por pelo menos 8 barras; um pivô seguinte só conta como toque se ficar a até 0,5 ATR da reta, e nenhum fechamento entre o 1º e o último toque pode passar dela por mais de 0,25 ATR.</dd></div>
+      <div><dt>Como se lê</dt><dd>A linha cobre o trecho entre o 1º e o último toque e não é prolongada à frente. O rodapé mostra quantos toques e quantas travessias ela teve. São contagens do passado.</dd></div>
+      <div><dt>Limites</dt><dd>Olha só as últimas 300 barras, então a janela se desloca e as linhas são recalculadas a cada atualização. Escolher dois pontos para traçar uma reta tem muita liberdade: num controle com séries aleatórias, as regras acharam linhas em todas. Há no máximo 3 linhas por lado, e o excedente é contado, não mostrado.</dd></div>
+      <div><dt>Evidência</dt><dd>Estas regras não foram validadas em estudo. Lo, Mamaysky e Wang (2000): B (estudo revisado por pares ou documento de instituição oficial), usam regressão por kernel em ações dos EUA, não estas regras. Eficácia geral: controverso (evidências em conflito).</dd></div></dl></details>
     <details id="c-fig"><summary>Figuras gráficas (formato parecido com…)<span class="tag">desligada</span></summary><dl>
-      <div><dt>O que mede</dt><dd>Se a sequência de pivôs tem o desenho de topo duplo, fundo duplo, ombro-cabeça-ombro (e invertido) ou triângulo, segundo regras escritas de antemão e medidas em ATR.</dd></div>
-      <div><dt>Como se lê</dt><dd>O nome sempre começa com "formato parecido com", porque é uma comparação de desenho, não um diagnóstico. A linha do pescoço aparece tracejada. Quando um fechamento passa da linha do pescoço depois da formação, a legenda registra a data como rompimento.</dd></div>
-      <div><dt>Limites</dt><dd>Mostra no máximo 6 figuras, as mais recentes. Não há taxa de acerto nem meta de preço, e as regras também acham figuras em séries aleatórias, o que o README do cálculo registra como contagem. Cunhas, bandeiras, Elliott e candles ficam de fora.</dd></div>
+      <div><dt>O que mede</dt><dd>Se os pivôs confirmados têm o desenho de topo duplo, fundo duplo ou ombro-cabeça-ombro (e invertido), e se duas das linhas de tendência exibidas formam um triângulo (ascendente, descendente ou simétrico). As regras são escritas de antemão e medidas em ATR.</dd></div>
+      <div><dt>Como se lê</dt><dd>O nome sempre começa com "formato parecido com", porque é uma comparação de desenho, não um diagnóstico. A linha do pescoço (nos triângulos, a borda) aparece tracejada. Se um fechamento passa dessa linha depois de o desenho se formar, o rodapé registra a data como rompimento; o marcador em losango só indica o dia, sem direção. No ombro-cabeça-ombro, o pescoço é desenhado entre os dois vales, mas o rompimento é medido na reta prolongada.</dd></div>
+      <div><dt>Limites</dt><dd>Mostra no máximo 6 figuras, as mais recentes, numa janela móvel de 300 barras: figuras e triângulos são recalculados a cada atualização e o rompimento só aparece depois que o fechamento acontece. Não há taxa de acerto nem meta de preço. Num controle com séries aleatórias, as regras acharam figuras em todas. Cunhas, bandeiras, Elliott e candles ficam de fora.</dd></div>
       <div><dt>Evidência</dt><dd>Livros clássicos de análise técnica: [referência não verificada]. Eficácia geral: controverso (evidências em conflito).</dd></div></dl></details>
     <details id="c-mm"><summary>Média móvel de 50 períodos<span class="tag">ligada</span></summary><dl>
       <div><dt>O que mede</dt><dd>A média simples dos últimos 50 fechamentos do prazo escolhido (50 dias, 50 semanas ou 50 meses), que suaviza o ruído.</dd></div>
@@ -263,9 +263,9 @@ function desenhar(){
   cx.strokeStyle=fc;cx.lineWidth=2;cx.beginPath();f.pivos.forEach((q,k)=>{const x=X(idx[q.t]),y=Y(q.preco);k?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();
   f.pivos.forEach(q=>{cx.beginPath();cx.arc(X(idx[q.t]),Y(q.preco),3.5,0,7);cx.fillStyle=fc;cx.fill();cx.lineWidth=1.5;cx.strokeStyle=card;cx.stroke()});
   if(f.pescoco){const p=f.pescoco;cx.strokeStyle=fc;cx.lineWidth=1.5;cx.setLineDash([6,4]);cx.beginPath();cx.moveTo(X(idx[p.inicio]),Y(p.preco_inicio||p.preco));cx.lineTo(X(idx[p.fim]),Y(p.preco_fim||p.preco));cx.stroke();cx.setLineDash([])}
-  if(f.rompimento){const r=idx[f.rompimento.t];if(r!=null){const p=B[r].c;cx.beginPath();cx.moveTo(X(r),Y(p)-7);cx.lineTo(X(r)-5,Y(p)-15);cx.lineTo(X(r)+5,Y(p)-15);cx.closePath();cx.fillStyle=fc;cx.fill()}}
+  if(f.rompimento){const r=idx[f.rompimento.t];if(r!=null){const p=B[r].c;cx.beginPath();cx.moveTo(X(r),Y(p)-14);cx.lineTo(X(r)+5,Y(p)-9);cx.lineTo(X(r),Y(p)-4);cx.lineTo(X(r)-5,Y(p)-9);cx.closePath();cx.fillStyle=fc;cx.fill()}}
   cx.lineWidth=1;FIGS.push(f)});
-  cx.font='600 11px system-ui';cx.textAlign='center';const oc=[];FIGS.forEach(f=>{const a=idx[f.inicio],b=idx[f.fim],xm=(X(a)+X(b))/2,top=Math.min(...f.pivos.map(q=>Y(q.preco)));const t=NOMEF(f),w=cx.measureText(t).width;let y=top-10;
+  cx.font='600 11px system-ui';cx.textAlign='center';const oc=[];FIGS.forEach(f=>{const a=idx[f.inicio],b=idx[f.fim],xm=(X(a)+X(b))/2,top=Math.min(...f.pivos.map(q=>Y(q.preco)));if(top<M.t||top>H-M.b)return;const t=W<520?NOMEF(f).replace('parecido com ',''):NOMEF(f),w=cx.measureText(t).width;let y=top-10;
    while(oc.some(o=>Math.abs(o.y-y)<13&&xm-w/2<o.x1&&xm+w/2>o.x0))y-=13;oc.push({y,x0:xm-w/2,x1:xm+w/2});halo(t,Math.max(M.l+w/2,Math.min(W-M.r-w/2,xm)),Math.max(M.t+10,y),fc)});cx.font='11px system-ui'}
  if($('f-piv').checked)PIV.forEach(q=>{cx.beginPath();cx.arc(X(q.i),Y(q.p),3,0,7);cx.strokeStyle=txt;cx.stroke()});
  // 3) toques (pontos com anel da cor do cartão, por cima das velas)
@@ -293,9 +293,10 @@ function zonaEm(px,py,tol){if(!$('f-zonas').checked||!GEO)return -1;
   if(y2<M.t||y1>H-M.b)return;const dx=Math.max(a-px,0,px-b),dy=Math.max(y1-py,0,py-y2),d=Math.hypot(dx,dy);if(d<=tol&&d<bd){bd=d;best=k}});return best}
 // teclado (sem ponteiro): zona cuja faixa a máxima-mínima do dia alcança, dentro do intervalo de datas da zona
 function zonaDaBarra(i){const b=B[i];let best=-1,bd=1e9;L.zonas.forEach((z,k)=>{if(i<idx[z.primeiro_toque]||i>idx[z.ultimo_toque]||b.h<z.inferior||b.l>z.superior)return;const d=Math.abs(Math.log(b.c)-Math.log((z.superior+z.inferior)/2));if(d<bd){bd=d;best=k}});return best}
+const TIPO={suporte:'suporte',resistencia:'resistência'},NT=n=>n+(n===1?' toque':' toques');
 function textoF2(i){let s='';
- if($('f-lin').checked)F2().linhas.forEach(l=>{if(i>=idx[l.inicio]&&i<=idx[l.fim])s+='\nLinha de '+l.tipo+' inclinada: '+l.toques+' toques ('+l.pontos.map(q=>q.t).join(', ')+'), '+l.travessias+(l.travessias===1?' travessia':' travessias')+'. Contagem do passado, em estudo.'});
- if($('f-fig').checked)F2().figuras.forEach(f=>{if(i>=idx[f.inicio]&&i<=idx[f.fim])s+='\n'+f.nome[0].toUpperCase()+f.nome.slice(1)+': pivôs em '+f.pivos.map(q=>q.t).join(', ')+'; formado em '+f.formada_em+'.'+(f.rompimento?' '+f.rompimento.texto[0].toUpperCase()+f.rompimento.texto.slice(1)+'.':' Sem rompimento até a última barra.')+' Desenho parecido, em estudo.'});
+ if($('f-lin').checked)F2().linhas.forEach(l=>{if(i>=idx[l.inicio]&&i<=idx[l.fim])s+='\nLinha de '+TIPO[l.tipo]+' inclinada: '+NT(l.toques)+' ('+l.pontos.map(q=>q.t).join(', ')+'), '+l.travessias+(l.travessias===1?' travessia':' travessias')+'. Contagem do passado, em estudo.'});
+ if($('f-fig').checked)F2().figuras.forEach(f=>{if(i>=idx[f.inicio]&&i<=Math.max(idx[f.fim],f.rompimento?idx[f.rompimento.t]:0))s+='\n'+f.nome[0].toUpperCase()+f.nome.slice(1)+': pivôs em '+f.pivos.map(q=>q.t).join(', ')+'; formado em '+f.formada_em+'.'+(f.rompimento?' '+f.rompimento.texto[0].toUpperCase()+f.rompimento.texto.slice(1)+'.':' Sem rompimento até a última barra.')+' Desenho parecido, em estudo.'});
  return s}
 function textoSel(i,k){const b=B[i];let s=b.t+' · abertura '+fmt(b.o)+' · máxima '+fmt(b.h)+' · mínima '+fmt(b.l)+' · fechamento '+fmt(b.c);
  if(k>=0){const z=L.zonas[k],n=z.travessias.length;s+='\nZona '+fmt(z.inferior)+' a '+fmt(z.superior)+': '+z.toques+(z.toques===1?' toque':' toques')+' ('+z.toques_datas.join(', ')+'), '+n+(n===1?' travessia':' travessias')+'. Contagem do passado, em estudo.'}
@@ -330,7 +331,7 @@ function aplicar(nome){
  const tb=document.querySelector('#tab tbody');tb.replaceChildren();
  L.zonas.forEach(z=>{const tr=document.createElement('tr');[fmt(z.inferior)+' a '+fmt(z.superior),z.toques,z.toques_datas.join(', '),z.travessias.length?z.travessias.map(t=>t.t+' ('+t.sentido+')').join(', '):'nenhuma'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
  const t2=document.querySelector('#tab2 tbody');t2.replaceChildren();
- F2().linhas.forEach(l=>{const tr=document.createElement('tr');['Linha de '+l.tipo+' inclinada',l.toques+' toques: '+l.pontos.map(q=>q.t).join(', '),l.inicio+' a '+l.fim,l.travessias+' travessias'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});t2.appendChild(tr)});
+ F2().linhas.forEach(l=>{const tr=document.createElement('tr');['Linha de '+TIPO[l.tipo]+' inclinada',NT(l.toques)+': '+l.pontos.map(q=>q.t).join(', '),l.inicio+' a '+l.fim,l.travessias+' travessias'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});t2.appendChild(tr)});
  F2().figuras.forEach(f=>{const tr=document.createElement('tr');[f.nome[0].toUpperCase()+f.nome.slice(1),f.pivos.map(q=>q.t).join(', '),f.inicio+' a '+f.fim,f.rompimento?f.rompimento.texto:'sem rompimento'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});t2.appendChild(tr)});
  desenhar()}
 ['diario','semanal','mensal'].forEach(n=>{const bt=$('p-'+n);
