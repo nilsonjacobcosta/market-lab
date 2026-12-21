@@ -74,6 +74,21 @@ class TestPriceAction(unittest.TestCase):
                 self.assertGreaterEqual(l["toques"], 3)
         self.assertNotIn("confirmado ", json.dumps(DADOS["leitura"]["fase2"], ensure_ascii=False))
 
+    def test_prolongamentos_so_no_modo_avancado_e_com_aviso(self):
+        for ident in ("g-prol", "f-retas", "f-med", "f-ext", "aviso-prol", "c-prol", "tab3"):
+            self.assertIn('id="%s"' % ident, PAGINA)
+        self.assertIn("Não prevê nem recomenda.", PAGINA[PAGINA.index('id="aviso-prol"'):][:400])
+        self.assertIn('id="g-prol" role="group"', PAGINA)
+        self.assertIn("oculto", PAGINA[PAGINA.index('id="g-prol"') - 40:PAGINA.index('id="g-prol"')])
+        pro = DADOS["leitura"].get("prolongamentos")
+        if pro:
+            self.assertIn("Não prevê nem recomenda", pro["aviso"])
+            for chave in ("retas", "pescocos", "medidas"):
+                self.assertIsInstance(pro[chave], list)
+            texto = json.dumps({k: v for k, v in pro.items() if k != "aviso"}, ensure_ascii=False).lower()
+            for p in PROIBIDAS + ("projeção", "projecao", "objetivo"):
+                self.assertNotIn(p, texto, p)
+
 
 if __name__ == "__main__":
     unittest.main()
