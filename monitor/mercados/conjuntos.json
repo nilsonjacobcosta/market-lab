@@ -1424,15 +1424,22 @@
      "titulo": "Dominância do Bitcoin",
      "tipo": "tv",
      "simbolo_tv": "CRYPTOCAP:BTC.D",
-     "padrao": "tv",
+     "serie_alternativa": "cripto_dominancia_btc",
+     "padrao": "proprio",
+     "minimo_pontos_proprio": 30,
      "tv_tela_cheia": true,
-     "series": [],
+     "cursor": "rico",
+     "cursor_topo": false,
+     "casas": 2,
+     "series": [
+      "cripto_dominancia_btc"
+     ],
      "escala": "linear",
      "janela_padrao": "tudo",
      "iniciante": false,
-     "o_que_e": "Dominância é a parcela, em porcentagem, que o valor de mercado do Bitcoin representa no valor de mercado somado de todos os criptoativos acompanhados pelo TradingView. Este gráfico existe só como widget: não há série própria equivalente neste painel.",
-     "como_ler": "A linha subindo significa que o Bitcoin ganhou participação no total; descendo, que os demais criptoativos ganharam participação. A dominância pode subir com o preço do Bitcoin caindo, se os outros caírem mais. No cartão, a linha é a do widget do TradingView; o ícone de velas, no canto do cartão, abre em tela cheia o gráfico de velas diárias do TradingView.",
-     "ja_se_observou": "Este gráfico existe só como widget: o painel não coleta série própria de dominância e, por isso, não descreve episódios passados dela. Nenhum padrão é afirmado aqui, e nenhum padrão passado garante repetição.",
+     "o_que_e": "Dominância é a parcela, em porcentagem, que o valor de mercado do Bitcoin representa no valor de mercado somado de todos os criptoativos de uma lista de referência. O widget do TradingView usa a lista dele; o gráfico próprio deste painel usa os números do CoinPaprika, com outra lista e outro cálculo, por isso os valores diferem.",
+     "como_ler": "A linha subindo significa que o Bitcoin ganhou participação no total; descendo, que os demais criptoativos ganharam participação. A dominância pode subir com o preço do Bitcoin caindo, se os outros caírem mais. O histórico do gráfico próprio começa no primeiro dia de coleta do painel e cresce um ponto por dia (a fonte só informa o valor de agora, sem dados anteriores); até reunir 30 dias, o cartão mostra só o widget do TradingView, que tem o histórico completo. Depois disso, o cartão abre no gráfico próprio, e o cursor mostra o valor do dia e a variação em 1, 7 e 30 dias; são medidas do passado. O ícone de velas, no canto do cartão, abre em tela cheia o gráfico de velas diárias do TradingView. Em “Origem do gráfico”, “TradingView” mostra a versão do TradingView dentro do cartão e “Gráfico próprio” volta a esta série diária.",
+     "ja_se_observou": "O gráfico próprio só tem os dias coletados desde o início da coleta e, por isso, ainda não descreve episódios passados da dominância. Nenhum padrão é afirmado aqui, e nenhum padrão passado garante repetição.",
      "termos": [
       "dominancia"
      ]
@@ -1442,15 +1449,22 @@
      "titulo": "Valor de mercado de todos os criptoativos",
      "tipo": "tv",
      "simbolo_tv": "CRYPTOCAP:TOTAL",
-     "padrao": "tv",
+     "serie_alternativa": "cripto_valor_total",
+     "padrao": "proprio",
+     "minimo_pontos_proprio": 30,
      "tv_tela_cheia": true,
-     "series": [],
-     "escala": "log",
+     "cursor": "rico",
+     "cursor_topo": false,
+     "casas": 1,
+     "series": [
+      "cripto_valor_total"
+     ],
+     "escala": "linear",
      "janela_padrao": "tudo",
      "iniciante": false,
-     "o_que_e": "Soma, em dólares, do valor de mercado (preço multiplicado pela quantidade em circulação) dos criptoativos acompanhados pelo TradingView. Este gráfico existe só como widget: não há série própria equivalente neste painel.",
-     "como_ler": "A linha mostra o tamanho do mercado de criptoativos como um todo. A soma inclui ativos de pouca negociação, cujo valor de mercado calculado pode não ser realizável na prática. No cartão, a linha é a do widget do TradingView; o ícone de velas, no canto do cartão, abre em tela cheia o gráfico de velas diárias do TradingView.",
-     "ja_se_observou": "Este gráfico existe só como widget: o painel não coleta série própria do valor total e, por isso, não descreve episódios passados dele. Nenhum padrão é afirmado aqui, e nenhum padrão passado garante repetição.",
+     "o_que_e": "Soma, em dólares, do valor de mercado (preço multiplicado pela quantidade em circulação) dos criptoativos de uma lista de referência. O widget do TradingView usa a lista dele; o gráfico próprio deste painel usa o total do CoinPaprika, em bilhões de dólares, com outra lista e outro cálculo, por isso os valores diferem.",
+     "como_ler": "A linha mostra o tamanho do mercado de criptoativos como um todo. A soma inclui ativos de pouca negociação, cujo valor de mercado calculado pode não ser realizável na prática. O histórico do gráfico próprio começa no primeiro dia de coleta do painel e cresce um ponto por dia (a fonte só informa o valor de agora, sem dados anteriores); até reunir 30 dias, o cartão mostra só o widget do TradingView, que tem o histórico completo. Depois disso, o cartão abre no gráfico próprio, e o cursor mostra o valor do dia e a variação em 1, 7 e 30 dias; são medidas do passado. O ícone de velas, no canto do cartão, abre em tela cheia o gráfico de velas diárias do TradingView. Em “Origem do gráfico”, “TradingView” mostra a versão do TradingView dentro do cartão e “Gráfico próprio” volta a esta série diária.",
+     "ja_se_observou": "O gráfico próprio só tem os dias coletados desde o início da coleta e, por isso, ainda não descreve episódios passados do valor total. Nenhum padrão é afirmado aqui, e nenhum padrão passado garante repetição.",
      "termos": [
       "dominancia",
       "volatilidade"

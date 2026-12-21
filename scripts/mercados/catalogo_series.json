@@ -1,6 +1,6 @@
 {
   "descricao": "Catálogo de séries do painel Mercados e ciclos. Um item por série; ids fixos, usados pela página.",
-  "atualizado_em": "2026-12-14",
+  "atualizado_em": "2026-12-20",
   "series": [
     {
       "id": "idx_sp500",
@@ -936,6 +936,50 @@
         0.01,
         10000000
       ]
+    },
+    {
+      "id": "cripto_dominancia_btc",
+      "nome": "Dominância do Bitcoin (CoinPaprika)",
+      "fonte": "coinpaprika",
+      "codigo": "bitcoin_dominance_percentage",
+      "url_fonte": "https://coinpaprika.com/",
+      "periodicidade": "diária",
+      "unidade": "%",
+      "ajuste_sazonal": null,
+      "verificado": "Ainda não conferida por chamada real: o ambiente de desenvolvimento não acessa a API. Campos e plano gratuito (sem chave) conforme a documentação do endpoint GET /global (consultada em 20/12/2026); conferir na primeira coleta no GitHub Actions.",
+      "defasagem_max_dias": 6,
+      "inicio": null,
+      "opcional": true,
+      "acumulativa": true,
+      "min_pontos": 1,
+      "algarismos": 4,
+      "faixa": [
+        0.1,
+        100
+      ],
+      "observacao": "Instantâneo diário do endpoint /global do CoinPaprika (plano gratuito): a fonte só informa o valor de agora, então o histórico começa na primeira coleta e cresce um ponto por dia de coleta. Os números diferem dos do TradingView (CRYPTOCAP:BTC.D): universo de criptoativos e método de cálculo são outros. Dados do CoinPaprika, com atribuição. Série opcional: se a coleta falhar ou o dado estiver velho, o histórico anterior é mantido ou a série sai sem dados, sem reprovar a publicação."
+    },
+    {
+      "id": "cripto_valor_total",
+      "nome": "Valor de mercado de todos os criptoativos (CoinPaprika)",
+      "fonte": "coinpaprika",
+      "codigo": "market_cap_usd",
+      "url_fonte": "https://coinpaprika.com/",
+      "periodicidade": "diária",
+      "unidade": "US$ bilhões",
+      "ajuste_sazonal": null,
+      "verificado": "Ainda não conferida por chamada real: o ambiente de desenvolvimento não acessa a API. Campos e plano gratuito (sem chave) conforme a documentação do endpoint GET /global (consultada em 20/12/2026); conferir na primeira coleta no GitHub Actions.",
+      "defasagem_max_dias": 6,
+      "inicio": null,
+      "opcional": true,
+      "acumulativa": true,
+      "min_pontos": 1,
+      "algarismos": 5,
+      "faixa": [
+        1,
+        100000
+      ],
+      "observacao": "Instantâneo diário do endpoint /global do CoinPaprika (plano gratuito), em bilhões de dólares: a fonte só informa o valor de agora, então o histórico começa na primeira coleta e cresce um ponto por dia de coleta. Os números diferem dos do TradingView (CRYPTOCAP:TOTAL): universo de criptoativos e método de cálculo são outros. Dados do CoinPaprika, com atribuição. Série opcional: se a coleta falhar ou o dado estiver velho, o histórico anterior é mantido ou a série sai sem dados, sem reprovar a publicação."
     }
   ]
 }

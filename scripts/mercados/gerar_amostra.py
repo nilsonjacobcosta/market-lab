@@ -56,10 +56,12 @@ PERFIS = {
     "liq_reservas_pib": (9.05, 0.12, "taxa", 5, 18), "liq_onrrp": (2.6, 60, "taxa", 0, 2600),
     "liq_sofr_iorb": (1, 1.2, "taxa", -12, 40),
     "btc_realizado": (41000, 0.025, "nivel"),  # valores inventados, como os demais
+    "cripto_dominancia_btc": (58, 0.6, "faixa", 35, 75), "cripto_valor_total": (2700, 0.02, "nivel"),
 }
 INICIO_PROPRIO = {"btc_usd": "2014-09-15", "eth_btc": "2017-11-06", "idx_psi": "2013-04-29",
                   "idx_eurostoxx50": "2007-03-26", "fx_usdbrl": "2003-12-01", "com_ouro": "2000-08-28", "liq_fed_balanco": "2002-12-18",
-                  "liq_br_m2": "2001-12-01"}
+                  "liq_br_m2": "2001-12-01",
+                  "cripto_dominancia_btc": "2026-02-01", "cripto_valor_total": "2026-02-01"}
 ULTIMO_MENSAL = {"cpi_eua": "2026-10-01", "liq_eua_m2": "2026-09-01", "infl_br_12m": "2026-10-01",
                  "liq_br_base": "2026-09-01", "liq_br_m2": "2026-09-01", "infl_ea_12m": "2026-10-01",
                  "infl_pt_12m": "2026-10-01", "liq_ea_m3": "2026-08-01"}

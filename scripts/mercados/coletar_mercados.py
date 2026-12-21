@@ -72,6 +72,8 @@ URL_BCE = "https://data-api.ecb.europa.eu/service/data/{}?format=csvdata"
 BASE_COINMETRICS = "https://community-api.coinmetrics.io/"
 URL_COINMETRICS = (BASE_COINMETRICS + "v4/timeseries/asset-metrics?assets=btc&metrics=PriceUSD,CapMVRVCur"
                    "&frequency=1d&start_time={}&page_size=10000&paging_from=start")
+URL_COINPAPRIKA = "https://api.coinpaprika.com/v1/global"   # plano gratuito, sem chave; só o valor atual
+MAX_INSTANTANEOS = 4000   # ~11 anos de instantâneos diários
 MAX_PAGINAS = 3           # com page_size=10000, o histórico diário cabe em uma página
 PRAZO_COINMETRICS = 120   # segundos, somando todas as páginas e repetições
 FOLGA_INICIO_DIAS = 14    # o primeiro ponto tem de cair até aqui depois do "inicio" do catálogo
@@ -90,6 +92,7 @@ NOME_FONTE = {
     "composta": "{fontes_componentes} ({codigo})",
     "ice": "ICE Data Indices (não coletada: reprodução depende de autorização)",
     "coinmetrics": "Coin Metrics (Community API)",
+    "coinpaprika": "CoinPaprika (API gratuita, /global)",
 }
 PUBLICACOES_FRB = {"h6": "H.6", "h41": "H.4.1", "prates": "Policy Rates"}
 CAMPOS_BLOCO = ("nome", "url_fonte", "codigo", "periodicidade", "unidade", "ajuste_sazonal")
@@ -149,6 +152,8 @@ def enderecos(serie: dict, hoje: dt.date) -> list[str]:
         return [URL_BCE.format(serie["caminho"])]
     if fonte == "coinmetrics":  # só a primeira página; as seguintes vêm na resposta
         return [URL_COINMETRICS.format(serie["inicio"])]
+    if fonte == "coinpaprika":
+        return [URL_COINPAPRIKA]
     if fonte == "composta":
         return [u for c in serie["componentes"] for u in enderecos(c, hoje)]
     if fonte == "bcb":
@@ -206,6 +211,20 @@ def coletar_serie(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> lis
         pontos = fontes.reduzir_semanal(pontos, bool(serie.get("manter_fim_de_mes")))
     if not pontos:
         raise ValueError("nenhum ponto válido depois da limpeza")
+    return fontes.arredondar_pontos(pontos, serie.get("algarismos", 4))
+
+
+def coletar_instantaneo(serie: dict, buscar, hoje: dt.date, anterior: dict | None) -> list[list]:
+    """Série "acumulativa": a fonte só dá o valor de agora, então cada coleta acrescenta o ponto do dia
+    (data UTC de last_updated) ao histórico já publicado. Um ponto do mesmo dia é substituído.
+
+    Sem histórico publicado, a série começa na primeira coleta. Levanta exceção se a fonte falhar; quem chama
+    mantém então o bloco anterior (status "anterior"), sem perder o histórico."""
+    data, total, dominancia = fontes.ler_coinpaprika(buscar(enderecos(serie, hoje)[0]), hoje.isoformat())
+    valor = {"market_cap_usd": total / 1e9, "bitcoin_dominance_percentage": dominancia}[serie["codigo"]]
+    velho = ((anterior or {}).get("series") or {}).get(serie["id"]) or {}
+    historico = [(p[0], p[1]) for p in (velho.get("pontos") or []) if p[0] != data]
+    pontos = fontes.limpar(historico + [(data, valor)], hoje.isoformat())[-MAX_INSTANTANEOS:]
     return fontes.arredondar_pontos(pontos, serie.get("algarismos", 4))
 
 
@@ -437,6 +456,8 @@ def coletar(catalogo: list[dict], buscar=baixar, anterior: dict | None = None,
             extras = {}
             if s["fonte"] == "coinmetrics":
                 pontos, extras = coletar_coinmetrics(s, buscar, hoje, pausa)
+            elif s["fonte"] == "coinpaprika":
+                pontos = coletar_instantaneo(s, buscar, hoje, anterior)
             elif s["fonte"] == "composta":
                 velho = ((anterior or {}).get("series") or {}).get(s["id"]) or {}
                 n_ant = len(velho.get("pontos") or []) if velho.get("status") == "ok" else 0
@@ -452,7 +473,9 @@ def coletar(catalogo: list[dict], buscar=baixar, anterior: dict | None = None,
         except Exception as e:  # noqa: BLE001 - falha de rede/formato vira "anterior" ou "sem dados"
             motivo = f"{type(e).__name__}: {e}"
             print(f"[aviso] {s['id']} ({s['fonte']} {s['codigo']}): {motivo}", file=sys.stderr)
-            series[s["id"]] = _reaproveitar(s, catalogo, None if opcional else anterior, hoje, motivo[:300])
+            # Série acumulativa também reaproveita o bloco anterior: perder o histórico não tem volta.
+            reaproveita = anterior if (not opcional or s.get("acumulativa")) else None
+            series[s["id"]] = _reaproveitar(s, catalogo, reaproveita, hoje, motivo[:300])
     if tentadas and obtidas == 0:
         return None
     for s in catalogo:

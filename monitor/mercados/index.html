@@ -705,7 +705,8 @@ function criarGrafico(host, g, ids) {
   const janelasVar = {semanal: [[1, "Na semana"], [4, "Em 4 semanas"], [52, "Em 52 semanas"]], mensal: [[1, "No mês"], [3, "Em 3 meses"], [12, "Em 12 meses"]]}[vis[0].s.periodicidade] || [];
   const fmtPct = (x) => (x > 0.05 ? "+" : "") + fmtValor(x, 1) + "%";
   // moeda vai antes do número; outras unidades (R$ por US$, BTC por ETH) ficam só na linha "Unidade" acima do gráfico, para o quadro não ficar largo
-  const fmtUn = (v, casas) => /^(US\$|R\$)$/.test(unidade) ? `${unidade} ${fmtValor(v, casas)}` : fmtValor(v, casas);
+  const fmtUn = (v, casas) => /^(US\$|R\$)$/.test(unidade) ? `${unidade} ${fmtValor(v, casas)}`
+    : unidade === "US$ bilhões" ? `US$ ${fmtValor(v, casas)} bi` : unidade === "%" ? `${fmtValor(v, casas)}%` : fmtValor(v, casas);
   const topos = new Map(), mapaMedia = rico && g.cursor_media ? new Map(mediaMovel(vis[0].p, g.cursor_media)) : null;
   if (rico) { let tp = -Infinity; vis[0].p.forEach(([t, v]) => { if (v > tp) tp = v; topos.set(t, tp); }); }
   const halvCursor = rico && g.cursor_halving && estado.cfg.eventos && estado.cfg.eventos.halvings ? estado.cfg.eventos.halvings.itens : null;
@@ -716,6 +717,12 @@ function criarGrafico(host, g, ids) {
     const casas = V.linhas[0].casas, linhas = [];
     linhas.push([semanal ? "Fechamento" : "Valor", fmtUn(pt[1], casas) + (i === p.length - 1 && vis[0].s.ultimo_parcial ? " (parcial)" : "")]);
     janelasVar.forEach(([n, rot]) => { const v = CALC.variacaoPct(p, i, n); if (v != null) linhas.push([rot, fmtPct(v)]); });
+    if (vis[0].s.periodicidade === "diária") {   // instantâneos diários: compara com a data exata de N dias antes; sem ela, a linha some
+      [[1, "Em 1 dia"], [7, "Em 7 dias"], [30, "Em 30 dias"]].forEach(([n, rot]) => {
+        const j = CALC.indiceNaData(p, pt[0] - n * 864e5); if (j < 0 || !p[j][1]) return;
+        linhas.push([rot, unidade === "%" ? `${pt[1] - p[j][1] > 0.005 ? "+" : ""}${fmtValor(pt[1] - p[j][1], 2)} p.p.` : fmtPct((pt[1] / p[j][1] - 1) * 100)]);
+      });
+    }
     if (g.cursor_topo !== false) {   // pares de moedas não têm topo natural: usam a faixa de 52 semanas
       const topo = topos.get(pt[0]), dt = (pt[1] / topo - 1) * 100;
       linhas.push([`Maior desde ${new Date(p[0][0]).getUTCFullYear()}`, Math.abs(dt) < 0.05 ? "é este ponto" : `${fmtUn(topo, casas)} (${fmtPct(dt)})`]);   // até a data do cursor, sobre a série inteira
@@ -859,7 +866,7 @@ function montarTV(host, g, aoFalhar) {
   const nota = document.createElement("div"); nota.className = "nota";
   nota.innerHTML = `Widget ${nomeWidget} do TradingView, símbolo <b>${esc(String(g.simbolo_tv).split(":").pop())}</b>. Cotações fornecidas pelo TradingView. Se o widget exibir o nome de uma bolsa ou plataforma, ele só identifica a origem da cotação e não indica serviço nem produto.`
     + (avanc ? " Indicadores do widget: uma média móvel simples (MA: média aritmética dos últimos fechamentos, no período padrão do widget, 9 dias neste gráfico diário) e o RSI (número de 0 a 100 calculado da razão entre a média das altas e a média das baixas em 14 períodos). Descrevem o passado; não são sinal de compra ou venda." : "")
-    + (g.serie_alternativa ? " Se o quadro mostrar “Permissão negada” ou “símbolo disponível somente no TradingView”, o botão “Gráfico próprio” acima exibe a série coletada pelo painel." : ` Se o quadro não mostrar o gráfico: <a href="${esc(urlSimbolo(g.simbolo_tv))}" rel="noopener nofollow" target="_blank">abrir ${esc(String(g.simbolo_tv).split(":").pop())} no TradingView</a>.`);
+    + (g.serie_alternativa && !proprioEmFormacao(g) ? " Se o quadro mostrar “Permissão negada” ou “símbolo disponível somente no TradingView”, o botão “Gráfico próprio” acima exibe a série coletada pelo painel." : ` Se o quadro não mostrar o gráfico: <a href="${esc(urlSimbolo(g.simbolo_tv))}" rel="noopener nofollow" target="_blank">abrir ${esc(String(g.simbolo_tv).split(":").pop())} no TradingView</a>.`);
   host.appendChild(nota);
 }
 
@@ -900,6 +907,10 @@ const limparCursores = () => document.querySelectorAll(".plot").forEach(p => p.d
 document.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" && !e.target.closest(".plot")) limparCursores(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented) limparCursores(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tcAtual && !popBtn && !e.defaultPrevented) sairTC(); });
+
+// Série própria que começa na coleta (instantâneo diário): com poucos dias, o cartão fica só no widget.
+const pontosProprios = (g) => g.serie_alternativa ? (((estado.dados && estado.dados.series || {})[g.serie_alternativa] || {}).pontos || []).length : 0;
+const proprioEmFormacao = (g) => !!(g.serie_alternativa && g.minimo_pontos_proprio && pontosProprios(g) < g.minimo_pontos_proprio);
 
 /* ---------- candle em tela cheia (TradingView), carregado só depois do clique ---------- */
 let candleAberto = null;
@@ -1131,7 +1142,9 @@ function preencherCartao(art, original) {
   // Recolhido: só o título. O gráfico (e o widget) só é montado quando o cartão é expandido.
   if (fechado) { art.innerHTML = cabecalho(""); art.onclick = null; return; }
   const ehTV = g.tipo === "tv" && g.simbolo_tv;
-  const temAlt = ehTV && !!g.serie_alternativa;
+  // Série própria que começa na coleta (instantâneo diário): com poucos dias, o cartão fica só no widget.
+  const nProprio = pontosProprios(g), emFormacao = !!(ehTV && proprioEmFormacao(g));
+  const temAlt = ehTV && !!g.serie_alternativa && !emFormacao;
   const botoes = [];
   if (reais) botoes.push(`<span class="rot-moeda">Ver preços em:</span><div class="seg mini" role="group" aria-label="Moeda"><button type="button" data-moeda="USD" aria-pressed="${moeda === "USD"}">Dólar</button><button type="button" data-moeda="BRL" aria-pressed="${moeda === "BRL"}">Real</button></div>`);
   botoes.push(...Object.entries(TC_ROTULOS).map(([k, t]) => `<button type="button" data-tc="${k}" aria-pressed="false">${t}</button>`));
@@ -1140,6 +1153,7 @@ function preencherCartao(art, original) {
   const quadro = htmlQuadro(g), termosNoQuadro = principal && quadro.endsWith("</section>");
   const bloco = termosNoQuadro ? quadro.slice(0, -10) + htmlTermos(g) + "</section>" : quadro;
   art.innerHTML = `${cabecalho(termosNoQuadro ? "" : htmlTermos(g))}
+    ${emFormacao ? `<p class="nota">Gráfico próprio em formação: ${nProprio} de ${g.minimo_pontos_proprio} dias coletados (a fonte só informa o valor de agora). Por enquanto, o cartão mostra só o widget do TradingView.</p>` : ""}
     ${temAlt ? `<div class="ferr"><div><span class="rot" id="f-${esc(g.id)}">Origem do gráfico</span><br><div class="seg mini" role="group" aria-labelledby="f-${esc(g.id)}"><button type="button" data-fonte="tv">TradingView</button><button type="button" data-fonte="proprio">Gráfico próprio</button></div></div></div>` : ""}
     <div class="tc-botoes">${botoes.join("")}</div>
     <div class="reserva" data-r="reserva" hidden></div>

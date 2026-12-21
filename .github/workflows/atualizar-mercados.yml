@@ -7,8 +7,10 @@ on:
     # perdida; o GitHub pode atrasar ou descartar execuções agendadas. As séries são semanais ou
     # mensais (o spread SOFR − IORB é diário), então uma coleta por dia útil basta. O SOFR do dia
     # útil anterior sai por volta das 8h de Nova York, depois da repescagem: quem o traz é a das 23h10.
+    # Dominância e valor total de cripto são instantâneos diários acumulados (a fonte só informa o valor
+    # de agora): a das 11h10 roda todos os dias, inclusive domingo, para o histórico não ter buracos.
     - cron: "10 23 * * 1-5"
-    - cron: "10 11 * * 2-6"
+    - cron: "10 11 * * *"
   workflow_dispatch:
 
 permissions:
