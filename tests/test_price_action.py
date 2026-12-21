@@ -63,6 +63,17 @@ class TestPriceAction(unittest.TestCase):
         for ident in ("zoomx", "panx", "zoomx-1"):
             self.assertIn('id="%s"' % ident, PAGINA)
 
+    def test_fase2_na_amostra_e_na_pagina(self):
+        for ident in ("f-lin", "f-fig", "c-lin", "c-fig", "tab2"):
+            self.assertIn('id="%s"' % ident, PAGINA)
+        for bloco in [DADOS] + list(DADOS["prazos"].values()):
+            f2 = bloco["leitura"]["fase2"]
+            for fig in f2["figuras"]:
+                self.assertTrue(fig["nome"].startswith("formato parecido com"), fig["nome"])
+            for l in f2["linhas"]:
+                self.assertGreaterEqual(l["toques"], 3)
+        self.assertNotIn("confirmado ", json.dumps(DADOS["leitura"]["fase2"], ensure_ascii=False))
+
 
 if __name__ == "__main__":
     unittest.main()
