@@ -59,6 +59,10 @@ class TestPriceAction(unittest.TestCase):
         for nome in ("Zonas de reação", "Razões de Fibonacci", "Média móvel", "Pivôs confirmados", "Velas"):
             self.assertIn(nome, PAGINA)
 
+    def test_escala_horizontal_existe(self):
+        for ident in ("zoomx", "panx", "zoomx-1"):
+            self.assertIn('id="%s"' % ident, PAGINA)
+
 
 if __name__ == "__main__":
     unittest.main()
