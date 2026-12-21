@@ -8,7 +8,7 @@
 <meta name="description" content="Estudo de price action no Bitcoin: zonas de reação do preço e razões de Fibonacci, com explicação de cada ferramenta. Material de estudo, não é recomendação.">
 <script src="../../comum/tema.js"></script>
 <style>
-:root{--bg:#f2f4f7;--card:#fff;--card-2:#e9edf2;--line:#cbd5e0;--txt:#152131;--txt-2:#3d4b5c;--mut:#566577;--acc:#b45309;--warn:#7a4f00;--warn-bg:#fff3d6;--zona:#b45309;--fib:#7c2d12;--mm:#e08a12;--lin:#a37400;--fig:#5c3a14;color-scheme:light}
+:root{--bg:#f2f4f7;--card:#fff;--card-2:#e9edf2;--line:#cbd5e0;--txt:#152131;--txt-2:#3d4b5c;--mut:#566577;--acc:#b45309;--warn:#7a4f00;--warn-bg:#fff3d6;--zona:#b45309;--fib:#7c2d12;--mm:#e08a12;--lin:#8f6500;--fig:#4a2f12;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0b0d10;--card:#14181d;--card-2:#1a2027;--line:#28313b;--txt:#e6edf3;--txt-2:#b6c2cf;--mut:#93a1af;--acc:#f7931a;--warn:#f0b429;--warn-bg:#2b2210;--zona:#f7931a;--fib:#ffc78a;--mm:#ffe0b8;--lin:#ffe066;--fig:#e07b39;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -25,6 +25,7 @@ p{margin:0;color:var(--txt-2)} .eyebrow,.meta{font-size:.78rem;color:var(--mut)}
 .rot{font-size:.74rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .sub{display:flex;flex-direction:column;gap:3px;margin-top:4px}.rot2{font-size:.7rem;color:var(--mut);letter-spacing:.03em}
+.prol-aviso{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:.86rem;font-weight:600}
 .figs{font-size:.82rem;color:var(--txt-2);margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:3px;min-height:1.4em}.figs b{display:inline-block;min-width:1.5em;text-align:center;border-radius:999px;background:var(--fig);color:var(--card);margin-right:6px;padding:0 4px;font-size:.78rem}
 .btn{font:inherit;font-size:.86rem;color:var(--txt-2);background:var(--card-2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;min-height:38px;display:inline-flex;align-items:center;gap:7px;text-align:left}
 .btn:hover{border-color:var(--mut)}
@@ -65,6 +66,7 @@ canvas{width:100%;height:420px;display:block;touch-action:pan-y;cursor:crosshair
 .leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--mut)}
 .leg{align-items:center}.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{flex:none}
 .leg i.sw{margin:0}
+.leg span[hidden]{display:none}
 .sel{font-size:.86rem;color:var(--txt-2);min-height:6em;white-space:pre-line}
 @media (max-width:600px){.sel{min-height:9.5em}}
 .cartoes{display:flex;flex-direction:column;gap:6px}
@@ -107,11 +109,18 @@ footer p{font-size:.82rem}
       <span class="ferr"><button class="btn" type="button" id="f-piv" data-card="c-piv" aria-pressed="false"><i class="sw pt" style="--c:var(--txt)"></i>Pivôs confirmados<span class="ck" aria-hidden="true">✓</span></button><a href="#c-piv" data-card="c-piv" aria-label="O que é: pivôs confirmados">o que é</a></span>
     </div></div>
     </div>
+    <div class="grupo oculto" id="g-prol" role="group" aria-labelledby="r-prol"><span class="rot" id="r-prol">Prolongar o desenho (estudo, só no modo avançado)</span>
+      <div class="seg">
+      <span class="ferr"><button class="btn" type="button" id="f-retas" data-card="c-prol" aria-pressed="false"><i class="sw tr" style="--c:var(--lin)"></i>Retas e pescoços<span class="ck" aria-hidden="true">✓</span></button><a href="#c-prol" data-card="c-prol" aria-label="O que é: retas e pescoços prolongados">o que é</a></span>
+      <span class="ferr"><button class="btn" type="button" id="f-med" data-card="c-prol" aria-pressed="false"><i class="sw tr" style="--c:var(--fig)"></i>Medida da figura<span class="ck" aria-hidden="true">✓</span></button><a href="#c-prol" data-card="c-prol" aria-label="O que é: medida da figura">o que é</a></span>
+      <span class="ferr"><button class="btn" type="button" id="f-ext" data-card="c-prol" aria-pressed="false"><i class="sw tr" style="--c:var(--fib)"></i>Extensões de Fibonacci<span class="ck" aria-hidden="true">✓</span></button><a href="#c-prol" data-card="c-prol" aria-label="O que é: extensões de Fibonacci">o que é</a></span>
+      </div></div>
     <div class="grupo" role="group" aria-labelledby="r-modo"><span class="rot" id="r-modo">Modo</span><div class="seg">
       <button class="btn" type="button" id="f-av" aria-pressed="false" aria-controls="avancado">Modo avançado<span class="ck" aria-hidden="true">✓</span></button>
     </div></div>
     </div>
     <p class="meta" id="nota-prazo" aria-live="polite"></p>
+    <div class="prol-aviso oculto" id="aviso-prol" role="note">Estudo de técnica: traça retas e medidas com a geometria já desenhada e não diz o que o preço fará. Não prevê nem recomenda. A faixa à direita da última barra ainda não aconteceu.</div>
     <div class="grafico">
       <div class="escala" role="group" aria-label="Escala vertical do gráfico">
         <span class="rot">escala</span>
@@ -139,6 +148,9 @@ footer p{font-size:.82rem}
       <span data-leg="f-mm"><i class="sw tr" style="--c:var(--mm)"></i>média móvel de 50 períodos</span>
       <span data-leg="f-lin"><i class="sw tr" style="--c:var(--lin)"></i>linha de tendência (do 1º ao último toque, sem prolongar)</span>
       <span data-leg="f-fig"><i class="sw tr" style="--c:var(--fig)"></i>formato parecido com uma figura clássica: pivôs ligados, linha do pescoço tracejada, número da figura no gráfico (nome na lista abaixo), losango no dia do rompimento (só marca o dia)</span>
+      <span data-leg="f-retas"><i class="sw tr" style="--c:var(--lin)"></i>reta ou pescoço prolongado: pontilhado só à direita da última barra</span>
+      <span data-leg="f-med"><i class="sw tr" style="--c:var(--fig)"></i>medida da figura: a altura do desenho aplicada a partir do pescoço (nos triângulos, da borda rompida), só geometria</span>
+      <span data-leg="f-ext"><i class="sw tr" style="--c:var(--fib)"></i>extensão de Fibonacci (1,272 e 1,618 do último movimento)</span>
       <span data-leg="f-piv"><i class="sw pt" style="--c:var(--txt)"></i>pivô confirmado</span>
     </div>
     <p class="meta" id="meta"></p>
@@ -149,6 +161,7 @@ footer p{font-size:.82rem}
     <p id="params" class="meta"></p>
     <div style="overflow-x:auto"><table id="tab"><thead><tr><th>Zona</th><th>Toques</th><th>Datas dos toques</th><th>Travessias</th></tr></thead><tbody></tbody></table></div>
     <div style="overflow-x:auto"><table id="tab2"><thead><tr><th>Linha ou figura</th><th>Toques ou pivôs</th><th>Período</th><th>Travessias ou rompimento</th></tr></thead><tbody></tbody></table></div>
+    <div style="overflow-x:auto"><table id="tab3"><thead><tr><th>Prolongamento</th><th>Detalhe</th><th>Preço no fim da faixa</th><th>Já atingido no passado</th></tr></thead><tbody></tbody></table></div>
     <p class="meta">A contagem de toques descreve o passado e não prova que a região funcione. Zonas e razões são recalculadas a cada atualização, porque dependem da volatilidade da última barra. Linhas e figuras também, porque olham uma janela móvel das últimas 300 barras; os pivôs, uma vez confirmados, não mudam.</p>
   </section>
 
@@ -162,7 +175,7 @@ footer p{font-size:.82rem}
     <details id="c-fib"><summary>Razões de Fibonacci<span class="tag">ligada</span></summary><dl>
       <div><dt>O que mede</dt><dd>Razões geométricas (0,236 a 0,786) entre dois pivôs confirmados: o último fundo e o último topo, ou o contrário, em escala logarítmica.</dd></div>
       <div><dt>Como se lê</dt><dd>As linhas mostram em que preços ficariam essas razões do movimento passado. Os dois pontos são uma convenção; outra escolha muda os valores.</dd></div>
-      <div><dt>Limites</dt><dd>Não há extensões nem projeção à frente. As linhas atravessam o gráfico só até a última barra, sem seguir além dela, e servem para comparar com o que o preço já fez. Não indicam onde o preço irá.</dd></div>
+      <div><dt>Limites</dt><dd>As razões até 0,786 ficam até a última barra, sem seguir além dela, e servem para comparar com o que o preço já fez. As extensões à frente existem só no modo avançado, como exercício geométrico à parte. Nada aqui indica onde o preço irá.</dd></div>
       <div><dt>Evidência</dt><dd>Referência de estudo específica para as razões: [referência não verificada]. Eficácia geral: controverso (evidências em conflito).</dd></div></dl></details>
     <details id="c-lin"><summary>Linhas de tendência<span class="tag">desligada</span></summary><dl>
       <div><dt>O que mede</dt><dd>Retas, em escala logarítmica, que passam por pelo menos 3 fundos (suporte inclinado) ou 3 topos (resistência inclinada) confirmados. A reta é fixada pelos dois primeiros pivôs, separados por pelo menos 8 barras; um pivô seguinte só conta como toque se ficar a até 0,5 ATR da reta, e nenhum fechamento entre o 1º e o último toque pode passar dela por mais de 0,25 ATR.</dd></div>
@@ -174,6 +187,11 @@ footer p{font-size:.82rem}
       <div><dt>Como se lê</dt><dd>O nome sempre começa com "formato parecido com", porque é uma comparação de desenho, não um diagnóstico. A linha do pescoço (nos triângulos, a borda) aparece tracejada. Se um fechamento passa dessa linha depois de o desenho se formar, o rodapé registra a data como rompimento; o marcador em losango só indica o dia, sem direção. No ombro-cabeça-ombro, o pescoço é desenhado entre os dois vales, mas o rompimento é medido na reta prolongada.</dd></div>
       <div><dt>Limites</dt><dd>Mostra no máximo 6 figuras, as mais recentes, numa janela móvel de 300 barras: figuras e triângulos são recalculados a cada atualização e o rompimento só aparece depois que o fechamento acontece. Não há taxa de acerto nem meta de preço. Num controle com séries aleatórias, as regras acharam figuras em todas. Cunhas, bandeiras, Elliott e candles ficam de fora.</dd></div>
       <div><dt>Evidência</dt><dd>Livros clássicos de análise técnica: [referência não verificada]. Eficácia geral: controverso (evidências em conflito).</dd></div></dl></details>
+    <details id="c-prol"><summary>Prolongar o desenho (estudo)<span class="tag">desligada</span></summary><dl>
+      <div><dt>O que mede</dt><dd>Três exercícios geométricos, só no modo avançado: (1) as retas de tendência e a linha do pescoço seguem em frente com a mesma inclinação; (2) a medida da figura aplica a altura do desenho a partir do pescoço (nos triângulos, da borda rompida), técnica clássica dos livros de análise técnica; (3) as extensões de Fibonacci levam o último movimento a 1,272 e 1,618 da sua amplitude, em escala logarítmica.</dd></div>
+      <div><dt>Como se lê</dt><dd>Traça cada reta ou medida com a geometria já desenhada. Não diz o que o preço fará: ele pode seguir outro caminho, e a faixa à direita ainda não aconteceu. A tabela do modo avançado diz se cada preço já foi atingido no passado, uma contagem.</dd></div>
+      <div><dt>Limites</dt><dd>Não prevê o preço, não tem probabilidade nem taxa de acerto, e os números são recalculados a cada atualização. O alcance da faixa é fixo (30 barras do prazo escolhido) e foi definido de antemão.</dd></div>
+      <div><dt>Evidência</dt><dd>Park e Irwin (2007): B (estudo revisado por pares ou documento de instituição oficial), revisão de 95 estudos com resultados mistos para regras técnicas em geral. Eficácia geral: controverso (evidências em conflito). Para a medida da figura e as extensões de Fibonacci: [referência não verificada].</dd></div></dl></details>
     <details id="c-mm"><summary>Média móvel de 50 períodos<span class="tag">ligada</span></summary><dl>
       <div><dt>O que mede</dt><dd>A média simples dos últimos 50 fechamentos do prazo escolhido (50 dias, 50 semanas ou 50 meses), que suaviza o ruído.</dd></div>
       <div><dt>Como se lê</dt><dd>Mostra se o preço recente está acima ou abaixo da média do período. É uma descrição, e atrasa em relação ao preço.</dd></div>
@@ -233,29 +251,47 @@ let PIV;
 // espaça rótulos na vertical: itens {y} ordenados; garante distância mínima g dentro de [lo,hi]
 function espacar(it,g,lo,hi){it.sort((p,q)=>p.y0-q.y0);let prev=lo-g;it.forEach(o=>{o.y=Math.max(o.y0,prev+g);prev=o.y});
  let nxt=hi+g;for(let k=it.length-1;k>=0;k--){it[k].y=Math.min(it[k].y,nxt-g);nxt=it[k].y}return it}
+const PROL=()=>($('f-av').checked&&L.prolongamentos)?L.prolongamentos:null;
+const PON=()=>{const P=PROL();return P&&($('f-retas').checked||$('f-med').checked||$('f-ext').checked)?P:null};
 let FIGS=[];
 const F2=()=>L.fase2||{linhas:[],figuras:[]};
 const FVIS=()=>{const a=F2().figuras.map((f,k)=>({f,n:k+1}));if($('f-todas').checked||a.length<2)return a;return [a.reduce((m,o)=>o.f.formada_em>m.f.formada_em?o:m)]};
 const NOMEF=f=>f.nome.replace('formato parecido com ','parecido com ');
 let CHIPS=[],GEO=null,hovZ=-1,PAN=0,panAuto=true,PANX=1,panxAuto=true,VX={s:0,n:1};
+const FUT=[];let HALO=null;
+function desenharProl(PP,g){const {X,Y,fc,lc,fb,halo}=g;FUT.length=0;
+ cx.save();cx.globalAlpha=.07;cx.fillStyle=g.mut;cx.fillRect(X(B.length-.5),M.t,W-M.l-M.r,H-M.t-M.b);cx.restore();
+ cx.save();cx.font='600 10px system-ui';cx.fillStyle=g.mut;cx.textAlign='right';cx.fillText('à frente · ainda não aconteceu',W-M.r-4,M.t+12);cx.restore();
+ cx.save();cx.strokeStyle=g.mut;cx.setLineDash([2,3]);cx.beginPath();cx.moveTo(X(B.length-.5),M.t);cx.lineTo(X(B.length-.5),H-M.b);cx.stroke();cx.restore();
+ const L0=B.length-1,pat=(i0,p0,i1,p1,i)=>i1===i0?p1:Math.exp(Math.log(p0)+(Math.log(p1)-Math.log(p0))*(i-i0)/(i1-i0));
+ const seg=(i0,p0,i1,p1,col,lab,w)=>{if(i1<=L0)return;if(i0<L0){p0=pat(i0,p0,i1,p1,L0);i0=L0}cx.save();cx.strokeStyle=col;cx.lineWidth=w||1.5;cx.setLineDash([2,4]);cx.beginPath();cx.moveTo(X(i0),Y(p0));cx.lineTo(X(i1),Y(p1));cx.stroke();cx.restore();if(lab)FUT.push({y0:Y(p1),x:X(i1),lab,col})};
+ if($('f-retas').checked){PP.retas.forEach(r=>seg(r.i_inicio,r.preco_inicio,r.i_fim,r.preco_fim,lc,'reta de '+(r.tipo==='suporte'?'suporte':'resistência')));
+  {const vis=new Set(FVIS().map(o=>o.n-1));PP.pescocos.forEach(q=>{if(!vis.has(q.figura))return;const f=F2().figuras[q.figura];seg(q.i_inicio,q.preco_inicio,q.i_fim,q.preco_fim,fc,'pescoço do '+(f?f.nome.replace('formato parecido com ',''):'desenho'))})}}
+ if($('f-med').checked){const vis=new Set(FVIS().map(o=>o.n-1));PP.medidas.forEach(m=>{if(!vis.has(m.figura)||m.preco==null)return;seg(m.i_inicio,m.preco,m.i_fim,m.preco,fc,'altura do '+m.nome.replace('formato parecido com ','')+' aplicada '+({abaixo_do_pescoco:'abaixo do pescoço',acima_do_pescoco:'acima do pescoço',abaixo_da_borda:'abaixo da borda',acima_da_borda:'acima da borda'}[m.lado]||'')+': '+fmt(m.preco)+(m.ja_atingida?' (fechamento já passou por aqui)':''),2)})}
+ if($('f-ext').checked&&PP.extensoes_fibonacci){const e=PP.extensoes_fibonacci,i0=idx[e.fim.t!==undefined?e.fim.t:e.fim];PP.extensoes_fibonacci.razoes.forEach(r=>seg(i0==null?B.length-1:i0,r.preco,B.length-1+PP.horizonte_barras,r.preco,fb,String(r.razao).replace('.',',')+(r.ja_atingida?' (já atingida)':'')))}}
+function rotulosProl(){if(!FUT.length)return;const it=FUT.map(o=>({o,y0:o.y0})).filter(q=>q.y0>M.t&&q.y0<H-M.b);espacar(it,13,M.t+8,H-M.b-4);cx.font='11px system-ui';cx.textAlign='right';
+ it.forEach(q=>{let t=q.o.lab;if(W<520)t=t.replace(/^altura do .*?: /,'altura aplicada: ').replace(' (fechamento já passou por aqui)',' (já visitado)');const xr=Math.min(W-M.r-4,q.o.x),w=cx.measureText(t).width;if(xr-w<M.l+2){cx.textAlign='left';HALO(t,M.l+3,q.y+4,q.o.col);cx.textAlign='right'}else HALO(t,xr,q.y+4,q.o.col)})}
 function desenhar(){
  const dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
  const cel=W<520,zon=$('f-zonas').checked,FIBW=($('f-fib').checked&&L.fibonacci)?(cel?30:36):0;M.r=(zon?(cel?46:84):12)+FIBW;
- const lo0=Math.log(Math.min(...B.map(b=>b.l))*.98),hi0=Math.log(Math.max(...B.map(b=>b.h))*1.02);
+ const PP=PON(),HZ=PP?PP.horizonte_barras:0,NB=PP?Math.max(B.length+HZ,Math.round(B.length*1.1)):B.length;
+ $('aviso-prol').classList.toggle('oculto',!PP);['f-retas','f-med','f-ext'].forEach(id=>{const l=document.querySelector('[data-leg="'+id+'"]');if(l)l.hidden=!($('f-av').checked&&$(id).checked)});{const on=$('f-av').checked&&($('f-retas').checked||$('f-med').checked||$('f-ext').checked);$('c-prol').classList.toggle('lig',on)}$('g-prol').classList.toggle('oculto',!$('f-av').checked||!L.prolongamentos);
+ const ext=[],lowB=Math.min(...B.map(b=>b.l)),highB=Math.max(...B.map(b=>b.h)),okP=v=>v>=lowB*.5&&v<=highB*2;if(PP){if($('f-med').checked)FVIS().forEach(({n})=>PP.medidas.forEach(m=>{if(m.figura===n-1&&m.preco&&okP(m.preco))ext.push(m.preco)}));if($('f-ext').checked&&PP.extensoes_fibonacci)PP.extensoes_fibonacci.razoes.forEach(r=>{if(okP(r.preco))ext.push(r.preco)});if($('f-retas').checked)PP.pescocos.forEach(q=>{if(okP(q.preco_inicio)&&okP(q.preco_fim))ext.push(q.preco_inicio,q.preco_fim)})}
+ const lo0=Math.log(Math.min(...B.map(b=>b.l),...ext)*.98),hi0=Math.log(Math.max(...B.map(b=>b.h),...ext)*1.02);
  const ZM=Math.pow(10,(+$('zoom').value)/100),span=(hi0-lo0)/ZM,folga=(hi0-lo0)-span;
  if(panAuto)PAN=folga>0?Math.max(0,Math.min(1,(Math.log(B[B.length-1].c)-span/2-lo0)/folga)):0;
  const lo=lo0+folga*PAN,hi=lo+span,vis=(a,b)=>b>=Math.exp(lo)&&a<=Math.exp(hi);
  $('pan').disabled=ZM<=1.001;if(panAuto)$('pan').value=Math.round(PAN*100);$('zoom-1').textContent=(ZM<=1.001?'1':ZM.toFixed(1).replace('.',','))+'×';
- const ZX=Math.pow(10,(+$('zoomx').value)/100),nv=Math.max(10,Math.min(B.length,B.length/ZX)),folgaX=B.length-nv;
+ const ZX=Math.pow(10,(+$('zoomx').value)/100),nv=Math.max(10,Math.min(NB,NB/ZX)),folgaX=NB-nv;
  if(panxAuto)PANX=1;const s0=folgaX*PANX,s1=s0+nv;VX={s:s0,n:nv};
  $('panx').disabled=ZX<=1.001;if(panxAuto)$('panx').value=Math.round(PANX*100);$('zoomx-1').textContent=(ZX<=1.001?'1':ZX.toFixed(1).replace('.',','))+'×';
  const pw=(W-M.l-M.r)/nv,X=i=>M.l+(i-s0+.5)*pw,Y=p=>M.t+(hi-Math.log(p))*(H-M.t-M.b)/(hi-lo),cw=Math.max(1,pw*.7);
  GEO={X,Y};const hz=z=>idx[z.ultimo_toque]>=s0-1&&idx[z.primeiro_toque]<=s1;
  const txt=css('--txt'),mut=css('--mut'),line=css('--line'),cz=css('--zona'),cf=css('--fib'),card=css('--card');
- const halo=(t,x,y,col)=>{cx.lineJoin='round';cx.lineWidth=3.5;cx.strokeStyle=card;cx.strokeText(t,x,y);cx.fillStyle=col;cx.fillText(t,x,y);cx.lineWidth=1};
+ const halo=(t,x,y,col)=>{cx.lineJoin='round';cx.lineWidth=3.5;cx.strokeStyle=card;cx.strokeText(t,x,y);cx.fillStyle=col;cx.fillText(t,x,y);cx.lineWidth=1};HALO=halo;
  cx.font='11px system-ui';cx.fillStyle=mut;cx.strokeStyle=line;cx.lineWidth=1;
  for(let k=0;k<=5;k++){const lp=lo+(hi-lo)*k/5,y=Y(Math.exp(lp));cx.beginPath();cx.moveTo(M.l,y);cx.lineTo(W-M.r,y);cx.stroke();cx.textAlign='right';cx.fillText(fmt(Math.round(Math.exp(lp))),M.l-6,y+4)}
- const NR=W<520?2:5,ia=Math.max(0,Math.ceil(s0)),ib=Math.min(B.length-1,Math.floor(s1-1));for(let k=0;k<=NR;k++){const i=Math.round(ia+(ib-ia)*k/NR);cx.textAlign=k==NR?'right':(k==0?'left':'center');cx.fillText(B[i].t.slice(0,7),k==NR?W-M.r:(k==0?M.l:X(i)),H-8)}
+ const NR=W<520?2:5,ia=Math.max(0,Math.ceil(s0)),ib=Math.min(NB-1,Math.floor(s1-1));for(let k=0;k<=NR;k++){const i=Math.round(ia+(ib-ia)*k/NR);cx.textAlign=k==NR?'right':(k==0?'left':'center');cx.fillText(i>=B.length?(k==NR?'à frente':''):B[i].t.slice(0,7),k==NR?W-M.r:(k==0?M.l:X(i)),H-8)}
  cx.save();cx.beginPath();cx.rect(M.l,M.t,W-M.l-M.r,H-M.t-M.b);cx.clip();
  // 1) zonas (fundo): preenchimento leve, a zona sob o cursor ganha destaque; as demais recuam
  if(zon)L.zonas.forEach((z,k)=>{if(!hz(z))return;const a=X(idx[z.primeiro_toque]),b=X(idx[z.ultimo_toque]),y1=Y(z.superior),h=Math.max(2,Y(z.inferior)-y1),on=k===hovZ;
@@ -283,6 +319,7 @@ function desenhar(){
    const xx=Math.max(M.l+9,Math.min(W-M.r-9,xm));let y=top-14;while(oc.some(o=>Math.abs(o.y-y)<18&&Math.abs(o.x-xx)<20))y-=18;oc.push({y,x:xx});y=Math.max(M.t+9,y);
    cx.beginPath();cx.arc(xx,y,9,0,7);cx.fillStyle=fc;cx.fill();cx.lineWidth=1.5;cx.strokeStyle=card;cx.stroke();cx.fillStyle=card;cx.textBaseline='middle';cx.fillText(String(n),xx,y+.5);cx.textBaseline='alphabetic';cx.lineWidth=1});cx.font='11px system-ui'}
  if($('f-piv').checked)PIV.forEach(q=>{cx.beginPath();cx.arc(X(q.i),Y(q.p),3,0,7);cx.strokeStyle=txt;cx.stroke()});
+ if(PP)desenharProl(PP,{X,Y,s0,s1,fc:css('--fig'),lc:css('--lin'),fb:css('--fib'),card,halo,txt,mut});
  // 3) toques (pontos com anel da cor do cartão, por cima das velas)
  if(zon)L.zonas.forEach(z=>{if(!hz(z))return;const ym=Y((z.superior+z.inferior)/2);z.toques_datas.forEach(t=>{cx.beginPath();cx.arc(X(idx[t]),ym,3.5,0,7);cx.fillStyle=cz;cx.fill();cx.lineWidth=1.5;cx.strokeStyle=card;cx.stroke();cx.lineWidth=1})});
  cx.restore();
@@ -299,7 +336,7 @@ function desenhar(){
    cx.globalAlpha=1;cx.fillStyle=card;cx.strokeStyle=cz;cx.lineWidth=on?2:1;cx.beginPath();cx.roundRect(x,o.y-ch/2,w,ch,4);cx.fill();cx.stroke();
    cx.fillStyle=txt;cx.textAlign='left';cx.textBaseline='middle';cx.fillText(t,x+5,o.y+.5);cx.textBaseline='alphabetic';cx.globalAlpha=1;cx.lineWidth=1;
    CHIPS.push({k:o.k,x:gx,y:o.y-ch/2,w:w+8,h:ch})});cx.font='11px system-ui'}
- listaFig();
+ rotulosProl();listaFig();
  if(hov>=0){cx.strokeStyle=mut;cx.setLineDash([2,3]);cx.beginPath();cx.moveTo(X(hov),M.t);cx.lineTo(X(hov),H-M.b);cx.stroke();cx.setLineDash([])}
 }
 // zona sob o cursor: dentro do retângulo (ou a até tol px dele) ou sobre o chip da margem; px,py em px do canvas
@@ -325,14 +362,14 @@ function ponteiro(e){const r=cv.getBoundingClientRect(),p=e.touches?e.touches[0]
  hovZ=zonaEm(x,y,e.touches?14:8);sel.textContent=textoSel(i,hovZ);desenhar()}
 cv.addEventListener('mousemove',ponteiro);cv.addEventListener('mouseleave',()=>{hov=-1;hovZ=-1;sel.textContent='Passe o cursor ou toque no gráfico para ver os valores do dia.';desenhar()});cv.addEventListener('touchstart',ponteiro,{passive:true});cv.addEventListener('touchmove',ponteiro,{passive:true});
 cv.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();hov=Math.max(0,Math.min(B.length-1,(hov<0?B.length-1:hov)+(e.key==='ArrowLeft'?-1:1)));hovZ=zonaDaBarra(hov);sel.textContent=textoSel(hov,hovZ);desenhar()}});
-['f-zonas','f-fib','f-mm','f-piv','f-lin','f-fig','f-todas'].forEach(id=>$(id).addEventListener('change',desenhar));
+['f-zonas','f-fib','f-mm','f-piv','f-lin','f-fig','f-todas','f-retas','f-med','f-ext'].forEach(id=>$(id).addEventListener('change',desenhar));
 $('zoom').addEventListener('input',desenhar);
 $('zoomx').addEventListener('input',desenhar);
 $('panx').addEventListener('input',()=>{panxAuto=false;PANX=(+$('panx').value)/100;desenhar()});
 $('zoomx-1').addEventListener('click',()=>{$('zoomx').value=0;panxAuto=true;desenhar()});
 $('pan').addEventListener('input',()=>{panAuto=false;PAN=(+$('pan').value)/100;desenhar()});
 $('zoom-1').addEventListener('click',()=>{$('zoom').value=0;panAuto=true;desenhar()});
-$('f-av').addEventListener('change',e=>$('avancado').classList.toggle('oculto',!e.target.checked));
+$('f-av').addEventListener('change',e=>{$('avancado').classList.toggle('oculto',!e.target.checked);$('g-prol').classList.toggle('oculto',!e.target.checked||!L.prolongamentos);desenhar()});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',desenhar)}catch(e){}
 addEventListener('resize',desenhar);
 const NOTA={
@@ -353,6 +390,12 @@ function aplicar(nome){
  const t2=document.querySelector('#tab2 tbody');t2.replaceChildren();
  F2().linhas.forEach(l=>{const tr=document.createElement('tr');['Linha de '+TIPO[l.tipo]+' inclinada',NT(l.toques)+': '+l.pontos.map(q=>q.t).join(', '),l.inicio+' a '+l.fim,l.travessias+' travessias'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});t2.appendChild(tr)});
  F2().figuras.forEach(f=>{const tr=document.createElement('tr');[f.nome[0].toUpperCase()+f.nome.slice(1),f.pivos.map(q=>q.t).join(', '),f.inicio+' a '+f.fim,f.rompimento?f.rompimento.texto:'sem rompimento'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});t2.appendChild(tr)});
+ const t3=document.querySelector('#tab3 tbody');t3.replaceChildren();const P3=L.prolongamentos;
+ if(P3){const add=a=>{const tr=document.createElement('tr');a.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});t3.appendChild(tr)};
+  P3.retas.forEach(r=>add(['Reta de '+(r.tipo==='suporte'?'suporte':'resistência')+' prolongada','mesma inclinação, até '+P3.horizonte_barras+' barras depois da última (ou até o ápice do triângulo)',fmt(r.preco_fim),'não se aplica']));
+  P3.pescocos.forEach(q=>add(['Pescoço prolongado','figura '+(q.figura+1),fmt(q.preco_fim),'não se aplica']));
+  P3.medidas.forEach(m=>add(['Medida da figura','formato parecido com '+m.nome.replace('formato parecido com ','')+' · '+(m.lado==='abaixo_do_pescoco'?'abaixo do pescoço':'acima do pescoço'),m.preco==null?'sem rompimento':fmt(m.preco),m.ja_atingida?'sim':'não']));
+  if(P3.extensoes_fibonacci)P3.extensoes_fibonacci.razoes.forEach(r=>add(['Extensão de Fibonacci',String(r.razao).replace('.',','),fmt(r.preco),r.ja_atingida?'sim':'não']))}
  desenhar()}
 ['diario','semanal','mensal'].forEach(n=>{const bt=$('p-'+n);
  if(n!=='diario'&&!(D.prazos&&D.prazos[n])){bt.disabled=true;bt.title='Ainda sem histórico suficiente para este prazo';return}
