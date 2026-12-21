@@ -267,11 +267,11 @@ function desenharProl(PP,g){const {X,Y,fc,lc,fb,halo}=g;FUT.length=0;
  if($('f-med').checked){const vis=new Set(FVIS().map(o=>o.n-1));PP.medidas.forEach(m=>{if(!vis.has(m.figura)||m.preco==null)return;seg(m.i_inicio,m.preco,m.i_fim,m.preco,fc,'medida '+m.nome.replace('formato parecido com ','')+': '+fmt(m.preco)+(m.ja_atingida?' (já atingida no passado)':''),2)})}
  if($('f-ext').checked&&PP.extensoes_fibonacci){const e=PP.extensoes_fibonacci,i0=idx[e.fim.t!==undefined?e.fim.t:e.fim];PP.extensoes_fibonacci.razoes.forEach(r=>seg(i0==null?B.length-1:i0,r.preco,B.length-1+PP.horizonte_barras,r.preco,fb,String(r.razao).replace('.',',')+(r.ja_atingida?' (já atingida)':'')))}}
 function rotulosProl(){if(!FUT.length)return;const it=FUT.map(o=>({o,y0:o.y0})).filter(q=>q.y0>M.t&&q.y0<H-M.b);espacar(it,13,M.t+8,H-M.b-4);cx.font='11px system-ui';cx.textAlign='right';
- it.forEach(q=>HALO(q.o.lab,Math.min(W-M.r-4,q.o.x),q.y+4,q.o.col))}
+ it.forEach(q=>{let t=q.o.lab;if(W<520)t=t.replace(/^medida .*?: /,'medida: ').replace(' (já atingida no passado)',' (já atingida)');const xr=Math.min(W-M.r-4,q.o.x),w=cx.measureText(t).width;if(xr-w<M.l+2){cx.textAlign='left';HALO(t,M.l+3,q.y+4,q.o.col);cx.textAlign='right'}else HALO(t,xr,q.y+4,q.o.col)})}
 function desenhar(){
  const dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
  const cel=W<520,zon=$('f-zonas').checked,FIBW=($('f-fib').checked&&L.fibonacci)?(cel?30:36):0;M.r=(zon?(cel?46:84):12)+FIBW;
- const PP=PON(),HZ=PP?PP.horizonte_barras:0,NB=B.length+HZ;
+ const PP=PON(),HZ=PP?PP.horizonte_barras:0,NB=PP?Math.max(B.length+HZ,Math.round(B.length*1.1)):B.length;
  $('aviso-prol').classList.toggle('oculto',!PP);$('g-prol').classList.toggle('oculto',!$('f-av').checked||!L.prolongamentos);
  const ext=[];if(PP){if($('f-med').checked)FVIS().forEach(({n})=>PP.medidas.forEach(m=>{if(m.figura===n-1&&m.preco)ext.push(m.preco)}));if($('f-ext').checked&&PP.extensoes_fibonacci)PP.extensoes_fibonacci.razoes.forEach(r=>ext.push(r.preco));if($('f-retas').checked)PP.pescocos.forEach(q=>{ext.push(q.preco_inicio,q.preco_fim)})}
  const lo0=Math.log(Math.min(...B.map(b=>b.l),...ext)*.98),hi0=Math.log(Math.max(...B.map(b=>b.h),...ext)*1.02);
