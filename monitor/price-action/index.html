@@ -100,10 +100,16 @@ footer p{font-size:.82rem}
       <div><dt>Como se lê</dt><dd>O corpo cobre o trecho entre a abertura e o fechamento; as hastes chegam até a máxima e a mínima. Vela vazada: fechou acima da abertura. Vela cheia: fechou abaixo.</dd></div></dl></details>
   </section>
 
-  <footer class="painel"><p>Fontes: série diária de preços do Bitcoin (OHLC) e cálculo próprio em Python, com parâmetros e versão registrados no arquivo de resultado. Esta página é estudo; não é recomendação, não indica compra nem venda e não prevê preços.</p></footer>
+  <footer class="painel"><p>Fontes: Yahoo Finance (BTC-USD, barras diárias em UTC; os termos do Yahoo restringem redistribuição, por isso o site mostra só o resultado) e cálculo próprio em Python, com parâmetros e versão registrados no arquivo de resultado. A regra de coleta e cálculo não é publicada. Esta página é estudo; não é recomendação, não indica compra nem venda e não prevê preços.</p></footer>
 </main>
 <script>
-fetch("dados.json").then(r=>r.json()).then(iniciar).catch(()=>{document.getElementById("sel").textContent="Os dados não puderam ser carregados."});
+const LOCAL=["localhost","127.0.0.1"].includes(location.hostname);
+const FONTE=LOCAL?"./_amostra/btc.json":"https://raw.githubusercontent.com/nilsonjacobcosta/market-lab-dados/dados-leitura/price-action/btc.json";
+fetch(FONTE,{cache:"no-store"}).then(r=>r.status===404?null:(r.ok?r.json():false)).then(d=>{
+  const msg=document.getElementById("sel");
+  if(d===null){msg.textContent="Os dados desta página ainda não foram publicados.";return}
+  if(d===false||!d.barras||!d.leitura){msg.textContent="Os dados não puderam ser carregados agora. Tente de novo mais tarde.";return}
+  iniciar(d)}).catch(()=>{document.getElementById("sel").textContent="Os dados não puderam ser carregados agora. Tente de novo mais tarde."});
 function iniciar(D){
 const B=D.barras,L=D.leitura;
 if(D.amostra)document.getElementById('amostra').hidden=false;

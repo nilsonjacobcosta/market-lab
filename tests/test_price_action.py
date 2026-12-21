@@ -5,7 +5,7 @@ import unittest
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 PASTA = RAIZ / "monitor" / "price-action"
 PAGINA = (PASTA / "index.html").read_text(encoding="utf-8")
-DADOS = json.loads((PASTA / "dados.json").read_text(encoding="utf-8"))
+DADOS = json.loads((PASTA / "_amostra" / "btc.json").read_text(encoding="utf-8"))
 PROIBIDAS = (" vai ", " deve ", "sinal", "oportunidade", "barato", " alvo", "alerta", "cenário", "preço-alvo", "previs", "forte")
 
 
