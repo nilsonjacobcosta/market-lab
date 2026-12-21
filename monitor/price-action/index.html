@@ -122,7 +122,7 @@ footer p{font-size:.82rem}
     <details id="c-fib"><summary>Razões de Fibonacci<span class="tag">ligada</span></summary><dl>
       <div><dt>O que mede</dt><dd>Razões geométricas (0,236 a 0,786) entre dois pivôs confirmados: o último fundo e o último topo, ou o contrário, em escala logarítmica.</dd></div>
       <div><dt>Como se lê</dt><dd>As linhas mostram em que preços ficariam essas razões do movimento passado. Os dois pontos são uma convenção; outra escolha muda os valores.</dd></div>
-      <div><dt>Limites</dt><dd>Não há extensões nem projeção à frente. As linhas param na última barra. Não indicam onde o preço irá.</dd></div>
+      <div><dt>Limites</dt><dd>Não há extensões nem projeção à frente. As linhas atravessam o gráfico só até a última barra, sem seguir além dela, e servem para comparar com o que o preço já fez. Não indicam onde o preço irá.</dd></div>
       <div><dt>Evidência</dt><dd>Referência de estudo específica para as razões: [referência não verificada]. Eficácia geral: controverso (evidências em conflito).</dd></div></dl></details>
     <details id="c-mm"><summary>Média móvel de 50 dias<span class="tag">ligada</span></summary><dl>
       <div><dt>O que mede</dt><dd>A média simples dos últimos 50 fechamentos, que suaviza o ruído do dia a dia.</dd></div>
@@ -197,8 +197,8 @@ function desenhar(){
   cx.globalAlpha=on?1:(hovZ>=0?.35:.75);cx.strokeStyle=cz;cx.lineWidth=on?2:1;cx.strokeRect(a,y1,Math.max(b-a,2),h);cx.globalAlpha=1;cx.lineWidth=1});
  // 2) Fibonacci (linhas abaixo das velas)
  const F=$('f-fib').checked&&L.fibonacci?L.fibonacci:null;
- if(F){const a=X(idx[F.fim.t]);cx.setLineDash([5,4]);cx.strokeStyle=cf;cx.globalAlpha=.8;
-  F.razoes_de_preco.forEach(r=>{cx.beginPath();cx.moveTo(a,Y(r.preco));cx.lineTo(X(B.length-1),Y(r.preco));cx.stroke()});cx.globalAlpha=1;cx.setLineDash([])}
+ if(F){cx.strokeStyle=cf;cx.globalAlpha=.4;cx.lineWidth=1;
+  F.razoes_de_preco.forEach(r=>{cx.beginPath();cx.moveTo(M.l,Y(r.preco));cx.lineTo(X(B.length-1),Y(r.preco));cx.stroke()});cx.globalAlpha=1}
  if($('f-mm').checked){cx.beginPath();cx.strokeStyle=css('--mm');cx.setLineDash([6,3]);cx.lineWidth=1.5;let s=false;MM.forEach((v,i)=>{if(v==null)return;s?cx.lineTo(X(i),Y(v)):cx.moveTo(X(i),Y(v));s=true});cx.stroke();cx.setLineDash([]);cx.lineWidth=1}
  B.forEach((b,i)=>{const x=X(i);cx.strokeStyle=txt;cx.fillStyle=b.c<b.o?txt:card;cx.beginPath();cx.moveTo(x,Y(b.h));cx.lineTo(x,Y(b.l));cx.stroke();
   const y1=Y(Math.max(b.o,b.c)),y2=Y(Math.min(b.o,b.c));cx.fillRect(x-cw/2,y1,cw,Math.max(1,y2-y1));cx.strokeRect(x-cw/2,y1,cw,Math.max(1,y2-y1))});
@@ -207,7 +207,7 @@ function desenhar(){
  if(zon)L.zonas.forEach(z=>{const ym=Y((z.superior+z.inferior)/2);z.toques_datas.forEach(t=>{cx.beginPath();cx.arc(X(idx[t]),ym,3.5,0,7);cx.fillStyle=cz;cx.fill();cx.lineWidth=1.5;cx.strokeStyle=card;cx.stroke();cx.lineWidth=1})});
  // 4) rótulos de Fibonacci com contorno, sem colidir entre si
  if(F){cx.textAlign='left';const a=X(idx[F.fim.t]),it=F.razoes_de_preco.map(r=>({y0:Y(r.preco),r}));espacar(it,13,M.t+8,H-M.b-4);
-  it.forEach(o=>halo(String(o.r.razao).replace('.',','),Math.max(M.l+2,a-34),o.y+4,cf))}
+  it.forEach(o=>halo(String(o.r.razao).replace('.',','),M.l+4,o.y+4,cf))}
  // 5) chips de toques na margem direita: barra da faixa + chip + linha-guia quando deslocado
  CHIPS=[];
  if(zon){cx.font='600 11px system-ui';const gx=W-M.r+3,ch=17,it=L.zonas.map((z,k)=>({k,z,y0:(Y(z.superior)+Y(z.inferior))/2}));espacar(it,ch+2,M.t+ch/2,H-M.b-ch/2);
