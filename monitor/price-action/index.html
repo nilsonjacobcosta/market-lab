@@ -8,8 +8,8 @@
 <meta name="description" content="Estudo de price action no Bitcoin: zonas de reação do preço e razões de Fibonacci, com explicação de cada ferramenta. Material de estudo, não é recomendação.">
 <script src="../../comum/tema.js"></script>
 <style>
-:root{--bg:#f2f4f7;--card:#fff;--card-2:#e9edf2;--line:#cbd5e0;--txt:#152131;--txt-2:#3d4b5c;--mut:#566577;--acc:#b45309;--warn:#7a4f00;--warn-bg:#fff3d6;--zona:#b45309;--fib:#7c2d12;--mm:#e08a12;--lin:#8f6500;--fig:#4a2f12;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#0b0d10;--card:#14181d;--card-2:#1a2027;--line:#28313b;--txt:#e6edf3;--txt-2:#b6c2cf;--mut:#93a1af;--acc:#f7931a;--warn:#f0b429;--warn-bg:#2b2210;--zona:#f7931a;--fib:#ffc78a;--mm:#ffe0b8;--lin:#ffe066;--fig:#e07b39;color-scheme:dark}}
+:root{--bg:#f2f4f7;--card:#fff;--card-2:#e9edf2;--line:#cbd5e0;--txt:#152131;--txt-2:#3d4b5c;--mut:#566577;--acc:#b45309;--warn:#7a4f00;--warn-bg:#fff3d6;--zona:#b45309;--fib:#7c2d12;--mm:#e08a12;--lin:#8f6500;--fig:#1d4ed8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0d10;--card:#14181d;--card-2:#1a2027;--line:#28313b;--txt:#e6edf3;--txt-2:#b6c2cf;--mut:#93a1af;--acc:#f7931a;--warn:#f0b429;--warn-bg:#2b2210;--zona:#f7931a;--fib:#ffc78a;--mm:#ffe0b8;--lin:#ffe066;--fig:#6cb0ff;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:14px}
@@ -139,6 +139,7 @@ footer p{font-size:.82rem}
       <button class="btn" type="button" id="zoomx-1" title="Voltar ao histórico inteiro">1×</button>
     </div>
     <ol class="figs" id="figlist" aria-label="Figuras desenhadas no gráfico"></ol>
+    <ol class="figs" id="prollist" aria-label="Prolongamentos desenhados na faixa à frente"></ol>
     <div class="sel" id="sel" aria-live="polite">Passe o cursor ou toque no gráfico para ver os valores do dia.</div>
     <div class="leg" aria-label="Legenda do gráfico">
       <span><i class="sw" style="--c:var(--txt);background:var(--card)"></i>vela vazada: fechou acima da abertura</span>
@@ -261,16 +262,23 @@ let CHIPS=[],GEO=null,hovZ=-1,PAN=0,panAuto=true,PANX=1,panxAuto=true,VX={s:0,n:
 const FUT=[];let HALO=null;
 function desenharProl(PP,g){const {X,Y,fc,lc,fb,halo}=g;FUT.length=0;
  cx.save();cx.globalAlpha=.07;cx.fillStyle=g.mut;cx.fillRect(X(B.length-.5),M.t,W-M.l-M.r,H-M.t-M.b);cx.restore();
- cx.save();cx.font='600 10px system-ui';cx.fillStyle=g.mut;cx.textAlign='right';cx.fillText('à frente · ainda não aconteceu',W-M.r-4,M.t+12);cx.restore();
+ cx.save();cx.font='600 10px system-ui';cx.fillStyle=g.mut;cx.textAlign='right';cx.fillText(W<520?'à frente':'à frente · ainda não aconteceu',W-M.r-4,M.t+12);cx.restore();
  cx.save();cx.strokeStyle=g.mut;cx.setLineDash([2,3]);cx.beginPath();cx.moveTo(X(B.length-.5),M.t);cx.lineTo(X(B.length-.5),H-M.b);cx.stroke();cx.restore();
  const L0=B.length-1,pat=(i0,p0,i1,p1,i)=>i1===i0?p1:Math.exp(Math.log(p0)+(Math.log(p1)-Math.log(p0))*(i-i0)/(i1-i0));
  const seg=(i0,p0,i1,p1,col,lab,w)=>{if(i1<=L0)return;if(i0<L0){p0=pat(i0,p0,i1,p1,L0);i0=L0}cx.save();cx.strokeStyle=col;cx.lineWidth=w||1.5;cx.setLineDash([2,4]);cx.beginPath();cx.moveTo(X(i0),Y(p0));cx.lineTo(X(i1),Y(p1));cx.stroke();cx.restore();if(lab)FUT.push({y0:Y(p1),x:X(i1),lab,col})};
- if($('f-retas').checked){PP.retas.forEach(r=>seg(r.i_inicio,r.preco_inicio,r.i_fim,r.preco_fim,lc,'reta de '+(r.tipo==='suporte'?'suporte':'resistência')));
-  {const vis=new Set(FVIS().map(o=>o.n-1));PP.pescocos.forEach(q=>{if(!vis.has(q.figura))return;const f=F2().figuras[q.figura];seg(q.i_inicio,q.preco_inicio,q.i_fim,q.preco_fim,fc,'pescoço do '+(f?f.nome.replace('formato parecido com ',''):'desenho'))})}}
+ if($('f-retas').checked){PP.retas.forEach(r=>seg(r.i_inicio,r.preco_inicio,r.i_fim,r.preco_fim,lc,'reta de '+(r.tipo==='suporte'?'suporte':'resistência')+' prolongada: '+fmt(r.preco_fim)));
+  {const vis=new Set(FVIS().map(o=>o.n-1));PP.pescocos.forEach(q=>{if(!vis.has(q.figura))return;const f=F2().figuras[q.figura];seg(q.i_inicio,q.preco_inicio,q.i_fim,q.preco_fim,fc,'pescoço do '+(f?f.nome.replace('formato parecido com ',''):'desenho')+' prolongado: '+fmt(q.preco_fim))})}}
  if($('f-med').checked){const vis=new Set(FVIS().map(o=>o.n-1));PP.medidas.forEach(m=>{if(!vis.has(m.figura)||m.preco==null)return;seg(m.i_inicio,m.preco,m.i_fim,m.preco,fc,'altura do '+m.nome.replace('formato parecido com ','')+' aplicada '+({abaixo_do_pescoco:'abaixo do pescoço',acima_do_pescoco:'acima do pescoço',abaixo_da_borda:'abaixo da borda',acima_da_borda:'acima da borda'}[m.lado]||'')+': '+fmt(m.preco)+(m.ja_atingida?' (fechamento já passou por aqui)':''),2)})}
- if($('f-ext').checked&&PP.extensoes_fibonacci){const e=PP.extensoes_fibonacci,i0=idx[e.fim.t!==undefined?e.fim.t:e.fim];PP.extensoes_fibonacci.razoes.forEach(r=>seg(i0==null?B.length-1:i0,r.preco,B.length-1+PP.horizonte_barras,r.preco,fb,String(r.razao).replace('.',',')+(r.ja_atingida?' (já atingida)':'')))}}
-function rotulosProl(){if(!FUT.length)return;const it=FUT.map(o=>({o,y0:o.y0})).filter(q=>q.y0>M.t&&q.y0<H-M.b);espacar(it,13,M.t+8,H-M.b-4);cx.font='11px system-ui';cx.textAlign='right';
- it.forEach(q=>{let t=q.o.lab;if(W<520)t=t.replace(/^altura do .*?: /,'altura aplicada: ').replace(' (fechamento já passou por aqui)',' (já visitado)');const xr=Math.min(W-M.r-4,q.o.x),w=cx.measureText(t).width;if(xr-w<M.l+2){cx.textAlign='left';HALO(t,M.l+3,q.y+4,q.o.col);cx.textAlign='right'}else HALO(t,xr,q.y+4,q.o.col)})}
+ if($('f-ext').checked&&PP.extensoes_fibonacci){const e=PP.extensoes_fibonacci,i0=idx[e.fim.t!==undefined?e.fim.t:e.fim];PP.extensoes_fibonacci.razoes.forEach(r=>seg(i0==null?B.length-1:i0,r.preco,B.length-1+PP.horizonte_barras,r.preco,fb,'extensão de Fibonacci '+String(r.razao).replace('.',',')+': '+fmt(r.preco)+(r.ja_atingida?' (fechamento já passou por aqui)':'')))}}
+function rotulosProl(){const ol=$('prollist');ol.replaceChildren();if(!PON()||!FUT.length)return;
+ FUT.forEach((o,k)=>o.n=k+1);
+ const it=FUT.map(o=>({o,y0:o.y0})).filter(q=>q.y0>M.t+8&&q.y0<H-M.b-8);espacar(it,18,M.t+20,H-M.b-9);cx.font='700 10px system-ui';cx.textAlign='center';
+ it.forEach(q=>{const o=q.o,t='P'+o.n,w=Math.ceil(cx.measureText(t).width)+10,xb=Math.min(W-M.r-w/2-3,o.x+w/2+6);
+  if(Math.abs(q.y-q.y0)>2||xb-w/2>o.x+8){cx.save();cx.strokeStyle=o.col;cx.globalAlpha=.6;cx.setLineDash([2,2]);cx.beginPath();cx.moveTo(o.x,q.y0);cx.lineTo(xb-w/2,q.y);cx.stroke();cx.restore()}
+  cx.fillStyle=o.col;cx.beginPath();cx.roundRect(xb-w/2,q.y-8,w,16,8);cx.fill();cx.lineWidth=1.5;cx.strokeStyle=css('--card');cx.stroke();cx.lineWidth=1;
+  cx.fillStyle=css('--card');cx.textBaseline='middle';cx.fillText(t,xb,q.y+.5);cx.textBaseline='alphabetic'});
+ cx.font='11px system-ui';
+ FUT.forEach(o=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent='P'+o.n;b.style.background=o.col;li.appendChild(b);li.appendChild(document.createTextNode(o.lab));ol.appendChild(li)})}
 function desenhar(){
  const dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
  const cel=W<520,zon=$('f-zonas').checked,FIBW=($('f-fib').checked&&L.fibonacci)?(cel?30:36):0;M.r=(zon?(cel?46:84):12)+FIBW;
