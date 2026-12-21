@@ -3,444 +3,205 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Price Action — estudos · market-lab</title>
+<title>Price Action — Bitcoin · market-lab</title>
 <link rel="icon" href="data:,">
-<meta name="description" content="Estudo de price action no Bitcoin: zonas de reação do preço e razões de Fibonacci, com explicação de cada ferramenta. Material de estudo, não é recomendação.">
+<meta name="description" content="Gráfico de velas do Bitcoin com as faixas onde o preço já reagiu. Material de estudo, não é recomendação.">
 <script src="../../comum/tema.js"></script>
 <style>
-:root{--bg:#f2f4f7;--card:#fff;--card-2:#e9edf2;--line:#cbd5e0;--txt:#152131;--txt-2:#3d4b5c;--mut:#566577;--acc:#b45309;--warn:#7a4f00;--warn-bg:#fff3d6;--zona:#b45309;--fib:#7c2d12;--mm:#e08a12;--lin:#8f6500;--fig:#1d4ed8;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#0b0d10;--card:#14181d;--card-2:#1a2027;--line:#28313b;--txt:#e6edf3;--txt-2:#b6c2cf;--mut:#93a1af;--acc:#f7931a;--warn:#f0b429;--warn-bg:#2b2210;--zona:#f7931a;--fib:#ffc78a;--mm:#ffe0b8;--lin:#ffe066;--fig:#6cb0ff;color-scheme:dark}}
+:root{--bg:#f2f4f7;--card:#fff;--card-2:#e9edf2;--line:#cbd5e0;--txt:#152131;--txt-2:#3d4b5c;--mut:#566577;--acc:#b45309;--ap:#1f5fbf;--warn:#7a4f00;--warn-bg:#fff3d6;--fib:#7c2d12;--mm:#6b5a45;--lin:#8f6500;--fig:#1d4ed8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0d10;--card:#14181d;--card-2:#1a2027;--line:#28313b;--txt:#e6edf3;--txt-2:#b6c2cf;--mut:#93a1af;--acc:#f7931a;--ap:#6cb0ff;--warn:#f0b429;--warn-bg:#2b2210;--fib:#ffc78a;--mm:#c9b79c;--lin:#ffe066;--fig:#6cb0ff;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:14px}
-h1{margin:4px 0 6px;font-size:clamp(1.45rem,4.4vw,2rem)} h2{margin:0;font-size:1.15rem} h3{margin:0;font-size:.95rem}
-p{margin:0;color:var(--txt-2)} .eyebrow,.meta{font-size:.78rem;color:var(--mut)}
-.estudo{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:10px 12px;font-size:.92rem;font-weight:600}
-.amostra{background:var(--txt);color:var(--bg);font-weight:700;text-align:center;padding:10px;border-radius:8px}
-.painel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.topo{padding-right:44px}
-.barra{display:flex;flex-direction:column;gap:10px}
-.grupo{display:flex;flex-direction:column;gap:4px;min-width:0}
-.grupo+.grupo{border-top:1px solid var(--line);padding-top:10px}
-.rot{font-size:.74rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.wrap{max-width:960px;margin:0 auto;padding:14px 16px 40px}
+h1{margin:0;font-size:clamp(1.3rem,4.4vw,1.8rem);padding-right:44px}h2{margin:0;font-size:1.1rem}h3{margin:14px 0 6px;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+p{margin:0;color:var(--txt-2)}.mut{font-size:.85rem;color:var(--mut)}
+.area{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.area.cheia{position:fixed;inset:0;z-index:100;background:var(--bg);padding:10px 14px;margin:0;overflow:auto}
+.area.cheia canvas{height:calc(100dvh - 190px);min-height:240px}
+.amostra{background:var(--txt);color:var(--bg);font-weight:700;text-align:center;padding:6px;border-radius:8px;font-size:.85rem}
+.barra{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gap{flex:1}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.sub{display:flex;flex-direction:column;gap:3px;margin-top:4px}.rot2{font-size:.7rem;color:var(--mut);letter-spacing:.03em}
-.prol-aviso{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:.86rem;font-weight:600}
-.figs{font-size:.82rem;color:var(--txt-2);margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:3px;min-height:1.4em}.figs b{display:inline-block;min-width:1.5em;text-align:center;border-radius:999px;background:var(--fig);color:var(--card);margin-right:6px;padding:0 4px;font-size:.78rem}
-.btn{font:inherit;font-size:.86rem;color:var(--txt-2);background:var(--card-2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;min-height:38px;display:inline-flex;align-items:center;gap:7px;text-align:left}
-.btn:hover{border-color:var(--mut)}
-.btn[aria-pressed="true"]{background:var(--txt);color:var(--bg);border-color:var(--txt);font-weight:600}
-.btn:disabled{opacity:.6;cursor:not-allowed}
-.sw{flex:none;width:14px;height:10px;border-radius:2px;background:var(--c,var(--txt));box-shadow:0 0 0 1px var(--bg),0 0 0 2px var(--c,var(--txt))}
-.sw.tr{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 8px);height:3px;box-shadow:none}
-.sw.pt{width:10px;height:10px;border-radius:50%;background:none;border:2px solid var(--c);box-shadow:0 0 0 1px var(--bg)}
-.sw.zn{background:color-mix(in srgb,var(--c) 35%,transparent);border:1px solid var(--c);box-shadow:none}
-.btn .ck{display:none;font-weight:700}.btn[aria-pressed="true"] .ck{display:inline}
-.ferr{display:inline-flex;align-items:center;gap:4px}
-.ferr a,.leg a{font-size:.8rem;color:var(--txt-2);text-decoration:underline;text-underline-offset:2px;padding:10px 4px;line-height:1}
-.ferr a:hover,.leg a:hover{color:var(--txt)}
-a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
-.cartoes .tag{display:none;margin-left:8px;font-size:.72rem;font-weight:600;color:var(--bg);background:var(--txt);border-radius:999px;padding:2px 8px}
-.cartoes details.lig .tag{display:inline}
-.cartoes details.lig{border-color:var(--mut)}
-.cartoes details:target{outline:2px solid var(--acc)}
-@media (max-width:600px),(pointer:coarse){
- .btn,.cartoes details summary{min-height:44px}
- .ferr a,.leg a{padding:15px 6px}
- body button.chave-tema{width:44px;height:44px;top:0;right:0}
- 
- .ferr{width:100%}.ferr .btn{flex:1;min-width:0}.sub .seg{gap:2px}
+.chip{font:inherit;font-size:.9rem;color:var(--txt-2);background:var(--card-2);border:1px solid var(--line);border-radius:999px;padding:0 14px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.chip:hover{border-color:var(--mut)}
+.chip[aria-pressed="true"]{background:var(--txt);color:var(--bg);border-color:var(--txt);font-weight:600}
+.chip:disabled{opacity:.55;cursor:not-allowed}
+#tela-cheia,#fechar{padding:0;opacity:.8;background:none;border-color:transparent}#tela-cheia:hover,#fechar:hover{opacity:1}
+#tela-cheia[aria-pressed="true"]{background:none;color:var(--txt)}
+button:focus-visible,summary:focus-visible,canvas:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#frase{font-size:1.05rem;color:var(--txt);min-height:3em}
+canvas{width:100%;height:460px;display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;touch-action:pan-y;cursor:crosshair}
+.estudo{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:10px 12px;font-size:.9rem;font-weight:600}
+#veu{position:fixed;inset:0;z-index:150;background:#0008}
+#gaveta{position:fixed;z-index:200;background:var(--card);color:var(--txt);border:1px solid var(--line);display:flex;flex-direction:column;left:0;right:0;bottom:0;max-height:78dvh;border-radius:14px 14px 0 0;box-shadow:0 -4px 24px #0004}
+#gaveta[hidden],#veu[hidden]{display:none}
+.gh{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 16px;border-bottom:1px solid var(--line)}
+.gc{overflow:auto;padding:4px 16px 24px;overscroll-behavior:contain}
+.fr{display:flex;flex-direction:column;gap:2px;margin-bottom:8px;align-items:flex-start}.fr p{font-size:.82rem}
+.esc{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;margin-bottom:6px}.esc label{font-size:.82rem;color:var(--mut);grid-column:1/-1}
+.esc input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--acc)}.esc button{grid-row:2/4;grid-column:2}
+.figs{list-style:none;margin:0 0 8px;padding:0;font-size:.82rem;color:var(--txt-2);display:flex;flex-direction:column;gap:3px}
+details{border:1px solid var(--line);border-radius:10px;padding:0 12px;margin-bottom:6px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+dl{margin:0 0 10px;display:grid;gap:6px;font-size:.86rem}dt{font-size:.76rem;color:var(--mut)}dd{margin:0;color:var(--txt-2)}
+.ov{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.8rem;margin-bottom:8px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{color:var(--mut)}
+@media (min-width:900px){
+ #veu{display:none}
+ #gaveta{left:auto;top:0;width:380px;max-height:none;border-radius:0;border-width:0 0 0 1px;box-shadow:-4px 0 24px #0003}
+ body.gav .wrap{margin:0 380px 0 0;max-width:none}
 }
-@media (max-width:600px){.ferr .btn{font-size:.82rem;padding:7px 10px}}
-@media (forced-colors:active){.btn[aria-pressed="true"]{outline:2px solid Highlight}}
-button:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.grafico{position:relative}
-.tc{position:absolute;top:4px;right:4px;z-index:2;width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:8px;opacity:.75;cursor:pointer}.tc:hover,.tc:focus-visible{opacity:1;color:var(--txt)}
-.area-g{display:flex;flex-direction:column;gap:10px}
-.area-g.cheia{position:fixed;inset:0;z-index:100;background:var(--card);padding:12px 14px;overflow:auto}
-.area-g.cheia canvas{height:calc(100dvh - 230px);min-height:260px}
-canvas{width:100%;height:420px;display:block;touch-action:pan-y;cursor:crosshair}
-.grafico{display:flex;gap:8px;align-items:stretch}.grafico canvas{flex:1;min-width:0}
-.escala{display:flex;flex-direction:column;align-items:center;gap:6px;width:50px;flex:none}
-.escala .trilhos{display:flex;gap:6px;flex:1;min-height:0;width:100%;justify-content:center}
-.escala input[type=range]{writing-mode:vertical-lr;direction:rtl;width:22px;margin:0;padding:0;accent-color:var(--txt);cursor:ns-resize}
-.escala input[type=range]:disabled{opacity:.35;cursor:not-allowed}
-.escala .btn{width:50px;min-height:36px;padding:6px 0;justify-content:center;font-size:.8rem}
-.escala .rot{font-size:.68rem;color:var(--mut);text-align:center;line-height:1.1}
-.largura{display:flex;align-items:center;gap:8px;margin:6px 0 0 58px}.largura .rot{font-size:.68rem;color:var(--mut);line-height:1.1;width:44px;flex:none}.largura input[type=range]{flex:1;min-width:0;margin:0;accent-color:var(--txt);cursor:ew-resize;height:22px}.largura input[type=range]:disabled{opacity:.35;cursor:not-allowed}.largura .btn{width:50px;min-height:36px;padding:6px 0;justify-content:center;font-size:.8rem;flex:none}
-.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--mut)}
-.leg{align-items:center}.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{flex:none}
-.leg i.sw{margin:0}
-.leg span[hidden]{display:none}
-.sel{font-size:.86rem;color:var(--txt-2);min-height:6em;white-space:pre-line}
-@media (max-width:600px){.sel{min-height:9.5em}}
-.cartoes{display:flex;flex-direction:column;gap:6px}
-.cartoes details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
-.cartoes summary{cursor:pointer;min-height:28px;font-weight:600}
-.cartoes dl{margin:8px 0 2px;display:grid;gap:6px;font-size:.88rem}
-.cartoes dt{font-size:.76rem;color:var(--mut)} .cartoes dd{margin:0;color:var(--txt-2)}
-table{border-collapse:collapse;width:100%;font-size:.82rem} th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left} th{color:var(--mut);font-weight:600}
-.oculto{display:none}
-footer p{font-size:.82rem}
+@media (max-width:600px){.chip{padding:0 10px;font-size:.85rem}.barra{gap:4px}.seg{gap:4px}canvas{height:min(56vh,420px);min-height:300px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media (forced-colors:active){.chip[aria-pressed="true"]{outline:2px solid Highlight}}
+body button.chave-tema{width:44px;height:44px;top:4px;right:4px}
 </style>
 </head>
 <body>
 <main class="wrap">
-  <div class="topo"><span class="eyebrow">market-lab · Price Action — estudos</span>
-  <h1>Bitcoin: leitura de price action</h1>
-  <p>Espaço de estudo das ferramentas que analistas usam para ler gráficos. Aqui o gráfico descreve o que o preço fez; ele não indica o que vem depois. No modo avançado há também um desenho ilustrativo à frente, que não indica o que vem depois.</p></div>
-  <div class="estudo" role="note">Material de estudo, não é recomendação. Descreve o que o preço fez. Não prevê nem recomenda. Conteúdo pessoal do autor.</div>
-  <div class="amostra" id="amostra" hidden>PRÉVIA COM DADOS SINTÉTICOS · não são preços do Bitcoin · só mostra o desenho da página</div>
-
-  <section class="painel" aria-label="Gráfico de estudo">
-    <div class="barra">
-    <div class="grupo" role="group" aria-labelledby="r-prazo"><span class="rot" id="r-prazo">Prazo</span><div class="seg">
-      <button class="btn" type="button" id="p-diario" aria-pressed="true">Diário</button>
-      <button class="btn" type="button" id="p-semanal" aria-pressed="false">Semanal</button>
-      <button class="btn" type="button" id="p-mensal" aria-pressed="false">Mensal</button>
-    </div></div>
-    <div class="grupo" role="group" aria-labelledby="r-ferr"><span class="rot" id="r-ferr">Ferramentas (liga e desliga)</span>
-    <div class="sub"><span class="rot2">Níveis</span><div class="seg">
-      <span class="ferr"><button class="btn" type="button" id="f-zonas" data-card="c-zonas" aria-pressed="true"><i class="sw zn" style="--c:var(--zona)"></i>Zonas de reação<span class="ck" aria-hidden="true">✓</span></button><a href="#c-zonas" data-card="c-zonas" aria-label="O que é: zonas de reação">o que é</a></span>
-      <span class="ferr"><button class="btn" type="button" id="f-fib" data-card="c-fib" aria-pressed="false"><i class="sw tr" style="--c:var(--fib)"></i>Razões de Fibonacci<span class="ck" aria-hidden="true">✓</span></button><a href="#c-fib" data-card="c-fib" aria-label="O que é: razões de Fibonacci">o que é</a></span>
-    </div></div>
-    <div class="sub"><span class="rot2">Tendência</span><div class="seg">
-      <span class="ferr"><button class="btn" type="button" id="f-lin" data-card="c-lin" aria-pressed="false"><i class="sw tr" style="--c:var(--lin)"></i>Linhas de tendência<span class="ck" aria-hidden="true">✓</span></button><a href="#c-lin" data-card="c-lin" aria-label="O que é: Linhas de tendência">o que é</a></span>
-      <span class="ferr"><button class="btn" type="button" id="f-mm" data-card="c-mm" aria-pressed="false"><i class="sw tr" style="--c:var(--mm)"></i>Média móvel 50<span class="ck" aria-hidden="true">✓</span></button><a href="#c-mm" data-card="c-mm" aria-label="O que é: média móvel de 50 dias">o que é</a></span>
-    </div></div>
-    <div class="sub"><span class="rot2">Formas</span><div class="seg">
-      <span class="ferr"><button class="btn" type="button" id="f-fig" data-card="c-fig" aria-pressed="false"><i class="sw tr" style="--c:var(--fig)"></i>Figuras gráficas<span class="ck" aria-hidden="true">✓</span></button><a href="#c-fig" data-card="c-fig" aria-label="O que é: Figuras gráficas">o que é</a></span>
-      <span class="ferr"><button class="btn" type="button" id="f-todas" aria-pressed="false" title="Por padrão só a figura mais recente aparece; ligue para ver todas (até 6)"><i class="sw tr" style="--c:var(--fig)"></i>Todas as figuras<span class="ck" aria-hidden="true">✓</span></button></span>
-      <span class="ferr"><button class="btn" type="button" id="f-piv" data-card="c-piv" aria-pressed="false"><i class="sw pt" style="--c:var(--txt)"></i>Pivôs confirmados<span class="ck" aria-hidden="true">✓</span></button><a href="#c-piv" data-card="c-piv" aria-label="O que é: pivôs confirmados">o que é</a></span>
-    </div></div>
-    </div>
-    <div class="grupo oculto" id="g-prol" role="group" aria-labelledby="r-prol"><span class="rot" id="r-prol">Prolongar o desenho (estudo, só no modo avançado)</span>
-      <div class="seg">
-      <span class="ferr"><button class="btn" type="button" id="f-retas" data-card="c-prol" aria-pressed="false"><i class="sw tr" style="--c:var(--lin)"></i>Retas e pescoços<span class="ck" aria-hidden="true">✓</span></button><a href="#c-prol" data-card="c-prol" aria-label="O que é: retas e pescoços prolongados">o que é</a></span>
-      <span class="ferr"><button class="btn" type="button" id="f-med" data-card="c-prol" aria-pressed="false"><i class="sw tr" style="--c:var(--fig)"></i>Medida da figura<span class="ck" aria-hidden="true">✓</span></button><a href="#c-prol" data-card="c-prol" aria-label="O que é: medida da figura">o que é</a></span>
-      <span class="ferr"><button class="btn" type="button" id="f-ext" data-card="c-prol" aria-pressed="false"><i class="sw tr" style="--c:var(--fib)"></i>Extensões de Fibonacci<span class="ck" aria-hidden="true">✓</span></button><a href="#c-prol" data-card="c-prol" aria-label="O que é: extensões de Fibonacci">o que é</a></span>
-      <span class="ferr"><button class="btn" type="button" id="f-ilu" data-card="c-prol" aria-pressed="false"><i class="sw tr" style="--c:var(--mut)"></i>Candles ilustrativos<span class="ck" aria-hidden="true">✓</span></button><a href="#c-prol" data-card="c-prol" aria-label="O que é: candles ilustrativos">o que é</a></span>
-      </div></div>
-    <div class="grupo" role="group" aria-labelledby="r-modo"><span class="rot" id="r-modo">Modo</span><div class="seg">
-      <button class="btn" type="button" id="f-av" aria-pressed="false" aria-controls="avancado">Modo avançado<span class="ck" aria-hidden="true">✓</span></button>
-    </div></div>
-    </div>
-    <p class="meta" id="nota-prazo" aria-live="polite"></p>
-    <div class="area-g" id="area-g">
-    <div class="prol-aviso oculto" id="aviso-ilu" role="note">Candles ilustrativos: seguem só a geometria da figura, com tamanho e formato fixos. Não são dados do mercado nem indicam o que o preço fará. Não são recomendação.</div>
-    <div class="prol-aviso oculto" id="aviso-prol" role="note">Estudo de técnica: traça retas e medidas com a geometria já desenhada e não diz o que o preço fará. Não prevê nem recomenda. A faixa à direita da última barra ainda não aconteceu.</div>
-    <div class="grafico">
-      <div class="escala" role="group" aria-label="Escala vertical do gráfico">
-        <span class="rot">escala</span>
-        <div class="trilhos">
-          <input type="range" id="zoom" min="0" max="100" value="0" aria-label="Esticar ou comprimir os candles (escala vertical); para cima estica, para baixo comprime" title="Para cima estica os candles; para baixo comprime">
-          <input type="range" id="pan" min="0" max="100" value="50" disabled aria-label="Subir ou descer a janela de preços" title="Sobe ou desce a janela de preços (vale quando a escala está esticada)">
-        </div>
-        <button class="btn" type="button" id="zoom-1" title="Voltar à escala inteira">1×</button>
-      </div>
-      <button type="button" class="tc" id="tela-cheia" aria-pressed="false" aria-label="Tela cheia" title="Tela cheia"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
-      <canvas id="g" tabindex="0" role="img" aria-label="Gráfico de velas do Bitcoin com zonas de reação do preço, linhas de tendência e figuras quando ligadas"></canvas>
-    </div>
-    <div class="largura" role="group" aria-label="Escala horizontal do gráfico">
-      <span class="rot">largura</span>
-      <input type="range" id="zoomx" min="0" max="100" value="0" aria-label="Alargar ou estreitar os candles (escala horizontal); para a direita alarga e mostra menos tempo" title="Para a direita alarga os candles e mostra menos tempo; para a esquerda mostra o histórico inteiro">
-      <input type="range" id="panx" min="0" max="100" value="100" disabled aria-label="Voltar ou avançar no tempo" title="Volta ou avança no tempo (vale quando a largura está ampliada)">
-      <button class="btn" type="button" id="zoomx-1" title="Voltar ao histórico inteiro">1×</button>
-    </div>
-    <ol class="figs" id="figlist" aria-label="Figuras desenhadas no gráfico"></ol>
-    <ol class="figs" id="prollist" aria-label="Prolongamentos desenhados na faixa à frente"></ol>
-    </div>
-    <div class="sel" id="sel" aria-live="polite">Passe o cursor ou toque no gráfico para ver os valores do dia.</div>
-    <div class="leg" aria-label="Legenda do gráfico">
-      <span><i class="sw" style="--c:var(--txt);background:var(--card)"></i>vela vazada: fechou acima da abertura</span>
-      <span><i class="sw" style="--c:var(--txt)"></i>vela cheia: fechou abaixo da abertura <a href="#c-velas" data-card="c-velas">o que é</a></span>
-      <span data-leg="f-zonas"><i class="sw zn" style="--c:var(--zona)"></i>zona de reação (entre o 1º e o último toque); chip à direita: número de toques (N× no celular)</span>
-      <span data-leg="f-fib"><i class="sw tr" style="--c:var(--fib)"></i>razão de Fibonacci</span>
-      <span data-leg="f-mm"><i class="sw tr" style="--c:var(--mm)"></i>média móvel de 50 períodos</span>
-      <span data-leg="f-lin"><i class="sw tr" style="--c:var(--lin)"></i>linha de tendência (do 1º ao último toque, sem prolongar)</span>
-      <span data-leg="f-fig"><i class="sw tr" style="--c:var(--fig)"></i>formato parecido com uma figura clássica: pivôs ligados, linha do pescoço tracejada, número da figura no gráfico (nome na lista abaixo), losango no dia do rompimento (só marca o dia)</span>
-      <span data-leg="f-retas"><i class="sw tr" style="--c:var(--lin)"></i>reta ou pescoço prolongado: pontilhado só à direita da última barra</span>
-      <span data-leg="f-med"><i class="sw tr" style="--c:var(--fig)"></i>medida da figura: a altura do desenho aplicada a partir do pescoço (nos triângulos, da borda rompida); o traço pontilhado liga o último fechamento a esse nível, só geometria</span>
-      <span data-leg="f-ilu"><i class="sw tr" style="--c:var(--mut)"></i>candles ilustrativos (contorno tracejado): desenho da geometria da perna, não são dados do mercado; as razões de Fibonacci da perna ficam na faixa à frente</span>
-      <span data-leg="f-ext"><i class="sw tr" style="--c:var(--fib)"></i>extensão de Fibonacci (1,272 e 1,618 do último movimento)</span>
-      <span data-leg="f-piv"><i class="sw pt" style="--c:var(--txt)"></i>pivô confirmado</span>
-    </div>
-    <p class="meta" id="meta"></p>
-  </section>
-
-  <section class="painel oculto" id="avancado" aria-label="Modo avançado">
-    <h2>Modo avançado: parâmetros e toques</h2>
-    <p id="params" class="meta"></p>
-    <div style="overflow-x:auto"><table id="tab"><thead><tr><th>Zona</th><th>Toques</th><th>Datas dos toques</th><th>Travessias</th></tr></thead><tbody></tbody></table></div>
-    <div style="overflow-x:auto"><table id="tab2"><thead><tr><th>Linha ou figura</th><th>Toques ou pivôs</th><th>Período</th><th>Travessias ou rompimento</th></tr></thead><tbody></tbody></table></div>
-    <div style="overflow-x:auto"><table id="tab3"><thead><tr><th>Prolongamento</th><th>Detalhe</th><th>Preço no fim da faixa</th><th>Já atingido no passado</th></tr></thead><tbody></tbody></table></div>
-    <p class="meta">A contagem de toques descreve o passado e não prova que a região funcione. Zonas e razões são recalculadas a cada atualização, porque dependem da volatilidade da última barra. Linhas e figuras também, porque olham uma janela móvel das últimas 300 barras; os pivôs, uma vez confirmados, não mudam.</p>
-  </section>
-
-  <section class="cartoes" aria-label="Como ler cada ferramenta">
-    <h2>O que cada ferramenta mede</h2>
-    <details id="c-zonas"><summary>Zonas de reação do preço (suporte e resistência)<span class="tag">ligada</span></summary><dl>
-      <div><dt>O que mede</dt><dd>Faixas de preço onde topos ou fundos anteriores ficaram próximos uns dos outros, em escala logarítmica. A largura da faixa acompanha a volatilidade (ATR).</dd></div>
-      <div><dt>Como se lê</dt><dd>Cada faixa mostra quantas vezes o preço reagiu ali, em que datas, e quantas vezes o fechamento atravessou a faixa. São contagens do passado.</dd></div>
-      <div><dt>Limites</dt><dd>O corte em 8 zonas é para a tela ficar legível, não é grau de importância. Contar toques não prova que a região volte a funcionar.</dd></div>
-      <div><dt>Evidência</dt><dd>Osler (2000), câmbio intradiário: B (estudo revisado por pares ou documento de instituição oficial); o estudo usa níveis divulgados por corretoras e não valida este cálculo. Eficácia geral da análise técnica: controverso (evidências em conflito).</dd></div></dl></details>
-    <details id="c-fib"><summary>Razões de Fibonacci<span class="tag">ligada</span></summary><dl>
-      <div><dt>O que mede</dt><dd>Razões geométricas (0,236 a 0,786) entre dois pivôs confirmados: o último fundo e o último topo, ou o contrário, em escala logarítmica.</dd></div>
-      <div><dt>Como se lê</dt><dd>As linhas mostram em que preços ficariam essas razões do movimento passado. Os dois pontos são uma convenção; outra escolha muda os valores.</dd></div>
-      <div><dt>Limites</dt><dd>As razões até 0,786 ficam até a última barra, sem seguir além dela, e servem para comparar com o que o preço já fez. As extensões à frente existem só no modo avançado, como exercício geométrico à parte. Nada aqui indica onde o preço irá.</dd></div>
-      <div><dt>Evidência</dt><dd>Referência de estudo específica para as razões: [referência não verificada]. Eficácia geral: controverso (evidências em conflito).</dd></div></dl></details>
-    <details id="c-lin"><summary>Linhas de tendência<span class="tag">desligada</span></summary><dl>
-      <div><dt>O que mede</dt><dd>Retas, em escala logarítmica, que passam por pelo menos 3 fundos (suporte inclinado) ou 3 topos (resistência inclinada) confirmados. A reta é fixada pelos dois primeiros pivôs, separados por pelo menos 8 barras; um pivô seguinte só conta como toque se ficar a até 0,5 ATR da reta, e nenhum fechamento entre o 1º e o último toque pode passar dela por mais de 0,25 ATR.</dd></div>
-      <div><dt>Como se lê</dt><dd>A linha cobre o trecho entre o 1º e o último toque e não é prolongada à frente. O rodapé mostra quantos toques e quantas travessias ela teve. São contagens do passado.</dd></div>
-      <div><dt>Limites</dt><dd>Olha só as últimas 300 barras, então a janela se desloca e as linhas são recalculadas a cada atualização. Escolher dois pontos para traçar uma reta tem muita liberdade: num controle com séries aleatórias, as regras acharam linhas em todas. Há no máximo 3 linhas por lado, e o excedente é contado, não mostrado.</dd></div>
-      <div><dt>Evidência</dt><dd>Estas regras não foram validadas em estudo. Lo, Mamaysky e Wang (2000): B (estudo revisado por pares ou documento de instituição oficial), usam regressão por kernel em ações dos EUA, não estas regras. Eficácia geral: controverso (evidências em conflito).</dd></div></dl></details>
-    <details id="c-fig"><summary>Figuras gráficas (formato parecido com…)<span class="tag">desligada</span></summary><dl>
-      <div><dt>O que mede</dt><dd>Se os pivôs confirmados têm o desenho de topo duplo, fundo duplo ou ombro-cabeça-ombro (e invertido), e se duas das linhas de tendência exibidas formam um triângulo (ascendente, descendente ou simétrico). As regras são escritas de antemão e medidas em ATR.</dd></div>
-      <div><dt>Como se lê</dt><dd>O nome sempre começa com "formato parecido com", porque é uma comparação de desenho, não um diagnóstico. A linha do pescoço (nos triângulos, a borda) aparece tracejada. Se um fechamento passa dessa linha depois de o desenho se formar, o rodapé registra a data como rompimento; o marcador em losango só indica o dia, sem direção. No ombro-cabeça-ombro, o pescoço é desenhado entre os dois vales, mas o rompimento é medido na reta prolongada.</dd></div>
-      <div><dt>Limites</dt><dd>Mostra no máximo 6 figuras, as mais recentes, numa janela móvel de 300 barras: figuras e triângulos são recalculados a cada atualização e o rompimento só aparece depois que o fechamento acontece. Não há taxa de acerto nem meta de preço. Num controle com séries aleatórias, as regras acharam figuras em todas. Cunhas, bandeiras, Elliott e candles ficam de fora.</dd></div>
-      <div><dt>Evidência</dt><dd>Livros clássicos de análise técnica: [referência não verificada]. Eficácia geral: controverso (evidências em conflito).</dd></div></dl></details>
-    <details id="c-prol"><summary>Prolongar o desenho (estudo)<span class="tag">desligada</span></summary><dl>
-      <div><dt>O que mede</dt><dd>Três exercícios geométricos, só no modo avançado: (1) as retas de tendência e a linha do pescoço seguem em frente com a mesma inclinação; (2) a medida da figura aplica a altura do desenho a partir do pescoço (nos triângulos, da borda rompida), técnica clássica dos livros de análise técnica; (3) as extensões de Fibonacci levam o último movimento a 1,272 e 1,618 da sua amplitude, em escala logarítmica.</dd></div>
-      <div><dt>Candles ilustrativos</dt><dd>Velas vazias, com contorno tracejado, que seguem o caminho da geometria: último fechamento, pescoço e nível da medida. Tamanho e formato são fixos, sem estatística, e não são dados do mercado. As razões de Fibonacci (0,236 a 0,786) são aplicadas sobre a perna do pescoço até a medida, como exercício de leitura. Aparece só para a medida que o fechamento ainda não atingiu.</dd></div>
-      <div><dt>Como se lê</dt><dd>Traça cada reta ou medida com a geometria já desenhada. Não diz o que o preço fará: ele pode seguir outro caminho, e a faixa à direita ainda não aconteceu. A tabela do modo avançado diz se cada preço já foi atingido no passado, uma contagem.</dd></div>
-      <div><dt>Limites</dt><dd>Não prevê o preço, não tem probabilidade nem taxa de acerto, e os números são recalculados a cada atualização. O alcance da faixa é fixo (30 barras do prazo escolhido) e foi definido de antemão.</dd></div>
-      <div><dt>Evidência</dt><dd>Park e Irwin (2007): B (estudo revisado por pares ou documento de instituição oficial), revisão de 95 estudos com resultados mistos para regras técnicas em geral. Eficácia geral: controverso (evidências em conflito). Para a medida da figura e as extensões de Fibonacci: [referência não verificada].</dd></div></dl></details>
-    <details id="c-mm"><summary>Média móvel de 50 períodos<span class="tag">ligada</span></summary><dl>
-      <div><dt>O que mede</dt><dd>A média simples dos últimos 50 fechamentos do prazo escolhido (50 dias, 50 semanas ou 50 meses), que suaviza o ruído.</dd></div>
-      <div><dt>Como se lê</dt><dd>Mostra se o preço recente está acima ou abaixo da média do período. É uma descrição, e atrasa em relação ao preço.</dd></div>
-      <div><dt>Limites</dt><dd>Depende da janela escolhida. Janelas diferentes contam histórias diferentes.</dd></div>
-      <div><dt>Evidência</dt><dd>Park e Irwin (2007), revisão de 95 estudos: B (estudo revisado por pares); resultados mistos entre mercados e períodos, com ressalvas de data snooping.</dd></div></dl></details>
-    <details id="c-piv"><summary>Pivôs confirmados<span class="tag">ligada</span></summary><dl>
-      <div><dt>O que mede</dt><dd>Topos e fundos locais: uma máxima maior que as 5 barras anteriores e não menor que as 5 seguintes (o contrário para fundos).</dd></div>
-      <div><dt>Como se lê</dt><dd>Um pivô só aparece 5 barras depois de ocorrer. Por isso nunca é redesenhado depois de confirmado.</dd></div>
-      <div><dt>Limites</dt><dd>O número de barras (5) é uma escolha. O motor tem três ajustes fixos, definidos de antemão.</dd></div></dl></details>
-    <details id="c-prazos"><summary>Prazos: diário, semanal e mensal</summary><dl>
-      <div><dt>O que mede</dt><dd>O mesmo estudo em escalas de tempo diferentes. Cada vela resume um dia, uma semana completa ou um mês civil completo, sempre em UTC; a semana e o mês em andamento ficam de fora.</dd></div>
-      <div><dt>Como se lê</dt><dd>O número de barras de cada lado de um pivô é o mesmo nos três prazos, então no semanal ele cobre semanas e no mensal cobre meses. Por isso as zonas do mensal são poucas e descrevem estrutura de prazo longo.</dd></div>
-      <div><dt>Limites</dt><dd>Zonas de prazos diferentes não são comparáveis número a número, e coincidir entre prazos não prova que a região volte a funcionar. Janelas: cerca de 2 anos no diário, 10 nas semanas e até 20 nos meses.</dd></div></dl></details>
-    <details id="c-velas"><summary>Velas</summary><dl>
-      <div><dt>O que mede</dt><dd>Abertura, máxima, mínima e fechamento de cada dia.</dd></div>
-      <div><dt>Como se lê</dt><dd>A barra vertical à esquerda do gráfico estica (para cima) ou comprime (para baixo) a escala de preços; ao esticar, a segunda barra sobe ou desce a janela, e o botão 1× volta à escala inteira. A barra horizontal sob o gráfico faz o mesmo no tempo: para a direita alarga os candles e mostra menos períodos, e a segunda barra volta ou avança no tempo. O corpo cobre o trecho entre a abertura e o fechamento; as hastes chegam até a máxima e a mínima. Vela vazada: fechou acima da abertura. Vela cheia: fechou abaixo.</dd></div></dl></details>
-  </section>
-
-  <footer class="painel"><p>Fontes: Yahoo Finance (BTC-USD, barras diárias em UTC, agregadas em semanas e meses completos; os termos do Yahoo restringem redistribuição, por isso o site mostra só o resultado) e cálculo próprio em Python, com parâmetros e versão registrados no arquivo de resultado. A regra de coleta e cálculo não é publicada. Esta página é estudo; não é recomendação, não indica compra nem venda e não prevê preços.</p></footer>
+ <h1>Bitcoin · price action</h1>
+ <p class="mut" id="ult">Carregando…</p>
+ <section class="area" id="area-g" aria-label="Gráfico de estudo">
+  <div class="amostra" id="amostra" hidden>DADOS SINTÉTICOS · não são preços do Bitcoin</div>
+  <p id="frase" aria-live="polite"></p>
+  <div class="barra">
+   <div class="seg" role="group" aria-label="Janela de tempo">
+    <button class="chip" type="button" data-j="90" aria-pressed="false">3M</button><button class="chip" type="button" data-j="180" aria-pressed="false">6M</button><button class="chip" type="button" data-j="365" aria-pressed="true">1A</button><button class="chip" type="button" data-j="0" aria-pressed="false">Tudo</button>
+   </div>
+   <span class="gap"></span>
+   <button class="chip" type="button" id="b-fer" aria-haspopup="dialog" aria-expanded="false" aria-controls="gaveta">Ferramentas</button>
+   <button class="chip" type="button" id="tela-cheia" aria-pressed="false" aria-label="Tela cheia" title="Tela cheia"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+  </div>
+  <canvas id="g" tabindex="0" role="img" aria-label="Gráfico de velas do Bitcoin"></canvas>
+  <p class="estudo" role="note">Material de estudo, não é recomendação. Descreve o que o preço fez. Não prevê nem recomenda.</p>
+ </section>
 </main>
+<div id="veu" hidden></div>
+<aside id="gaveta" role="dialog" aria-modal="true" aria-labelledby="gt" tabindex="-1" hidden>
+ <div class="gh"><h2 id="gt">Ferramentas</h2><button class="chip" type="button" id="fechar" aria-label="Fechar Ferramentas"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+ <div class="gc">
+  <p class="mut" id="gmsg" aria-live="polite">Carregando as ferramentas…</p>
+  <h3>Prazo da vela</h3>
+  <div class="seg" role="group" aria-label="Prazo da vela"><button class="chip" type="button" id="p-diario" aria-pressed="true">Diário</button><button class="chip" type="button" id="p-semanal" aria-pressed="false">Semanal</button><button class="chip" type="button" id="p-mensal" aria-pressed="false">Mensal</button></div>
+  <h3>Camadas</h3>
+  <div class="fr"><button class="chip" type="button" id="f-zonas" data-t aria-pressed="false">Mais zonas (até 3 de cada lado)</button><p data-d="f-zonas"></p></div>
+  <div class="fr"><button class="chip" type="button" id="f-mm" data-t aria-pressed="false">Média 50</button><p data-d="f-mm"></p></div>
+  <div class="fr"><button class="chip" type="button" id="f-fib" data-t aria-pressed="false">Fibonacci</button><p data-d="f-fib"></p></div>
+  <div class="fr"><button class="chip" type="button" id="f-lin" data-t aria-pressed="false">Linhas de tendência</button><p data-d="f-lin"></p></div>
+  <div class="fr"><button class="chip" type="button" id="f-fig" data-t aria-pressed="false">Figuras gráficas</button><p data-d="f-fig"></p></div>
+  <div class="fr"><button class="chip" type="button" id="f-todas" data-t aria-pressed="false">Todas as figuras</button></div>
+  <ol class="figs" id="figlist" aria-label="Figuras desenhadas no gráfico"></ol>
+  <div class="fr"><button class="chip" type="button" id="f-piv" data-t aria-pressed="false">Pivôs confirmados</button><p data-d="f-piv"></p></div>
+  <h3>Escalas</h3>
+  <div class="esc"><label for="zoom">Esticar as velas na vertical</label><input type="range" id="zoom" min="0" max="100" value="0"><label for="pan">Subir ou descer a janela de preços</label><input type="range" id="pan" min="0" max="100" value="50" disabled><button class="chip" type="button" id="zoom-1" title="Voltar à escala inteira">1×</button></div>
+  <div class="esc"><label for="zoomx">Alargar as velas (menos tempo na tela)</label><input type="range" id="zoomx" min="0" max="100" value="0"><label for="panx">Voltar ou avançar no tempo</label><input type="range" id="panx" min="0" max="100" value="100" disabled><button class="chip" type="button" id="zoomx-1" title="Voltar ao histórico inteiro">1×</button></div>
+  <h3>Números</h3>
+  <details id="c-tab"><summary>Tabelas de zonas, linhas e figuras</summary>
+   <div class="ov"><table id="tab"><thead><tr><th>Zona</th><th>Toques</th><th>Datas dos toques</th><th>Travessias</th></tr></thead><tbody></tbody></table></div>
+   <div class="ov"><table id="tab2"><thead><tr><th>Linha ou figura</th><th>Toques ou pivôs</th><th>Período</th><th>Travessias ou rompimento</th></tr></thead><tbody></tbody></table></div>
+   <p class="mut" id="nota-motor"></p></details>
+  <h3>O que é cada ferramenta</h3>
+  <details id="c-zonas"><summary>Zonas de reação</summary></details>
+  <details id="c-fib"><summary>Razões de Fibonacci</summary></details>
+  <details id="c-mm"><summary>Média móvel</summary></details>
+  <details id="c-lin"><summary>Linhas de tendência</summary></details>
+  <details id="c-fig"><summary>Figuras gráficas</summary></details>
+  <details id="c-piv"><summary>Pivôs confirmados</summary></details>
+  <details id="c-velas"><summary>Velas</summary></details>
+  <p class="mut">Fontes: Yahoo Finance (BTC-USD, barras em UTC; os termos do Yahoo restringem a redistribuição, por isso o site mostra só o resultado) e cálculo próprio em Python, com parâmetros registrados no arquivo de resultado. Esta página é estudo; não é recomendação e não prevê preços.</p>
+ </div>
+</aside>
 <script>
-/* botões liga/desliga: expõem .checked para o código do gráfico continuar igual */
-(function(){
- document.querySelectorAll('button[aria-pressed][id^="f-"]').forEach(b=>{
-  Object.defineProperty(b,'checked',{get:()=>b.getAttribute('aria-pressed')==='true'});
-  b.addEventListener('click',()=>{b.setAttribute('aria-pressed',String(!b.checked));sync(b);b.dispatchEvent(new Event('change'))});
-  sync(b)});
- function sync(b){const l=document.querySelector('[data-leg="'+b.id+'"]');if(l)l.hidden=!b.checked;
-  const d=document.getElementById(b.dataset.card);if(d)d.classList.toggle('lig',b.checked)}
- function abrir(id){const d=document.getElementById(id);if(!d)return;d.open=true;d.scrollIntoView({block:'start',behavior:'smooth'});const s=d.querySelector('summary');if(s)s.focus({preventScroll:true})}
- document.querySelectorAll('a[data-card]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();abrir(a.dataset.card);history.replaceState(null,'','#'+a.dataset.card)}));
- if(location.hash)addEventListener('load',()=>abrir(location.hash.slice(1)));
-})();
-const LOCAL=["localhost","127.0.0.1"].includes(location.hostname);
-const FONTE=LOCAL?"./_amostra/btc.json":"https://raw.githubusercontent.com/nilsonjacobcosta/market-lab-dados/dados-leitura/price-action/btc.json";
-fetch(FONTE,{cache:"no-store"}).then(r=>r.status===404?null:(r.ok?r.json():false)).then(d=>{
-  const msg=document.getElementById("sel");
-  if(d===null){msg.textContent="Os dados desta página ainda não foram publicados.";return}
-  if(d===false||!d.barras||!d.leitura){msg.textContent="Os dados não puderam ser carregados agora. Tente de novo mais tarde.";return}
-  iniciar(d)}).catch(()=>{document.getElementById("sel").textContent="Os dados não puderam ser carregados agora. Tente de novo mais tarde."});
-function iniciar(D){
-let B=D.barras,L=D.leitura;
-if(D.amostra)document.getElementById('amostra').hidden=false;
-const cv=document.getElementById('g'),cx=cv.getContext('2d'),sel=document.getElementById('sel');
-const $=id=>document.getElementById(id);
-const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-let idx={};
-const sma=(n)=>B.map((_,i)=>i<n-1?null:B.slice(i-n+1,i+1).reduce((a,b)=>a+b.c,0)/n);
-let MM;
-const fmt=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:2});
-let W,H,hov=-1;const M={l:62,r:12,t:10,b:24};
-function pivos(n){const o=[];for(let i=n;i<B.length-n;i++){let h=B[i].h,l=B[i].l,eh=true,el=true;
- for(let j=i-n;j<i;j++){if(B[j].h>=h)eh=false;if(B[j].l<=l)el=false}
- for(let j=i+1;j<=i+n;j++){if(B[j].h>h)eh=false;if(B[j].l<l)el=false}
- if(eh)o.push({i,p:h});if(el)o.push({i,p:l})}return o}
-let PIV;
-// espaça rótulos na vertical: itens {y} ordenados; garante distância mínima g dentro de [lo,hi]
-function espacar(it,g,lo,hi){it.sort((p,q)=>p.y0-q.y0);let prev=lo-g;it.forEach(o=>{o.y=Math.max(o.y0,prev+g);prev=o.y});
- let nxt=hi+g;for(let k=it.length-1;k>=0;k--){it[k].y=Math.min(it[k].y,nxt-g);nxt=it[k].y}return it}
-const PROL=()=>($('f-av').checked&&L.prolongamentos)?L.prolongamentos:null;
-const PON=()=>{const P=PROL();return P&&($('f-retas').checked||$('f-med').checked||$('f-ext').checked||$('f-ilu').checked)?P:null};
-let FIGS=[];
-const F2=()=>L.fase2||{linhas:[],figuras:[]};
-const FVIS=()=>{const a=F2().figuras.map((f,k)=>({f,n:k+1}));if($('f-todas').checked||a.length<2)return a;return [a.reduce((m,o)=>o.f.formada_em>m.f.formada_em?o:m)]};
-const NOMEF=f=>f.nome.replace('formato parecido com ','parecido com ');
-let CHIPS=[],GEO=null,hovZ=-1,PAN=0,panAuto=true,PANX=1,panxAuto=true,VX={s:0,n:1};
-const FUT=[];let HALO=null;
-function desenharProl(PP,g){const {X,Y,fc,lc,fb,halo}=g;FUT.length=0;
- cx.save();cx.globalAlpha=.07;cx.fillStyle=g.mut;cx.fillRect(X(B.length-.5),M.t,W-M.l-M.r,H-M.t-M.b);cx.restore();
- cx.save();cx.font='600 10px system-ui';cx.fillStyle=g.mut;cx.textAlign='right';cx.fillText(W<520?'à frente':'à frente · ainda não aconteceu',W-M.r-4,M.t+12);cx.restore();
- cx.save();cx.strokeStyle=g.mut;cx.setLineDash([2,3]);cx.beginPath();cx.moveTo(X(B.length-.5),M.t);cx.lineTo(X(B.length-.5),H-M.b);cx.stroke();cx.restore();
- const L0=B.length-1,pat=(i0,p0,i1,p1,i)=>i1===i0?p1:Math.exp(Math.log(p0)+(Math.log(p1)-Math.log(p0))*(i-i0)/(i1-i0));
- const seg=(i0,p0,i1,p1,col,lab,w)=>{if(i1<=L0)return;if(i0<L0){p0=pat(i0,p0,i1,p1,L0);i0=L0}cx.save();cx.strokeStyle=col;cx.lineWidth=w||1.5;cx.setLineDash([2,4]);cx.beginPath();cx.moveTo(X(i0),Y(p0));cx.lineTo(X(i1),Y(p1));cx.stroke();cx.restore();if(lab)FUT.push({y0:Y(p1),x:X(i1),lab,col})};
- if($('f-retas').checked){PP.retas.forEach(r=>seg(r.i_inicio,r.preco_inicio,r.i_fim,r.preco_fim,lc,'reta de '+(r.tipo==='suporte'?'suporte':'resistência')+' prolongada: '+fmt(r.preco_fim)));
-  {const vis=new Set(FVIS().map(o=>o.n-1));PP.pescocos.forEach(q=>{if(!vis.has(q.figura))return;const f=F2().figuras[q.figura];seg(q.i_inicio,q.preco_inicio,q.i_fim,q.preco_fim,fc,'pescoço do '+(f?f.nome.replace('formato parecido com ',''):'desenho')+' prolongado: '+fmt(q.preco_fim))})}}
- if($('f-med').checked){const vis=new Set(FVIS().map(o=>o.n-1));PP.medidas.forEach(m=>{if(!vis.has(m.figura)||m.preco==null)return;seg(m.i_inicio,m.preco,m.i_fim,m.preco,fc,'altura do '+m.nome.replace('formato parecido com ','')+' aplicada '+({abaixo_do_pescoco:'abaixo do pescoço',acima_do_pescoco:'acima do pescoço',abaixo_da_borda:'abaixo da borda',acima_da_borda:'acima da borda'}[m.lado]||'')+': '+fmt(m.preco)+(m.ja_atingida?' (fechamento já passou por aqui)':''),2);
-  if(!m.ja_atingida&&m.i_fim>L0&&Y(m.preco)>M.t+4&&Y(m.preco)<H-M.b-4){const c=B[L0].c,q=PP.pescocos.find(z=>z.figura===m.figura),nv=q?q.preco_fim:null,iMeio=L0+Math.round((m.i_fim-L0)*.4),pts=[[L0,c]];
-   if(nv!=null&&Y(nv)>M.t&&Y(nv)<H-M.b&&((m.lado.startsWith('abaixo')&&c>nv)||(m.lado.startsWith('acima')&&c<nv)))pts.push([iMeio,nv]);pts.push([m.i_fim,m.preco]);
-   cx.save();cx.strokeStyle=fc;cx.globalAlpha=.9;cx.lineWidth=2;cx.setLineDash([1,5]);cx.lineCap='round';cx.beginPath();pts.forEach((q2,k)=>k?cx.lineTo(X(q2[0]),Y(q2[1])):cx.moveTo(X(q2[0]),Y(q2[1])));cx.stroke();cx.setLineDash([]);cx.beginPath();cx.arc(X(m.i_fim),Y(m.preco),3.5,0,7);cx.fillStyle=fc;cx.fill();cx.restore()}})}
- if($('f-ilu').checked){const vis=new Set(FVIS().map(o=>o.n-1)),dentro=v=>Y(v)>M.t+4&&Y(v)<H-M.b-4,
-   mm=PP.medidas.find(m=>vis.has(m.figura)&&m.preco!=null&&!m.ja_atingida&&m.i_fim>L0&&dentro(m.preco));
-  if(mm){const c=B[L0].c,q=PP.pescocos.find(z=>z.figura===mm.figura),nv=q?q.preco_fim:null,iMeio=L0+Math.round((mm.i_fim-L0)*.4),pts=[[L0,c]];
-   if(nv!=null&&dentro(nv)&&((mm.lado.startsWith('abaixo')&&c>nv)||(mm.lado.startsWith('acima')&&c<nv)))pts.push([iMeio,nv]);pts.push([mm.i_fim,mm.preco]);
-   const pp=i=>{for(let k=1;k<pts.length;k++)if(i<=pts[k][0])return pat(pts[k-1][0],pts[k-1][1],pts[k][0],pts[k][1],i);return pts[pts.length-1][1]},cw2=Math.max(2,(X(1)-X(0))*.6);
-   cx.save();cx.strokeStyle=g.mut;cx.lineWidth=1.2;cx.setLineDash([3,2]);
-   for(let i=L0+1;i<=mm.i_fim;i++){const o=pp(i-1),cl=pp(i),x=X(i),yt=Y(Math.max(o,cl)),yb=Y(Math.min(o,cl));
-    cx.beginPath();cx.moveTo(x,Y(Math.max(o,cl)*1.015));cx.lineTo(x,Y(Math.min(o,cl)*.985));cx.stroke();cx.strokeRect(x-cw2/2,yt,cw2,Math.max(4,yb-yt))}
-   cx.restore();
-   const a=nv!=null?nv:c,b=mm.preco;[.236,.382,.5,.618,.786].forEach(r=>{const v=b+(a-b)*r;if(dentro(v))seg(L0,v,mm.i_fim,v,fb,'Fibonacci da perna (ilustrativo) '+String(r).replace('.',',')+': '+fmt(v),1)})}}
- if($('f-ext').checked&&PP.extensoes_fibonacci){const e=PP.extensoes_fibonacci,i0=idx[e.fim.t!==undefined?e.fim.t:e.fim];PP.extensoes_fibonacci.razoes.forEach(r=>seg(i0==null?B.length-1:i0,r.preco,B.length-1+PP.horizonte_barras,r.preco,fb,'extensão de Fibonacci '+String(r.razao).replace('.',',')+': '+fmt(r.preco)+(r.ja_atingida?' (fechamento já passou por aqui)':'')))}}
-function rotulosProl(){const ol=$('prollist');ol.replaceChildren();if(!PON()||!FUT.length)return;
- FUT.forEach((o,k)=>o.n=k+1);
- const it=FUT.map(o=>({o,y0:o.y0})).filter(q=>q.y0>M.t+8&&q.y0<H-M.b-8);espacar(it,18,M.t+20,H-M.b-9);cx.font='700 10px system-ui';cx.textAlign='center';
- it.forEach(q=>{const o=q.o,t='P'+o.n,w=Math.ceil(cx.measureText(t).width)+10,xb=Math.min(W-M.r-w/2-3,o.x+w/2+6);
-  if(Math.abs(q.y-q.y0)>2||xb-w/2>o.x+8){cx.save();cx.strokeStyle=o.col;cx.globalAlpha=.6;cx.setLineDash([2,2]);cx.beginPath();cx.moveTo(o.x,q.y0);cx.lineTo(xb-w/2,q.y);cx.stroke();cx.restore()}
-  cx.fillStyle=o.col;cx.beginPath();cx.roundRect(xb-w/2,q.y-8,w,16,8);cx.fill();cx.lineWidth=1.5;cx.strokeStyle=css('--card');cx.stroke();cx.lineWidth=1;
-  cx.fillStyle=css('--card');cx.textBaseline='middle';cx.fillText(t,xb,q.y+.5);cx.textBaseline='alphabetic'});
- cx.font='11px system-ui';
- FUT.forEach(o=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent='P'+o.n;b.style.background=o.col;li.appendChild(b);li.appendChild(document.createTextNode(o.lab));ol.appendChild(li)})}
-function desenhar(){
- const dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
- const cel=W<520,zon=$('f-zonas').checked,FIBW=($('f-fib').checked&&L.fibonacci)?(cel?30:36):0;M.r=(zon?(cel?46:84):12)+FIBW;
- const PP=PON(),HZ=PP?PP.horizonte_barras:0,NB=PP?Math.max(B.length+HZ,Math.round(B.length*1.1)):B.length;
- $('aviso-prol').classList.toggle('oculto',!PP);['f-retas','f-med','f-ext','f-ilu'].forEach(id=>{const l=document.querySelector('[data-leg="'+id+'"]');if(l)l.hidden=!($('f-av').checked&&$(id).checked)});{const on=$('f-av').checked&&($('f-retas').checked||$('f-med').checked||$('f-ext').checked||$('f-ilu').checked);$('aviso-ilu').classList.toggle('oculto',!($('f-av').checked&&$('f-ilu').checked&&PP));$('c-prol').classList.toggle('lig',on)}$('g-prol').classList.toggle('oculto',!$('f-av').checked||!L.prolongamentos);
- const ext=[],lowB=Math.min(...B.map(b=>b.l)),highB=Math.max(...B.map(b=>b.h)),okP=v=>v>=lowB*.5&&v<=highB*2;if(PP){if($('f-med').checked)FVIS().forEach(({n})=>PP.medidas.forEach(m=>{if(m.figura===n-1&&m.preco&&okP(m.preco))ext.push(m.preco)}));if($('f-ext').checked&&PP.extensoes_fibonacci)PP.extensoes_fibonacci.razoes.forEach(r=>{if(okP(r.preco))ext.push(r.preco)});if($('f-ilu').checked)FVIS().forEach(({n})=>PP.medidas.forEach(m=>{if(m.figura===n-1&&m.preco&&!m.ja_atingida&&okP(m.preco))ext.push(m.preco)}));if($('f-retas').checked)PP.pescocos.forEach(q=>{if(okP(q.preco_inicio)&&okP(q.preco_fim))ext.push(q.preco_inicio,q.preco_fim)})}
- const lo0=Math.log(Math.min(...B.map(b=>b.l),...ext)*.98),hi0=Math.log(Math.max(...B.map(b=>b.h),...ext)*1.02);
- const ZM=Math.pow(10,(+$('zoom').value)/100),span=(hi0-lo0)/ZM,folga=(hi0-lo0)-span;
- if(panAuto)PAN=folga>0?Math.max(0,Math.min(1,(Math.log(B[B.length-1].c)-span/2-lo0)/folga)):0;
- const lo=lo0+folga*PAN,hi=lo+span,vis=(a,b)=>b>=Math.exp(lo)&&a<=Math.exp(hi);
- $('pan').disabled=ZM<=1.001;if(panAuto)$('pan').value=Math.round(PAN*100);$('zoom-1').textContent=(ZM<=1.001?'1':ZM.toFixed(1).replace('.',','))+'×';
- const ZX=Math.pow(10,(+$('zoomx').value)/100),nv=Math.max(10,Math.min(NB,NB/ZX)),folgaX=NB-nv;
- if(panxAuto)PANX=1;const s0=folgaX*PANX,s1=s0+nv;VX={s:s0,n:nv};
- $('panx').disabled=ZX<=1.001;if(panxAuto)$('panx').value=Math.round(PANX*100);$('zoomx-1').textContent=(ZX<=1.001?'1':ZX.toFixed(1).replace('.',','))+'×';
- const pw=(W-M.l-M.r)/nv,X=i=>M.l+(i-s0+.5)*pw,Y=p=>M.t+(hi-Math.log(p))*(H-M.t-M.b)/(hi-lo),cw=Math.max(1,pw*.7);
- GEO={X,Y};const hz=z=>idx[z.ultimo_toque]>=s0-1&&idx[z.primeiro_toque]<=s1;
- const txt=css('--txt'),mut=css('--mut'),line=css('--line'),cz=css('--zona'),cf=css('--fib'),card=css('--card');
- const halo=(t,x,y,col)=>{cx.lineJoin='round';cx.lineWidth=3.5;cx.strokeStyle=card;cx.strokeText(t,x,y);cx.fillStyle=col;cx.fillText(t,x,y);cx.lineWidth=1};HALO=halo;
- cx.font='11px system-ui';cx.fillStyle=mut;cx.strokeStyle=line;cx.lineWidth=1;
- for(let k=0;k<=5;k++){const lp=lo+(hi-lo)*k/5,y=Y(Math.exp(lp));cx.beginPath();cx.moveTo(M.l,y);cx.lineTo(W-M.r,y);cx.stroke();cx.textAlign='right';cx.fillText(fmt(Math.round(Math.exp(lp))),M.l-6,y+4)}
- const NR=W<520?2:5,ia=Math.max(0,Math.ceil(s0)),ib=Math.min(NB-1,Math.floor(s1-1));for(let k=0;k<=NR;k++){const i=Math.round(ia+(ib-ia)*k/NR);cx.textAlign=k==NR?'right':(k==0?'left':'center');cx.fillText(i>=B.length?(k==NR?'à frente':''):B[i].t.slice(0,7),k==NR?W-M.r:(k==0?M.l:X(i)),H-8)}
- cx.save();cx.beginPath();cx.rect(M.l,M.t,W-M.l-M.r,H-M.t-M.b);cx.clip();
- // 1) zonas (fundo): preenchimento leve, a zona sob o cursor ganha destaque; as demais recuam
- if(zon)L.zonas.forEach((z,k)=>{if(!hz(z))return;const a=X(idx[z.primeiro_toque]),b=X(idx[z.ultimo_toque]),y1=Y(z.superior),h=Math.max(2,Y(z.inferior)-y1),on=k===hovZ;
-  cx.globalAlpha=on?.30:(hovZ>=0?.08:.14);cx.fillStyle=cz;cx.fillRect(a,y1,Math.max(b-a,2),h);
-  cx.globalAlpha=on?1:(hovZ>=0?.35:.75);cx.strokeStyle=cz;cx.lineWidth=on?2:1;cx.strokeRect(a,y1,Math.max(b-a,2),h);cx.globalAlpha=1;cx.lineWidth=1});
- // 2) Fibonacci (linhas abaixo das velas)
- const F=$('f-fib').checked&&L.fibonacci?L.fibonacci:null;
- if(F){cx.strokeStyle=cf;cx.globalAlpha=.4;cx.lineWidth=1;
-  F.razoes_de_preco.forEach(r=>{cx.beginPath();cx.moveTo(M.l,Y(r.preco));cx.lineTo(X(B.length-1),Y(r.preco));cx.stroke()});cx.globalAlpha=1}
- if($('f-mm').checked){cx.beginPath();cx.strokeStyle=css('--mm');cx.setLineDash([6,3]);cx.lineWidth=1.5;let s=false;MM.forEach((v,i)=>{if(v==null)return;s?cx.lineTo(X(i),Y(v)):cx.moveTo(X(i),Y(v));s=true});cx.stroke();cx.setLineDash([]);cx.lineWidth=1}
- B.forEach((b,i)=>{if(i<s0-1||i>s1)return;const x=X(i);cx.strokeStyle=txt;cx.fillStyle=b.c<b.o?txt:card;cx.beginPath();cx.moveTo(x,Y(b.h));cx.lineTo(x,Y(b.l));cx.stroke();
-  const y1=Y(Math.max(b.o,b.c)),y2=Y(Math.min(b.o,b.c));cx.fillRect(x-cw/2,y1,cw,Math.max(1,y2-y1));cx.strokeRect(x-cw/2,y1,cw,Math.max(1,y2-y1))});
- if($('f-lin').checked)F2().linhas.forEach(l=>{const i0=idx[l.inicio],i1=idx[l.fim];if(i1<s0-1||i0>s1)return;cx.strokeStyle=css('--lin');cx.lineWidth=2;cx.beginPath();cx.moveTo(X(i0),Y(Math.exp(l.a*i0+l.b)));cx.lineTo(X(i1),Y(Math.exp(l.a*i1+l.b)));cx.stroke();
-  l.pontos.forEach(q=>{cx.beginPath();cx.arc(X(q.i),Y(q.preco),3.5,0,7);cx.fillStyle=css('--lin');cx.fill();cx.lineWidth=1.5;cx.strokeStyle=card;cx.stroke()});cx.lineWidth=1});
- if($('f-fig').checked){const fc=css('--fig');FIGS=[];FVIS().forEach(({f,n})=>{const a=idx[f.inicio],b=idx[f.fim];if(b<s0-1||a>s1)return;
-  const tri=f.id.indexOf('triangulo')===0&&f.linhas&&f.linhas.length===2;
-  cx.strokeStyle=fc;cx.lineWidth=2;
-  if(tri){f.linhas.forEach(k=>{const l=F2().linhas[k];if(!l)return;cx.beginPath();cx.moveTo(X(a),Y(Math.exp(l.a*a+l.b)));cx.lineTo(X(b),Y(Math.exp(l.a*b+l.b)));cx.stroke()})}
-  else{cx.beginPath();f.pivos.forEach((q,k)=>{const x=X(idx[q.t]),y=Y(q.preco);k?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke()}
-  f.pivos.forEach(q=>{const x=X(idx[q.t]),y=Y(q.preco);cx.fillStyle=fc;cx.fillRect(x-3.5,y-3.5,7,7);cx.lineWidth=1.5;cx.strokeStyle=card;cx.strokeRect(x-3.5,y-3.5,7,7)});
-  if(f.pescoco&&!tri){const p=f.pescoco;cx.strokeStyle=fc;cx.lineWidth=1.5;cx.setLineDash([6,4]);cx.beginPath();cx.moveTo(X(idx[p.inicio]),Y(p.preco_inicio||p.preco));cx.lineTo(X(idx[p.fim]),Y(p.preco_fim||p.preco));cx.stroke();cx.setLineDash([])}
-  if(f.rompimento){const r=idx[f.rompimento.t];if(r!=null){const p=B[r].c;cx.beginPath();cx.moveTo(X(r),Y(p)-14);cx.lineTo(X(r)+5,Y(p)-9);cx.lineTo(X(r),Y(p)-4);cx.lineTo(X(r)-5,Y(p)-9);cx.closePath();cx.fillStyle=fc;cx.fill()}}
-  cx.lineWidth=1;FIGS.push({f,n})});
-  cx.font='700 11px system-ui';cx.textAlign='center';const oc=[];FIGS.forEach(({f,n})=>{const a=idx[f.inicio],b=idx[f.fim],xm=(X(a)+X(b))/2,top=Math.min(...f.pivos.map(q=>Y(q.preco)));if(top<M.t||top>H-M.b)return;
-   const xx=Math.max(M.l+9,Math.min(W-M.r-9,xm));let y=top-14;while(oc.some(o=>Math.abs(o.y-y)<18&&Math.abs(o.x-xx)<20))y-=18;oc.push({y,x:xx});y=Math.max(M.t+9,y);
-   cx.beginPath();cx.arc(xx,y,9,0,7);cx.fillStyle=fc;cx.fill();cx.lineWidth=1.5;cx.strokeStyle=card;cx.stroke();cx.fillStyle=card;cx.textBaseline='middle';cx.fillText(String(n),xx,y+.5);cx.textBaseline='alphabetic';cx.lineWidth=1});cx.font='11px system-ui'}
- if($('f-piv').checked)PIV.forEach(q=>{cx.beginPath();cx.arc(X(q.i),Y(q.p),3,0,7);cx.strokeStyle=txt;cx.stroke()});
- if(PP)desenharProl(PP,{X,Y,s0,s1,fc:css('--fig'),lc:css('--lin'),fb:css('--fib'),card,halo,txt,mut});
- // 3) toques (pontos com anel da cor do cartão, por cima das velas)
- if(zon)L.zonas.forEach(z=>{if(!hz(z))return;const ym=Y((z.superior+z.inferior)/2);z.toques_datas.forEach(t=>{cx.beginPath();cx.arc(X(idx[t]),ym,3.5,0,7);cx.fillStyle=cz;cx.fill();cx.lineWidth=1.5;cx.strokeStyle=card;cx.stroke();cx.lineWidth=1})});
+"use strict";
+const $=i=>document.getElementById(i),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const FONTE=["localhost","127.0.0.1"].includes(location.hostname)?"./_amostra/btc.json":"https://raw.githubusercontent.com/nilsonjacobcosta/market-lab-dados/dados-leitura/price-action/btc.json";
+const fmt=v=>v.toLocaleString("pt-BR",{maximumFractionDigits:v<1000?2:0}),pc=v=>v.toLocaleString("pt-BR",{maximumFractionDigits:v<10?1:0})+"%";
+const on=id=>$(id).getAttribute("aria-pressed")==="true",PASSO={diario:1,semanal:7,mensal:30.4};
+const PA=window.PA={$,css,fmt,on,vz:1,vx:1,px:1,py:null,hov:-1,j:365,prazo:"diario",ext:null,B:null,L:null,idx:{},geo:null};
+let D,B,L,sel="";
+// zonas mais próximas do preço atual: até n acima e n abaixo
+function pick(n,p){const Z=L.zonas.map(z=>({z,d:z.inferior>p?z.inferior/p-1:z.superior<p?1-z.superior/p:0,up:(z.inferior+z.superior)/2>p}));
+ const s=u=>Z.filter(o=>o.up===u).sort((a,b)=>a.d-b.d).slice(0,n);return{acima:s(true),abaixo:s(false)}}
+function frase(){const p=PA.p,top=Math.max(...D.barras.slice(-365).map(b=>b.h)),dp=(1-p/top)*100,Z=pick(1,p),
+ c=[...Z.acima,...Z.abaixo].sort((a,b)=>a.d-b.d)[0];
+ return"O preço está em US$ "+fmt(p)+(dp<.5?", no topo de 12 meses":", a "+pc(dp)+" abaixo do topo de 12 meses")+
+ (c?(c.d?"; a faixa de reação mais próxima fica "+(c.up?"acima":"abaixo")+", a "+pc(c.d*100):"; o preço está dentro de uma faixa de reação"):"")+"."}
+function desenhar(){if(!B)return;const cv=$("g"),cx=cv.getContext("2d"),dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+ cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+ const f=frase();if(f!==sel){sel=f;$("frase").textContent=f;cv.setAttribute("aria-label","Gráfico de velas do Bitcoin, prazo "+PA.prazo+". "+f)}
+ const cel=W<520,M={l:8,r:cel?50:58,t:10,b:22},N=B.length,n0=Math.min(N,PA.j?Math.max(12,Math.round(PA.j/PASSO[PA.prazo])):N),
+  nv=Math.max(10,Math.min(n0,n0/PA.vx)),s0=N-n0+(n0-nv)*PA.px,s1=s0+nv,pw=(W-M.l-M.r)/nv,a=Math.max(0,Math.floor(s0)),b=Math.min(N-1,Math.ceil(s1));
+ let lo0=1e99,hi0=-1e99;for(let i=a;i<=b;i++){lo0=Math.min(lo0,B[i].l);hi0=Math.max(hi0,B[i].h)}
+ lo0=Math.log(lo0);hi0=Math.log(hi0);
+ const Z=pick(on("f-zonas")?3:1,PA.p),zs=[];["acima","abaixo"].forEach(l=>Z[l].forEach((o,k)=>zs.push({z:o.z,l,k,n:Z[l].length})));
+ zs.forEach(o=>{const u=Math.log(o.z.superior),d=Math.log(o.z.inferior);if(u>=lo0-.12&&d<=hi0+.12){lo0=Math.min(lo0,d);hi0=Math.max(hi0,u)}});
+ lo0-=.02;hi0+=.02;
+ const span=(hi0-lo0)/PA.vz,folga=(hi0-lo0)-span,pan=PA.py==null?(folga>0?Math.max(0,Math.min(1,(Math.log(PA.p)-span/2-lo0)/folga)):0):PA.py,lo=lo0+folga*pan,hi=lo+span,
+  X=i=>M.l+(i-s0+.5)*pw,Y=p=>M.t+(hi-Math.log(p))*(H-M.t-M.b)/(hi-lo),x2=W-M.r,yp=Y(PA.p);
+ const c={txt:css("--txt"),mut:css("--mut"),line:css("--line"),card:css("--card"),bg:css("--bg"),acc:css("--acc"),ap:css("--ap")};
+ const halo=(t,x,y,col,al)=>{cx.textAlign=al||"left";cx.lineJoin="round";cx.lineWidth=3.5;cx.strokeStyle=c.card;cx.strokeText(t,x,y);cx.fillStyle=col;cx.fillText(t,x,y);cx.lineWidth=1};
+ const g={cx,W,H,M,X,Y,s0,s1,a,b,lo,hi,c,halo,pw,N,x2};PA.geo={s0,pw,M,N};
+ cx.font="11px system-ui";cx.lineWidth=1;cx.fillStyle=c.mut;cx.strokeStyle=c.line;
+ for(let k=0;k<=4;k++){const lp=Math.exp(lo+(hi-lo)*k/4),y=Y(lp);cx.beginPath();cx.moveTo(M.l,y);cx.lineTo(x2,y);cx.stroke();if(Math.abs(y-yp)>11){cx.textAlign="left";cx.fillText(fmt(+lp.toPrecision(3)),x2+5,y+4)}}
+ const ls=nv*PASSO[PA.prazo]>200?{month:"short",year:"2-digit",timeZone:"UTC"}:{day:"2-digit",month:"short",timeZone:"UTC"};
+ for(let k=0;k<=(cel?2:3);k++){const i=Math.round(a+(b-a)*k/(cel?2:3));cx.textAlign=k?(i===b&&k===(cel?2:3)?"right":"center"):"left";cx.fillText(new Date(B[i].t+"T00:00:00Z").toLocaleDateString("pt-BR",ls),k?(k===(cel?2:3)?x2:X(i)):M.l,H-7)}
+ cx.save();cx.beginPath();cx.rect(M.l,M.t,x2-M.l,H-M.t-M.b);cx.clip();
+ zs.forEach(o=>{const y1=Y(o.z.superior),y2=Y(o.z.inferior),up=o.l==="acima",col=up?c.acc:c.ap;cx.fillStyle=col;cx.globalAlpha=.14;cx.fillRect(M.l,y1,x2-M.l,Math.max(2,y2-y1));cx.globalAlpha=1;
+  cx.strokeStyle=col;cx.lineWidth=o.k?1:2;cx.setLineDash(up?[]:[7,4]);cx.beginPath();cx.moveTo(M.l,y1);cx.lineTo(x2,y1);cx.moveTo(M.l,y2);cx.lineTo(x2,y2);cx.stroke();cx.setLineDash([]);cx.lineWidth=1});
+ PA.ext&&PA.ext.draw(g,"baixo");
+ for(let i=a;i<=b;i++){const k=B[i],x=X(i),y1=Y(Math.max(k.o,k.c)),y2=Y(Math.min(k.o,k.c)),cw=Math.max(1,pw*.7);cx.strokeStyle=c.txt;cx.fillStyle=k.c<k.o?c.txt:c.card;
+  cx.beginPath();cx.moveTo(x,Y(k.h));cx.lineTo(x,Y(k.l));cx.stroke();
+  if(cw<3){cx.lineWidth=cw;cx.beginPath();cx.moveTo(x,y1);cx.lineTo(x,Math.max(y2,y1+1));cx.stroke();cx.lineWidth=1}else{cx.fillRect(x-cw/2,y1,cw,Math.max(1,y2-y1));cx.strokeRect(x-cw/2,y1,cw,Math.max(1,y2-y1))}}
+ cx.strokeStyle=c.txt;cx.setLineDash([2,3]);cx.beginPath();cx.moveTo(M.l,yp);cx.lineTo(x2,yp);cx.stroke();cx.setLineDash([]);
+ PA.ext&&PA.ext.draw(g,"cima");
+ if(PA.hov>=0&&PA.hov<N){const k=B[PA.hov],x=X(PA.hov);cx.strokeStyle=c.mut;cx.setLineDash([2,3]);cx.beginPath();cx.moveTo(x,M.t);cx.lineTo(x,H-M.b);cx.stroke();cx.setLineDash([]);
+  halo(k.t,M.l+6,M.t+12,c.txt);halo("ab. "+fmt(k.o)+" · máx. "+fmt(k.h)+" · mín. "+fmt(k.l)+" · fech. "+fmt(k.c),M.l+6,M.t+26,c.txt)}
  cx.restore();
- // 4) rótulos de Fibonacci com contorno, sem colidir entre si
- if(F){cx.textAlign='left';const a=X(idx[F.fim.t]),it=F.razoes_de_preco.filter(r=>r.preco>=Math.exp(lo)&&r.preco<=Math.exp(hi)).map(r=>({y0:Y(r.preco),r}));espacar(it,13,M.t+8,H-M.b-4);
-  it.forEach(o=>{cx.save();cx.strokeStyle=cf;cx.globalAlpha=.4;cx.beginPath();cx.moveTo(W-M.r,o.y0);cx.lineTo(W-M.r+3,o.y);cx.stroke();cx.restore();halo(String(o.r.razao).replace('.',','),W-M.r+5,o.y+4,cf)})}
- // 5) chips de toques na margem direita: barra da faixa + chip + linha-guia quando deslocado
- CHIPS=[];
- if(zon){cx.font='600 11px system-ui';const gx=W-M.r+3+FIBW,ch=17,it=L.zonas.map((z,k)=>({k,z,y0:(Y(z.superior)+Y(z.inferior))/2})).filter(o=>vis(o.z.inferior,o.z.superior)&&hz(o.z));espacar(it,ch+2,M.t+ch/2,H-M.b-ch/2);
-  it.forEach(o=>{const z=o.z,on=o.k===hovZ,t=cel?z.toques+'×':z.toques+' toques',w=Math.ceil(cx.measureText(t).width)+10,x=gx+8,y1=Y(z.superior),y2=Y(z.inferior);
-   cx.globalAlpha=hovZ>=0&&!on?.45:1;
-   cx.fillStyle=cz;cx.fillRect(gx,y1,3,Math.max(2,y2-y1));
-   if(Math.abs(o.y-o.y0)>1){cx.strokeStyle=cz;cx.lineWidth=1;cx.beginPath();cx.moveTo(gx+3,o.y0);cx.lineTo(gx+5,o.y0);cx.lineTo(x,o.y);cx.stroke()}
-   cx.globalAlpha=1;cx.fillStyle=card;cx.strokeStyle=cz;cx.lineWidth=on?2:1;cx.beginPath();cx.roundRect(x,o.y-ch/2,w,ch,4);cx.fill();cx.stroke();
-   cx.fillStyle=txt;cx.textAlign='left';cx.textBaseline='middle';cx.fillText(t,x+5,o.y+.5);cx.textBaseline='alphabetic';cx.globalAlpha=1;cx.lineWidth=1;
-   CHIPS.push({k:o.k,x:gx,y:o.y-ch/2,w:w+8,h:ch})});cx.font='11px system-ui'}
- rotulosProl();listaFig();
- if(hov>=0){cx.strokeStyle=mut;cx.setLineDash([2,3]);cx.beginPath();cx.moveTo(X(hov),M.t);cx.lineTo(X(hov),H-M.b);cx.stroke();cx.setLineDash([])}
-}
-// zona sob o cursor: dentro do retângulo (ou a até tol px dele) ou sobre o chip da margem; px,py em px do canvas
-function zonaEm(px,py,tol){if(!$('f-zonas').checked||!GEO)return -1;
- for(const c of CHIPS)if(px>=c.x&&px<=c.x+c.w&&py>=c.y-2&&py<=c.y+c.h+2)return c.k;
- let best=-1,bd=1e9;L.zonas.forEach((z,k)=>{if(idx[z.ultimo_toque]<VX.s-1||idx[z.primeiro_toque]>VX.s+VX.n)return;const a=GEO.X(idx[z.primeiro_toque]),b=GEO.X(idx[z.ultimo_toque]),y1=GEO.Y(z.superior),y2=GEO.Y(z.inferior);
-  if(y2<M.t||y1>H-M.b)return;const dx=Math.max(a-px,0,px-b),dy=Math.max(y1-py,0,py-y2),d=Math.hypot(dx,dy);if(d<=tol&&d<bd){bd=d;best=k}});return best}
-// teclado (sem ponteiro): zona cuja faixa a máxima-mínima do dia alcança, dentro do intervalo de datas da zona
-function zonaDaBarra(i){const b=B[i];let best=-1,bd=1e9;L.zonas.forEach((z,k)=>{if(i<idx[z.primeiro_toque]||i>idx[z.ultimo_toque]||b.h<z.inferior||b.l>z.superior)return;const d=Math.abs(Math.log(b.c)-Math.log((z.superior+z.inferior)/2));if(d<bd){bd=d;best=k}});return best}
-const TIPO={suporte:'suporte',resistencia:'resistência'},NT=n=>n+(n===1?' toque':' toques');
-function listaFig(){const ol=$('figlist');ol.replaceChildren();if(!$('f-fig').checked)return;
- const v=FVIS(),tot=F2().figuras.length;
- v.forEach(({f,n})=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=n;li.appendChild(b);li.appendChild(document.createTextNode(f.nome[0].toUpperCase()+f.nome.slice(1)+' · '+f.inicio+' a '+f.fim+(f.rompimento?' · rompimento em '+f.rompimento.t:' · sem rompimento')));ol.appendChild(li)});
- if(!v.length)ol.textContent='Nenhum formato parecido com figura nesta janela.';else if(v.length<tot){const li=document.createElement('li');li.textContent='Mostrando só a mais recente de '+tot+'. Ligue "Todas as figuras" para ver as demais.';ol.appendChild(li)}}
-function textoF2(i){let s='';
- if($('f-lin').checked)F2().linhas.forEach(l=>{if(i>=idx[l.inicio]&&i<=idx[l.fim])s+='\nLinha de '+TIPO[l.tipo]+' inclinada: '+NT(l.toques)+' ('+l.pontos.map(q=>q.t).join(', ')+'), '+l.travessias+(l.travessias===1?' travessia':' travessias')+'. Contagem do passado, em estudo.'});
- if($('f-fig').checked)FVIS().forEach(({f})=>{if(i>=idx[f.inicio]&&i<=Math.max(idx[f.fim],f.rompimento?idx[f.rompimento.t]:0))s+='\n'+f.nome[0].toUpperCase()+f.nome.slice(1)+': pivôs em '+f.pivos.map(q=>q.t).join(', ')+'; formado em '+f.formada_em+'.'+(f.rompimento?' '+f.rompimento.texto[0].toUpperCase()+f.rompimento.texto.slice(1)+'.':' Sem rompimento até a última barra.')+' Desenho parecido, em estudo.'});
- return s}
-function textoSel(i,k){const b=B[i];let s=b.t+' · abertura '+fmt(b.o)+' · máxima '+fmt(b.h)+' · mínima '+fmt(b.l)+' · fechamento '+fmt(b.c);
- if(k>=0){const z=L.zonas[k],n=z.travessias.length;s+='\nZona '+fmt(z.inferior)+' a '+fmt(z.superior)+': '+z.toques+(z.toques===1?' toque':' toques')+' ('+z.toques_datas.join(', ')+'), '+n+(n===1?' travessia':' travessias')+'. Contagem do passado, em estudo.'}
- return s+textoF2(i)}
-function ponteiro(e){const r=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e,x=p.clientX-r.left,y=p.clientY-r.top;let i=Math.round(VX.s+(x-M.l)/((W-M.l-M.r)/VX.n)-.5);i=Math.max(0,Math.min(B.length-1,i));hov=i;
- hovZ=zonaEm(x,y,e.touches?14:8);sel.textContent=textoSel(i,hovZ);desenhar()}
-cv.addEventListener('mousemove',ponteiro);cv.addEventListener('mouseleave',()=>{hov=-1;hovZ=-1;sel.textContent='Passe o cursor ou toque no gráfico para ver os valores do dia.';desenhar()});cv.addEventListener('touchstart',ponteiro,{passive:true});cv.addEventListener('touchmove',ponteiro,{passive:true});
-cv.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();hov=Math.max(0,Math.min(B.length-1,(hov<0?B.length-1:hov)+(e.key==='ArrowLeft'?-1:1)));hovZ=zonaDaBarra(hov);sel.textContent=textoSel(hov,hovZ);desenhar()}});
-['f-zonas','f-fib','f-mm','f-piv','f-lin','f-fig','f-todas','f-retas','f-med','f-ext','f-ilu'].forEach(id=>$(id).addEventListener('change',desenhar));
-$('zoom').addEventListener('input',desenhar);
-$('zoomx').addEventListener('input',desenhar);
-$('panx').addEventListener('input',()=>{panxAuto=false;PANX=(+$('panx').value)/100;desenhar()});
-$('zoomx-1').addEventListener('click',()=>{$('zoomx').value=0;panxAuto=true;desenhar()});
-$('pan').addEventListener('input',()=>{panAuto=false;PAN=(+$('pan').value)/100;desenhar()});
-$('zoom-1').addEventListener('click',()=>{$('zoom').value=0;panAuto=true;desenhar()});
-$('f-av').addEventListener('change',e=>{$('avancado').classList.toggle('oculto',!e.target.checked);$('g-prol').classList.toggle('oculto',!e.target.checked||!L.prolongamentos);desenhar()});
-try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',desenhar)}catch(e){}
-addEventListener('resize',desenhar);
-{const ar=$('area-g'),bt=$('tela-cheia');
- const alt=(on)=>{ar.classList.toggle('cheia',on);bt.setAttribute('aria-pressed',on);const t=on?'Sair da tela cheia':'Tela cheia';bt.setAttribute('aria-label',t);bt.title=t;document.body.style.overflow=on?'hidden':'';desenhar()};
- bt.addEventListener('click',()=>{const on=!ar.classList.contains('cheia');alt(on);if(on&&ar.requestFullscreen)ar.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
- document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&ar.classList.contains('cheia'))alt(false)});
- addEventListener('keydown',e=>{if(e.key==='Escape'&&ar.classList.contains('cheia')&&!document.fullscreenElement)alt(false)})}
-
-const NOTA={
- diario:n=>'Prazo diário: cada vela é um dia (UTC). Um pivô precisa de '+n+' dias de cada lado.',
- semanal:n=>'Prazo semanal: cada vela é uma semana completa, de segunda a domingo (UTC). Um pivô precisa de '+n+' semanas de cada lado, então as zonas descrevem uma estrutura mais lenta que a do diário.',
- mensal:n=>'Prazo mensal: cada vela é um mês civil completo (UTC). Um pivô precisa de '+n+' meses de cada lado, por isso aparecem poucas zonas. É um estudo de estrutura de prazo longo e não equivale ao do diário.'};
-const UN={diario:['diárias','último dia: '],semanal:['semanais','última semana completa, iniciada em '],mensal:['mensais','último mês completo: ']};
-function aplicar(nome){
- const bl=nome==='diario'?D:D.prazos[nome];B=bl.barras;L=bl.leitura;
- idx={};B.forEach((b,i)=>idx[b.t]=i);MM=sma(50);PIV=pivos(L.parametros.n_pivo);hov=-1;hovZ=-1;panAuto=true;panxAuto=true;
- sel.textContent='Passe o cursor ou toque no gráfico para ver os valores do período.';
- ['diario','semanal','mensal'].forEach(n=>$('p-'+n).setAttribute('aria-pressed',String(n===nome)));
- const u=UN[nome],ult=B[B.length-1].t;$('nota-prazo').textContent=NOTA[nome](L.parametros.n_pivo);
- $('meta').textContent='Motor '+L.versao+' · perfil '+L.perfil+' · '+L.n_barras+' barras '+u[0]+' · '+u[1]+(nome==='mensal'?ult.slice(0,7):ult)+' · '+L.descartadas+' região(ões) com poucos toques ou fora do limite de 8 ficaram de fora.'+(L.fibonacci?' Razões entre '+L.fibonacci.inicio.t+' e '+L.fibonacci.fim.t+' (movimento de '+L.fibonacci.amplitude_atr+' ATR).':'');
- $('params').textContent='Parâmetros: '+JSON.stringify(L.parametros);
- const tb=document.querySelector('#tab tbody');tb.replaceChildren();
- L.zonas.forEach(z=>{const tr=document.createElement('tr');[fmt(z.inferior)+' a '+fmt(z.superior),z.toques,z.toques_datas.join(', '),z.travessias.length?z.travessias.map(t=>t.t+' ('+t.sentido+')').join(', '):'nenhuma'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
- const t2=document.querySelector('#tab2 tbody');t2.replaceChildren();
- F2().linhas.forEach(l=>{const tr=document.createElement('tr');['Linha de '+TIPO[l.tipo]+' inclinada',NT(l.toques)+': '+l.pontos.map(q=>q.t).join(', '),l.inicio+' a '+l.fim,l.travessias+' travessias'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});t2.appendChild(tr)});
- F2().figuras.forEach(f=>{const tr=document.createElement('tr');[f.nome[0].toUpperCase()+f.nome.slice(1),f.pivos.map(q=>q.t).join(', '),f.inicio+' a '+f.fim,f.rompimento?f.rompimento.texto:'sem rompimento'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});t2.appendChild(tr)});
- const t3=document.querySelector('#tab3 tbody');t3.replaceChildren();const P3=L.prolongamentos;
- if(P3){const add=a=>{const tr=document.createElement('tr');a.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});t3.appendChild(tr)};
-  P3.retas.forEach(r=>add(['Reta de '+(r.tipo==='suporte'?'suporte':'resistência')+' prolongada','mesma inclinação, até '+P3.horizonte_barras+' barras depois da última (ou até o ápice do triângulo)',fmt(r.preco_fim),'não se aplica']));
-  P3.pescocos.forEach(q=>add(['Pescoço prolongado','figura '+(q.figura+1),fmt(q.preco_fim),'não se aplica']));
-  P3.medidas.forEach(m=>add(['Medida da figura','formato parecido com '+m.nome.replace('formato parecido com ','')+' · '+(m.lado==='abaixo_do_pescoco'?'abaixo do pescoço':'acima do pescoço'),m.preco==null?'sem rompimento':fmt(m.preco),m.ja_atingida?'sim':'não']));
-  if(P3.extensoes_fibonacci)P3.extensoes_fibonacci.razoes.forEach(r=>add(['Extensão de Fibonacci',String(r.razao).replace('.',','),fmt(r.preco),r.ja_atingida?'sim':'não']))}
- desenhar()}
-['diario','semanal','mensal'].forEach(n=>{const bt=$('p-'+n);
- if(n!=='diario'&&!(D.prazos&&D.prazos[n])){bt.disabled=true;bt.title='Ainda sem histórico suficiente para este prazo';return}
- bt.addEventListener('click',()=>aplicar(n))});
-aplicar('diario');
-}
+ const used=[];cx.font="600 11px system-ui";
+ zs.forEach(o=>{const up=o.l==="acima",y1=Y(o.z.superior),y2=Y(o.z.inferior);let y=up?y1-5:y2+13;const fora=y<M.t+9||y>H-M.b-3;y=Math.max(M.t+10,Math.min(H-M.b-4,y));
+  while(used.some(u=>Math.abs(u-y)<14))y+=up?-14:14;used.push(y);
+  halo((fora?(up?"↑ ":"↓ "):"")+(up?"Acima":"Abaixo")+(o.n>1?" "+(o.k+1):"")+" · "+(cel?"":"reagiu ")+o.z.toques+"×",M.l+6,y,up?c.acc:c.ap)});
+ PA.ext&&PA.ext.draw(g,"rotulos");
+ const py=Math.max(M.t+9,Math.min(H-M.b-9,yp));cx.fillStyle=c.txt;cx.fillRect(x2+1,py-9,W-x2-1,18);cx.fillStyle=c.bg;cx.textAlign="center";cx.fillText(fmt(PA.p),x2+1+(W-x2-1)/2,py+4);
+ PA.pan=pan;PA.ext&&PA.ext.sync&&PA.ext.sync()}
+PA.desenhar=desenhar;
+function zerar(){PA.vz=PA.vx=PA.px=1;PA.py=null;PA.hov=-1;PA.ext&&PA.ext.reset&&PA.ext.reset()}
+function aplicar(n){const bl=n==="diario"?D:D.prazos[n];PA.prazo=n;B=PA.B=bl.barras;L=PA.L=bl.leitura;PA.idx={};B.forEach((k,i)=>PA.idx[k.t]=i);
+ ["diario","semanal","mensal"].forEach(m=>$("p-"+m).setAttribute("aria-pressed",String(m===n)));zerar();PA.ext&&PA.ext.dados();desenhar()}
+function iniciar(d){D=PA.D=d;const u=d.barras[d.barras.length-1];PA.p=u.c;
+ $("ult").textContent="Último fechamento: US$ "+fmt(u.c)+" · "+u.t.split("-").reverse().join("/")+" (UTC)";$("amostra").hidden=!d.amostra;
+ ["semanal","mensal"].forEach(n=>{if(!(d.prazos&&d.prazos[n])){$("p-"+n).disabled=true;$("p-"+n).title="Ainda sem histórico suficiente para este prazo"}});
+ aplicar("diario")}
+fetch(FONTE,{cache:"no-store"}).then(r=>r.status===404?null:(r.ok?r.json():false)).then(d=>{
+ if(d===null)$("ult").textContent="Os dados desta página ainda não foram publicados.";
+ else if(!d||!d.barras||!d.leitura)$("ult").textContent="Os dados não puderam ser carregados agora. Tente de novo mais tarde.";else iniciar(d)})
+ .catch(()=>{$("ult").textContent="Os dados não puderam ser carregados agora. Tente de novo mais tarde."});
+// janela, prazo e camadas
+document.querySelectorAll("[data-j]").forEach(b=>b.addEventListener("click",()=>{PA.j=+b.dataset.j;document.querySelectorAll("[data-j]").forEach(o=>o.setAttribute("aria-pressed",String(o===b)));zerar();desenhar()}));
+["diario","semanal","mensal"].forEach(n=>$("p-"+n).addEventListener("click",()=>D&&aplicar(n)));
+document.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>{b.setAttribute("aria-pressed",String(!on(b.id)));desenhar()}));
+// leitura pelo cursor, toque ou teclado
+const cv=$("g");
+function ponteiro(e){const r=cv.getBoundingClientRect(),G=PA.geo;if(!G)return;PA.hov=Math.max(0,Math.min(PA.B.length-1,Math.round(G.s0+(e.clientX-r.left-G.M.l)/G.pw-.5)));desenhar()}
+cv.addEventListener("pointermove",ponteiro);cv.addEventListener("pointerdown",ponteiro);cv.addEventListener("pointerleave",()=>{PA.hov=-1;desenhar()});
+cv.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();PA.hov=Math.max(0,Math.min(B.length-1,(PA.hov<0?B.length-1:PA.hov)+(e.key==="ArrowLeft"?-1:1)));desenhar()}else if(e.key==="Escape"){PA.hov=-1;desenhar()}});
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",desenhar)}catch(e){}
+addEventListener("resize",desenhar);
+// tela cheia: o aviso fixo fica dentro da área
+{const ar=$("area-g"),bt=$("tela-cheia"),alt=v=>{ar.classList.toggle("cheia",v);bt.setAttribute("aria-pressed",v);const t=v?"Sair da tela cheia":"Tela cheia";bt.setAttribute("aria-label",t);bt.title=t;document.body.style.overflow=v?"hidden":"";desenhar()};
+ bt.addEventListener("click",()=>{const v=!ar.classList.contains("cheia");alt(v);if(v&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!v&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
+ document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&ar.classList.contains("cheia"))alt(false)});
+ addEventListener("keydown",e=>{if(e.key==="Escape"&&gav.hidden&&ar.classList.contains("cheia")&&!document.fullscreenElement)alt(false)})}
+// gaveta Ferramentas: foco preso, Esc e toque fora fecham, devolve o foco; ferramentas.js só na 1ª abertura
+const gav=$("gaveta"),bf=$("b-fer");let carregou=false;
+function abrir(){gav.hidden=false;$("veu").hidden=false;document.body.classList.add("gav");bf.setAttribute("aria-expanded","true");
+ if(!carregou){carregou=true;const s=document.createElement("script");s.src="ferramentas.js";s.onerror=()=>{carregou=false;$("gmsg").textContent="Não foi possível carregar as ferramentas agora. Tente de novo mais tarde."};document.head.append(s)}
+ $("fechar").focus();desenhar()}
+function fechar(){gav.hidden=true;$("veu").hidden=true;document.body.classList.remove("gav");bf.setAttribute("aria-expanded","false");bf.focus();desenhar()}
+bf.addEventListener("click",()=>gav.hidden?abrir():fechar());$("fechar").addEventListener("click",fechar);
+document.addEventListener("pointerdown",e=>{if(!gav.hidden&&!gav.contains(e.target)&&e.target!==bf&&!bf.contains(e.target))fechar()});
+document.addEventListener("keydown",e=>{if(gav.hidden)return;if(e.key==="Escape"){e.preventDefault();fechar()}
+ else if(e.key==="Tab"){const f=[...gav.querySelectorAll("button:not(:disabled),input:not(:disabled),summary")].filter(o=>o.offsetParent!==null);if(!f.length)return;
+  const p=f[0],u=f[f.length-1];if(!gav.contains(document.activeElement)){e.preventDefault();p.focus()}else if(e.shiftKey&&document.activeElement===p){e.preventDefault();u.focus()}else if(!e.shiftKey&&document.activeElement===u){e.preventDefault();p.focus()}}});
+document.addEventListener("focusin",e=>{if(!gav.hidden&&!gav.contains(e.target))$("fechar").focus()});
 </script>
 </body>
 </html>
