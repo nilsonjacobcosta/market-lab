@@ -75,7 +75,7 @@ class TestPriceAction(unittest.TestCase):
         self.assertNotIn("confirmado ", json.dumps(DADOS["leitura"]["fase2"], ensure_ascii=False))
 
     def test_prolongamentos_so_no_modo_avancado_e_com_aviso(self):
-        for ident in ("g-prol", "f-retas", "f-med", "f-ext", "aviso-prol", "c-prol", "tab3"):
+        for ident in ("g-prol", "f-retas", "f-med", "f-ext", "aviso-prol", "c-prol", "tab3", "tela-cheia", "area-g"):
             self.assertIn('id="%s"' % ident, PAGINA)
         self.assertIn("Não prevê nem recomenda.", PAGINA[PAGINA.index('id="aviso-prol"'):][:400])
         self.assertIn('id="g-prol" role="group"', PAGINA)
