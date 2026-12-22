@@ -50,6 +50,7 @@ PERFIS = {
     "liq_bce_balanco": (5913000, 0.007, "nivel"),
     "risco_vix": (20, 2.2, "taxa", 9, 80), "juros_eua_2a": (4.86, 0.09, "taxa", 0.1, 7),
     "juros_eua_10a": (5.1, 0.08, "taxa", 0.5, 7), "juros_eua_10a2a": (0.27, 0.06, "taxa", -1.1, 2.9),
+    "juros_eua_3m": (4.3, 0.08, "taxa", 0, 6.2), "juros_eua_6m": (4.4, 0.08, "taxa", 0, 6.3),  # valores inventados
     "risco_hy": (3.2, 0.15, "taxa", 2.5, 20), "infl_br_12m": (4.6, 0.35, "taxa", 1.8, 17),
     "juros_br_selic": (13.75, 0.12, "taxa", 2, 26.5), "infl_ea_12m": (4.0, 0.2, "taxa", -0.6, 10.6),
     "infl_pt_12m": (3.9, 0.25, "taxa", -1.8, 10.6),

@@ -395,6 +395,36 @@
       "reduzir_semanal": true
     },
     {
+      "id": "juros_eua_3m",
+      "nome": "Juro do Tesouro dos EUA de 3 meses",
+      "fonte": "tesouro",
+      "codigo": "3 Mo",
+      "url_fonte": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "periodicidade": "semanal",
+      "unidade": "% a.a.",
+      "ajuste_sazonal": false,
+      "verificado": "Pendente: o código «3 Mo» ainda não foi conferido numa chamada real. A página do Tesouro consultada em 22/12/2026 lista 3 meses entre os prazos fixos da curva (1, 1,5, 2, 3, 4 e 6 meses; 1, 2, 3, 5, 7, 10, 20 e 30 anos), mas o nome exato da coluna no CSV não foi visto. Se o nome diferir, a coleta recusa o arquivo («cabeçalho inesperado») e mantém o dado anterior.",
+      "defasagem_max_dias": 12,
+      "inicio": "2000-01-01",
+      "reduzir_semanal": true,
+      "observacao": "Taxa de rendimento constante para o prazo (CMT), lida na curva de juros que o Tesouro estima todo dia útil a partir de cotações indicativas de compra; não é a taxa de um leilão nem uma negociação."
+    },
+    {
+      "id": "juros_eua_6m",
+      "nome": "Juro do Tesouro dos EUA de 6 meses",
+      "fonte": "tesouro",
+      "codigo": "6 Mo",
+      "url_fonte": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "periodicidade": "semanal",
+      "unidade": "% a.a.",
+      "ajuste_sazonal": false,
+      "verificado": "Pendente: o código «6 Mo» ainda não foi conferido numa chamada real. A página do Tesouro consultada em 22/12/2026 lista 6 meses entre os prazos fixos da curva (1, 1,5, 2, 3, 4 e 6 meses; 1, 2, 3, 5, 7, 10, 20 e 30 anos), mas o nome exato da coluna no CSV não foi visto. Se o nome diferir, a coleta recusa o arquivo («cabeçalho inesperado») e mantém o dado anterior.",
+      "defasagem_max_dias": 12,
+      "inicio": "2000-01-01",
+      "reduzir_semanal": true,
+      "observacao": "Taxa de rendimento constante para o prazo (CMT), lida na curva de juros que o Tesouro estima todo dia útil a partir de cotações indicativas de compra; não é a taxa de um leilão nem uma negociação."
+    },
+    {
       "id": "risco_hy",
       "nome": "Prêmio de risco de crédito de alto rendimento (EUA)",
       "fonte": "ice",
