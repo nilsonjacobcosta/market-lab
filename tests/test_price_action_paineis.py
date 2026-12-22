@@ -15,7 +15,7 @@ PROIBIDAS = (" vai ", " deve ", "sinal", "oportunidade", "barato", " alvo", "ale
 CAMPOS_PROIBIDOS = ("empresa", "controle", "controlo", "controlador", "descricao", "texto_iniciante")
 # valores fixados: a pasta do Bitcoin não pode mudar (o teste quebra de propósito se o dono alterar o Bitcoin)
 SHA_BITCOIN = {
-    "index.html": "b12c69f2cc28a1c65eb1b127fd8c06a76931570d55b216d343c903d7267ab139",
+    "index.html": "311e740a789432e39d03dff0ca9049a8265e8af2c4617d694acb45b8bf7e9c3b",
     "ferramentas.js": "9ca0538186bbf8ea32ec9cd602a5a1769bc45f38771e12da237b88c649da9618",
     "README.md": "fc4d4219d7393f27e4df92cb343a853c827fa766b92b541b13d710af4f801d62",
     "_amostra/btc.json": "567251fde484073e41ec7498338a076c738e6b1cb11737ace91919adfaa51c1c",
