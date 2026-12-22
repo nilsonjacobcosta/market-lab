@@ -134,6 +134,37 @@ class LeitoresTests(unittest.TestCase):
         self.assertEqual(fontes.ler_onrrp(json.dumps({"repo": {"operations": ops}})),
                          [("2014-09-30", 300.0), ("2026-12-10", 2.645)])
 
+    def test_shiller_rendimento_em_dividendos(self):
+        xls = xls_shiller([(1871.01, 4.44, 0.26), (1871.1, 5.0, 0.3), (1871.11, 5.0, None)])
+        self.assertEqual(fontes.ler_shiller(xls, "D/P"),
+                         [("1871-01-01", 0.26 / 4.44 * 100), ("1871-10-01", 6.0)])  # outubro vem como 1871.1
+
+    def test_shiller_estrutura_diferente_falha_em_vez_de_adivinhar(self):
+        with self.assertRaises(ValueError):
+            fontes.ler_shiller(b"<html>pagina</html>", "D/P")
+        with self.assertRaises(ValueError):
+            fontes.ler_shiller(xls_shiller([(1872.01, 4.44, 0.26)]), "D/P")  # não começa em janeiro de 1871
+        with self.assertRaises(ValueError):
+            fontes.ler_shiller(xls_shiller([(1871.01, 4.44, 0.26)]), "outro")
+
+    def test_shiller_endereco_do_arquivo_na_pagina(self):
+        pagina = '<a href="//img1.wsimg.com/x/ie_data.xls?ver=1&amp;b=2">Download</a>'
+        self.assertEqual(col.endereco_shiller(pagina), "https://img1.wsimg.com/x/ie_data.xls?ver=1&b=2")
+        with self.assertRaises(ValueError):
+            col.endereco_shiller("<html>sem link</html>")
+
+    def test_shiller_baixa_a_pagina_e_depois_o_arquivo(self):
+        pedidos = []
+
+        def abrir(req, timeout=0):
+            pedidos.append(req.full_url)
+            corpo = (b'<a href="//img1.wsimg.com/x/ie_data.xls?ver=7">d</a>' if len(pedidos) == 1 else b"\xd0\xcf-bytes")
+            return mock.MagicMock(__enter__=lambda self: mock.MagicMock(read=lambda: corpo), __exit__=lambda *a: False)
+
+        with mock.patch.object(col.urllib.request, "urlopen", abrir):
+            self.assertEqual(col.baixar(col.URL_SHILLER), b"\xd0\xcf-bytes")
+        self.assertEqual(pedidos, [col.URL_SHILLER, "https://img1.wsimg.com/x/ie_data.xls?ver=7"])
+
     def test_bea_le_o_codigo_com_virgula_de_milhar(self):
         texto = '%SeriesCode,Period,Value\r\nA001RC,2026Q3,"1"\r\nA191RC,2026Q3,"33,056,203"\r\n'
         self.assertEqual(fontes.ler_bea(texto, "A191RC"), [("2026-07-01", 33056203.0)])
@@ -333,7 +364,7 @@ class CatalogoTests(unittest.TestCase):
             for c in self.OBRIGATORIOS:
                 self.assertIn(c, s, f"{s.get('id')}: falta {c}")
             self.assertIn(s["fonte"], ("yahoo", "tesouro", "bls", "frb", "nyfed", "bea", "ice", "bcb", "eurostat", "bce", "derivada", "composta",
-                                       "coinmetrics", "coinpaprika"), s["id"])
+                                       "shiller", "coinmetrics", "coinpaprika"), s["id"])
             self.assertIn(s["periodicidade"], ("diária", "semanal", "mensal"), s["id"])
             self.assertIn(s["ajuste_sazonal"], (True, False, None), s["id"])
             self.assertTrue(s["verificado"].strip(), s["id"])
@@ -503,6 +534,72 @@ def resposta_sofr(pontos):
                                     for d, v in reversed(pontos)]})
 
 
+def xls_shiller(linhas):
+    """Planilha .xls (BIFF8 dentro de OLE2) mínima, só com números: linhas = [(data, preço, dividendo|None)].
+
+    Imita o ie_data.xls do Shiller: aba «Data», datas AAAA.MM em A, preço em B, dividendo em C, fração do ano em F."""
+    import struct
+
+    def reg(tipo, dados=b""):
+        return struct.pack("<HH", tipo, len(dados)) + dados
+
+    def numero(lin, col, v):
+        return reg(0x203, struct.pack("<HHH", lin, col, 0) + struct.pack("<d", v))
+
+    folha = reg(0x809, struct.pack("<HHHH", 0x600, 0x10, 0, 0))
+    for k, (data, preco, div) in enumerate(linhas):
+        lin = 8 + k
+        ano, mes = int(data), round((data - int(data)) * 100)
+        folha += numero(lin, 0, data) + numero(lin, 1, preco) + numero(lin, 5, ano + (mes - 0.5) / 12)
+        if div is not None:
+            folha += numero(lin, 2, div)
+    folha += reg(0x0A)
+    nome = b"Data"
+    boundsheet_tam = 4 + 8 + len(nome)
+    globais_tam = len(reg(0x809, b"\0" * 8)) + boundsheet_tam + len(reg(0x0A))
+    globais = (reg(0x809, struct.pack("<HHHH", 0x600, 0x5, 0, 0))
+               + reg(0x85, struct.pack("<IBB", globais_tam, 0, 0) + bytes([len(nome), 0]) + nome) + reg(0x0A))
+    assert len(globais) == globais_tam
+    fluxo = globais + folha
+    fluxo = fluxo.ljust(max(8192, -(-len(fluxo) // 512) * 512), b"\0")
+    n = len(fluxo) // 512
+    f = 1
+    while 128 * f < f + 1 + n:
+        f += 1
+    fim, livre = 0xFFFFFFFE, 0xFFFFFFFF
+    ini = f + 1  # setores: 0..f-1 tabelas de alocação, f diretório, depois o fluxo
+    fat = [0xFFFFFFFD] * f + [fim] + [ini + j + 1 for j in range(n - 1)] + [fim]
+    fat += [livre] * (128 * f - len(fat))
+    raiz = "Root Entry".encode("utf-16-le")
+    nm = "Workbook".encode("utf-16-le")
+
+    def entrada(nome_, tipo, comeco, tam):
+        # nome (64), tamanho do nome, tipo, cor, irmãos e filho, CLSID, estado, datas, setor inicial, tamanho
+        return (nome_.ljust(64, b"\0") + struct.pack("<H", len(nome_) + 2) + bytes([tipo, 1])
+                + struct.pack("<III", livre, livre, livre) + b"\0" * 20 + b"\0" * 16
+                + struct.pack("<IQ", comeco, tam)).ljust(128, b"\0")
+
+    diretorio = (entrada(raiz, 5, fim, 0) + entrada(nm, 2, ini, len(fluxo))).ljust(512, b"\0")
+    cab = (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\0" * 16 + struct.pack("<HHH", 0x3E, 3, 0xFFFE)
+           + struct.pack("<HH", 9, 6) + b"\0" * 10 + struct.pack("<I", f) + struct.pack("<I", f)
+           + struct.pack("<II", 0, 4096) + struct.pack("<II", fim, 0) + struct.pack("<II", fim, 0))
+    cab += struct.pack("<109I", *(list(range(f)) + [livre] * (109 - f)))
+    cab = cab.ljust(512, b"\0")
+    return cab + b"".join(struct.pack("<I", x) for x in fat) + diretorio + fluxo
+
+
+_XLS_LONGO = []
+
+
+def xls_shiller_longa():
+    """Planilha sintética mensal de 01/1871 a 09/2026 (preço e dividendo inventados), montada uma vez."""
+    if not _XLS_LONGO:
+        linhas = [(a + m / 100, 100.0 + 0.5 * k, 3.0 + 0.001 * k)
+                  for k, (a, m) in enumerate((a, m) for a in range(1871, 2027) for m in range(1, 13) if (a, m) <= (2026, 9))]
+        _XLS_LONGO.append(xls_shiller(linhas))
+    return _XLS_LONGO[0]
+
+
 def resposta_bea(pontos):
     return "%SeriesCode,Period,Value\r\n" + "".join(
         f'A191RC,{d.year}Q{(d.month - 1) // 3 + 1},"{v:,.0f}"\r\n' for d, v in pontos)
@@ -551,6 +648,8 @@ def busca_falsa(falhar=()):
                  "details": [{"securityType": "Treasury", "amtAccepted": v * 1e9}]} for d, v in sintetica("ONRRP")]}})
         if "apps.bea.gov" in url:
             return resposta_bea(sintetica("A191RC"))
+        if url == col.URL_SHILLER:
+            return xls_shiller_longa()
         if "api.bcb.gov.br" in url:
             if "sgs.432/" in url:
                 ini = int(url.split("dataInicial=01/01/")[1][:4])

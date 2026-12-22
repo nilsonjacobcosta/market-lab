@@ -1060,6 +1060,20 @@
         100000
       ],
       "observacao": "Instantâneo diário do endpoint /global do CoinPaprika (plano gratuito), em bilhões de dólares: a fonte só informa o valor de agora, então o histórico começa na primeira coleta e cresce um ponto por dia de coleta. Os números diferem dos do TradingView (CRYPTOCAP:TOTAL): universo de criptoativos e método de cálculo são outros. Dados do CoinPaprika, com atribuição. Série opcional: se a coleta falhar ou o dado estiver velho, o histórico anterior é mantido ou a série sai sem dados, sem reprovar a publicação."
+    },
+    {
+      "id": "acoes_eua_dy",
+      "nome": "Rendimento em dividendos do S&P 500 (Shiller)",
+      "fonte": "shiller",
+      "codigo": "D/P",
+      "url_fonte": "https://shillerdata.com/",
+      "periodicidade": "mensal",
+      "unidade": "% a.a.",
+      "ajuste_sazonal": false,
+      "verificado": "Pendente: a coleta automática ainda não foi feita. O arquivo ie_data.xls (baixado de shillerdata.com pelo dono e lido em 22/12/2026) tem a aba «Data» com 1.869 meses de 01/1871 a 09/2026 com dividendo e preço (de 10/2026 a 12/2026 só há preço); o leitor reproduz as 36.704 células numéricas lidas por uma biblioteca de planilhas independente (xlrd). Rendimento calculado: máximo 13,84% (06/1932), igual ao máximo que o site multpl.com indica para a mesma base; último 1,07% (09/2026). A coleta pelo link da página (que muda a cada versão) não foi testada.",
+      "defasagem_max_dias": 180,
+      "inicio": "1871-01-01",
+      "observacao": "Rendimento em dividendos = dividendo por ação em 12 meses (soma de quatro trimestres do S&P, interpolada por mês) ÷ preço médio do mês do índice composto do S&P, em % ao ano; até 1926 os dividendos vêm de séries históricas da Cowles, interpoladas. Os meses recentes dependem de a planilha já trazer o dividendo; a defasagem é de vários meses. Dado de pesquisa de Robert J. Shiller (Yale), para estudo; sem licença de redistribuição declarada na página."
     }
   ]
 }
