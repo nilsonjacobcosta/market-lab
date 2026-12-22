@@ -317,7 +317,7 @@ details.card li+li{margin-top:4px}
   <details class="card"><summary>Riscos e Histórico de mudanças de situação</summary>
     <ul>
       <li>Ações podem perder valor; dividendos podem ser cortados ou suspensos a qualquer momento.</li>
-      <li>O teto é sensível à taxa: +1 ponto na taxa reduz o teto em cerca de 15%.</li>
+      <li id="sens-teto">O teto é sensível à taxa: quanto maior a taxa exigida, menor o teto, e o efeito de +1 ponto depende da taxa de partida.</li>
       <li>Proventos extraordinários (por exemplo, distribuição de reservas) inflacionam a média.</li>
       <li>Indicadores do relatório anual podem estar desatualizados até 16 meses.</li>
     </ul>
@@ -540,6 +540,7 @@ function extras(){
   $("univ").textContent=`${u.criterio} Revisto em ${dpt(u.revisado_em)}; próxima revisão em ${dpt(u.proxima_revisao)}. ${P.linhas.length} ações do mercado regulamentado de Lisboa.`;
   if(P.controlo_meta){$("ctrl-rev").textContent=dpt(P.controlo_meta.atualizado);$("ctrl-prox").textContent=dpt(P.controlo_meta.proxima_revisao)}
   document.querySelectorAll(".p-premio").forEach(x=>x.textContent=fmt(t.premio_pp,1));
+  if(t.taxa_exigida_pct>0){const r=t.taxa_exigida_pct;$("sens-teto").textContent=`O teto é sensível à taxa: +1 ponto na taxa exigida (de ${pct(r,2)} para ${pct(r+1,2)}) reduz o teto em cerca de ${fmt(100*(1-r/(r+1)),1)}%.`}
   document.querySelectorAll(".p-min").forEach(x=>x.textContent=fmt(t.taxa_minima_pct,1));
   document.querySelectorAll(".p-faixa").forEach(x=>x.textContent=fmt(t.faixa_pp,0));
   $("autor").textContent=P.autor;
