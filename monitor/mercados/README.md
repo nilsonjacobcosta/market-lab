@@ -4,21 +4,22 @@
 
 ## O que mostra
 
-Treze conjuntos de gráficos para acompanhar como os mercados se comportam, com um seletor de conjunto e dois modos de leitura.
+Catorze conjuntos de gráficos para acompanhar como os mercados se comportam, com um seletor de conjunto e dois modos de leitura.
 
 1. **Visão geral** — Um gráfico de cada grande tema: ações, juros, câmbio e Bitcoin. (6 gráficos; 4 no Iniciante)
 2. **EUA e Europa** — Índices de ações dos Estados Unidos e da Europa, cada um na sua moeda. (6 gráficos; 4 no Iniciante)
 3. **Brasil, Portugal e Ásia** — Índices de ações do Brasil, de Portugal e de três mercados asiáticos, cada um na sua moeda. (6 gráficos; 4 no Iniciante)
 4. **Juros (EUA)** — Rendimento dos títulos do Tesouro americano de 3 e de 6 meses, de 2 e de 10 anos, e a diferença entre os de 10 e de 2 anos. (4 gráficos; 2 no Iniciante)
 5. **Juros Brasil** — A taxa Selic, a inflação e o juro real brasileiro. (3 gráficos; 3 no Iniciante)
-6. **Inflação** — Variação dos preços ao consumidor em 12 meses no Brasil, nos EUA, na zona do euro e em Portugal. (4 gráficos; 3 no Iniciante)
-7. **Liquidez e moeda** — A chamada “impressão de moeda” em três camadas: balanço do banco central, base monetária e M2/M3. (6 gráficos; 4 no Iniciante)
-8. **Liquidez bancária dos EUA** — O caixa que os bancos americanos mantêm no Fed e o custo do dinheiro emprestado por um dia. (4 gráficos; 2 no Iniciante)
-9. **Risco e crédito** — Indicadores acompanhados juntos para descrever o apetite por risco: o VIX, a curva de juros americana, o dólar e o ouro. (6 gráficos; 4 no Iniciante)
-10. **Indicadores de tensão financeira** — Quatro medidas descritivas acompanhadas em períodos de tensão (VIX, queda do S&P 500 desde o maior fechamento, curva de juros 10a−2a e SOFR−IORB), com séries já coletadas para outros conjuntos; sem alerta, sem previsão, sem recomendação. Fora do conjunto, por falta de fonte pública com licença: razão de ações em alta/baixa, saldo de ações subindo/caindo, diferença do contrato futuro na abertura e spread de crédito de empresas de maior risco. A opinião de terceiros que inspirou o conjunto aparece só como nota, com nível D. (4 gráficos; 4 no Iniciante)
-11. **Forex** — Câmbio: quanto vale uma moeda em relação a outra. (6 gráficos; 4 no Iniciante)
-12. **Commodities** — Matérias-primas negociadas no mundo todo: ouro, prata, petróleo e cobre. (4 gráficos; 4 no Iniciante)
-13. **Bitcoin e ciclos** — O preço do Bitcoin em escala logarítmica, com as datas dos halvings marcadas. (5 gráficos; 2 no Iniciante)
+6. **Juros (zona do euro)** — Juro à vista de 2 e de 10 anos dos títulos de governos da zona do euro, estimado pelo Banco Central Europeu, e a diferença entre eles. (2 gráficos; 2 no Iniciante)
+7. **Inflação** — Variação dos preços ao consumidor em 12 meses no Brasil, nos EUA, na zona do euro e em Portugal. (4 gráficos; 3 no Iniciante)
+8. **Liquidez e moeda** — A chamada “impressão de moeda” em três camadas: balanço do banco central, base monetária e M2/M3. (6 gráficos; 4 no Iniciante)
+9. **Liquidez bancária dos EUA** — O caixa que os bancos americanos mantêm no Fed e o custo do dinheiro emprestado por um dia. (4 gráficos; 2 no Iniciante)
+10. **Risco e crédito** — Indicadores acompanhados juntos para descrever o apetite por risco: o VIX, a curva de juros americana, o dólar e o ouro. (6 gráficos; 4 no Iniciante)
+11. **Indicadores de tensão financeira** — Quatro medidas descritivas acompanhadas em períodos de tensão (VIX, queda do S&P 500 desde o maior fechamento, curva de juros 10a−2a e SOFR−IORB), com séries já coletadas para outros conjuntos; sem alerta, sem previsão, sem recomendação. Fora do conjunto, por falta de fonte pública com licença: razão de ações em alta/baixa, saldo de ações subindo/caindo, diferença do contrato futuro na abertura e spread de crédito de empresas de maior risco. A opinião de terceiros que inspirou o conjunto aparece só como nota, com nível D. (4 gráficos; 4 no Iniciante)
+12. **Forex** — Câmbio: quanto vale uma moeda em relação a outra. (6 gráficos; 4 no Iniciante)
+13. **Commodities** — Matérias-primas negociadas no mundo todo: ouro, prata, petróleo e cobre. (4 gráficos; 4 no Iniciante)
+14. **Bitcoin e ciclos** — O preço do Bitcoin em escala logarítmica, com as datas dos halvings marcadas. (5 gráficos; 2 no Iniciante)
 
 - **Modo Iniciante** (padrão): até 4 gráficos por conjunto, cada um com "O que é", "Como ler" e "O que já se observou", e uma caixa "O que este conjunto não diz" antes dos gráficos.
 - **Modo Avançado**: até 6 gráficos, seletor de janela (1, 5, 10 anos, tudo), escala linear ou logarítmica e, em alguns gráficos de preço (os de uma só série semanal), médias móveis de 10 e 40 semanas. As médias são descritas pelo cálculo e não são sinal de compra ou venda.

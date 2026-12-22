@@ -636,6 +636,52 @@
    ]
   },
   {
+   "id": "juros-zona-euro",
+   "nome": "Juros (zona do euro)",
+   "subtitulo": "Juro à vista de 2 e de 10 anos dos títulos de governos da zona do euro, estimado pelo Banco Central Europeu, e a diferença entre eles.",
+   "nao_diz": "Os gráficos mostram taxas estimadas pelo BCE a partir de preços já negociados, e não taxas futuras. A diferença entre os juros de 10 e de 2 anos não informa se haverá recessão nem quando. A curva do BCE é de juro à vista (zero-cupom) e a dos EUA, neste painel, é de rendimento por prazo constante: os níveis não são o mesmo conceito e não devem ser lidos como uma comparação direta. A curva reúne títulos de vários países da zona do euro, e não os de um país em particular.",
+   "graficos": [
+    {
+     "id": "je-ea-2a10a",
+     "titulo": "Juros à vista de 2 anos e de 10 anos (zona do euro)",
+     "tipo": "proprio",
+     "series": [
+      "juros_ea_2a",
+      "juros_ea_10a"
+     ],
+     "escala": "linear",
+     "janela_padrao": "10a",
+     "iniciante": true,
+     "o_que_e": "São os juros à vista de 2 e de 10 anos da curva que o Banco Central Europeu (BCE) estima todo dia útil, a partir de títulos em euro de governos da zona do euro, de todas as notas de crédito. Juro à vista é o rendimento anual de um título sem pagamentos intermediários (zero-cupom) até o prazo. Como esse título não pode ser observado diretamente no mercado, o BCE o estima com um modelo (Svensson); por isso a curva é uma estimativa.",
+     "como_ler": "Duas linhas no mesmo eixo, em porcentagem ao ano; a legenda e o estilo do traço identificam cada prazo. A composição da zona do euro muda ao longo do tempo. Não compare os níveis com os da curva dos EUA do conjunto Juros (EUA): lá o conceito é outro (rendimento por prazo constante).",
+     "ja_se_observou": "Na série coletada (semanal, desde setembro de 2004), o juro de 2 anos ficou abaixo de zero em vários trechos entre fevereiro de 2015 e março de 2022, com mínimo de −0,66% em 19/11/2021. O de 10 anos ficou abaixo de zero em trechos entre agosto de 2019 e agosto de 2021, com mínimo de −0,26% em 11/12/2020. Os valores mais altos da série foram 4,67% (2 anos, em 20/06/2008) e 5,07% (10 anos, em 25/11/2011). São períodos descritos, que podem não se repetir.",
+     "termos": [
+      "juro_a_vista",
+      "yield",
+      "curva_de_juros"
+     ]
+    },
+    {
+     "id": "je-ea-10a2a",
+     "titulo": "Diferença entre 10 anos e 2 anos (zona do euro)",
+     "tipo": "proprio",
+     "series": [
+      "juros_ea_10a2a"
+     ],
+     "escala": "linear",
+     "janela_padrao": "tudo",
+     "iniciante": true,
+     "o_que_e": "É o juro à vista de 10 anos menos o de 2 anos da curva do BCE, em pontos percentuais, nas mesmas datas. Uma diferença entre duas taxas chama-se spread. Quando o resultado é negativo, diz-se que a curva de juros está invertida.",
+     "como_ler": "Acima de zero: o prazo longo pagou mais do que o curto. Abaixo de zero: o prazo curto pagou mais. A linha horizontal do zero aparece marcada no gráfico. A série termina na última data em que os dois prazos têm valor.",
+     "ja_se_observou": "Na série coletada, a diferença ficou negativa em um único trecho, de 16/06/2023 a 28/07/2023, com mínimo de −0,14 ponto percentual em 30/06/2023. O maior valor foi 2,70 pontos, em 29/05/2009. São períodos descritos, que podem não se repetir, e o gráfico não mostra o que levou a cada um.",
+     "termos": [
+      "spread",
+      "curva_de_juros"
+     ]
+    }
+   ]
+  },
+  {
    "id": "inflacao",
    "nome": "Inflação",
    "subtitulo": "Variação dos preços ao consumidor em 12 meses no Brasil, nos EUA, na zona do euro e em Portugal.",
@@ -1737,6 +1783,10 @@
   "t_bill": {
    "termo": "T-Bill",
    "definicao": "Título de curto prazo do Tesouro dos EUA (em inglês, Treasury bill), com prazos regulares de 4 a 52 semanas. É vendido com desconto sobre o valor de face e paga esse valor no vencimento; a diferença é o juro."
+  },
+  "juro_a_vista": {
+   "termo": "Juro à vista (spot)",
+   "definicao": "Rendimento anual de um título sem pagamentos intermediários (zero-cupom) até o seu prazo. A curva de juros à vista do BCE é estimada por um modelo (Svensson) a partir dos preços de títulos de governos da zona do euro, porque o título zero-cupom hipotético não é observado diretamente no mercado."
   },
   "yield": {
    "termo": "Yield / rendimento",
