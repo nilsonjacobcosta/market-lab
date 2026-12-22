@@ -14,6 +14,7 @@ import io
 import json
 import math
 import re
+import struct
 import xml.etree.ElementTree as ET
 import zipfile
 from zoneinfo import ZoneInfo
@@ -327,6 +328,141 @@ def ler_coinpaprika(texto: str, hoje_iso: str, tolerancia_dias: int = 2) -> tupl
     if not 0 <= (dt.date.fromisoformat(hoje_iso) - data).days <= tolerancia_dias:
         raise ValueError(f"CoinPaprika: last_updated de {data.isoformat()} fora da tolerância")
     return data.isoformat(), total, dom
+
+
+# ---------------------------------------------------------------- Shiller (planilha .xls, formato BIFF8)
+
+
+def _fluxo_ole2(conteudo: bytes, nomes: tuple[str, ...]) -> bytes:
+    """Extrai de um arquivo OLE2 (o contêiner do .xls) o fluxo com um dos nomes dados (só fluxos grandes)."""
+    if conteudo[:8] != b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1":
+        raise ValueError("Shiller: o arquivo não é uma planilha .xls (OLE2)")
+    tam = 1 << struct.unpack_from("<H", conteudo, 30)[0]
+    dir_ini, = struct.unpack_from("<I", conteudo, 48)
+    corte, = struct.unpack_from("<I", conteudo, 56)
+    difat_ini, n_difat = struct.unpack_from("<II", conteudo, 68)
+    difat = list(struct.unpack_from("<109I", conteudo, 76))
+    por_setor = tam // 4
+
+    def setor(i: int) -> bytes:
+        return conteudo[(i + 1) * tam:(i + 2) * tam]
+
+    for _ in range(n_difat):
+        bloco = struct.unpack("<%dI" % por_setor, setor(difat_ini))
+        difat.extend(bloco[:-1])
+        difat_ini = bloco[-1]
+    fat: list[int] = []
+    for i in difat:
+        if i < 0xFFFFFFFA:
+            fat.extend(struct.unpack("<%dI" % por_setor, setor(i)))
+
+    def cadeia(ini: int) -> bytes:
+        partes, vistos = [], set()
+        while ini < 0xFFFFFFFA:
+            if ini in vistos or ini >= len(fat):
+                raise ValueError("Shiller: cadeia de setores inválida")
+            vistos.add(ini)
+            partes.append(setor(ini))
+            ini = fat[ini]
+        return b"".join(partes)
+
+    diretorio = cadeia(dir_ini)
+    for k in range(0, len(diretorio) - 127, 128):
+        reg = diretorio[k:k + 128]
+        n, = struct.unpack_from("<H", reg, 64)
+        nome = reg[:max(n - 2, 0)].decode("utf-16-le", "replace")
+        if reg[66] == 2 and nome in nomes:
+            ini, tamanho = struct.unpack_from("<IQ", reg, 116)
+            if tamanho < corte:
+                raise ValueError("Shiller: fluxo pequeno demais (mini fluxo não tratado)")
+            return cadeia(ini)[:tamanho]
+    raise ValueError("Shiller: fluxo da planilha não encontrado")
+
+
+def _rk(bruto: int) -> float:
+    if bruto & 2:
+        v = float(bruto >> 2 if bruto < 0x80000000 else (bruto >> 2) - (1 << 30))
+    else:
+        v = struct.unpack("<d", struct.pack("<Q", (bruto & 0xFFFFFFFC) << 32))[0]
+    return v / 100 if bruto & 1 else v
+
+
+def celulas_xls(conteudo: bytes, aba: str) -> dict[tuple[int, int], float]:
+    """Células numéricas (linha, coluna) -> valor de uma aba de planilha .xls (BIFF8). Texto e vazio são ignorados."""
+    fluxo = _fluxo_ole2(conteudo, ("Workbook", "Book"))
+
+    def registros(inicio: int):
+        pos = inicio
+        while pos + 4 <= len(fluxo):
+            tipo, n = struct.unpack_from("<HH", fluxo, pos)
+            yield tipo, fluxo[pos + 4:pos + 4 + n]
+            pos += 4 + n
+
+    inicio_aba = None
+    for tipo, dados in registros(0):
+        if tipo == 0x85:  # BOUNDSHEET
+            deslocamento, = struct.unpack_from("<I", dados, 0)
+            n, opcoes = dados[6], dados[7]
+            nome = dados[8:8 + n * (2 if opcoes & 1 else 1)].decode("utf-16-le" if opcoes & 1 else "latin-1")
+            if nome == aba:
+                inicio_aba = deslocamento
+        if tipo == 0x0A:  # EOF das globais
+            break
+    if inicio_aba is None:
+        raise ValueError(f"Shiller: aba {aba!r} não encontrada")
+    out: dict[tuple[int, int], float] = {}
+    profundidade = 0
+    for tipo, dados in registros(inicio_aba):
+        if tipo == 0x809:  # BOF
+            profundidade += 1
+        elif tipo == 0x0A:
+            profundidade -= 1
+            if profundidade <= 0:
+                break
+        elif tipo == 0x203 and len(dados) >= 14:  # NUMBER
+            lin, col = struct.unpack_from("<HH", dados, 0)
+            out[(lin, col)] = struct.unpack_from("<d", dados, 6)[0]
+        elif tipo == 0x27E and len(dados) >= 10:  # RK
+            lin, col = struct.unpack_from("<HH", dados, 0)
+            out[(lin, col)] = _rk(struct.unpack_from("<I", dados, 6)[0])
+        elif tipo == 0xBD and len(dados) >= 6:  # MULRK
+            lin, col = struct.unpack_from("<HH", dados, 0)
+            for k in range((len(dados) - 6) // 6):
+                out[(lin, col + k)] = _rk(struct.unpack_from("<I", dados, 4 + 6 * k + 2)[0])
+        elif tipo == 0x06 and len(dados) >= 14 and dados[12:14] != b"\xff\xff":  # FORMULA com resultado numérico
+            lin, col = struct.unpack_from("<HH", dados, 0)
+            out[(lin, col)] = struct.unpack_from("<d", dados, 6)[0]
+    return out
+
+
+def ler_shiller(conteudo: bytes, codigo: str) -> list[tuple[str, float]]:
+    """Planilha ie_data.xls de Robert Shiller (aba Data; mensal desde 1871).
+
+    Colunas: A data (AAAA.MM; outubro vem como AAAA.1), B preço do S&P (média mensal), C dividendo por ação
+    (anualizado, soma dos quatro trimestres do S&P), F fração do ano. `codigo` "D/P" devolve o rendimento em
+    dividendos em % a.a. (C ÷ B × 100), datado no dia 1 do mês; meses sem dividendo ainda publicado ficam de fora."""
+    if codigo != "D/P":
+        raise ValueError(f"Shiller: código desconhecido {codigo!r}")
+    cel = celulas_xls(conteudo, "Data")
+    # O cabeçalho é texto (não lido); confere a estrutura pelo padrão das colunas A e F e pelo primeiro mês.
+    linhas = sorted({lin for lin, col in cel if col == 0})
+    if not linhas or abs(cel[(linhas[0], 0)] - 1871.01) > 1e-6:
+        raise ValueError("Shiller: a primeira linha de dados não é janeiro de 1871 (estrutura mudou?)")
+    pontos = []
+    for lin in linhas:
+        x = cel[(lin, 0)]
+        ano = int(x)
+        mes = round((x - ano) * 100)
+        fracao = cel.get((lin, 5))
+        if not 1 <= mes <= 12 or fracao is None or abs(fracao - (ano + (mes - 0.5) / 12)) > 0.05:
+            raise ValueError(f"Shiller: data fora do padrão na linha {lin + 1}: {x}")
+        preco, dividendo = cel.get((lin, 1)), cel.get((lin, 2))
+        if preco is None or dividendo is None or preco <= 0:
+            continue
+        pontos.append((dt.date(ano, mes, 1).isoformat(), dividendo / preco * 100))
+    if not pontos:
+        raise ValueError("Shiller: sem valores")
+    return _ordenar(pontos)
 
 
 LEITORES = {"yahoo": ler_yahoo, "bcb": ler_bcb, "eurostat": ler_eurostat, "bce": ler_bce}

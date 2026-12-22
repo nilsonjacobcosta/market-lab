@@ -52,6 +52,7 @@ PERFIS = {
     "juros_eua_10a": (5.1, 0.08, "taxa", 0.5, 7), "juros_eua_10a2a": (0.27, 0.06, "taxa", -1.1, 2.9),
     "juros_eua_3m": (4.3, 0.08, "taxa", 0, 6.2), "juros_eua_6m": (4.4, 0.08, "taxa", 0, 6.3),  # valores inventados
     "juros_ea_2a": (2.4, 0.06, "taxa", -0.9, 5), "juros_ea_10a": (3.0, 0.06, "taxa", -0.7, 5),  # valores inventados
+    "acoes_eua_dy": (1.07, 0.04, "taxa", 0.9, 14),  # valores inventados
     "risco_hy": (3.2, 0.15, "taxa", 2.5, 20), "infl_br_12m": (4.6, 0.35, "taxa", 1.8, 17),
     "juros_br_selic": (13.75, 0.12, "taxa", 2, 26.5), "infl_ea_12m": (4.0, 0.2, "taxa", -0.6, 10.6),
     "infl_pt_12m": (3.9, 0.25, "taxa", -1.8, 10.6),
@@ -64,7 +65,7 @@ INICIO_PROPRIO = {"btc_usd": "2014-09-15", "eth_btc": "2017-11-06", "idx_psi": "
                   "idx_eurostoxx50": "2007-03-26", "fx_usdbrl": "2003-12-01", "com_ouro": "2000-08-28", "liq_fed_balanco": "2002-12-18",
                   "liq_br_m2": "2001-12-01",
                   "cripto_dominancia_btc": "2026-02-01", "cripto_valor_total": "2026-02-01"}
-ULTIMO_MENSAL = {"cpi_eua": "2026-10-01", "liq_eua_m2": "2026-09-01", "infl_br_12m": "2026-10-01",
+ULTIMO_MENSAL = {"acoes_eua_dy": "2026-09-01", "cpi_eua": "2026-10-01", "liq_eua_m2": "2026-09-01", "infl_br_12m": "2026-10-01",
                  "liq_br_base": "2026-09-01", "liq_br_m2": "2026-09-01", "infl_ea_12m": "2026-10-01",
                  "infl_pt_12m": "2026-10-01", "liq_ea_m3": "2026-08-01"}
 

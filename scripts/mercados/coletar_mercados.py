@@ -24,6 +24,7 @@ Regras:
 from __future__ import annotations
 
 import datetime as dt
+import html
 import json
 import os
 import re
@@ -57,6 +58,9 @@ URL_TESOURO = ("https://home.treasury.gov/resource-center/data-chart-center/inte
 # API v1 do BLS (sem cadastro: 25 consultas por dia por IP, 10 anos por consulta). É um POST;
 # os anos vão no fragmento do endereço e baixar() os transforma no corpo da requisição.
 URL_BLS = "https://api.bls.gov/publicAPI/v1/timeseries/data/"
+# Planilha ie_data.xls de Robert Shiller: o endereço do arquivo muda (parâmetro ?ver=), então baixar()
+# abre a página e lê dela o link do arquivo.
+URL_SHILLER = "https://shillerdata.com/"
 ANOS_BLS = 10
 URL_FRB = "https://www.federalreserve.gov/releases/{0}/data/FRB_{0}_xml.zip"
 URL_SOFR = "https://markets.newyorkfed.org/api/rates/secured/sofr/search.json?startDate={}&endDate={}"
@@ -89,6 +93,7 @@ NOME_FONTE = {
     "frb": "Federal Reserve Board ({publicacao}, {codigo})",
     "nyfed": "Federal Reserve Bank of New York ({codigo})",
     "bea": "U.S. Bureau of Economic Analysis (NIPA, {codigo})",
+    "shiller": "Robert J. Shiller, Yale (U.S. Stock Markets 1871–Present, planilha ie_data.xls)",
     "composta": "{fontes_componentes} ({codigo})",
     "ice": "ICE Data Indices (não coletada: reprodução depende de autorização)",
     "coinmetrics": "Coin Metrics (Community API)",
@@ -107,13 +112,29 @@ def baixar(url: str, tentativas: int = 2, timeout: int = 45) -> str | bytes:
         serie = pedido.pop("seriesid")
         corpo = json.dumps({"seriesid": [serie], **pedido}).encode()
         cabecalhos["Content-Type"] = "application/json"
+    if url == URL_SHILLER:
+        pagina = baixar_url(url, tentativas, timeout, None, cabecalhos).decode("utf-8", "replace")
+        url = endereco_shiller(pagina)
+    conteudo = baixar_url(url, tentativas, timeout, corpo, cabecalhos)
+    return conteudo if url.endswith(".zip") or ".xls" in url else conteudo.decode("utf-8-sig")
+
+
+def endereco_shiller(pagina: str) -> str:
+    """Link do arquivo ie_data.xls na página de dados do Shiller."""
+    m = re.search(r"""href=["']([^"']*ie_data\.xls[^"']*)["']""", pagina)
+    if not m:
+        raise ValueError("Shiller: link do ie_data.xls não encontrado na página")
+    link = html.unescape(m.group(1))
+    return "https:" + link if link.startswith("//") else link
+
+
+def baixar_url(url: str, tentativas: int, timeout: int, corpo, cabecalhos) -> bytes:
     erro = None
     for i in range(tentativas):
         try:
             req = urllib.request.Request(url, data=corpo, headers=cabecalhos)
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                conteudo = r.read()
-                return conteudo if url.endswith(".zip") else conteudo.decode("utf-8-sig")
+                return r.read()
         except Exception as e:  # noqa: BLE001 - qualquer falha de rede vale nova tentativa
             erro = e
             if i + 1 < tentativas:
@@ -146,6 +167,8 @@ def enderecos(serie: dict, hoje: dt.date) -> list[str]:
         return [modelo.format(serie.get("inicio") or INICIO_PADRAO, hoje.isoformat())]
     if fonte == "bea":
         return [URL_BEA]
+    if fonte == "shiller":
+        return [URL_SHILLER]
     if fonte == "eurostat":
         return [URL_EUROSTAT.format(serie["geo"])]
     if fonte == "bce":
@@ -184,6 +207,8 @@ def ler(serie: dict, conteudo: str | bytes) -> list[tuple[str, float]]:
         return (fontes.ler_sofr if codigo == "SOFR" else fontes.ler_onrrp)(conteudo)
     if fonte == "bea":
         return fontes.ler_bea(conteudo, codigo)
+    if fonte == "shiller":
+        return fontes.ler_shiller(conteudo, codigo)
     return fontes.LEITORES[fonte](conteudo)
 
 
