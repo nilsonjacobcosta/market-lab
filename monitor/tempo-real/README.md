@@ -1,4 +1,4 @@
-# Mercados em tempo real
+# Mercados: cotações ao vivo e com atraso
 
 > Material educativo. Não é recomendação de investimento. Não use para operar.
 
