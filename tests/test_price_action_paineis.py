@@ -72,11 +72,11 @@ class TestPaginas(unittest.TestCase):
             chave = "ZZ%03d%d" % (i, i % 9 + 1)
             ativos[chave] = dict(modelo, rotulo=chave, simbolo_fonte=chave + ".SA", arquivo=chave + ".json", setor="Telecomunicações")
             if i < 20:  # `nota` só em quem tem salto ou situação especial (suposição do pior caso: 20 de 141)
-                ativos[chave]["nota"] = "salto entre dois fechamentos; causa não verificada"
+                ativos[chave]["nota"] = {"salto": "salto entre dois fechamentos; causa não verificada"}
         grande = dict(ix, ativos=ativos)
         grande["listas"] = [
-            {"id": "a", "rotulo": "Lista do painel", "texto": ix["listas"][0]["texto"], "grupos": [{"rotulo": "", "ativos": sorted(ativos)[:42]}]},
-            {"id": "c", "rotulo": "Todos por setor", "texto": ix["listas"][1]["texto"], "grupos": [{"rotulo": "Telecomunicações", "ativos": sorted(ativos)}]},
+            {"id": "A", "rotulo": "Lista do painel", "grupos": [{"rotulo": "", "ativos": sorted(ativos)[:42]}]},
+            {"id": "C", "rotulo": "Todos por setor", "grupos": [{"rotulo": "Telecomunicações", "ativos": sorted(ativos)}]},
         ]
         tam = len(json.dumps(grande, ensure_ascii=False, separators=(",", ":")).encode())
         self.assertLessEqual(tam, LIM_INDICE, "índice de pior caso: %d bytes" % tam)
@@ -155,10 +155,12 @@ class TestPaginas(unittest.TestCase):
             for l in ix["listas"]:
                 self.assertLessEqual(len(l["rotulo"]), 20, l["rotulo"])
         lis = json_amostras("lisboa")["indice.json"]["listas"]
-        c = [l for l in lis if l["id"] == "c"][0]
+        c = [l for l in lis if l["id"] == "C"][0]
         self.assertEqual(c["rotulo"], "Principais pagadoras")
         self.assertEqual(c["titulo"], "Principais pagadoras (critérios do painel)")
-        self.assertEqual(c["linha"], "Esta lista segue critérios do painel; não é composição de índice.")
+        self.assertEqual(len(c["titulo"]), 42)  # tamanho real do índice do coletor (não 41)
+        self.assertNotIn("linha", c)  # o coletor não publica `linha`: o texto fixo mora na página
+        self.assertIn("Esta lista segue critérios do painel; não é composição de índice.", ler("lisboa", "index.html"))
 
     def test_psi_ausente_em_lisboa(self):
         tudo = [ler("lisboa", n) for n in ("index.html", "ferramentas.js", "seletor.js", "README.md")]
@@ -179,12 +181,13 @@ class TestPaginas(unittest.TestCase):
                         vistas.add(k)
             self.assertEqual(vistas, set(ix["ativos"]))
             for k, a in ix["ativos"].items():
-                for campo in ("rotulo", "simbolo_fonte", "arquivo", "moeda", "casas", "fuso_barras", "prazos", "status", "avisos", "historico"):
+                for campo in ("rotulo", "simbolo_fonte", "moeda", "casas", "fuso_barras", "prazos", "status", "avisos", "historico"):
                     self.assertIn(campo, a, "%s.%s" % (k, campo))
                 self.assertIn(a["status"], ("ok", "historico_curto", "dado_vencido", "sem_dados", "historico_insuficiente", "listagem_cancelada"))
                 if a["status"] in ("sem_dados", "historico_insuficiente", "listagem_cancelada"):
-                    self.assertNotIn(a["arquivo"], am, k)
+                    self.assertNotIn("arquivo", a, k)  # o coletor omite `arquivo` quando não há arquivo
                     continue
+                self.assertIn("arquivo", a, k)
                 f = am[a["arquivo"]]
                 self.assertEqual(f["chave"], k)
                 self.assertEqual(f["casas"], a["casas"])
@@ -210,7 +213,7 @@ class TestPaginas(unittest.TestCase):
 
     def test_casas_das_chaves_conhecidas(self):
         fx = json_amostras("forex")["indice.json"]["ativos"]
-        self.assertEqual({k: fx[k]["casas"] for k in ("USDBRL", "EURUSD", "USDJPY", "USDKRW")}, {"USDBRL": 4, "EURUSD": 4, "USDJPY": 2, "USDKRW": 2})
+        self.assertEqual({k: fx[k]["casas"] for k in ("usdbrl", "eurusd", "usdjpy", "usdkrw")}, {"usdbrl": 4, "eurusd": 4, "usdjpy": 2, "usdkrw": 2})
         for a in json_amostras("besst")["indice.json"]["ativos"].values():
             self.assertEqual(a["casas"], 2)
         pt = json_amostras("lisboa")["indice.json"]["ativos"]
@@ -229,9 +232,11 @@ class TestPaginas(unittest.TestCase):
         txt = json.dumps(ix, ensure_ascii=False)
         for tipo in ("recuperacao_judicial", "opa_pendente", "opa_concluida", "rj_encerrada", "incorporacao_concluida", "crise_negociacao_restrita", "falencia"):
             self.assertNotIn(tipo, txt)
-        self.assertEqual(ix["textos"]["negociacao_restrita"], "Negociação restrita a leilão (informado pelo painel).")
-        self.assertTrue(ix["textos"]["situacao_especial"].startswith("Situação especial informada pelo painel"))
-        self.assertTrue(ix["listas"][0]["texto"].startswith("Mesma lista do modo avançado do painel Cotações do BESST."))
+        self.assertEqual(ix["situacoes_revisao"], "2026-11-03")
+        pg = ler("besst", "index.html")
+        self.assertIn("Negociação restrita a leilão (informado pelo painel).", pg)
+        self.assertIn("Situação especial informada pelo painel (revisão de {r}", pg)
+        self.assertIn("Mesma lista do modo avançado do painel Cotações do BESST.", ler("besst", "ferramentas.js"))
         a = ix["ativos"]
         self.assertEqual((a["BRIV3"]["status"], a["OIBR3"]["status"]), ("sem_dados", "listagem_cancelada"))
         self.assertIn("negociacao_restrita", a["BSLI3"]["avisos"])
@@ -239,7 +244,8 @@ class TestPaginas(unittest.TestCase):
     def test_lisboa_liquidez_e_scrip_pelos_campos(self):
         a = json_amostras("lisboa")["indice.json"]["ativos"]
         self.assertEqual(a["ESON"]["dias_sem_negocio_pct"], 62.6)
-        self.assertEqual(a["ESON"]["avisos"][0]["t"], "62,6% dos dias sem negócio em 12 meses; liquidez baixa (faixa do painel).")
+        self.assertEqual(a["ESON"]["avisos"], ["liquidez_baixa"])
+        self.assertEqual(a["ESON"]["nota"], {"liquidez_baixa": "62,6% dos dias sem negócio em 12 meses; liquidez baixa (faixa do painel)"})
         self.assertTrue(a["EDPR"]["scrip"])
         self.assertIn("scrip", a["EDPR"]["avisos"])
         self.assertIn("EDPR", ler("lisboa", "ferramentas.js"))
@@ -253,9 +259,39 @@ class TestPaginas(unittest.TestCase):
 
     def test_forex_prazo_so_diario_gera_linha_de_status(self):
         ix = json_amostras("forex")["indice.json"]
-        self.assertEqual(ix["ativos"]["USDKRW"]["prazos"], ["d"])
-        self.assertIn("Prazo não coletado para este ativo", ler("forex", "index.html"))
-        self.assertIn("Histórico insuficiente para este prazo", ler("forex", "index.html"))
+        self.assertEqual(ix["ativos"]["usdkrw"]["prazos"], ["d"])
+        self.assertEqual(ix["ativos"]["usdjpy"]["prazos_motivo"], {"m": "calendario_ausente"})
+        self.assertIn(": prazo não coletado para este ativo.", ler("forex", "index.html"))  # frase do Adendo D contida, minúscula após os dois-pontos
+        self.assertIn(": histórico insuficiente para este prazo.", ler("forex", "index.html"))
+
+
+class TestCol(unittest.TestCase):
+    """Formato real do coletor (PR 18) nas fixtures de tests/fixtures_coletor e nos READMEs."""
+    def test_indices_reais_do_coletor(self):
+        for cl, pg in (("fx", "forex"), ("besst", "besst"), ("pt", "lisboa")):
+            ix = json.loads((RAIZ / "tests" / "fixtures_coletor" / cl / "indice.json").read_text(encoding="utf-8"))
+            self.assertEqual(ix["pagina"], pg)
+            self.assertTrue(all(l["id"] == l["id"].upper() for l in ix["listas"]), cl)
+            for k, a in ix["ativos"].items():
+                if "nota" in a:
+                    self.assertIsInstance(a["nota"], dict, k)
+                if a["status"] in ("sem_dados", "listagem_cancelada"):
+                    self.assertNotIn("arquivo", a, k)
+                else:
+                    self.assertIn("arquivo", a, k)
+            for campo in ("textos", "serie_texto"):
+                self.assertNotIn(campo, ix)
+        pt = json.loads((RAIZ / "tests" / "fixtures_coletor" / "pt" / "indice.json").read_text(encoding="utf-8"))
+        self.assertEqual(len([l for l in pt["listas"] if l["id"] == "C"][0]["titulo"]), 42)
+
+    def test_readmes_registram_desvios_pasta_e_folga(self):
+        for pg in PAGINAS:
+            r = ler(pg, "README.md")
+            self.assertIn("Desvios da especificação (15)", r)
+            self.assertEqual(len(re.findall(r"^\d+\. ", r.split("Desvios da especificação (15)")[1].split("Rótulo")[0], re.M)), 15, pg)
+            self.assertIn("`lisboa-price-action`", r)
+            self.assertIn("Decisão do dono pendente", r)
+            self.assertIn("Folga de tamanho", r)
 
 
 class TestWorkflow(unittest.TestCase):

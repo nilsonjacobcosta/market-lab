@@ -1,0 +1,5 @@
+Saída REAL do coletor price-action (PR 18, branch price-action-coletor), gerada sem rede a partir das
+fixtures do próprio coletor (tests/test_lote.py: classes Forex, Besst e Lisboa), com
+`python3 gerar_com_coletor.py <pasta_de_saida>` rodado na raiz de um clone dessa branch (caminho R no script).
+Cada pasta tem o indice.json real e UM arquivo de ativo real (_ativo.json), servido para qualquer ativo nos testes.
+Dados sintéticos do coletor; nenhuma cotação real.

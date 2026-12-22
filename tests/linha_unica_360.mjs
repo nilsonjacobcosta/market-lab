@@ -42,7 +42,7 @@ const indiceGrande = (pg, n) => {
   const ix = amostra(pg, "indice.json"), base = Object.values(ix.ativos).find(a => a.status === "ok");
   const chaves = [];
   for (let i = 1; i <= n; i++) { const k = "T" + String(i).padStart(2, "0"); ix.ativos[k] = Object.assign(clone(base), {rotulo: k, setor: i % 2 ? "Energia" : "Bancos"}); chaves.push(k); }
-  const c = ix.listas.find(l => l.id === "c");
+  const c = ix.listas.find(l => l.id === "C");
   c.grupos = [{rotulo: "Energia", ativos: chaves.filter((_, i) => i % 2 === 0)}, {rotulo: "Bancos", ativos: chaves.filter((_, i) => i % 2)}];
   return ix;
 };
@@ -89,7 +89,7 @@ for (const pg of Object.keys(PAG)) {
 await caso("forex: altura e posição do gráfico iguais com lista curta e lista longa (47 itens, com Buscar)", async () => {
   const p = await abrir("forex", "", indiceGrande("forex", 47));
   const curta = await ret(p, "#g"), f0 = await ret(p, "#faixa");
-  await trocarLista(p, "c");
+  await trocarLista(p, "C");
   await p.waitForSelector("#bq:not([hidden])");
   const longa = await ret(p, "#g"), f1 = await ret(p, "#faixa");
   assert.equal(Math.round(curta.top), Math.round(longa.top), "canvas.top igual");
@@ -117,7 +117,7 @@ await caso("besst: altura do gráfico igual sem e com 'Vistos há pouco' e com l
   const depois = await ret(p, "#g"), f1 = await ret(p, "#faixa");
   assert.equal(Math.round(antes.top), Math.round(depois.top), "canvas.top igual com Vistos");
   assert.equal(f0.height, f1.height);
-  await trocarLista(p, "c");
+  await trocarLista(p, "C");
   const lc = await ret(p, "#g");
   assert.equal(Math.round(antes.top), Math.round(lc.top), "canvas.top igual com lista longa");
   const info = await p.evaluate(() => { const f = document.getElementById("faixa"), v = document.getElementById("vistos"); return {sh: f.scrollHeight, ch: f.clientHeight, ov: getComputedStyle(v).overflowX, ws: getComputedStyle(v).whiteSpace, vh: v.getBoundingClientRect().height, bq: document.getElementById("bq").getBoundingClientRect().height}; });
@@ -139,7 +139,7 @@ await caso("besst: altura do gráfico igual sem e com 'Vistos há pouco' e com l
 await caso("lisboa: altura do gráfico igual com a linha fixa da lista C e sem ela", async () => {
   const p = await abrir("lisboa", "ALTR");
   const a = await ret(p, "#g"), fa = await ret(p, "#faixa");
-  await trocarLista(p, "c");
+  await trocarLista(p, "C");
   await p.waitForSelector("#linha:not([hidden])");
   const c = await ret(p, "#g"), fc = await ret(p, "#faixa");
   assert.equal(Math.round(a.top), Math.round(c.top), "canvas.top igual com a linha fixa");
@@ -148,7 +148,7 @@ await caso("lisboa: altura do gráfico igual com a linha fixa da lista C e sem e
   assert.ok(sh[0] <= sh[1], "linha fixa cabe na faixa: " + sh[0] + " > " + sh[1]);
   assert.ok(sh[2].includes("Principais pagadoras (critérios do painel)") && sh[2].includes("não é composição de índice"));
   await foto(p, "lisboa-360-lista-c-linha-fixa");
-  await trocarLista(p, "a");
+  await trocarLista(p, "A");
   const d = await ret(p, "#g");
   assert.equal(Math.round(a.top), Math.round(d.top));
   assert.deepEqual(p._erros, []);
@@ -156,7 +156,7 @@ await caso("lisboa: altura do gráfico igual com a linha fixa da lista C e sem e
 });
 
 await caso("forex: rótulos do eixo, da mira e do último fechamento de USD/KRW (2 casas, milhar) dentro da margem direita", async () => {
-  const p = await abrir("forex", "USDKRW");
+  const p = await abrir("forex", "usdkrw");
   assert.ok((await p.textContent("#ult")).includes("1.452,30"));
   await p.locator("#g").scrollIntoViewIfNeeded();   // o gráfico pode ficar abaixo da primeira tela (fontes do runner mudam a altura)
   await p.evaluate(() => { window.__txt.length = 0; });
@@ -179,7 +179,7 @@ await caso("forex: rótulos do eixo, da mira e do último fechamento de USD/KRW 
 });
 
 await caso("forex: gaveta e tela cheia a 360 px sem rolagem horizontal; mensal com 3M e 6M desabilitados", async () => {
-  const p = await abrir("forex", "USDBRL");
+  const p = await abrir("forex", "usdbrl");
   await p.click("#b-fer");
   await p.waitForSelector("#c-regras");
   await p.click("#p-mensal");
@@ -195,6 +195,55 @@ await caso("forex: gaveta e tela cheia a 360 px sem rolagem horizontal; mensal c
   assert.ok(g.height >= 200, "gráfico visível em tela cheia: " + g.height);
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await foto(p, "forex-360-tela-cheia");
+  await p._ctx.close();
+});
+
+// ---- saída REAL do coletor (PR 18) nas três páginas, a 360 px: sem erros, linha única, faixa fixa ----
+const real = cl => { const d = path.join(RAIZ, "tests", "fixtures_coletor", cl); return {indice: JSON.parse(fs.readFileSync(path.join(d, "indice.json"), "utf8")), ativo: fs.readFileSync(path.join(d, "_ativo.json"), "utf8")}; };
+async function abrirReal(pg, cl, hash = "", mod) {
+  const r = real(cl), ix = mod ? mod(clone(r.indice)) : r.indice;
+  const ctx = await browser.newContext({viewport: {width: 360, height: 640}, deviceScaleFactor: 1, hasTouch: true, isMobile: true});
+  await ctx.addInitScript(INIT);
+  const p = await ctx.newPage(), erros = [];
+  p.on("pageerror", e => erros.push(e.message));
+  await p.route("**/_amostra/*.json", rt => rt.fulfill({status: 200, contentType: "application/json", body: rt.request().url().endsWith("/indice.json") ? JSON.stringify(ix) : r.ativo}));
+  await p.goto(`http://127.0.0.1:${porta}/monitor/${PAG[pg]}/${hash ? "#" + hash : ""}`);
+  await p.waitForFunction(() => window.PA && window.PA.B && window.PA.A && document.getElementById("frase").textContent);
+  await p.waitForTimeout(150);
+  p._ctx = ctx; p._erros = erros;
+  return p;
+}
+for (const [pg, cl, hash] of [["forex", "fx", "EURUSD"], ["besst", "besst", ""], ["lisboa", "pt", ""]]) {
+  await caso(`${pg} com índice real do coletor: abre, sem erro, selects em uma linha, sem rolagem horizontal`, async () => {
+    const p = await abrirReal(pg, cl, hash);
+    const a = await ret(p, "#lst"), b = await ret(p, "#atv"), f = await ret(p, "#faixa");
+    assert.ok(Math.abs(a.top - b.top) < 1 && a.right <= b.left + 1, "dois selects na mesma linha");
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.equal(f.height, {forex: 66, besst: 96, lisboa: 80}[pg], "altura fixa da faixa");
+    assert.deepEqual(p._erros, []);
+    await foto(p, pg + "-360-indice-real");
+    await p._ctx.close();
+  });
+}
+await caso("besst real: faixa com Buscar e 141 itens não muda o gráfico; ativo sem arquivo fica desabilitado", async () => {
+  const p = await abrirReal("besst", "besst");
+  const antes = await ret(p, "#g");
+  await trocarLista(p, "C");
+  const depois = await ret(p, "#g"), f = await ret(p, "#faixa");
+  assert.ok(Math.abs(antes.top - depois.top) < 1 && Math.abs(antes.height - depois.height) < 1, "gráfico na mesma posição e altura");
+  assert.equal(f.height, 96);
+  const off = await p.evaluate(() => [...document.querySelectorAll("#atv option")].filter(o => o.disabled).length);
+  assert.ok(off >= 30, "ativos sem arquivo desabilitados: " + off);
+  await foto(p, "besst-360-indice-real-lista-c");
+  await p._ctx.close();
+});
+await caso("lisboa real: título de 42 caracteres + linha fixa cabem na faixa de 80 px sem estourar", async () => {
+  const p = await abrirReal("lisboa", "pt");
+  await trocarLista(p, "C");
+  const info = await p.evaluate(() => { const f = document.getElementById("faixa"), l = document.getElementById("linha"); return {sh: f.scrollHeight, ch: f.clientHeight, t: l.textContent, lh: l.getBoundingClientRect().bottom - f.getBoundingClientRect().top}; });
+  assert.ok(info.t.startsWith("Principais pagadoras (critérios do painel)") && info.t.length > 42);
+  assert.ok(info.sh <= info.ch, `conteúdo da faixa cabe: ${info.sh} <= ${info.ch}`);
+  await foto(p, "lisboa-360-indice-real-lista-c");
   await p._ctx.close();
 });
 
