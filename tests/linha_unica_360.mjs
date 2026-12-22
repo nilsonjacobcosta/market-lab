@@ -158,10 +158,10 @@ await caso("lisboa: altura do gráfico igual com a linha fixa da lista C e sem e
 await caso("forex: rótulos do eixo, da mira e do último fechamento de USD/KRW (2 casas, milhar) dentro da margem direita", async () => {
   const p = await abrir("forex", "USDKRW");
   assert.ok((await p.textContent("#ult")).includes("1.452,30"));
-  const box = await p.locator("#g").boundingBox();
+  await p.locator("#g").scrollIntoViewIfNeeded();   // o gráfico pode ficar abaixo da primeira tela (fontes do runner mudam a altura)
   await p.evaluate(() => { window.__txt.length = 0; });
-  await p.mouse.move(box.x + 120, box.y + 160);
-  await p.mouse.move(box.x + 130, box.y + 170);
+  await p.locator("#g").hover({position: {x: 120, y: 160}});
+  await p.locator("#g").hover({position: {x: 130, y: 170}});
   await p.waitForTimeout(150);
   const W = await p.evaluate(() => document.getElementById("g").clientWidth);
   const txt = await p.evaluate(() => window.__txt);
