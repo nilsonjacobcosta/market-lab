@@ -477,7 +477,7 @@
   {
    "id": "juros-eua",
    "nome": "Juros (EUA)",
-   "subtitulo": "Rendimento dos títulos do Tesouro americano de 2 e de 10 anos e a diferença entre eles.",
+   "subtitulo": "Rendimento dos títulos do Tesouro americano de 3 e de 6 meses, de 2 e de 10 anos, e a diferença entre os de 10 e de 2 anos.",
    "nao_diz": "Os gráficos mostram taxas que já foram negociadas, e não as taxas futuras. A diferença entre os juros de 10 e de 2 anos não informa se haverá recessão nem quando. Os juros americanos também não determinam sozinhos o que acontece com ações, câmbio ou juros de outros países.",
    "graficos": [
     {
@@ -497,6 +497,26 @@
      "termos": [
       "yield",
       "curva_de_juros",
+      "taxa_de_juro"
+     ]
+    },
+    {
+     "id": "je-bills",
+     "titulo": "Juros de 3 meses e de 6 meses (T-Bills)",
+     "tipo": "proprio",
+     "series": [
+      "juros_eua_3m",
+      "juros_eua_6m"
+     ],
+     "escala": "linear",
+     "janela_padrao": "10a",
+     "iniciante": false,
+     "o_que_e": "São os rendimentos dos títulos de curto prazo do Tesouro dos EUA, os Treasury bills (T-Bills), com prazo de 3 e de 6 meses. Um T-Bill é vendido com desconto sobre o valor de face e paga esse valor no vencimento; a diferença é o juro. Os números do gráfico não são a taxa de desconto de um leilão: são rendimentos de prazo constante que o Tesouro lê todo dia útil na sua curva de juros, a partir de cotações indicativas de compra.",
+     "como_ler": "Duas linhas no mesmo eixo, em porcentagem ao ano; a legenda e o estilo do traço identificam cada prazo. Quando a linha de 6 meses está acima da de 3 meses, o prazo mais longo pagou mais; quando está abaixo, o prazo mais curto pagou mais. Na série coletada, a diferença entre as duas ficou entre 0 e 0,79 ponto percentual. O Tesouro não publica esta série abaixo de zero: onde a linha toca o zero, vale o piso adotado por ele.",
+     "ja_se_observou": "Na série coletada (semanal, desde janeiro de 2000), a taxa de 3 meses ficou abaixo de 0,5% sem interrupção de 31/10/2008 a 02/12/2016 e de 06/03/2020 a 18/03/2022. A de 3 meses também ficou acima da de 2 anos, sem interrupção, de 16/12/2022 a 20/12/2024. São períodos descritos, que podem não se repetir, e o gráfico não mostra o que levou a cada um.",
+     "termos": [
+      "t_bill",
+      "yield",
       "taxa_de_juro"
      ]
     },
@@ -1713,6 +1733,10 @@
   "dxy": {
    "termo": "DXY (índice do dólar)",
    "definicao": "Índice que compara o dólar americano com uma cesta de seis moedas (euro, iene, libra esterlina, dólar canadense, coroa sueca e franco suíço), com peso maior do euro. Não inclui o real nem o yuan."
+  },
+  "t_bill": {
+   "termo": "T-Bill",
+   "definicao": "Título de curto prazo do Tesouro dos EUA (em inglês, Treasury bill), com prazos regulares de 4 a 52 semanas. É vendido com desconto sobre o valor de face e paga esse valor no vencimento; a diferença é o juro."
   },
   "yield": {
    "termo": "Yield / rendimento",
