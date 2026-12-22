@@ -132,7 +132,10 @@ def baixar_url(url: str, tentativas: int, timeout: int, corpo, cabecalhos) -> by
     erro = None
     for i in range(tentativas):
         try:
-            req = urllib.request.Request(url, data=corpo, headers=cabecalhos)
+            # Na repetição pede ao servidor (e a caches no caminho) uma resposta nova: o BCB devolveu
+            # «304 Not Modified» sem que o coletor enviasse validador, e a repetição igual falharia de novo.
+            extra = {"Cache-Control": "no-cache", "Pragma": "no-cache"} if i else {}
+            req = urllib.request.Request(url, data=corpo, headers={**cabecalhos, **extra})
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read()
         except Exception as e:  # noqa: BLE001 - qualquer falha de rede vale nova tentativa

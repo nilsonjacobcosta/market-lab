@@ -134,6 +134,20 @@ class LeitoresTests(unittest.TestCase):
         self.assertEqual(fontes.ler_onrrp(json.dumps({"repo": {"operations": ops}})),
                          [("2014-09-30", 300.0), ("2026-12-10", 2.645)])
 
+    def test_repeticao_pede_resposta_nova_depois_de_304(self):
+        pedidos = []
+
+        def abrir(req, timeout=0):
+            pedidos.append(dict(req.header_items()))
+            if len(pedidos) == 1:
+                raise col.urllib.error.HTTPError(req.full_url, 304, "Not Modified", {}, None)
+            return mock.MagicMock(__enter__=lambda self: mock.MagicMock(read=lambda: b"[]"), __exit__=lambda *a: False)
+
+        with mock.patch.object(col.urllib.request, "urlopen", abrir), mock.patch.object(col.time, "sleep"):
+            self.assertEqual(col.baixar("https://exemplo.invalido/serie"), "[]")
+        self.assertNotIn("Cache-control", pedidos[0])
+        self.assertEqual(pedidos[1]["Cache-control"], "no-cache")
+
     def test_shiller_rendimento_em_dividendos(self):
         xls = xls_shiller([(1871.01, 4.44, 0.26), (1871.1, 5.0, 0.3), (1871.11, 5.0, None)])
         self.assertEqual(fontes.ler_shiller(xls, "D/P"),
