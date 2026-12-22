@@ -213,7 +213,7 @@ function povoar(f){const a=$("atv");f=(f||"").trim().toLowerCase();a.replaceChil
   if(g.r&&c.children.length)a.append(c)});
  if(f&&cur&&![...a.options].some(o=>o.value===cur)){const o=new Option(IX.ativos[cur].rotulo,cur);o.dataset.x=1;a.prepend(o)}
  a.value=cur;PAS.n=n;PAS.h=h}
-function pos(){const l=LST(),n=tot(l);if(n>40||l.linha||VISTOS){if(window.PAS.sel)PAS.sel.render();else if(!sc){sc=1;const s=document.createElement("script");s.src="seletor.js";s.onerror=()=>{sc=0};document.head.append(s)}}
+function pos(){const l=LST();if(PAS.sel)PAS.sel.render();else if((tot(l)>40||l.linha||VISTOS)&&!sc){sc=1;const s=document.createElement("script");s.src="seletor.js";s.onerror=()=>{sc=0};document.head.append(s)}
  PA.ext&&PA.ext.sobre&&PA.ext.sobre()}
 function ir(k,u){cur=k;povoar();try{history.replaceState(null,"","#"+k)}catch(e){}if(u&&window.PAS.sel)PAS.sel.visto(k);carregar(k)}
 const PAS=window.PAS={$,povoar,ir,hab,lista:()=>LST(),total:()=>tot(LST()),cur:()=>cur,vistos:VISTOS,classe:CLASSE,noLista:k=>LST().grupos.some(g=>g.ativos.includes(k)),n:0,h:0};
