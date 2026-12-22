@@ -21,7 +21,7 @@ Laboratório de painéis e estudos sobre mercado financeiro: sazonalidade, ciclo
 | Price Action — Forex | [`monitor/forex-price-action`](monitor/forex-price-action/) | Em teste · material de estudo, atualização automática (terça a sábado) | Pares de câmbio em velas, com lista suspensa (principais, 7 majores, 47 pares por cesta); dados coletados por rotina privada |
 | Price Action — BESST | [`monitor/besst-price-action`](monitor/besst-price-action/) | Em teste · material de estudo, atualização automática (terça a sábado) | Ações dos setores BESST em velas, com a lista do painel e a lista de todos os papéis por setor; dados coletados por rotina privada |
 | Price Action — Lisboa | [`monitor/lisboa-price-action`](monitor/lisboa-price-action/) | Em teste · material de estudo, atualização automática (terça a sábado) | Ações do painel Portugal em velas, com a lista do painel e a lista das principais pagadoras (critérios do painel); dados coletados por rotina privada |
-| Mercados em tempo real | [`monitor/tempo-real`](monitor/tempo-real/) | Em construção (widgets do TradingView; consulta de licença pendente) | Quatro conjuntos no Iniciante (câmbio, ações, juros do Brasil, commodities) com cotações atrasadas ou de referência, e mais conteúdo no Avançado |
+| Mercados: cotações ao vivo e com atraso | [`monitor/tempo-real`](monitor/tempo-real/) | Em construção (widgets do TradingView; consulta de licença pendente) | Quatro conjuntos no Iniciante (câmbio, ações, juros do Brasil, commodities) com cotações atrasadas ou de referência, e mais conteúdo no Avançado |
 
 ## Estrutura
 

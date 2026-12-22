@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../../comum/tema.js"></script>
 <link rel="stylesheet" href="../../comum/paraque.css">
-<title>Mercados em tempo real · market-lab</title>
+<title>Mercados: cotações ao vivo e com atraso · market-lab</title>
 <meta name="description" content="Painel educativo com cotações atrasadas ou de referência de câmbio, ações, juros do Brasil e commodities, para aprender a ler o mercado. Não é recomendação de investimento.">
 <style>
 
@@ -116,8 +116,8 @@ footer p{color:var(--mut);max-width:90ch}
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow"><a href="../../">market-lab</a> · monitor · tempo real</div>
-    <h1>Mercados em tempo real</h1>
+    <div class="eyebrow"><a href="../../">market-lab</a> · monitor · cotações</div>
+    <h1>Mercados: cotações ao vivo e com atraso</h1>
     <p>Cotações do momento e atrasadas de câmbio, ações, juros do Brasil e commodities, com texto para aprender a ler cada uma. Você não precisa acompanhar isto durante o dia: para ver o que a série fez ao longo de anos, use o link do histórico em cada cartão.</p>
     <div class="faixa" id="faixa" role="note">Para estudo. Não use para operar. Preços atrasados ou de referência podem diferir dos de uma corretora.</div>
     <div class="aviso"><b>Material educativo.</b> Não é recomendação de investimento. Rentabilidade passada não garante resultado futuro.</div>
@@ -334,7 +334,7 @@ function desenharPainel() {
   const grade = document.createElement("div"); grade.className = "grade";
   painel.append(cab, grade);
   gs.forEach((g, i) => grade.appendChild(montarCartao(g, i)));
-  document.title = `${c.nome} · Mercados em tempo real · market-lab`;
+  document.title = `${c.nome} · Mercados: cotações ao vivo e com atraso · market-lab`;
 }
 function desenharTudo() { desenharSeletores(); desenharPainel(); }
 
