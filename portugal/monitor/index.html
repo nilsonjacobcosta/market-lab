@@ -370,7 +370,7 @@ const DEF={
   teto:["Preço-teto","DPA médio ÷ taxa exigida. Supõe que a empresa continue a pagar como pagou. Não é preço-alvo nem valor justo."],
   teto_robusto:["Teto robusto","Mesmo cálculo com a média sem o melhor e o pior ano, para um ano fora da curva não inflacionar o teto."],
   faixa:["Faixa do teto","Teto com a taxa exigida 1 ponto acima e 1 ponto abaixo: mostra a sensibilidade do cálculo."],
-  margem_pct:["Margem","Quanto o teto está acima (+) ou abaixo (−) do preço, em % do preço. Margens enormes costumam indicar problema, não pechincha."],
+  margem_pct:["Margem sobre o preço","Quanto o teto está acima (+) ou abaixo (−) do preço, em % do preço (no BESST a margem é medida em % do teto). Margens enormes costumam indicar problema, não pechincha."],
   status:["Situação","Compara o preço de hoje com o preço-teto. Não é recomendação."],
   qual:["Qualidade","BETA. Nota de 0 a 3 com ROE, payout e dívida líquida/EBITDA do último relatório anual oficial, nas faixas do Monitor BESST. Toque na linha para ver os números e as ressalvas."],
   roe:["ROE","Lucro atribuível aos acionistas ÷ capital próprio médio do ano (relatório anual)."],
@@ -389,7 +389,7 @@ function cols(){
   if(MODE==="full")c.push(["dpa_medio","DPA médio",1]);
   c.push(["teto","Preço-teto",0]);
   if(MODE==="full")c.push(["teto_robusto","Teto robusto",0],["faixa","Faixa do teto",0]);
-  c.push(["margem_pct","Margem",0],["status","Situação",0],["qual","Qualidade",1]);
+  c.push(["margem_pct","Margem s/ preço",0],["status","Situação",0],["qual","Qualidade",1]);
   if(MODE==="full")c.push(["roe","ROE",1],["payout","Payout",1],["div_liq_ebitda","Dív. líq./EBITDA",1],["liquidez","Liquidez/dia",1]);
   c.push(["alertas","Alertas",0]);
   return c;
