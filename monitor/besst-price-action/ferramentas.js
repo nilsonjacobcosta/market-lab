@@ -16,6 +16,10 @@ $("esc").innerHTML = `  <h3>Escalas</h3>
 `;
 
 // ---- textos: uma frase por ferramenta e cartões "o que é", sempre com o nível de evidência explicado ----
+const LT = {
+ "A": "Mesma lista do modo avançado do painel Cotações do BESST. A participação depende de critérios de proventos e de liquidez calculados no painel e pode mudar entre coletas.",
+ "C": "Os papéis estão agrupados por setor só para facilitar a consulta. Esta página não cita estudo sobre setores."
+};
 const DESC = {
  "f-zonas": "Mostra até 3 faixas de cada lado do preço, em vez de 1.",
  "f-fib": "Razões entre o último fundo e o último topo confirmados. Esta página não cita estudo específico para esta figura.",
@@ -200,11 +204,11 @@ function dados() {
 function sobre() {
   const w = $("sobre"), IX = P.IX, S = window.PAS; if (!w || !IX || !S) return; w.replaceChildren();
   const par = (t, b) => { if (!t) return; const p = document.createElement("p"); p.className = "mut"; if (b) p.style.fontWeight = "700"; p.textContent = t; w.append(p); };
-  const l = S.lista(); par(l.titulo || l.rotulo, 1); par(l.texto);
+  const l = S.lista(); par(l.titulo || l.rotulo, 1); par(l.texto || LT[l.id]);
   if (l.atualizado_em) par("Último recálculo da lista: " + l.atualizado_em.slice(0, 10).split("-").reverse().join("/") + ".");
   if (P.A) {
     par(IX.ajuste_texto); par(IX.serie_texto); par(IX.calendario ? "Calendário: " + IX.calendario + "." : ""); par("Fuso das barras: " + P.A.fuso_barras + ".");
-    (P.av || []).forEach(a => par(a[1])); par(P.A.nota); par(EXTRA[S.cur()]);
+    (P.av || []).forEach(a => par(a[1])); par(EXTRA[S.cur()]);
   }
 }
 

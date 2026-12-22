@@ -73,11 +73,11 @@ body button.chave-tema{width:44px;height:44px;top:4px;right:4px}
   <p id="frase" aria-live="polite"></p>
   <div class="barra">
    <div class="seg" role="group" aria-label="Janela de tempo">
-    <button class="chip" type="button" data-j="90" aria-pressed="false">3M</button><button class="chip" type="button" data-j="180" aria-pressed="false">6M</button><button class="chip" type="button" data-j="365" aria-pressed="true">1A</button><button class="chip" type="button" data-j="0" aria-pressed="false">Tudo</button>
+    <button class="chip" data-j="90" aria-pressed="false">3M</button><button class="chip" data-j="180" aria-pressed="false">6M</button><button class="chip" data-j="365" aria-pressed="true">1A</button><button class="chip" data-j="0" aria-pressed="false">Tudo</button>
    </div>
    <span class="gap"></span>
-   <button class="chip" type="button" id="b-fer" aria-haspopup="dialog" aria-expanded="false" aria-controls="gaveta">Ferramentas</button>
-   <button class="chip" type="button" id="tela-cheia" aria-pressed="false" aria-label="Tela cheia" title="Tela cheia"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+   <button class="chip" id="b-fer" aria-haspopup="dialog" aria-expanded="false" aria-controls="gaveta">Ferramentas</button>
+   <button class="chip" id="tela-cheia" aria-pressed="false" aria-label="Tela cheia" title="Tela cheia"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
   </div>
   <canvas id="g" tabindex="0" role="img" aria-label="Gráfico de velas"></canvas>
   <p id="avs" role="status"></p>
@@ -86,21 +86,21 @@ body button.chave-tema{width:44px;height:44px;top:4px;right:4px}
 </main>
 <div id="veu" hidden></div>
 <aside id="gaveta" role="dialog" aria-modal="true" aria-labelledby="gt" tabindex="-1" hidden>
- <div class="gh"><h2 id="gt">Ferramentas</h2><button class="chip" type="button" id="fechar" aria-label="Fechar Ferramentas"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+ <div class="gh"><h2 id="gt">Ferramentas</h2><button class="chip" id="fechar" aria-label="Fechar Ferramentas"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
  <div class="gc">
   <p class="mut" id="gmsg" aria-live="polite">Carregando as ferramentas…</p>
   <h3>Prazo da vela</h3>
-  <div class="seg" role="group" aria-label="Prazo da vela"><button class="chip" type="button" id="p-diario" aria-pressed="true">Diário</button><button class="chip" type="button" id="p-semanal" aria-pressed="false">Semanal</button><button class="chip" type="button" id="p-mensal" aria-pressed="false">Mensal</button></div>
+  <div class="seg" role="group" aria-label="Prazo da vela"><button class="chip" id="p-diario" aria-pressed="true">Diário</button><button class="chip" id="p-semanal" aria-pressed="false">Semanal</button><button class="chip" id="p-mensal" aria-pressed="false">Mensal</button></div>
   <p class="mut" id="prz" role="status"></p>
   <h3>Camadas</h3>
-  <div class="fr"><button class="chip" type="button" id="f-zonas" data-t aria-pressed="false">Mais zonas (até 3 de cada lado)</button><p data-d="f-zonas"></p></div>
-  <div class="fr"><button class="chip" type="button" id="f-mm" data-t aria-pressed="false">Média 50</button><p data-d="f-mm"></p></div>
-  <div class="fr"><button class="chip" type="button" id="f-fib" data-t aria-pressed="false">Fibonacci</button><p data-d="f-fib"></p></div>
-  <div class="fr"><button class="chip" type="button" id="f-lin" data-t aria-pressed="false">Linhas de tendência</button><p data-d="f-lin"></p></div>
-  <div class="fr"><button class="chip" type="button" id="f-fig" data-t aria-pressed="false">Figuras gráficas</button><p data-d="f-fig"></p></div>
-  <div class="fr"><button class="chip" type="button" id="f-todas" data-t aria-pressed="false">Todas as figuras</button></div>
+  <div class="fr"><button class="chip" id="f-zonas" data-t aria-pressed="false">Mais zonas (até 3 de cada lado)</button><p data-d="f-zonas"></p></div>
+  <div class="fr"><button class="chip" id="f-mm" data-t aria-pressed="false">Média 50</button><p data-d="f-mm"></p></div>
+  <div class="fr"><button class="chip" id="f-fib" data-t aria-pressed="false">Fibonacci</button><p data-d="f-fib"></p></div>
+  <div class="fr"><button class="chip" id="f-lin" data-t aria-pressed="false">Linhas de tendência</button><p data-d="f-lin"></p></div>
+  <div class="fr"><button class="chip" id="f-fig" data-t aria-pressed="false">Figuras gráficas</button><p data-d="f-fig"></p></div>
+  <div class="fr"><button class="chip" id="f-todas" data-t aria-pressed="false">Todas as figuras</button></div>
   <ol class="figs" id="figlist" aria-label="Figuras desenhadas no gráfico"></ol>
-  <div class="fr"><button class="chip" type="button" id="f-piv" data-t aria-pressed="false">Pivôs confirmados</button><p data-d="f-piv"></p></div>
+  <div class="fr"><button class="chip" id="f-piv" data-t aria-pressed="false">Pivôs confirmados</button><p data-d="f-piv"></p></div>
   <div id="esc"></div>
   <h3>O que é cada ferramenta</h3>
   <details id="c-zonas"><summary>Zonas de reação</summary></details>
@@ -118,7 +118,7 @@ body button.chave-tema{width:44px;height:44px;top:4px;right:4px}
 <script>
 "use strict";
 const $=i=>document.getElementById(i),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const CLASSE="forex",PADRAO="USDBRL",VISTOS=0,AVO=["dado_vencido","quarentena","liquidez_baixa","negociacao_restrita","situacao_especial","scrip","salto"];
+const CLASSE="fx",PADRAO="usdbrl",VISTOS=0,AVO=["dado_vencido","quarentena","liquidez_baixa","negociacao_restrita","situacao_especial","scrip","salto"],PG={"t":{"quarentena":"Dados em conferência: o gráfico mostra o arquivo anterior.","salto":"Salto entre dois fechamentos; causa não verificada."},"s":"Câmbio negociado 24 h; o fechamento diário vem do Yahoo; hora do corte não verificada.","l":{}};
 const BASE=["localhost","127.0.0.1"].includes(location.hostname)?"./_amostra/":"https://raw.githubusercontent.com/nilsonjacobcosta/market-lab-dados/dados-leitura/price-action/"+CLASSE+"/";
 const DES=["sem_dados","historico_insuficiente","listagem_cancelada"],SUF={sem_dados:"sem dados",historico_insuficiente:"histórico curto",listagem_cancelada:"listagem cancelada"};
 let NF=new Intl.NumberFormat("pt-BR"),idxmsg="";
@@ -188,19 +188,19 @@ function aplicar(n){const bl=D[n];PA.prazo=n;B=PA.B=bl.barras;L=PA.L=bl.leitura;
 const blk=x=>x&&x.leitura&&(x.barras||[]).length?{leitura:x.leitura,barras:x.barras.filter(r=>r.slice(1,5).every(v=>v!=null&&isFinite(v))).map(r=>({t:r[0],o:r[1],h:r[2],l:r[3],c:r[4]}))}:null;
 const ult=t=>{$("ult").textContent=t+(idxmsg?" · "+idxmsg:"")};
 function avisos(){const o=[];if(A.status==="dado_vencido")o.push(["dado_vencido","Dado desatualizado: a última barra é de "+br(A.historico.fim)+"."]);
- (A.avisos||[]).forEach(x=>o.push(typeof x==="string"?[x,(IX.textos||{})[x]||x]:[x.k,x.t]));
+ (A.avisos||[]).forEach(x=>o.push(typeof x==="string"?[x,((A.nota||{})[x]||(IX.textos||{})[x]||x).replace("{r}",IX.situacoes_revisao?br(IX.situacoes_revisao):"")]:[x.k,x.t]));
  const r=k=>AVO.indexOf(k)<0?99:AVO.indexOf(k);o.sort((p,q)=>r(p[0])-r(q[0]));PA.av=o;$("avs").textContent=o.length?o[0][1]:(IX.serie_texto||"")}
 function iniciar(k,d){A=PA.A=IX.ativos[k];NF=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:A.casas,maximumFractionDigits:A.casas});
  D=PA.D={diario:blk(d.prazos.d),semanal:blk(d.prazos.s),mensal:blk(d.prazos.m)};const bd=D.diario.barras;PA.p=bd[bd.length-1].c;PA.ext=PA.E||null;
  document.title="Price Action — "+A.rotulo+" · market-lab";$("tit").textContent=A.rotulo+" · price action";
  ult("Último fechamento: "+(A.moeda?A.moeda+" ":"")+fmt(PA.p)+" · "+br(bd[bd.length-1].t));$("amostra").hidden=!(d.amostra||IX.amostra);
- const pl=A.prazos||[],f=[],g=[];[["semanal","Semanal"],["mensal","Mensal"]].forEach(([n,r])=>{const x=!D[n];$("p-"+n).disabled=x;if(x)(pl.includes(PK[n])?g:f).push(r)});
- $("prz").textContent=[f.length?f.join(" e ")+": Prazo não coletado para este ativo.":"",g.length?g.join(" e ")+": Histórico insuficiente para este prazo.":""].filter(Boolean).join(" ");
+ const pl=A.prazos||[],pm=A.prazos_motivo||{},f=[],g=[],C1=t=>t[0].toUpperCase()+t.slice(1);["semanal","mensal"].forEach(n=>{const x=!D[n];$("p-"+n).disabled=x;if(x)(pl.includes(PK[n])&&(!pm[PK[n]]||pm[PK[n]]==="historico_insuficiente")?g:f).push(n)});
+ $("prz").textContent=[f.length?C1(f.join(" e ")+": prazo não coletado para este ativo."):"",g.length?C1(g.join(" e ")+": histórico insuficiente para este prazo."):""].filter(Boolean).join(" ");
  document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed","false"));if(!gav.hidden)fechar(1);
  avisos();aplicar("diario")}
 function falha(a){B=PA.B=L=PA.L=D=null;PA.ext=null;PA.geo=null;sel="";PA.hov=-1;const cv=$("g"),cx=cv.getContext("2d");cx.clearRect(0,0,cv.width,cv.height);
  $("frase").textContent="";$("avs").textContent="";ult("Sem dados deste ativo agora. Tente outro ou volte mais tarde."+(a.historico&&a.historico.fim?" Dados até "+br(a.historico.fim)+".":""))}
-function carregar(k){const t=++tok,a=IX.ativos[k];
+function carregar(k){const t=++tok,a=IX.ativos[k];if(!a.arquivo)return falha(a);
  fetch(BASE+a.arquivo,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(t!==tok)return;
   if(!d||!d.prazos||!blk(d.prazos.d))return falha(a);iniciar(k,d)}).catch(()=>{if(t===tok)falha(a)})}
 const hab=k=>!!IX.ativos[k]&&!DES.includes(IX.ativos[k].status),LST=()=>IX.listas.find(l=>l.id===$("lst").value);
@@ -218,11 +218,11 @@ function pos(){const l=LST();if(PAS.sel)PAS.sel.render();else if((tot(l)>40||l.l
 function ir(k,u){cur=k;povoar();try{history.replaceState(null,"","#"+k)}catch(e){}if(u&&window.PAS.sel)PAS.sel.visto(k);carregar(k)}
 const PAS=window.PAS={$,povoar,ir,hab,lista:()=>LST(),total:()=>tot(LST()),cur:()=>cur,vistos:VISTOS,classe:CLASSE,noLista:k=>LST().grupos.some(g=>g.ativos.includes(k)),n:0,h:0};
 function idxFalha(){document.body.dataset.estado="indice_indisponivel";$("lst").disabled=$("atv").disabled=true;ult("O índice de ativos está indisponível agora. Tente de novo mais tarde.")}
-function idxOk(x){if(!x||!(x.listas||[]).length||!x.ativos)return idxFalha();IX=PA.IX=x;
+function idxOk(x){if(!x||!(x.listas||[]).length||!x.ativos)return idxFalha();IX=PA.IX=x;x.textos=Object.assign({},PG.t,x.textos);x.serie_texto=x.serie_texto||PG.s;x.listas.forEach(l=>l.linha=l.linha||PG.l[l.id]);
  $("lst").replaceChildren(...x.listas.map(l=>new Option(l.rotulo,l.id)));
  if(!x.amostra&&x.gerado_em){let n=0;for(let t=dd(x.gerado_em.slice(0,10))+864e5;t<=Date.now();t+=864e5){const w=new Date(t).getUTCDay();if(w&&w<6)n++}
   if(n>5)idxmsg="índice de "+br(x.gerado_em.slice(0,10)).slice(0,5)+"; coleta pode estar parada"}
- const h=decodeURIComponent(location.hash.slice(1)),k=hab(h)&&dela(h)?h:hab(PADRAO)&&dela(PADRAO)?PADRAO:x.listas.map(l=>gr(l).flatMap(g=>g.a).find(hab)).find(Boolean);
+ const h0=decodeURIComponent(location.hash.slice(1)),h=Object.keys(x.ativos).find(q=>q.toLowerCase()===h0.toLowerCase())||h0,k=hab(h)&&dela(h)?h:hab(PADRAO)&&dela(PADRAO)?PADRAO:x.listas.map(l=>gr(l).flatMap(g=>g.a).find(hab)).find(Boolean);
  if(!k)return ult("Nenhum ativo disponível agora.");
  $("lst").value=dela(k).id;ir(k);pos()}
 fetch(BASE+"indice.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(idxOk).catch(idxFalha);
