@@ -457,14 +457,15 @@ def sintetica(nome):
 
 
 def tesouro_csv(ano):
-    """CSV anual com 2 Yr e 10 Yr desde 2000: cinco dias úteis por semana, do mais novo para o mais antigo."""
+    """CSV anual com 3 Mo, 6 Mo, 2 Yr e 10 Yr desde 2000: cinco dias úteis por semana, do mais novo para o mais antigo."""
     linhas = []
     for seg, v in semanas(1450, 4.0, HOJE - dt.timedelta(days=7), 0.001):
         for k in range(5):
             d = seg + dt.timedelta(days=k)
             if d.year == ano and d >= dt.date(2000, 1, 1):
-                linhas.append(f"{d:%m/%d/%Y},{v + k / 1000:.3f},{v + 0.5 + k / 1000:.3f}")
-    return 'Date,"2 Yr","10 Yr"\n' + "\n".join(reversed(linhas)) + "\n"
+                linhas.append(f"{d:%m/%d/%Y},{v - 0.2 + k / 1000:.3f},{v - 0.1 + k / 1000:.3f},"
+                              f"{v + k / 1000:.3f},{v + 0.5 + k / 1000:.3f}")
+    return 'Date,"3 Mo","6 Mo","2 Yr","10 Yr"\n' + "\n".join(reversed(linhas)) + "\n"
 
 
 ZIPS = {"h6": ("M2.M",), "h41": ("RESPPMA_N.WW", "RESH4R_XAW_N.WW"), "prates": ("RESBME_N.D", "RESBM_N.D")}
