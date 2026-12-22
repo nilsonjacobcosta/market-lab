@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../../comum/paraque.css">
 <script src="../../comum/coleta.js" data-rotina="atualizar-mercados.yml" data-o-que="as séries"></script>
 <title>Mercados e ciclos · market-lab</title>
-<meta name="description" content="Painel educativo com catorze conjuntos de gráficos: ações, juros, inflação, liquidez, risco, tensão financeira, câmbio, commodities e Bitcoin. Material educativo, não é recomendação de investimento.">
+<meta name="description" content="Painel educativo com quinze conjuntos de gráficos: ações, juros, inflação, liquidez, risco, tensão financeira, câmbio, commodities e Bitcoin. Material educativo, não é recomendação de investimento.">
 <style>
 :root{
   --bg:#f2f4f7; --card:#ffffff; --card-2:#e9edf2; --line:#cbd5e0; --txt:#152131; --txt-2:#3d4b5c; --mut:#566577;
@@ -238,7 +238,7 @@ footer p{color:var(--mut);max-width:90ch}
   <header>
     <div class="eyebrow"><a href="../../">market-lab</a> · monitor · mercados</div>
     <h1>Mercados e ciclos</h1>
-    <p>Catorze conjuntos de gráficos para aprender a ler ações, juros, inflação, liquidez, risco, tensão financeira, câmbio, commodities e Bitcoin. Cada gráfico explica o que é, como ler e o que já se observou.</p>
+    <p>Quinze conjuntos de gráficos para aprender a ler ações, juros, inflação, liquidez, risco, tensão financeira, câmbio, commodities e Bitcoin. Cada gráfico explica o que é, como ler e o que já se observou.</p>
     <div class="status" id="status" role="status" aria-live="polite">Carregando dados…</div>
     <div class="aviso" id="aviso"><b>Material educativo.</b> Não é recomendação de investimento. Rentabilidade passada não garante resultado futuro.</div>
   </header>
@@ -248,7 +248,7 @@ footer p{color:var(--mut);max-width:90ch}
 <details>
 <summary>O que mostra, como ler e o que não mostra</summary>
 <dl>
-<dt>O que mostra</dt><dd>14 conjuntos de gráficos, de 2 a 6 cada. Séries semanais ou mensais (uma diária), coletadas uma vez por dia útil; fontes como Yahoo Finance, FRED, BCB, Eurostat e Coin Metrics, indicadas em cada gráfico.</dd>
+<dt>O que mostra</dt><dd>15 conjuntos de gráficos, de 1 a 6 cada. Séries semanais ou mensais (uma diária), coletadas uma vez por dia útil; fontes como Yahoo Finance, FRED, BCB, Eurostat e Coin Metrics, indicadas em cada gráfico.</dd>
 <dt>Como ler</dt><dd>Escolha um conjunto e o modo Iniciante ou Avançado. Em cada gráfico, leia primeiro "O que é" e "Como ler"; a data do último dado aparece no próprio gráfico.</dd>
 <dt>O que não mostra</dt><dd>Séries mensais podem ter semanas de defasagem. Gráficos de câmbio e cripto podem vir do TradingView, com números diferentes dos próprios. Mostra o que já ocorreu, não causas. Não prevê nem recomenda.</dd>
 </dl>
@@ -289,7 +289,7 @@ footer p{color:var(--mut);max-width:90ch}
     <p><b>Atraso das cotações.</b> As séries próprias são semanais ou mensais (uma é diária: o juro do dinheiro de um dia, no conjunto Liquidez bancária dos EUA) e são coletadas uma vez por dia útil; a data do último dado aparece em cada gráfico e pode ter semanas de defasagem nas séries mensais. Nos widgets, a documentação do TradingView informa dados em tempo real para forex e criptoativos e dados atrasados para ações.</p>
     <p><b>Avisos do <a href="https://www.newyorkfed.org/privacy/termsofuse">Federal Reserve Bank of New York</a> (SOFR e recompra reversa de um dia), no original em inglês:</b> <span lang="en">© <span id="ano-nyfed">2026</span> Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org. The Secured Overnight Financing Rate (SOFR) data is subject to the Terms of Use posted at newyorkfed.org. The New York Fed is not responsible for publication of the Secured Overnight Financing Rate (SOFR) data by market-lab, does not sanction or endorse any particular republication, and has no liability for your use. market-lab is not affiliated with the New York Fed. The New York Fed does not sanction, endorse, or recommend any products or services offered by market-lab.</span></p>
     <p><b>Aviso exigido pelos <a href="https://www.bls.gov/developers/termsOfService.htm" rel="noopener">termos da API do BLS</a></b> (CPI dos EUA; dados obtidos pela API em <span id="data-bls">data indicada no gráfico</span>): <span lang="en">BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.</span></p>
-    <p><b>Licenças.</b> Banco Central do Brasil: <a href="https://opendatacommons.org/licenses/odbl/summary/" rel="noopener">ODbL</a> (conferida na série da meta Selic). Eurostat: <span lang="en">Source: Eurostat</span>, <a href="https://ec.europa.eu/eurostat/help/copyright-notice" rel="noopener">CC BY 4.0</a>. Banco Central Europeu: <span lang="en">Source: ECB statistics</span>. A licença do código do market-lab não se estende aos dados.</p>
+    <p><b>Licenças.</b> Banco Central do Brasil: <a href="https://opendatacommons.org/licenses/odbl/summary/" rel="noopener">ODbL</a> (conferida na série da meta Selic). Eurostat: <span lang="en">Source: Eurostat</span>, <a href="https://ec.europa.eu/eurostat/help/copyright-notice" rel="noopener">CC BY 4.0</a>. Banco Central Europeu: <span lang="en">Source: ECB statistics</span>. Dividendos do S&amp;P 500: dados de pesquisa de Robert J. Shiller (Yale), planilha pública em <a href="https://shillerdata.com/" rel="noopener">shillerdata.com</a>; a página não declara licença de redistribuição, e os dados são usados aqui só para estudo. A licença do código do market-lab não se estende aos dados.</p>
     <p>Metodologia, lista de séries, símbolos e limitações: <a href="README.md">README deste painel</a> · código no <a href="https://github.com/nilsonjacobcosta/market-lab">GitHub</a>.</p>
     <p>Material educativo. Não é recomendação de investimento. Rentabilidade passada não garante resultado futuro.</p>
   </footer>
@@ -1218,7 +1218,7 @@ function desenharPainel() {
     <div class="naodiz"><b>O que este conjunto não diz</b>${esc(c.nao_diz || "")}</div>
     ${(c.notas || []).map(n => `<p class="nota">${esc(n.texto)}${n.link_url ? ` <a href="${esc(n.link_url)}" rel="noopener">${esc(n.link_rotulo || n.link_url)}</a>.` : ""}</p>`).join("")}
     <p class="meta">${inic ? `Modo Iniciante: ${graficos.length} de ${Math.min(total, LIM_TOTAL)} gráficos, com os textos abertos. O modo Avançado mostra todos e acrescenta janela de tempo, escala e, em alguns gráficos, médias móveis.`
-      : `Modo Avançado: ${graficos.length} gráficos, com seletor de janela, escala linear ou logarítmica nos gráficos de preço e, em alguns gráficos, médias móveis. Os textos ficam recolhidos em cada cartão.`}</p>`;
+      : `Modo Avançado: ${graficos.length} ${graficos.length === 1 ? "gráfico" : "gráficos"}, com seletor de janela, escala linear ou logarítmica nos gráficos de preço e, em alguns gráficos, médias móveis. Os textos ficam recolhidos em cada cartão.`}</p>`;
   cab.insertAdjacentHTML("beforeend", `<div class="tc-botoes" style="margin-top:8px"><button type="button" data-todos="1">Recolher todos os gráficos</button><button type="button" data-todos="0">Expandir todos</button></div>`);
   const aoTodos = (b) => {
     if (!b) return;

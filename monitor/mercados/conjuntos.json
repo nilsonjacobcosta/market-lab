@@ -344,6 +344,33 @@
    ]
   },
   {
+   "id": "dividendos-eua",
+   "nome": "Dividendos (EUA)",
+   "subtitulo": "Quanto o índice S&P 500 pagou de dividendos em relação ao seu preço, mês a mês, de 1871 a 2026. Material para estudo.",
+   "nao_diz": "O gráfico descreve dividendos já pagos: não diz quanto será pago nem se o preço do índice está alto ou baixo. Não inclui recompras de ações, outra forma de devolver dinheiro aos acionistas. A série vem de uma planilha de pesquisa de Robert J. Shiller (Yale), com meses interpolados e os dividendos mais recentes ainda não publicados. A página do Shiller não declara licença de redistribuição; os dados são usados aqui só para estudo. Material para estudo, não é recomendação de investimento.",
+   "graficos": [
+    {
+     "id": "dv-sp500",
+     "titulo": "Rendimento em dividendos do S&P 500",
+     "tipo": "proprio",
+     "series": [
+      "acoes_eua_dy"
+     ],
+     "escala": "linear",
+     "janela_padrao": "tudo",
+     "iniciante": true,
+     "o_que_e": "Rendimento em dividendos é o que as empresas de um índice pagaram de dividendos em 12 meses, dividido pelo preço do índice, em porcentagem ao ano. Aqui a conta usa a planilha de Robert Shiller (Yale): dividendo por ação do S&P 500 em 12 meses ÷ preço médio do mês. Até 1926 os dividendos vêm de séries históricas, interpoladas por mês. Não inclui recompras de ações. Material para estudo, não é recomendação.",
+     "como_ler": "Uma linha mensal, em porcentagem ao ano. O número cai quando o preço sobe mais do que os dividendos, ou quando os dividendos diminuem; o gráfico não separa as duas causas. O último ponto tem alguns meses de defasagem, porque a planilha só traz o dividendo depois de publicado. Como o preço é a média do mês, o valor pode diferir de sites que usam o fechamento do dia.",
+     "ja_se_observou": "Na série coletada (mensal, de 01/1871 a 09/2026), o valor mais alto foi 13,84% (06/1932) e o mais baixo, 1,06% (08/2026); a média de toda a série é cerca de 4,2%. Antes de 2020, o menor valor foi 1,11% (08/2000). São números descritos, que não indicam o que vem depois.",
+     "termos": [
+      "rendimento_dividendos",
+      "acoes",
+      "indice_acoes"
+     ]
+    }
+   ]
+  },
+  {
    "id": "brasil-portugal-asia",
    "nome": "Brasil, Portugal e Ásia",
    "subtitulo": "Índices de ações do Brasil, de Portugal e de três mercados asiáticos, cada um na sua moeda.",
@@ -1779,6 +1806,10 @@
   "dxy": {
    "termo": "DXY (índice do dólar)",
    "definicao": "Índice que compara o dólar americano com uma cesta de seis moedas (euro, iene, libra esterlina, dólar canadense, coroa sueca e franco suíço), com peso maior do euro. Não inclui o real nem o yuan."
+  },
+  "rendimento_dividendos": {
+   "termo": "Rendimento em dividendos (dividend yield)",
+   "definicao": "Dividendos pagos em 12 meses divididos pelo preço, em porcentagem ao ano. Para um índice, usa-se o dividendo por ação do índice. Em Portugal também se diz «rendibilidade de dividendos». Não inclui recompras de ações."
   },
   "t_bill": {
    "termo": "T-Bill",
