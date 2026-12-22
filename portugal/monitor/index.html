@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../../comum/tema.js"></script>
+<link rel="stylesheet" href="../../comum/paraque.css">
 <script src="../../comum/coleta.js" data-rotina="monitor-portugal.yml" data-o-que="os preços"></script>
 <title>Monitor de Dividendos Lisboa</title>
 <meta name="description" content="Proventos, preço-teto e qualidade financeira das ações mais líquidas da Euronext Lisbon. Material educativo.">
@@ -220,6 +221,17 @@ details.card li+li{margin-top:4px}
   <span class="live" id="live" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="live-t">A carregar dados…</span></span>
 </header>
 <div id="selo-dados" data-painel="portugal"></div>
+<section class="pq" aria-label="Para que serve este painel">
+<p><b>Para que serve:</b> Comparar o preço das ações de Lisboa com o que pagaram de proventos e com um preço-teto calculado a partir do juro do Tesouro português a 10 anos.</p>
+<details>
+<summary>O que mostra, como ler e o que não mostra</summary>
+<dl>
+<dt>O que mostra</dt><dd>30 cotadas portuguesas da Euronext Lisbon (16 no núcleo, 14 em observação): fecho, Rend. (rendimento de dividendos) de 12 meses e médio, preço-teto, nota de qualidade financeira de 0 a 3, em versão de teste (selo BETA) e controlo acionista.</dd>
+<dt>Como ler</dt><dd>Veja primeiro Rend. 12m e Rend. médio. Depois compare preço e preço-teto: “Abaixo do teto” só diz que o preço é menor que uma conta sobre o passado. Toque na linha para abrir a ficha.</dd>
+<dt>O que não mostra</dt><dd>Valores brutos, sem imposto; o simulador da ficha mostra o líquido. O teto muda com a taxa de juro exigida. Indicadores do relatório anual podem estar desatualizados. Não prevê nem recomenda.</dd>
+</dl>
+</details>
+</section>
 
 <div class="notice" role="note" style="border-left:4px solid var(--warn)"><p><b>Preços de fecho, atualizados uma vez por dia, depois das 16h30 de Lisboa e sem horário garantido.</b> Durante a sessão vê o fecho do dia útil anterior. Se a atualização atrasar, o selo acima avisa. Confirme sempre na Euronext ou no seu intermediário financeiro antes de decidir.</p></div>
 

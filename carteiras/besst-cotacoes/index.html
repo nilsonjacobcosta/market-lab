@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../../comum/tema.js"></script>
+<link rel="stylesheet" href="../../comum/paraque.css">
 <title>Cotações do BESST · market-lab</title>
 <meta name="description" content="Página didática com cotações atrasadas (widgets do TradingView) dos papéis do Monitor BESST, por setor, em ordem de leitura explicada. Não é recomendação de investimento.">
 <style>
@@ -137,6 +138,17 @@ tr:last-child td{border-bottom:0}
     <div class="aviso" id="aviso-fixo"><b>Material educativo.</b> Lista organizada por critério matemático sobre dividendos passados. Não é recomendação de investimento. O preço-teto depende de proventos passados, que podem não se repetir.</div>
   </header>
 <div id="selo-dados" data-painel="besst-cotacoes"></div>
+<section class="pq" aria-label="Para que serve este painel">
+<p><b>Para que serve:</b> Aprender a ler cotação, liquidez e preço-teto juntos, nos papéis do Monitor BESST, numa ordem de leitura sempre igual.</p>
+<details>
+<summary>O que mostra, como ler e o que não mostra</summary>
+<dl>
+<dt>O que mostra</dt><dd>Uma aba por setor BESST, com tabela e widget de cotações atrasadas do TradingView (até 8 papéis cada). Iniciante: até 6 papéis por setor. Avançado: todos, com margem, liquidez, data do preço e controle.</dd>
+<dt>Como ler</dt><dd>Clique em “Carregar cotações” e leia a tabela de cima para baixo: primeiro papéis com preço abaixo do preço-teto, depois os demais, cada grupo por liquidez (volume negociado por dia). Há ordem alfabética.</dd>
+<dt>O que não mostra</dt><dd>A ordem não indica qualidade, risco nem preço justo. Ficam fora papéis sem cotação, pouco negociados, com marca Grave ou sem proventos. O widget pode diferir do fechamento da ordem. Não prevê nem recomenda.</dd>
+</dl>
+</details>
+</section>
 
   <section class="privac" aria-labelledby="h-priv">
     <h2 id="h-priv" style="font-size:1rem">Privacidade</h2>
