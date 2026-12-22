@@ -98,15 +98,17 @@ table.todas abbr{text-decoration:none}
     <p>Mapa de Leitura das ações do BESST (Bancos, Energia, Seguros, Saneamento e Telecomunicações): como o preço vem se movendo no mês, na semana e no dia, em linguagem simples.</p>
   </header>
 <div id="selo-dados" data-painel="besst-movimento"></div>
-<details class="pq" open>
-<summary>Para que serve este painel</summary>
+<section class="pq" aria-label="Para que serve este painel">
+<p><b>Para que serve:</b> Ver como o preço de cada ação do BESST se moveu no mês, na semana e no dia, em linguagem simples.</p>
+<details>
+<summary>O que mostra, como ler e o que não mostra</summary>
 <dl>
-<dt>Para que serve</dt><dd>Ver como o preço de cada ação do BESST se moveu no mês, na semana e no dia, em linguagem simples.</dd>
 <dt>O que mostra</dt><dd>Uma ação por empresa: estado da leitura (alta, baixa ou sem direção) em três prazos, desde quando dura, o nível da leitura e gráfico de fechamentos diários ajustados por proventos. Fonte: Yahoo Finance, diária.</dd>
 <dt>Como ler</dt><dd>Leia o título (o estado), depois Mês, Semana e Dia. “Em teste” quer dizer que o último fechamento passou para o outro lado do nível, preço de fim de dia que muda a leitura.</dd>
 <dt>O que não mostra</dt><dd>Descreve só dias já fechados. A regra de cálculo não é publicada nem passou por teste histórico; os números não podem ser recalculados aqui. Não diz o que vem depois. Não prevê nem recomenda.</dd>
 </dl>
 </details>
+</section>
   <div class="aviso"><b>Material educativo.</b> Não é recomendação de investimento. A leitura descreve dias já fechados e não prevê o futuro.</div>
   <div class="amostra" id="amostra" hidden></div>
   <div class="campo"><label for="ativo">Empresa (código da ação)</label><select id="ativo" disabled><option>Carregando a lista…</option></select></div>

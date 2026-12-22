@@ -90,15 +90,17 @@ footer{font-size:.78rem;color:var(--muted);display:flex;flex-direction:column;ga
     <div class="status" id="status" role="status" aria-live="polite">Carregando dados…</div>
   </header>
 <div id="selo-dados" data-painel="tendencias"></div>
-<details class="pq" open>
-<summary>Para que serve este painel</summary>
+<section class="pq" aria-label="Para que serve este painel">
+<p><b>Para que serve:</b> Comparar nove grupos de ações dos EUA (porte × estilo), cada um por um ETF (fundo negociado em bolsa), com o mercado amplo.</p>
+<details>
+<summary>O que mostra, como ler e o que não mostra</summary>
 <dl>
-<dt>Para que serve</dt><dd>Comparar nove grupos de ações dos EUA (porte × estilo), cada um por um ETF (fundo negociado em bolsa), com o mercado amplo.</dd>
 <dt>O que mostra</dt><dd>Hoje, nenhum número: a página só traz o catálogo (9 ETFs e o IWV, Russell 3000, de referência) e os textos. Os dados dependem da primeira coleta do workflow, que ainda não rodou.</dd>
 <dt>Como ler</dt><dd>Quando houver dados: escolha o período (1, 3, 6 ou 12 meses) e veja o retorno relativo ao IWV de cada célula; a posição 1 a 9 ordena do maior ao menor.</dd>
 <dt>O que não mostra</dt><dd>Sem dados reais ainda, a página foi testada só com dados sintéticos. Depois, o relativo de um período não diz o seguinte; exclui taxas, corretagem, impostos e câmbio. Não prevê nem recomenda.</dd>
 </dl>
 </details>
+</section>
 
   <section class="panel" aria-label="Controles">
     <div class="controls">
