@@ -17,7 +17,7 @@ h1{margin:0;font-size:clamp(1.3rem,4.4vw,1.8rem);padding-right:44px}h2{margin:0;
 p{margin:0;color:var(--txt-2)}.mut{font-size:.85rem;color:var(--mut)}
 .area{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .area.cheia{position:fixed;inset:0;z-index:100;background:var(--bg);padding:10px 14px;margin:0;overflow:auto}
-.area.cheia canvas{height:calc(100dvh - 340px);min-height:200px}
+.area.cheia>*{flex:none}.area.cheia canvas{height:calc(100dvh - 340px);min-height:200px}
 .amostra{background:var(--txt);color:var(--bg);font-weight:700;text-align:center;padding:6px;border-radius:8px;font-size:.85rem}
 .barra{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gap{flex:1}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
@@ -235,7 +235,7 @@ document.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>
 const cv=$("g");
 function ponteiro(e){const r=cv.getBoundingClientRect(),G=PA.geo;if(!G)return;PA.hov=Math.max(0,Math.min(PA.B.length-1,Math.round(G.s0+(e.clientX-r.left-G.M.l)/G.pw-.5)));PA.hy=e.clientY-r.top;desenhar()}
 cv.addEventListener("pointermove",ponteiro);cv.addEventListener("pointerdown",ponteiro);cv.addEventListener("pointerleave",()=>{PA.hov=-1;PA.hy=null;desenhar()});
-cv.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();PA.hov=Math.max(0,Math.min(B.length-1,(PA.hov<0?B.length-1:PA.hov)+(e.key==="ArrowLeft"?-1:1)));PA.hy=null;desenhar()}else if(e.key==="Escape"){PA.hov=-1;PA.hy=null;desenhar()}});
+cv.addEventListener("keydown",e=>{if(!B)return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();PA.hov=Math.max(0,Math.min(B.length-1,(PA.hov<0?B.length-1:PA.hov)+(e.key==="ArrowLeft"?-1:1)));PA.hy=null;desenhar()}else if(e.key==="Escape"){PA.hov=-1;PA.hy=null;desenhar()}});
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",desenhar)}catch(e){}
 addEventListener("resize",desenhar);
 {const ar=$("area-g"),bt=$("tela-cheia"),alt=v=>{ar.classList.toggle("cheia",v);bt.setAttribute("aria-pressed",v);const t=v?"Sair da tela cheia":"Tela cheia";bt.setAttribute("aria-label",t);bt.title=t;document.body.style.overflow=v?"hidden":"";desenhar()};

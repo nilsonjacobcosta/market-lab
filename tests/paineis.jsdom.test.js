@@ -17,6 +17,7 @@ const amostra = pg => {
 };
 const clone = o => JSON.parse(JSON.stringify(o));
 const esperar = (ms = 40) => new Promise(r => setTimeout(r, ms));
+const num = t => parseFloat(t.replace(/\./g, "").replace(",", "."));
 const iso = ms => new Date(ms).toISOString().slice(0, 10);
 const dd = t => Date.parse(t + "T00:00:00Z");
 
@@ -129,14 +130,17 @@ test("fmt por casas no eixo, na mira e no último fechamento (4 e 2 casas)", asy
   h4.reg.length = 0; h4.ponteiro(120, 150);
   const mira4 = h4.reg.filter(r => r.al === "center" && /^\d+,\d+$/.test(r.t));
   assert.ok(mira4.length >= 2, "etiqueta do último fechamento e da mira");
-  assert.ok(mira4.every(r => /^\d+,\d{4}$/.test(r.t)), "mira com 4 casas, sem Math.round: " + JSON.stringify(mira4.map(r => r.t)));
+  assert.ok(mira4.every(r => /^\d+,\d{4}$/.test(r.t)), "mira com 4 casas: " + JSON.stringify(mira4.map(r => r.t)));
+  assert.ok(mira4.every(r => !Number.isInteger(num(r.t))), "mira sem Math.round (o preço do ponto não vira inteiro): " + JSON.stringify(mira4.map(r => r.t)));
   assert.ok(h4.reg.some(r => /^(ab\. |A )\d+,\d{4} · (máx\. |M )\d+,\d{4}/.test(r.t)), "linha OHLC com 4 casas");
   const h2 = await abrir("forex", {hash: "USDJPY"});
   assert.match(h2.$("ult").textContent, /JPY 148,35 · 18\/12\/2026$/);
   const eixo2 = h2.reg.filter(r => r.al === "left" && /^\d+,\d+$/.test(r.t));
   assert.ok(eixo2.every(r => /^\d{2,3},\d{2}$/.test(r.t)), JSON.stringify(eixo2.map(r => r.t)));
   h2.reg.length = 0; h2.ponteiro(120, 150);
-  assert.ok(h2.reg.filter(r => r.al === "center" && /^\d+,\d+$/.test(r.t)).every(r => /^\d{2,3},\d{2}$/.test(r.t)));
+  const mira2 = h2.reg.filter(r => r.al === "center" && /^\d+,\d+$/.test(r.t));
+  assert.ok(mira2.every(r => /^\d{2,3},\d{2}$/.test(r.t)));
+  assert.ok(mira2.every(r => !Number.isInteger(num(r.t))), "mira de 2 casas sem arredondar para inteiro: " + JSON.stringify(mira2.map(r => r.t)));
   assert.match(h2.$("frase").textContent, /^O preço está em JPY 148,35, /);
 });
 

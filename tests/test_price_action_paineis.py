@@ -258,6 +258,17 @@ class TestPaginas(unittest.TestCase):
         self.assertIn("Histórico insuficiente para este prazo", ler("forex", "index.html"))
 
 
+class TestWorkflow(unittest.TestCase):
+    def test_w1_roda_tudo_e_exige_chrome(self):
+        w = (RAIZ / ".github" / "workflows" / "testes-price-action.yml").read_text(encoding="utf-8")
+        for trecho in ("pull_request:", "push:", "monitor/*price-action/**", "tests/**", ".github/workflows/testes-price-action.yml", "fetch-depth: 0",
+                       "jsdom@26.1.0", "playwright-core@1.63.0", 'node-version: "22"', "google-chrome --version",
+                       "tests/test_price_action.py", "tests/test_price_action_paineis.py", "tests/paineis.jsdom.test.js", "tests/linha_unica_360.mjs"):
+            self.assertIn(trecho, w, trecho)
+        self.assertIn("channel: \"chrome\"", (RAIZ / "tests" / "linha_unica_360.mjs").read_text(encoding="utf-8"))
+        self.assertNotIn("continue-on-error", w)
+
+
 class TestEvidencia(unittest.TestCase):
     HERDADOS = ("Kavajecz", "Osler", "Park e Irwin", "Gurrib", "Lo, Mamaysky", "Em Bitcoin", "Ognjanovic", "Burnay", "Gerritsen", "Hudson e Urquhart", "Masuku", "Procianoy", "Elton", "Jakob")
     FRASES_PROIBIDAS = ("a evidência é mista", "evidência é mista em dados diários", "funcionam em câmbio", "taxa de acerto de")
