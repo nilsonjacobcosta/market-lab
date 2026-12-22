@@ -1,0 +1,44 @@
+name: Testes Price Action (Bitcoin, Forex, BESST, Lisboa)
+
+on:
+  pull_request:
+    paths:
+      - "monitor/*price-action/**"
+      - "tests/**"
+      - ".github/workflows/testes-price-action.yml"
+  push:
+    paths:
+      - "monitor/*price-action/**"
+      - "tests/**"
+      - ".github/workflows/testes-price-action.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # fetch-depth 0: o teste compara monitor/price-action/ com origin/main (git diff vazio)
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Instalar jsdom e playwright-core (versões fixas)
+        run: npm install --no-save --no-audit --no-fund jsdom@26.1.0 playwright-core@1.63.0
+      - name: Chrome do runner (o job falha se não existir)
+        run: google-chrome --version
+      - name: Testes da página do Bitcoin (sem alteração)
+        run: python3 -m unittest tests/test_price_action.py -v
+      - name: Testes textuais das três páginas, fixtures e Bitcoin inalterado
+        run: python3 -m unittest tests/test_price_action_paineis.py -v
+      - name: Testes das três páginas em jsdom (executa o JS)
+        run: node --test tests/paineis.jsdom.test.js
+      - name: Teste Playwright a 360x640 (Chrome do sistema)
+        run: node tests/linha_unica_360.mjs
