@@ -20,7 +20,7 @@ Página de estudo de leitura de gráfico para pares de câmbio. Material de estu
 - Testes com a saída real: `tests/fixtures_coletor/` (índice real de cada classe e um arquivo de ativo real, gerados sem rede com as fixtures do próprio coletor; origem em `_origem.txt`), usados em jsdom e em Playwright.
 
 ## Desvios da especificação (15) e decisões em aberto
-1. Nome da pasta de Lisboa: `lisboa-price-action` (a especificação dizia `dividendos-lisboa-price-action`). **Decisão do dono pendente.**
+1. Nome da pasta de Lisboa: `lisboa-price-action` (a especificação dizia `dividendos-lisboa-price-action`). Decisão do dono (21/12/2026): mantida.
 2. Prefixo da mensagem de prazo: "Semanal e mensal: prazo não coletado para este ativo." (minúsculas depois dos dois-pontos); a frase fixa do Adendo D fica contida.
 3. A página lê campos extras do índice (`ajuste_texto`, `calendario`, `prazos_motivo`, `situacoes_revisao`, `nota`, `amostra`).
 4. Altura da faixa reservada diferente por página (66, 80 e 96 px). Decisão do dono: mantida.
@@ -33,7 +33,7 @@ Página de estudo de leitura de gráfico para pares de câmbio. Material de estu
 11. "Vistos há pouco" só registra seleção feita pelo usuário.
 12. Sem `hashchange`: o `#hash` vale na abertura.
 13. Cartões de Menkhoff e de Neely reescritos para só dizer o que foi conferido.
-14. Osler (2000) fora do cartão de suporte e resistência.
+14. Osler (2000) volta ao cartão de suporte e resistência, com a ressalva (decisão do dono em 21/12/2026).
 15. Sem link a partir da página inicial.
 
 Rótulo "Principais pagadoras" (Lisboa, lista C): mantido (decisão do dono).
@@ -56,12 +56,11 @@ Rótulo da mira sem arredondar para inteiro, eixo sem `toPrecision(3)`, janela p
 - **Símbolos:** só 5 dos 47 pares (BRL=X, EURBRL=X, EURUSD=X, JPY=X, GBPUSD=X) têm verificação registrada, e foi em barras semanais; os outros 42 ficam "não verificado" até o ensaio da CI.
 - **Regime cambial:** par com cotação administrada ou atrelada (não verificado par a par) tem faixas estreitas que refletem o regime; em pares de moedas emergentes a variação é lida em % e não em pips.
 - **Fechamento do câmbio:** o fechamento diário do Yahoo em câmbio é o do começo do dia segundo o código do coletor; a última barra segue a regra de dois caminhos descrita na especificação. Não há teste contra o Yahoo real.
-- **Evidência:** o cartão de médias cita Neely, Weller e Ulrich (2009) e há um cartão de regras técnicas e câmbio (Menkhoff e Taylor, 2007), cada um com suas limitações. Suporte e resistência não citam estudo: Osler (2000) foi retirado por padrão (nível fora da definição estrita de B).
+- **Evidência:** o cartão de médias cita Neely, Weller e Ulrich (2009) e há um cartão de regras técnicas e câmbio (Menkhoff e Taylor, 2007), cada um com suas limitações. O cartão de suporte e resistência cita Osler (2000) com a ressalva de que a revisão por pares não foi demonstrada.
 - Link de tela cheia no TradingView: não incluído (não verificado).
 
 ## Pendências do dono (não executáveis no ambiente de desenvolvimento)
 - Teste manual em iPhone e Android reais e com leitor de tela (VoiceOver, TalkBack, NVDA): leitura de `<optgroup>` e do `aria-live` não foi verificada.
-- Decidir se Osler (2000) volta ao cartão de suporte e resistência, com a ressalva "estudo empírico de instituição oficial (Fed de Nova York); revisão por pares não demonstrada" e o texto "dados intradiários antigos de seis firmas; não vale para o gráfico diário sem teste".
 
 ## Testes
 - `python3 -m unittest tests/test_price_action_paineis.py tests/test_price_action.py` (orçamentos, ids, palavras proibidas, esquema das fixtures, Bitcoin inalterado).

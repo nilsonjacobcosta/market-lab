@@ -513,7 +513,7 @@ test("gaveta: cartões, 'Sobre os dados e a lista' e frases de evidência por p�
   f.$("b-fer").click(); await f.espera(() => f.PA().ext);
   assert.ok(f.$("c-regras"), "cartão criado pelo ferramentas.js do Forex");
   assert.match(f.$("c-mm").textContent, /os retornos das regras deixaram de aparecer no início dos anos 1990/);
-  assert.match(f.$("c-zonas").textContent, /Esta página não cita estudo específico para esta figura\./);
+  assert.match(f.$("c-zonas").textContent, /Osler \(2000\).*revisão por pares não demonstrada/);
   assert.match(f.$("sobre").textContent, /Ajuste a dividendos não se aplica a câmbio\./);
   assert.match(f.$("sobre").textContent, /Fuso das barras: Europe\/London\./);
   assert.equal(f.$("gmsg").hidden, true);
