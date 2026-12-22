@@ -9,7 +9,7 @@ Treze conjuntos de gráficos para acompanhar como os mercados se comportam, com 
 1. **Visão geral** — Um gráfico de cada grande tema: ações, juros, câmbio e Bitcoin. (6 gráficos; 4 no Iniciante)
 2. **EUA e Europa** — Índices de ações dos Estados Unidos e da Europa, cada um na sua moeda. (6 gráficos; 4 no Iniciante)
 3. **Brasil, Portugal e Ásia** — Índices de ações do Brasil, de Portugal e de três mercados asiáticos, cada um na sua moeda. (6 gráficos; 4 no Iniciante)
-4. **Juros (EUA)** — Rendimento dos títulos do Tesouro americano de 2 e de 10 anos e a diferença entre eles. (3 gráficos; 2 no Iniciante)
+4. **Juros (EUA)** — Rendimento dos títulos do Tesouro americano de 3 e de 6 meses, de 2 e de 10 anos, e a diferença entre os de 10 e de 2 anos. (4 gráficos; 2 no Iniciante)
 5. **Juros Brasil** — A taxa Selic, a inflação e o juro real brasileiro. (3 gráficos; 3 no Iniciante)
 6. **Inflação** — Variação dos preços ao consumidor em 12 meses no Brasil, nos EUA, na zona do euro e em Portugal. (4 gráficos; 3 no Iniciante)
 7. **Liquidez e moeda** — A chamada “impressão de moeda” em três camadas: balanço do banco central, base monetária e M2/M3. (6 gráficos; 4 no Iniciante)
