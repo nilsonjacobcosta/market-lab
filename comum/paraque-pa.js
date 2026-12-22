@@ -1,5 +1,5 @@
 /* Bloco "Para que serve este painel" das 4 páginas de Price Action.
-   Fica fora do index.html (que tem orçamento de bytes) e entra logo abaixo do aviso de estudo.
+   Fica fora do index.html (que tem orçamento de bytes) e entra no topo, logo acima do gráfico.
    Estilo: comum/paraque.css. Se este arquivo não carregar, a página funciona igual. */
 (function () {
   var T = {
@@ -32,7 +32,8 @@
   if (!t) return;
   function montar() {
     if (document.querySelector("section.pq")) return;
-    var ancora = document.querySelector("p.estudo") || document.querySelector("h1");
+    var reg = document.querySelector('[aria-label="Gráfico de estudo"]');
+    var ancora = reg || document.querySelector("p.estudo") || document.querySelector("h1");
     if (!ancora) return;
     var e = document.createElement("section");
     e.className = "pq";
@@ -49,7 +50,7 @@
     });
     d.append(m, dl);
     e.append(p, d);
-    ancora.insertAdjacentElement("afterend", e);
+    ancora.insertAdjacentElement(reg ? "beforebegin" : "afterend", e);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", montar); else montar();
 })();
