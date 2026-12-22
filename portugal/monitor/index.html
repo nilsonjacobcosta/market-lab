@@ -216,7 +216,7 @@ details.card li+li{margin-top:4px}
   <div>
     <div class="eyebrow" style="padding-right:64px">market-lab · carteiras de dividendos · Portugal</div>
     <h1>Monitor de Dividendos Lisboa</h1>
-    <p class="lede">As ações mais negociadas da Euronext Lisbon, com quanto pagaram de proventos, um preço-teto ligado ao juro do euro e a qualidade financeira tirada dos relatórios anuais oficiais. Para quem tem residência fiscal em Portugal. Toque numa linha para ver a ficha da empresa.</p>
+    <p class="lede">As ações portuguesas cotadas na Euronext Lisbon, em dois grupos por liquidez (núcleo e em observação), com quanto pagaram de proventos, um preço-teto calculado a partir do juro do Tesouro português a 10 anos e a qualidade financeira tirada dos relatórios anuais oficiais. Para quem tem residência fiscal em Portugal. Toque numa linha para ver a ficha da empresa.</p>
   </div>
   <span class="live" id="live" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="live-t">A carregar dados…</span></span>
 </header>
@@ -317,7 +317,7 @@ details.card li+li{margin-top:4px}
   <details class="card"><summary>Riscos e Histórico de mudanças de situação</summary>
     <ul>
       <li>Ações podem perder valor; dividendos podem ser cortados ou suspensos a qualquer momento.</li>
-      <li>O teto é sensível à taxa: +1 ponto na taxa reduz o teto em cerca de 15%.</li>
+      <li id="sens-teto">O teto é sensível à taxa: quanto maior a taxa exigida, menor o teto, e o efeito de +1 ponto depende da taxa de partida.</li>
       <li>Proventos extraordinários (por exemplo, distribuição de reservas) inflacionam a média.</li>
       <li>Indicadores do relatório anual podem estar desatualizados até 16 meses.</li>
     </ul>
@@ -370,7 +370,7 @@ const DEF={
   teto:["Preço-teto","DPA médio ÷ taxa exigida. Supõe que a empresa continue a pagar como pagou. Não é preço-alvo nem valor justo."],
   teto_robusto:["Teto robusto","Mesmo cálculo com a média sem o melhor e o pior ano, para um ano fora da curva não inflacionar o teto."],
   faixa:["Faixa do teto","Teto com a taxa exigida 1 ponto acima e 1 ponto abaixo: mostra a sensibilidade do cálculo."],
-  margem_pct:["Margem","Quanto o teto está acima (+) ou abaixo (−) do preço, em % do preço. Margens enormes costumam indicar problema, não pechincha."],
+  margem_pct:["Margem sobre o preço","Quanto o teto está acima (+) ou abaixo (−) do preço, em % do preço (no BESST a margem é medida em % do teto). Margens enormes costumam indicar problema, não pechincha."],
   status:["Situação","Compara o preço de hoje com o preço-teto. Não é recomendação."],
   qual:["Qualidade","BETA. Nota de 0 a 3 com ROE, payout e dívida líquida/EBITDA do último relatório anual oficial, nas faixas do Monitor BESST. Toque na linha para ver os números e as ressalvas."],
   roe:["ROE","Lucro atribuível aos acionistas ÷ capital próprio médio do ano (relatório anual)."],
@@ -389,7 +389,7 @@ function cols(){
   if(MODE==="full")c.push(["dpa_medio","DPA médio",1]);
   c.push(["teto","Preço-teto",0]);
   if(MODE==="full")c.push(["teto_robusto","Teto robusto",0],["faixa","Faixa do teto",0]);
-  c.push(["margem_pct","Margem",0],["status","Situação",0],["qual","Qualidade",1]);
+  c.push(["margem_pct","Margem s/ preço",0],["status","Situação",0],["qual","Qualidade",1]);
   if(MODE==="full")c.push(["roe","ROE",1],["payout","Payout",1],["div_liq_ebitda","Dív. líq./EBITDA",1],["liquidez","Liquidez/dia",1]);
   c.push(["alertas","Alertas",0]);
   return c;
@@ -540,6 +540,7 @@ function extras(){
   $("univ").textContent=`${u.criterio} Revisto em ${dpt(u.revisado_em)}; próxima revisão em ${dpt(u.proxima_revisao)}. ${P.linhas.length} ações do mercado regulamentado de Lisboa.`;
   if(P.controlo_meta){$("ctrl-rev").textContent=dpt(P.controlo_meta.atualizado);$("ctrl-prox").textContent=dpt(P.controlo_meta.proxima_revisao)}
   document.querySelectorAll(".p-premio").forEach(x=>x.textContent=fmt(t.premio_pp,1));
+  if(t.taxa_exigida_pct>0){const r=t.taxa_exigida_pct;$("sens-teto").textContent=`O teto é sensível à taxa: +1 ponto na taxa exigida (de ${pct(r,2)} para ${pct(r+1,2)}) reduz o teto em cerca de ${fmt(100*(1-r/(r+1)),1)}%.`}
   document.querySelectorAll(".p-min").forEach(x=>x.textContent=fmt(t.taxa_minima_pct,1));
   document.querySelectorAll(".p-faixa").forEach(x=>x.textContent=fmt(t.faixa_pp,0));
   $("autor").textContent=P.autor;

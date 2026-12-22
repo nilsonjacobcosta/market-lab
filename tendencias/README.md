@@ -1,6 +1,6 @@
 # Tendências de mercado (EUA) — matriz porte × estilo
 
-**Status:** em construção. Página, coleta e workflow prontos; a página só mostra números depois da primeira execução do workflow `atualizar-tendencias.yml` (a sandbox de desenvolvimento não acessa o Yahoo, então a coleta real ainda não foi testada).
+**Status:** em teste. Página, coleta e workflow prontos; a primeira coleta real é de 19/12/2026 (9 de 9 células, último pregão em 18/12/2026) e os dados ficam na branch `dados-tendencias`.
 
 ## O que mostra
 
@@ -35,7 +35,7 @@ Janelas em pregões: 1 mês = 21, 3 = 63, 6 = 126, 12 = 252 (aproximação; o c�
 - Os ETFs são negociados nos EUA; para investidores no Brasil, o acesso é por corretoras internacionais.
 - Sem custos de corretagem, impostos ou câmbio no cálculo.
 - Taxa de administração e liquidez dos ETFs ficaram de fora até haver fonte conferida.
-- A página foi testada em navegador apenas com dados sintéticos; os números reais só aparecem após a primeira coleta.
+- Os testes automáticos de navegador usam dados sintéticos; a página recebe dados reais desde a coleta de 19/12/2026.
 
 ## Arquivos
 
