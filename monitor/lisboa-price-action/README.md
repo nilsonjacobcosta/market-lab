@@ -20,7 +20,7 @@ Página de estudo de leitura de gráfico para papéis do painel Portugal. Materi
 - Testes com a saída real: `tests/fixtures_coletor/` (índice real de cada classe e um arquivo de ativo real, gerados sem rede com as fixtures do próprio coletor; origem em `_origem.txt`), usados em jsdom e em Playwright.
 
 ## Desvios da especificação (15) e decisões em aberto
-1. Nome da pasta de Lisboa: `lisboa-price-action` (a especificação dizia `dividendos-lisboa-price-action`). **Decisão do dono pendente.**
+1. Nome da pasta de Lisboa: `lisboa-price-action` (a especificação dizia `dividendos-lisboa-price-action`). Decisão do dono (21/12/2026): mantida.
 2. Prefixo da mensagem de prazo: "Semanal e mensal: prazo não coletado para este ativo." (minúsculas depois dos dois-pontos); a frase fixa do Adendo D fica contida.
 3. A página lê campos extras do índice (`ajuste_texto`, `calendario`, `prazos_motivo`, `situacoes_revisao`, `nota`, `amostra`).
 4. Altura da faixa reservada diferente por página (66, 80 e 96 px). Decisão do dono: mantida.
@@ -33,7 +33,7 @@ Página de estudo de leitura de gráfico para papéis do painel Portugal. Materi
 11. "Vistos há pouco" só registra seleção feita pelo usuário.
 12. Sem `hashchange`: o `#hash` vale na abertura.
 13. Cartões de Menkhoff e de Neely reescritos para só dizer o que foi conferido.
-14. Osler (2000) fora do cartão de suporte e resistência.
+14. Osler (2000): só o cartão do Forex o cita (com ressalva); nas demais páginas não há cartão de suporte e resistência com estudo.
 15. Sem link a partir da página inicial.
 
 Rótulo "Principais pagadoras" (Lisboa, lista C): mantido (decisão do dono).

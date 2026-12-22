@@ -36,7 +36,7 @@ const CARTOES = {
   "Faixas de preço onde topos ou fundos anteriores ficaram próximos uns dos outros, em escala logarítmica. A largura da faixa acompanha a volatilidade (ATR).",
   "Cada faixa mostra quantas vezes o preço reagiu ali (N×) e, na tabela, as datas e as travessias. São contagens do passado. Na tela inicial aparecem só as duas mais próximas do preço: uma acima (traço contínuo, laranja) e uma abaixo (traço tracejado, azul).",
   "Contar toques não mostra que a região volte a funcionar. O corte em 8 zonas serve para a tela ficar legível; não é grau de importância. A página diz só onde o preço já reagiu, nunca onde reagirá. Pares só da lista Cestas têm 400 barras diárias e os das listas Principais e 7 majores têm até 730: zonas do mesmo tipo de par não são comparáveis entre as duas faixas.",
-  "Esta página não cita estudo específico para esta figura."
+  "Estudo citado: Osler (2000), Federal Reserve Bank of New York, sobre níveis de suporte e resistência em câmbio. É um estudo empírico de instituição oficial; revisão por pares não demonstrada. Usa dados intradiários antigos de seis firmas, então não vale para o gráfico diário sem teste. [referência não verificada nesta revisão]"
  ],
  "c-fib": [
   "Razões geométricas (0,236 a 0,786) entre o último fundo e o último topo confirmados, ou o contrário, em escala logarítmica.",

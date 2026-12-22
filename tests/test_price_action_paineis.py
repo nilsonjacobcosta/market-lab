@@ -290,7 +290,7 @@ class TestCol(unittest.TestCase):
             self.assertIn("Desvios da especificação (15)", r)
             self.assertEqual(len(re.findall(r"^\d+\. ", r.split("Desvios da especificação (15)")[1].split("Rótulo")[0], re.M)), 15, pg)
             self.assertIn("`lisboa-price-action`", r)
-            self.assertIn("Decisão do dono pendente", r)
+            self.assertIn("Decisão do dono (21/12/2026): mantida.", r)
             self.assertIn("Folga de tamanho", r)
 
 
@@ -324,10 +324,13 @@ class TestEvidencia(unittest.TestCase):
         for pg in PAGINAS:
             f = ler(pg, "ferramentas.js")
             for h in self.HERDADOS:
+                if h == "Osler" and "forex" in pg:   # volta ao cartão do Forex, com ressalva (decisão do dono, 21/12/2026)
+                    self.assertIn("revisão por pares não demonstrada", f)
+                    continue
                 self.assertNotIn(h, f, "%s em %s" % (h, pg))
             for p in self.FRASES_PROIBIDAS:
                 self.assertNotIn(p, f.lower(), p)
-            self.assertIn("Esta página não cita estudo específico para esta figura.", f)
+            self.assertIn("Esta página não cita estudo específico para esta figura.", f)   # cartões de Fibonacci, linhas e figuras
             for linha in re.findall(r'"(f-(?:zonas|fib|lin|fig|piv|mm))": "([^"]*)"', f):
                 pass
             self.assertEqual(len(re.findall(r'"f-mm": "[^"]*"', f)), 1)
