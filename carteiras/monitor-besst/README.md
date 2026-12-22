@@ -1,6 +1,6 @@
 # Monitor BESST
 
-Painel com os 144 papéis listados na B3 dos cinco setores perenes (Bancos, Energia, Seguros, Saneamento e Telecomunicações).
+Painel com os 141 papéis listados na B3 dos cinco setores perenes (Bancos, Energia, Seguros, Saneamento e Telecomunicações).
 
 **Abrir:** https://nilsonjacobcosta.github.io/market-lab/carteiras/monitor-besst/
 
@@ -27,7 +27,7 @@ A rotina `.github/workflows/monitor-besst.yml` roda uma vez por dia útil, depoi
 
 | Arquivo | Conteúdo |
 |---|---|
-| `dados/besst/universo.json` | Lista dos 144 papéis por setor |
+| `dados/besst/universo.json` | Lista dos 141 papéis por setor |
 | `dados/besst/estatais.json` | Controle acionário pesquisado em 02/11/2026, com fontes |
 | `dados/besst/brutos/` | Preços e proventos agregados (Yahoo Finance) |
 | `dados/besst/painel.json` | Resultado consumido pelo painel |
