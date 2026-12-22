@@ -2,16 +2,44 @@
 
 Página de estudo de leitura de gráfico para pares de câmbio. Material de estudo, não é recomendação. Descreve o que o preço fez. Não prevê nem recomenda.
 
-**Estado:** prévia. A pasta `_amostra/` tem arquivos **sintéticos** (campo `amostra: true`, faixa "AMOSTRA DE TESTE" visível na página), derivados de `monitor/price-action/_amostra/btc.json` com preços reescalados e a leitura recalculada pelo motor privado; **não são cotações reais** e não representam nenhum ativo. Em produção a página lê `price-action/forex/indice.json` e um arquivo por ativo na branch `dados-leitura` do repositório `market-lab-dados`; enquanto o coletor (repositório privado, em PR) não for mesclado e medido, a página mostra "índice de ativos indisponível".
+**Estado:** prévia. A pasta `_amostra/` tem arquivos **sintéticos** (campo `amostra: true`, no formato do índice real do coletor; faixa "AMOSTRA DE TESTE" visível na página), derivados de `monitor/price-action/_amostra/btc.json` com preços reescalados e a leitura recalculada pelo motor privado; **não são cotações reais** e não representam nenhum ativo. Em produção a página lê `price-action/fx/indice.json` e um arquivo por ativo na branch `dados-leitura` do repositório `market-lab-dados`; enquanto o coletor (repositório privado, em PR) não for mesclado e medido, a página mostra "índice de ativos indisponível".
 
 ## Como funciona
 - Cópia da página leve do Bitcoin (`monitor/price-action/`, que não foi alterada): Modo Simples, frase-resumo, gráfico de velas, gaveta "Ferramentas" (`ferramentas.js`, sob demanda), mira do cursor e aviso fixo.
 - **Lista e ativo:** uma linha com dois `<select>` nativos em cascata (Lista, Ativo), 50% da largura cada, inclusive a 360 px. Trocar a Lista mantém o ativo se ele existir e estiver habilitado na nova lista; senão passa para o primeiro item habilitado. Item sem dados fica desabilitado, com o motivo no texto (ex.: "ABCB4 (sem dados)"). O link `#CHAVE` abre a lista que contém o ativo (a primeira, se estiver em mais de uma); chave inválida, ausente da lista ou de item desabilitado abre o ativo padrão.
 - **Faixa reservada** (altura fixa, abaixo dos selects): Buscar (só em lista com mais de 40 itens), a linha fixa da lista (quando a lista tem). Vem de `seletor.js` (≤ 4 KB, mesma cópia nas três páginas), carregado só quando preciso; sem ele os selects nativos continuam funcionando. Buscar refiltra o mesmo select; só a tecla Enter escolhe o primeiro resultado habilitado.
 - **Janela por data:** 3M, 6M e 1A são 90, 180 e 365 dias de calendário antes da última barra; "topo de 12 meses" é o máximo dos últimos 365 dias. No prazo mensal 3M e 6M ficam desabilitados. Com menos de 365 dias de histórico a frase diz "período disponível (N dias)" e 1A fica desabilitado.
-- **Prazos** habilitados pelo conteúdo do arquivo; o motivo aparece em texto sob os botões de prazo na gaveta: "Prazo não coletado para este ativo" ou "Histórico insuficiente para este prazo".
+- **Prazos** habilitados pelo conteúdo do arquivo; o motivo aparece em texto sob os botões de prazo na gaveta: "Semanal e mensal: prazo não coletado para este ativo." ou "Mensal: histórico insuficiente para este prazo." (a decisão usa `prazos_motivo` do coletor: `historico_insuficiente` vira "histórico insuficiente"; os demais motivos, como `so_diario_por_tamanho`, `calendario_ausente` e `motor_<status>`, viram "prazo não coletado").
 - Os números seguem as `casas` do ativo (eixo, mira, último fechamento e frase). Avisos do ativo aparecem numa linha sob o gráfico, um de cada vez; os demais ficam na gaveta, em "Sobre os dados e a lista".
 - **Leveza:** `index.html` ≤ 28 KB, `ferramentas.js` ≤ 40 KB, `seletor.js` ≤ 4 KB, `indice.json` ≤ 60 KB, arquivo por ativo ≤ 200 KB (testes medem).
+
+## Integração com o coletor (PR 18, branch `price-action-coletor`)
+- A página lê o `indice.json` real do coletor: `listas` com id em MAIÚSCULAS (`A`, `B`, `C`); chaves do Forex em minúsculas (`usdbrl`) e as demais em maiúsculas (o `#hash` não diferencia maiúsculas); `nota` como OBJETO `{aviso: texto}` (o texto da nota é o texto do aviso); `prazos_motivo`; `situacoes_revisao` (data usada no texto de situação especial); `arquivo` AUSENTE quando não há arquivo (ativo `sem_dados` ou `listagem_cancelada`: item desabilitado, nenhum pedido de rede).
+- O coletor não publica `textos`, `serie_texto`, `texto` nem `linha` das listas: esses textos fixos moram na própria página (constante `PG` em `index.html` e `LT` em `ferramentas.js`). Se o índice trouxer algum deles, o do índice prevalece.
+- O título da lista C de Lisboa vem do índice (`Principais pagadoras (critérios do painel)`, 42 caracteres); os testes não supõem o tamanho.
+- Testes com a saída real: `tests/fixtures_coletor/` (índice real de cada classe e um arquivo de ativo real, gerados sem rede com as fixtures do próprio coletor; origem em `_origem.txt`), usados em jsdom e em Playwright.
+
+## Desvios da especificação (15) e decisões em aberto
+1. Nome da pasta de Lisboa: `lisboa-price-action` (a especificação dizia `dividendos-lisboa-price-action`). **Decisão do dono pendente.**
+2. Prefixo da mensagem de prazo: "Semanal e mensal: prazo não coletado para este ativo." (minúsculas depois dos dois-pontos); a frase fixa do Adendo D fica contida.
+3. A página lê campos extras do índice (`ajuste_texto`, `calendario`, `prazos_motivo`, `situacoes_revisao`, `nota`, `amostra`).
+4. Altura da faixa reservada diferente por página (66, 80 e 96 px). Decisão do dono: mantida.
+5. Texto da lista A do BESST na gaveta, não na faixa.
+6. Fixtures com 400 barras diárias.
+7. Índice de amostra pequeno (não 47 nem 141 itens); o pior caso é medido por teste.
+8. Marcação de Escalas e Números movida para `ferramentas.js`.
+9. Sem verificação de defasagem para `amostra`.
+10. `seletor.js` sempre carregado no BESST (por causa de "Vistos há pouco").
+11. "Vistos há pouco" só registra seleção feita pelo usuário.
+12. Sem `hashchange`: o `#hash` vale na abertura.
+13. Cartões de Menkhoff e de Neely reescritos para só dizer o que foi conferido.
+14. Osler (2000) fora do cartão de suporte e resistência.
+15. Sem link a partir da página inicial.
+
+Rótulo "Principais pagadoras" (Lisboa, lista C): mantido (decisão do dono).
+
+## Folga de tamanho do `index.html`
+Limite de 28 KB (28.672 B). Antes da integração a folga era de ~830 B; ao mover para a página os textos fixos que o coletor não publica, ela caiu: `index.html` = 28.227 B no Forex (folga 445 B), 28.429 B no BESST (folga 243 B) e 28.355 B em Lisboa (folga 317 B). Para caber foram retirados os `type="button"` (a página não tem formulário). Qualquer texto novo no `index.html` do BESST precisa ir para `ferramentas.js` (limite 40 KB, uso de ~20 KB).
 
 ## Corrigido nesta cópia (o Bitcoin continua como está)
 Rótulo da mira sem arredondar para inteiro, eixo sem `toPrecision(3)`, janela por data (e não por número de barras), prazo mensal sem mínimo de 12 barras, nenhum "Bitcoin", "US$" ou "UTC" em texto visível, rodapé "Fontes" reescrito (esta página publica barras OHLC) e cartões de evidência refeitos só com estudos conferidos. O `timeZone:"UTC"` do eixo de datas permanece de propósito: as datas das barras são lidas como `T00:00:00Z`.
