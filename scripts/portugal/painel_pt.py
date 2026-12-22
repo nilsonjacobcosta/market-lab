@@ -126,6 +126,22 @@ def coletar_precos(papeis):
     return out
 
 
+def sem_recuo(novos, anteriores):
+    """Evita que uma coleta com série mais antiga apague um fecho já guardado.
+
+    Para cada papel, se o último fecho da série nova for anterior ao da série
+    guardada, mantém a guardada. Devolve (resultado, lista de papéis mantidos)."""
+    res, mantidos = dict(novos), []
+    for t, ant in (anteriores or {}).items():
+        novo = res.get(t)
+        s_ant = (ant or {}).get("serie") or []
+        s_novo = (novo or {}).get("serie") or []
+        if novo is not None and s_ant and s_novo and s_novo[-1][0] < s_ant[-1][0]:
+            res[t] = ant
+            mantidos.append(t)
+    return res, mantidos
+
+
 def _medias_mensais(serie):
     acc = {}
     for d, c, _ in serie:
@@ -404,6 +420,9 @@ def main():
             if t not in precos and t in (anterior.get("precos") or {}):
                 precos[t] = anterior["precos"][t]
                 print(t, "mantido do último dado guardado")
+        precos, mantidos = sem_recuo(precos, anterior.get("precos"))
+        if mantidos:
+            print("Fonte devolveu série mais antiga; mantido o fecho já guardado de:", ", ".join(mantidos))
         brutos["precos"] = precos
         try:
             obs = coletar_taxa_bce(params["serie_bce"])

@@ -125,6 +125,33 @@ class Calculo(unittest.TestCase):
         self.assertEqual(next(l for l in r["linhas"] if l["papel"] == "BCP")["status"], "sem_preco")
 
 
+class SemRecuo(unittest.TestCase):
+    """Uma coleta com série mais antiga não pode apagar um fecho já guardado."""
+
+    def _p(self, ultimo):
+        return {"serie": [["2026-12-17", 1.0, 10], [ultimo, 1.1, 10]]}
+
+    def test_mantem_guardado_se_novo_for_mais_antigo(self):
+        novos = {"A": self._p("2026-12-18"), "B": self._p("2026-12-18")}
+        ant = {"A": self._p("2026-12-21"), "B": self._p("2026-12-18")}
+        res, mantidos = pt.sem_recuo(novos, ant)
+        self.assertEqual(res["A"]["serie"][-1][0], "2026-12-21")
+        self.assertEqual(mantidos, ["A"])
+        self.assertEqual(res["B"], novos["B"])
+
+    def test_aceita_novo_igual_ou_mais_recente(self):
+        novos = {"A": self._p("2026-12-21")}
+        res, mantidos = pt.sem_recuo(novos, {"A": self._p("2026-12-18")})
+        self.assertEqual(res["A"]["serie"][-1][0], "2026-12-21")
+        self.assertEqual(mantidos, [])
+
+    def test_sem_dado_anterior_ou_novo(self):
+        res, mantidos = pt.sem_recuo({"A": self._p("2026-12-18")}, None)
+        self.assertEqual(mantidos, [])
+        res, mantidos = pt.sem_recuo({}, {"A": self._p("2026-12-21")})
+        self.assertEqual(res, {})
+
+
 class Grupos(unittest.TestCase):
     def test_trinta_papeis_dezasseis_no_nucleo(self):
         papeis = UNIVERSO["papeis"]
