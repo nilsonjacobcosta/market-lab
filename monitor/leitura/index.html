@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../../comum/tema.js"></script>
+<link rel="stylesheet" href="../../comum/paraque.css">
 <script src="../../comum/coleta.js" data-rotina="atualizar-leitura.yml" data-o-que="os preços"></script>
 <title>Mapa de Leitura · market-lab</title>
 <meta name="description" content="Leitura descritiva de câmbio, índice do dólar e Bitcoin em linguagem simples. Material educativo, não é recomendação de investimento.">
@@ -73,6 +74,15 @@ footer p{color:var(--mut)}
     <p>Como o preço vem se movendo no mês, na semana e no dia, em linguagem simples.</p>
   </header>
 <div id="selo-dados" data-painel="leitura"></div>
+<details class="pq" open>
+<summary>Para que serve este painel</summary>
+<dl>
+<dt>Para que serve</dt><dd>Ver, em linguagem simples, para onde vêm o EUR/BRL, USD/BRL, EUR/USD, DXY (índice do dólar) e Bitcoin/USD no mês, na semana e no dia.</dd>
+<dt>O que mostra</dt><dd>Para cada um dos 5 ativos, um estado (alta, baixa ou sem direção) em três prazos, calculado com fechamentos já encerrados, desde quando dura e o nível da leitura. Fonte: Yahoo Finance; leitura diária.</dd>
+<dt>Como ler</dt><dd>Leia o título do cartão (o estado) e depois Mês, Semana e Dia. O nível é um fechamento que muda a leitura; durante o dia não conta. Toque no gráfico para ver preços.</dd>
+<dt>O que não mostra</dt><dd>A regra de cálculo não é publicada nem passou por teste histórico; os números não podem ser recalculados no repositório. O nível não é preço desejado. Preços têm atraso. Não prevê nem recomenda.</dd>
+</dl>
+</details>
   <div class="aviso"><b>Material educativo.</b> Não é recomendação de investimento. A leitura descreve dias já fechados e não prevê o futuro.</div>
   <div class="amostra" id="amostra" hidden>DADOS SINTÉTICOS DE TESTE — os números abaixo são inventados.</div>
   <div class="seg" id="ativos" role="group" aria-label="Ativo"></div>

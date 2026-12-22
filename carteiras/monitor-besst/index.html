@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../../comum/tema.js"></script>
+<link rel="stylesheet" href="../../comum/paraque.css">
 <script src="../../comum/coleta.js" data-rotina="monitor-besst.yml" data-o-que="os preços"></script>
 <title>Monitor BESST</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -199,6 +200,15 @@ footer{font-size:.85rem;color:var(--ink-2);border-top:1px solid var(--line);padd
   <span class="live" id="live" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="live-t">Carregando dados…</span></span>
 </header>
 <div id="selo-dados" data-painel="monitor-besst"></div>
+<details class="pq" open>
+<summary>Para que serve este painel</summary>
+<dl>
+<dt>Para que serve</dt><dd>Comparar o preço de cada papel BESST com o que a empresa pagou de proventos e com um preço-teto, conta feita sobre o passado.</dd>
+<dt>O que mostra</dt><dd>141 papéis de Bancos, Energia, Seguros, Saneamento e Telecomunicações (B3): fechamento, DY (rendimento de dividendos) de 12 meses e médio de 5 anos, preço-teto, margem, liquidez e controle acionário. Fonte: Yahoo Finance, diária.</dd>
+<dt>Como ler</dt><dd>Comece pela situação da linha: “Abaixo do teto” só diz que o preço é menor que uma conta do passado. Depois toque na linha e leia a ficha, com as marcas Grave ou Atenção.</dd>
+<dt>O que não mostra</dt><dd>Não diz se a empresa seguirá pagando: o teto usa proventos passados e um ano extraordinário distorce a média. O preço é o do último fechamento, não o de agora. Não prevê nem recomenda.</dd>
+</dl>
+</details>
 
 <div class="notice" role="note" style="border-left:4px solid var(--warn)"><p><b>Preços de fechamento, atualizados uma vez por dia, depois das 18h e sem horário garantido.</b> Durante o pregão você vê o fechamento do dia útil anterior. Se a atualização atrasar, o selo acima avisa. Confira sempre na B3 ou na sua corretora antes de decidir qualquer coisa.</p></div>
 

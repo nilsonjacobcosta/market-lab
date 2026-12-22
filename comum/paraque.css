@@ -1,0 +1,7 @@
+/* Bloco "Para que serve este painel": mesma aparência em todos os painéis; usa as cores da própria página quando existem. */
+details.pq{margin:10px 0;border:1px solid var(--line,#8886);border-radius:8px;padding:0 12px;font-size:.9rem;line-height:1.5;background:var(--surface,transparent);color:var(--ink-2,inherit)}
+details.pq>summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px;display:flex;align-items:center;color:var(--ink,inherit)}
+details.pq dl{margin:0 0 10px;display:grid;grid-template-columns:max-content 1fr;gap:6px 12px}
+details.pq dt{font-weight:600;color:var(--ink,inherit)}
+details.pq dd{margin:0}
+@media (max-width:600px){details.pq dl{grid-template-columns:1fr;gap:0}details.pq dd{margin:0 0 8px}}
