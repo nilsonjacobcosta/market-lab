@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="comum/tema.js"></script>
 <title>market-lab</title>
-<meta name="description" content="Laboratório de painéis e estudos sobre mercado financeiro: sazonalidade, ciclos econômicos e monitores de gráficos.">
+<meta name="description" content="Painéis de estudo sobre mercado financeiro, organizados por pergunta: contexto macro, preços, leitura de gráficos e dividendos. Não é recomendação.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root{
   --bg:#f2f4f7; --surface:#ffffff; --surface-2:#e9edf2;
-  --ink:#152131; --ink-2:#465567; --muted:#6f7d8d; --line:#d9e0e8;
-  --accent:#b86e0c; --accent-soft:#fbefdc; --pos:#1d7f55; --pos-soft:#dff2e8;
+  --ink:#152131; --ink-2:#465567; --muted:#5b6978; --line:#d9e0e8;
+  --accent:#8f5309; --accent-soft:#fbefdc;
   --f-display:"Bricolage Grotesque","Avenir Next","Segoe UI",sans-serif;
   --f-body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
@@ -21,31 +21,51 @@
 }
 @media (prefers-color-scheme: dark){:root{
   --bg:#0d131a; --surface:#141c26; --surface-2:#1b2532;
-  --ink:#e5ecf3; --ink-2:#aab6c3; --muted:#7f8c9a; --line:#263241;
-  --accent:#e9a443; --accent-soft:#2c2213; --pos:#45c08a; --pos-soft:#14291f;
+  --ink:#e5ecf3; --ink-2:#aab6c3; --muted:#9aa7b5; --line:#263241;
+  --accent:#e9a443; --accent-soft:#2c2213;
   color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
-.wrap{max-width:980px;margin:0 auto;padding-block:48px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:40px}
+.wrap{max-width:980px;margin:0 auto;padding-block:40px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
 .eyebrow{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
-h1{font-family:var(--f-display);font-size:clamp(2.4rem,6vw,3.6rem);margin:6px 0 0;letter-spacing:-.02em;line-height:1.05}
-h2{font-family:var(--f-display);font-size:1.3rem;margin:0}
+h1{font-family:var(--f-display);font-size:clamp(2.2rem,6vw,3.4rem);margin:6px 0 0;letter-spacing:-.02em;line-height:1.05}
+h2{font-family:var(--f-display);font-size:1.25rem;margin:0}
 p{margin:0;max-width:62ch;color:var(--ink-2)}
-.cat{display:flex;flex-direction:column;gap:14px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.card{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;text-decoration:none;color:inherit;min-width:0}
+.sec{display:flex;flex-direction:column;gap:12px}
+.sec>p{font-size:.94rem}
+.trilhas{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.trilha{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.trilha h3{font-family:var(--f-display);font-size:1.1rem;margin:0}
+.trilha ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px;font-size:.94rem}
+.trilha a{color:var(--ink);font-weight:600}
+.trilha li span{color:var(--ink-2)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-decoration:none;color:inherit;min-width:0}
 a.card:hover{border-color:var(--ink)}
-a.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.card h3{font-family:var(--f-display);font-size:1.2rem;margin:0}
-.card p{font-size:.94rem}
-.status{align-self:flex-start;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:4px}
-.status.on{background:var(--pos-soft);color:var(--pos)}
-.status.plan{background:var(--surface-2);color:var(--muted)}
-.card.soon{border-style:dashed}
-.go{font-weight:600;font-size:.9rem;color:var(--accent)}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card h3{font-family:var(--f-display);font-size:1.08rem;margin:0}
+.card p{font-size:.92rem}
+.selos{display:flex;flex-wrap:wrap;gap:6px}
+.selo{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.04em;padding:2px 8px;border-radius:4px;background:var(--surface-2);color:var(--ink-2);white-space:nowrap}
+.selo.dado{background:transparent;border:1px solid var(--line)}
+details.fam{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0}
+details.fam>summary{cursor:pointer;list-style:none;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-height:44px}
+details.fam>summary::-webkit-details-marker{display:none}
+details.fam>summary h3{font-family:var(--f-display);font-size:1.08rem;margin:0}
+details.fam>summary h3::after{content:" ▾";color:var(--muted);font-size:.9rem}
+details.fam[open]>summary h3::after{content:" ▴"}
+details.fam ul{list-style:none;margin:0;padding:0 16px 14px;display:flex;flex-direction:column}
+details.fam li{border-top:1px solid var(--line);padding:9px 0;display:flex;flex-direction:column;gap:3px}
+details.fam li a{color:var(--ink);font-weight:600}
+details.fam li span{font-size:.88rem;color:var(--ink-2)}
+.legenda{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:.9rem;color:var(--ink-2)}
+.legenda summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.legenda dl{margin:10px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:6px 12px}
+.legenda dt{font-family:var(--f-mono);font-size:.78rem;color:var(--ink)}
+.legenda dd{margin:0}
 footer{font-size:.86rem;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}
 footer a{color:var(--ink-2)}
-@media (max-width:700px){.grid{grid-template-columns:1fr}}
+@media (max-width:700px){.grid,.trilhas{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -53,140 +73,140 @@ footer a{color:var(--ink-2)}
   <header>
     <div class="eyebrow">Painéis e estudos de mercado</div>
     <h1>market-lab</h1>
-    <p style="margin-top:12px">Estudos de sazonalidade, ciclos econômicos e monitores de mercado, explicados de forma que qualquer pessoa consiga acompanhar. Cada número traz sua fonte.</p>
+    <p style="margin-top:12px">Material de estudo sobre mercado financeiro, organizado por pergunta. Cada número traz sua fonte. Não prevê nem recomenda.</p>
   </header>
 
-  <section class="cat">
-    <h2>Sazonalidade e ciclos</h2>
-    <div class="grid">
-      <a class="card" href="sazonalidade/rali-midterm/">
-        <span class="status on">Publicado</span>
-        <h3>Rali do Midterm</h3>
-        <p>Como o S&amp;P 500 se comportou no ano de eleição de meio de mandato nos EUA e nos 12 meses seguintes, de 1950 a 2026. Números auditados.</p>
-        <span class="go">Abrir painel →</span>
-      </a>
+  <section class="sec" aria-labelledby="comece">
+    <h2 id="comece">Comece por aqui</h2>
+    <p>Duas sequências sugeridas, cada uma na ordem em que um painel prepara o seguinte. Você também pode ir direto a qualquer grupo abaixo.</p>
+    <div class="trilhas">
+      <div class="trilha">
+        <h3>Entender o contexto macro</h3>
+        <ol>
+          <li><a href="monitor/mercados/">Mercados e ciclos</a> <span>— juros, inflação, liquidez e risco, no modo Iniciante.</span></li>
+          <li><a href="macro/termometro-midterm/">Termômetro do midterm</a> <span>— como esses fatores apareceram em 2026.</span></li>
+          <li><a href="sazonalidade/rali-midterm/">Rali do Midterm</a> <span>— o que o ciclo eleitoral mostrou de 1950 a 2026.</span></li>
+        </ol>
+      </div>
+      <div class="trilha">
+        <h3>Aprender a ler o movimento do preço</h3>
+        <ol>
+          <li><a href="monitor/leitura/">Mapa de Leitura</a> <span>— câmbio, dólar e Bitcoin em frases simples.</span></li>
+          <li><a href="monitor/price-action/">Price Action — Bitcoin</a> <span>— velas e faixas onde o preço já reagiu.</span></li>
+          <li><a href="monitor/forex-price-action/">Price Action — Forex</a> <span>— a mesma leitura em pares de câmbio.</span></li>
+        </ol>
+      </div>
     </div>
   </section>
 
-  <section class="cat">
-    <h2>Macro e ciclos</h2>
+  <section class="sec" aria-labelledby="g1">
+    <h2 id="g1">Qual é o contexto macro?</h2>
+    <p>Fatores que movem os mercados em conjunto: juros, inflação, liquidez e ciclos.</p>
     <div class="grid">
-      <a class="card" href="macro/termometro-midterm/">
-        <span class="status on">Publicado</span>
-        <h3>Termômetro macro do midterm</h3>
-        <p>Juros, petróleo, dólar, metais e índices americanos no ciclo presidencial, e o que explica a queda de outubro de 2026.</p>
-        <span class="go">Abrir painel →</span>
-      </a>
+    <a class="card" href="monitor/mercados/">
+      <h3>Mercados e ciclos</h3>
+      <span class="selos"><span class="selo">● Publicado</span><span class="selo dado">Atualiza sozinho</span></span>
+      <p>Treze conjuntos de gráficos: índices, juros, inflação, liquidez, risco, câmbio, commodities e Bitcoin.</p>
+    </a>
+    <a class="card" href="macro/termometro-midterm/">
+      <h3>Termômetro do midterm</h3>
+      <span class="selos"><span class="selo">● Publicado</span><span class="selo dado">Dado fixo (02/11/2026)</span></span>
+      <p>Juros, petróleo, dólar, metais e índices dos EUA no ciclo presidencial.</p>
+    </a>
+    <a class="card" href="sazonalidade/rali-midterm/">
+      <h3>Rali do Midterm</h3>
+      <span class="selos"><span class="selo">● Publicado</span><span class="selo dado">Dado fixo (02/11/2026)</span></span>
+      <p>Como o S&amp;P 500 se comportou no ano de eleição de meio de mandato, de 1950 a 2026.</p>
+    </a>
+    <a class="card" href="tendencias/">
+      <h3>Tendências de mercado (EUA)</h3>
+      <span class="selos"><span class="selo">○ Em construção</span><span class="selo dado">Aguardando 1ª coleta</span></span>
+      <p>Matriz porte × estilo das ações americanas, com modo Iniciante e modo Completo.</p>
+    </a>
     </div>
   </section>
 
-  <section class="cat">
-    <h2>Carteiras de dividendos</h2>
+  <section class="sec" aria-labelledby="g2">
+    <h2 id="g2">Onde estão os preços agora?</h2>
+    <p>Cotações e o que mudou no último dia fechado, com o atraso indicado em cada painel.</p>
     <div class="grid">
-      <a class="card" href="carteiras/monitor-besst/">
-        <span class="status on">Atualização automática</span>
-        <h3>Monitor BESST</h3>
-        <p>141 papéis de Bancos, Energia, Seguros, Saneamento e Telecomunicações, com preço-teto, DPA médio, DY médio e controle acionário (estatal ou privado).</p>
-        <span class="go">Abrir painel →</span>
-      </a>
-      <a class="card" href="carteiras/besst-cotacoes/">
-        <span class="status on">Atualização automática · cotações atrasadas</span>
-        <h3>Cotações do BESST</h3>
-        <p>Papéis do Monitor BESST por setor, numa ordem de leitura explicada, com cotações atrasadas em widgets do TradingView que carregam só depois do clique. Material didático.</p>
-        <span class="go">Abrir painel →</span>
-      </a>
-      <a class="card" href="carteiras/besst-movimento/">
-        <span class="status on">Em teste · material didático</span>
-        <h3>Como o preço se moveu</h3>
-        <p>Escolha uma ação do BESST e veja como o preço vem se movendo no mês, na semana e no dia, em linguagem simples, com gráfico de fechamentos diários. Não é recomendação.</p>
-        <span class="go">Abrir painel →</span>
-      </a>
-      <a class="card" href="carteiras/besst-quadro/">
-        <span class="status on">Atualização automática · mapa didático</span>
-        <h3>Quadro do BESST</h3>
-        <p>As empresas do Monitor BESST num mapa inspirado na forma de ler a tabela periódica: coluna é o setor, linha é a distância até o preço-teto robusto, e cada célula traz os mesmos selos nos mesmos lugares. Material educativo.</p>
-        <span class="go">Abrir painel →</span>
-      </a>
-      <a class="card" href="carteiras/cotacoes-dividendos-lisboa/">
-        <span class="status on">Dados diários · cotações atrasadas</span>
-        <h3>Cotações Dividendos Lisboa</h3>
-        <p>Cotadas portuguesas do Monitor Portugal, em núcleo e observação, numa ordem de leitura explicada, com cotações atrasadas em widgets do TradingView que carregam só depois do clique. Material didático.</p>
-        <span class="go">Abrir painel →</span>
-      </a>
-      <a class="card" href="portugal/monitor/">
-        <span class="status on">Atualização automática · estudo</span>
-        <h3>Monitor de Dividendos Lisboa</h3>
-        <p>16 ações mais líquidas da Euronext Lisbon, para residentes em Portugal: proventos com link para o comunicado oficial, preço-teto ligado ao juro em euro e alertas de dados.</p>
-        <span class="go">Abrir painel →</span>
-      </a>
+    <a class="card" href="monitor/ativos/">
+      <h3>Painel de Ativos</h3>
+      <span class="selos"><span class="selo">● Publicado</span><span class="selo dado">Atualiza sozinho</span></span>
+      <p>Índices, moedas, commodities, juros e cripto, com hora de atualização e aviso de atraso.</p>
+    </a>
+    <a class="card" href="monitor/visao-geral/">
+      <h3>Visão geral</h3>
+      <span class="selos"><span class="selo">◐ Em teste</span><span class="selo dado">Atualiza sozinho</span></span>
+      <p>Câmbio, dólar e Bitcoin numa só tela, e o que mudou no último dia fechado.</p>
+    </a>
+    <a class="card" href="monitor/tempo-real/">
+      <h3>Mercados em tempo real</h3>
+      <span class="selos"><span class="selo">○ Em construção</span><span class="selo dado">Cotação com atraso</span></span>
+      <p>Câmbio, ações, juros do Brasil e commodities em widgets do TradingView.</p>
+    </a>
     </div>
   </section>
 
-  <section class="cat">
-    <h2>Monitores de mercado</h2>
+  <section class="sec" aria-labelledby="g3">
+    <h2 id="g3">Como ler o movimento do preço?</h2>
+    <p>Leituras do que o preço já fez, em linguagem simples e em gráficos de velas.</p>
     <div class="grid">
-      <a class="card" href="monitor/ativos/">
-        <span class="status on">Atualização automática</span>
-        <h3>Painel de Ativos</h3>
-        <p>Índices, moedas, commodities, juros e cripto organizados como no painel de mercado: cotações com hora de atualização e aviso de atraso. Material educativo.</p>
-        <span class="go">Abrir painel →</span>
-      </a>
-      <a class="card" href="tendencias/">
-        <span class="status plan">Em construção · aguardando 1ª coleta</span>
-        <h3>Tendências de mercado (EUA)</h3>
-        <p>Matriz porte × estilo das ações americanas: quanto cada grupo rendeu a mais ou a menos que o mercado amplo, com modo Iniciante e modo Completo. Material educativo.</p>
-        <span class="go">Abrir painel →</span>
-      </a>
-      <a class="card" href="monitor/visao-geral/">
-        <span class="status on">Em teste · material didático</span>
-        <h3>Visão geral</h3>
-        <p>As leituras de câmbio, DXY e Bitcoin em uma só tela, e o que mudou no último dia fechado, inclusive nas ações do BESST. Não é recomendação.</p>
-        <span class="go">Abrir painel →</span>
-      </a>
-      <a class="card" href="monitor/leitura/">
-        <span class="status plan">Em teste</span>
-        <h3>Mapa de Leitura</h3>
-        <p>Câmbio, índice do dólar e Bitcoin: para onde o preço anda no mês, na semana e no dia, em linguagem simples. Material educativo.</p>
-        <span class="go">Abrir painel →</span>
-      </a>
-      <a class="card" href="monitor/price-action/">
-        <span class="status plan">Em teste · material de estudo</span>
-        <h3>Price Action — estudos</h3>
-        <p>Bitcoin em velas, com as faixas onde o preço já reagiu e uma frase simples sobre onde ele está. Fibonacci, linhas de tendência e figuras ficam na gaveta "Ferramentas". Material de estudo, não é recomendação.</p>
-        <span class="go">Abrir painel →</span>
-      </a>
-      <a class="card" href="monitor/forex-price-action/">
-        <span class="status plan">Em teste · material de estudo</span>
-        <h3>Price Action — Forex</h3>
-        <p>Pares de câmbio em velas, com as faixas onde o preço já reagiu e uma frase simples sobre onde ele está. Lista suspensa com as principais, os sete majores e 47 pares por cesta. Fibonacci, linhas de tendência e figuras ficam na gaveta "Ferramentas". Material de estudo, não é recomendação.</p>
-        <span class="go">Abrir painel →</span>
-      </a>
-      <a class="card" href="monitor/besst-price-action/">
-        <span class="status plan">Em teste · material de estudo</span>
-        <h3>Price Action — BESST</h3>
-        <p>Ações dos setores do painel BESST em velas, com as faixas onde o preço já reagiu. Lista do painel e lista de todos os papéis por setor. Fibonacci, linhas de tendência e figuras ficam na gaveta "Ferramentas". Material de estudo, não é recomendação.</p>
-        <span class="go">Abrir painel →</span>
-      </a>
-      <a class="card" href="monitor/lisboa-price-action/">
-        <span class="status plan">Em teste · material de estudo</span>
-        <h3>Price Action — Lisboa</h3>
-        <p>Ações do painel Portugal em velas, com as faixas onde o preço já reagiu. Lista do painel e lista das principais pagadoras, segundo os critérios do painel. Fibonacci, linhas de tendência e figuras ficam na gaveta "Ferramentas". Material de estudo, não é recomendação.</p>
-        <span class="go">Abrir painel →</span>
-      </a>
-      <a class="card" href="monitor/mercados/">
-        <span class="status on">Atualização automática</span>
-        <h3>Mercados e ciclos</h3>
-        <p>Treze conjuntos de gráficos: índices, juros, inflação, liquidez, risco, tensão financeira, câmbio, commodities e Bitcoin, com modo Iniciante e modo Avançado. Material educativo.</p>
-        <span class="go">Abrir painel →</span>
-      </a>
-      <a class="card" href="monitor/tempo-real/">
-        <span class="status plan">Em construção · cotações atrasadas</span>
-        <h3>Mercados em tempo real</h3>
-        <p>Câmbio, ações, juros do Brasil e commodities em widgets do TradingView, com texto para iniciantes e aviso de atraso em cada cartão. Material educativo.</p>
-        <span class="go">Abrir painel →</span>
-      </a>
+    <a class="card" href="monitor/leitura/">
+      <h3>Mapa de Leitura</h3>
+      <span class="selos"><span class="selo">◐ Em teste</span><span class="selo dado">Atualiza sozinho</span></span>
+      <p>Câmbio, dólar e Bitcoin: para onde o preço andou no mês, na semana e no dia.</p>
+    </a>
+    <a class="card" href="carteiras/besst-movimento/">
+      <h3>Como o preço se moveu</h3>
+      <span class="selos"><span class="selo">◐ Em teste</span><span class="selo dado">Atualiza sozinho</span></span>
+      <p>Escolha uma ação do BESST e veja o movimento no mês, na semana e no dia.</p>
+    </a>
+    <details class="fam">
+      <summary><h3>Price Action: velas e faixas de reação</h3><span class="selos"><span class="selo">◐ Em teste</span><span class="selo dado">Atualiza sozinho</span></span><p>Quatro páginas com a mesma leitura: velas, faixas onde o preço já reagiu e ferramentas de estudo.</p></summary>
+      <ul>
+      <li><a href="monitor/price-action/">Bitcoin</a><span>Velas do BTC-USD e uma frase sobre onde o preço está.</span></li>
+      <li><a href="monitor/forex-price-action/">Forex</a><span>Principais, sete majores e 47 pares por cesta.</span></li>
+      <li><a href="monitor/besst-price-action/">BESST</a><span>Lista do painel e todos os papéis por setor.</span></li>
+      <li><a href="monitor/lisboa-price-action/">Lisboa</a><span>Painel Portugal e principais pagadoras, pelos critérios do painel.</span></li>
+      </ul>
+    </details>
     </div>
   </section>
+
+  <section class="sec" aria-labelledby="g4">
+    <h2 id="g4">Dividendos e valor</h2>
+    <p>Papéis que pagam proventos no Brasil (BESST) e em Portugal (Euronext Lisbon).</p>
+    <div class="grid">
+    <details class="fam">
+      <summary><h3>BESST (Brasil)</h3><span class="selos"><span class="selo">● Publicado</span><span class="selo dado">Atualiza sozinho</span></span><p>Bancos, energia, seguros, saneamento e telecomunicações: preço-teto, DPA e DY médios.</p></summary>
+      <ul>
+      <li><a href="carteiras/monitor-besst/">Monitor BESST</a><span>Lista completa com preço-teto, DPA médio, DY médio e controle acionário.</span></li>
+      <li><a href="carteiras/besst-cotacoes/">Cotações do BESST</a><span>Papéis por setor, com cotações atrasadas em widgets.</span></li>
+      <li><a href="carteiras/besst-quadro/">Quadro do BESST</a><span>Mapa em que coluna é o setor e linha é a característica do papel.</span></li>
+      </ul>
+    </details>
+    <details class="fam">
+      <summary><h3>Lisboa (Portugal)</h3><span class="selos"><span class="selo">● Publicado</span><span class="selo dado">Atualiza sozinho</span></span><p>Ações da Euronext Lisbon para residentes em Portugal, com proventos e comunicados.</p></summary>
+      <ul>
+      <li><a href="portugal/monitor/">Monitor de Dividendos Lisboa</a><span>Ações mais líquidas, com proventos ligados ao comunicado da empresa.</span></li>
+      <li><a href="carteiras/cotacoes-dividendos-lisboa/">Cotações Dividendos Lisboa</a><span>Cotadas do Monitor Portugal, com cotações atrasadas.</span></li>
+      </ul>
+    </details>
+    </div>
+  </section>
+
+  <details class="legenda">
+    <summary>O que significam os selos</summary>
+    <dl>
+      <dt>● Publicado</dt><dd>Painel estável, com fonte e método descritos.</dd>
+      <dt>◐ Em teste</dt><dd>Funciona, mas o método ou o texto ainda estão sendo revisados.</dd>
+      <dt>○ Em construção</dt><dd>Ainda sem todos os dados ou sem versão final.</dd>
+      <dt>Atualiza sozinho</dt><dd>Os dados são coletados automaticamente, em dias úteis.</dd>
+      <dt>Cotação com atraso</dt><dd>Preços de widgets externos, com atraso informado no painel.</dd>
+      <dt>Dado fixo</dt><dd>Estudo com dados coletados numa data; não se atualiza.</dd>
+    </dl>
+  </details>
 
   <footer>
     Material educativo. Não é recomendação de investimento. Código no <a href="https://github.com/nilsonjacobcosta/market-lab">GitHub</a>.
