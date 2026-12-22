@@ -502,6 +502,15 @@ def diferenca_pb(a, b) -> list[tuple[str, float]]:
     return [(d, (v - bb[d]) * 100) for d, v in _ordenar(a) if d in bb]
 
 
+def diferenca_pp(a, b) -> list[tuple[str, float]]:
+    """(a − b) em pontos percentuais, só nas datas em que as duas séries têm ponto.
+
+    Usada para a diferença entre dois prazos de juros da mesma fonte e da mesma data; não repete
+    o valor de um dia para outro (evita misturar a taxa de um dia com a de outro)."""
+    bb = dict(_ordenar(b))
+    return [(d, v - bb[d]) for d, v in _ordenar(a) if d in bb]
+
+
 def contar_fins_de_mes(pontos, limite: float) -> dict | None:
     """Conta em quantos meses o último ponto do mês ficou em `limite` ou acima.
 
@@ -535,6 +544,8 @@ def calcular_derivada(calculo: str, bases: list[list]) -> list[tuple[str, float]
         return juro_real(bases[0], bases[1])
     if calculo == "razao":
         return razao(bases[0], bases[1])
+    if calculo == "diferenca_pp":
+        return diferenca_pp(bases[0], bases[1])
     if calculo == "media_movel_200":
         return media_movel(bases[0], 200)
     raise ValueError(f"cálculo desconhecido: {calculo}")

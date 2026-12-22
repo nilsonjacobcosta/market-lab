@@ -172,6 +172,18 @@ class LeitoresTests(unittest.TestCase):
     def test_bce_mensal_vira_ultimo_dia_do_mes(self):
         self.assertEqual(fontes.ler_bce(BCE_BSI), [("2026-08-31", 17647597.0)])
 
+    def test_bce_curva_de_juros_diaria(self):
+        csv_yc = ("KEY,FREQ,TIME_PERIOD,OBS_VALUE,OBS_STATUS\r\n"
+                  "YC.B,B,2026-12-18,2.513,A\r\nYC.B,B,2026-12-21,2.5,A\r\n")
+        self.assertEqual(fontes.ler_bce(csv_yc), [("2026-12-18", 2.513), ("2026-12-21", 2.5)])
+
+    def test_diferenca_pp_so_nas_datas_comuns(self):
+        a = [("2026-01-02", 3.0), ("2026-01-09", 3.2), ("2026-01-16", 3.1)]
+        b = [("2026-01-02", 2.5), ("2026-01-16", 2.4)]
+        self.assertEqual(fontes.diferenca_pp(a, b), [("2026-01-02", 0.5), ("2026-01-16", 0.7000000000000002)])
+        self.assertEqual(fontes.calcular_derivada("diferenca_pp", [a, b]), fontes.diferenca_pp(a, b))
+        self.assertEqual(fontes.diferenca_pp(a, []), [])
+
     def test_bce_sem_colunas_esperadas_falha(self):
         with self.assertRaises(ValueError):
             fontes.ler_bce("A,B\r\n1,2\r\n")
@@ -334,7 +346,7 @@ class CatalogoTests(unittest.TestCase):
             if s["fonte"] != "derivada":
                 self.assertNotIn("derivada_de", s, s["id"])
                 continue
-            self.assertIn(s["calculo"], ("variacao_12m", "juro_real", "razao", "media_movel_200"), s["id"])
+            self.assertIn(s["calculo"], ("variacao_12m", "juro_real", "razao", "media_movel_200", "diferenca_pp"), s["id"])
             self.assertTrue(s["derivada_de"], s["id"])
             for base in s["derivada_de"]:
                 self.assertIn(base, ids, f"{s['id']} aponta para {base}")
@@ -554,7 +566,10 @@ def busca_falsa(falhar=()):
                                "value": {str(i): v for i, (_, _, v) in enumerate(ms)},
                                "dimension": {"time": {"category": {"index": {f"{a}-{m:02d}": i for i, (a, m, _) in enumerate(ms)}}}}})
         if "ecb.europa.eu" in url:
-            if "/ILM/" in url:
+            if "/YC/" in url:  # juro à vista diário (aqui um ponto por semana): AAAA-MM-DD
+                valor0 = 2.0 if "SR_2Y" in url else 2.6
+                lin = [f"YC.B,B,{d.isoformat()},{v:.6f},A" for d, v in semanas(1180, valor0, HOJE - dt.timedelta(days=7), 0.001)]
+            elif "/ILM/" in url:
                 lin = [f"ILM.W,W,{d.isocalendar()[0]}-W{d.isocalendar()[1]:02d},{v},A" for d, v in semanas(120, 5900000.0, HOJE - dt.timedelta(days=7), 100.0)]
             else:
                 lin = [f"BSI.M,M,{a}-{m:02d},{v},A" for a, m, v in meses(40, 17000000.0, (2026, 8), 1000.0)]

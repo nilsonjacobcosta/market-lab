@@ -425,6 +425,56 @@
       "observacao": "Taxa de rendimento constante para o prazo (CMT), lida na curva de juros que o Tesouro estima todo dia útil a partir de cotações indicativas de compra; não é a taxa de um leilão nem uma negociação."
     },
     {
+      "id": "juros_ea_2a",
+      "nome": "Juro à vista da zona do euro de 2 anos (BCE)",
+      "fonte": "bce",
+      "codigo": "YC.B.U2.EUR.4F.G_N_C.SV_C_YM.SR_2Y",
+      "caminho": "YC/B.U2.EUR.4F.G_N_C.SV_C_YM.SR_2Y",
+      "url_fonte": "https://data.ecb.europa.eu/data/datasets/YC/YC.B.U2.EUR.4F.G_N_C.SV_C_YM.SR_2Y",
+      "periodicidade": "semanal",
+      "unidade": "% a.a.",
+      "ajuste_sazonal": false,
+      "verificado": "Pendente: o código e as colunas ainda não foram conferidos numa chamada real. A existência da série (curva de juro à vista, todas as notas de crédito, prazo de 2 anos, diária por dia útil, desde 06/09/2004) foi vista nas páginas do portal de dados do BCE em 22/12/2026, mas nem o sandbox nem o navegador em nuvem alcançaram a API (verificação de robô). Se o endereço ou o formato diferirem, a coleta recusa a resposta e mantém o dado anterior.",
+      "defasagem_max_dias": 12,
+      "inicio": "2004-09-06",
+      "reduzir_semanal": true,
+      "observacao": "Juro à vista (zero-cupom) estimado pelo BCE com o modelo de Svensson, capitalização contínua, a partir de títulos de governos da zona do euro de todas as notas de crédito; publicado em dias úteis do calendário TARGET, por volta do meio-dia (CET). Não é o mesmo conceito da curva do Tesouro dos EUA (rendimento por prazo constante, par yield): não compare os níveis sem esse aviso."
+    },
+    {
+      "id": "juros_ea_10a",
+      "nome": "Juro à vista da zona do euro de 10 anos (BCE)",
+      "fonte": "bce",
+      "codigo": "YC.B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y",
+      "caminho": "YC/B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y",
+      "url_fonte": "https://data.ecb.europa.eu/data/datasets/YC/YC.B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y",
+      "periodicidade": "semanal",
+      "unidade": "% a.a.",
+      "ajuste_sazonal": false,
+      "verificado": "Pendente: o código e as colunas ainda não foram conferidos numa chamada real. A existência da série (curva de juro à vista, todas as notas de crédito, prazo de 10 anos, diária por dia útil, desde 06/09/2004) foi vista nas páginas do portal de dados do BCE em 22/12/2026, mas nem o sandbox nem o navegador em nuvem alcançaram a API (verificação de robô). Se o endereço ou o formato diferirem, a coleta recusa a resposta e mantém o dado anterior.",
+      "defasagem_max_dias": 12,
+      "inicio": "2004-09-06",
+      "reduzir_semanal": true,
+      "observacao": "Juro à vista (zero-cupom) estimado pelo BCE com o modelo de Svensson, capitalização contínua, a partir de títulos de governos da zona do euro de todas as notas de crédito; publicado em dias úteis do calendário TARGET, por volta do meio-dia (CET). Não é o mesmo conceito da curva do Tesouro dos EUA (rendimento por prazo constante, par yield): não compare os níveis sem esse aviso."
+    },
+    {
+      "id": "juros_ea_10a2a",
+      "nome": "Diferença entre os juros de 10 e de 2 anos (zona do euro)",
+      "fonte": "derivada",
+      "codigo": "diferenca_pp(juros_ea_10a,juros_ea_2a)",
+      "url_fonte": "https://data.ecb.europa.eu/data/datasets/YC/YC.B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y",
+      "periodicidade": "semanal",
+      "unidade": "pontos percentuais",
+      "ajuste_sazonal": false,
+      "verificado": "Cálculo do market-lab coberto por tests/test_mercados.py; a verificação das séries-base está nas entradas delas.",
+      "defasagem_max_dias": 12,
+      "derivada_de": [
+        "juros_ea_10a",
+        "juros_ea_2a"
+      ],
+      "calculo": "diferenca_pp",
+      "observacao": "Juro à vista de 10 anos menos o de 2 anos, na mesma data, em pontos percentuais (curva do BCE, todas as notas de crédito)."
+    },
+    {
       "id": "risco_hy",
       "nome": "Prêmio de risco de crédito de alto rendimento (EUA)",
       "fonte": "ice",
