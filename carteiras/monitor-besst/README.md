@@ -35,7 +35,7 @@ A rotina `.github/workflows/monitor-besst.yml` roda uma vez por dia útil, depoi
 ## Limitações
 
 - Proventos brutos (JCP antes do IR), pela data-ex; extraordinários elevam a média.
-- 35 papéis do universo não têm cotação na fonte pública (deslistados ou sem negociação).
+- 34 papéis do universo não tinham cotação na fonte pública em 22/12/2026 (deslistados ou sem negociação); o número varia com a coleta.
 - A classificação de controle deve ser revisada periodicamente (privatizações e OPAs).
 
 Material educativo. Não é recomendação de investimento.
