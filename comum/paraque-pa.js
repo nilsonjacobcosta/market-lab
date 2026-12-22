@@ -13,7 +13,7 @@
       serve: "Aprender a ler o gráfico de velas de pares de câmbio e as faixas onde o preço já reagiu, um par por vez.",
       mostra: "Gráfico de velas de pares de câmbio, escolhidos por lista (Principais, 7 majores e Cestas) e por ativo. Série diária do Yahoo Finance, coletada de forma automatizada. Mostra a faixa de reação mais próxima acima e abaixo e uma frase-resumo calculada só com o passado; a gaveta Ferramentas traz mais camadas.",
       le: "Escolha a lista e o ativo, comece pela frase-resumo e pelas duas faixas, e abra Ferramentas para o resto. Um item sem dados aparece desabilitado, com o motivo.",
-      nao: "Não mostra o que o preço fará: descreve o que ele fez. Dados de câmbio de uma fonte pública podem diferir dos de uma corretora. Não é recomendação."
+      nao: "Não mostra o que o preço fará: descreve o que ele fez. A série diária vem de uma fonte pública (Yahoo Finance), coletada de forma automatizada. Não é recomendação."
     },
     besst: {
       serve: "Aprender a ler o gráfico de velas dos papéis do Monitor BESST e as faixas onde o preço já reagiu, um papel por vez.",
