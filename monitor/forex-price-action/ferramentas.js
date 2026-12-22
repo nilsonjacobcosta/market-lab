@@ -76,7 +76,7 @@ const CARTOES = {
  "c-regras": [
   "Visão de conjunto sobre o uso de análise técnica por profissionais de câmbio.",
   "Profissionais de câmbio usam análise técnica amplamente. Os autores discutem quatro explicações (irracionalidade, intervenção de bancos centrais, eficiência informacional e influências não fundamentais) e julgam a última a mais plausível.",
-  "É uma revisão de literatura, não uma meta-análise formal; lido só o resumo. Não mostra que as regras deem resultado hoje. Para pares exóticos, cestas de pares e para o USD/BRL, esta página não cita estudo específico.",
+  "É uma revisão de literatura, que não combina os resultados dos estudos em uma análise estatística única; lido só o resumo. Não mostra que as regras deem resultado hoje. Para pares exóticos, cestas de pares e para o USD/BRL, esta página não cita estudo específico.",
   "B (revisão de literatura em revista revisada por pares): Menkhoff e Taylor (2007), Journal of Economic Literature 45(4):936-972, DOI 10.1257/jel.45.4.936."
  ]
 };
