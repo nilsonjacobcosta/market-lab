@@ -34,7 +34,7 @@ Explicar, inclusive para iniciantes:
 sazonalidade/rali-midterm/
 ├── index.html              # painel (HTML, CSS e JS num arquivo só, sem dependências)
 ├── data/
-│   └── midterm-sp500.json  # os mesmos dados do painel, em formato reutilizável
+│   └── midterm-sp500.json  # estudo-semente em formato reutilizável (anterior à auditoria; pode diferir do painel)
 └── README.md
 ```
 
