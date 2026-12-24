@@ -221,6 +221,8 @@ test("BCE: a conta começa na semana da decisão, uma antes de o juro novo valer
   const j = CFG.paineis.find((p) => p.id === "europa").juro, d = K.abrirDados({series: {[j.serie]: {pontos: [["2003-03-02", 1.75], ["2003-03-09", 1.5], ["2003-06-08", 1], ["2005-12-11", 1.25], ["2026-12-24", 1.5]]}}});
   assert.deepEqual(d.decisoes(j).map((q) => iso(q[0])), ["2003-03-02", "2003-03-09", "2003-06-08", "2005-12-01", "2026-12-17"], "a decisão de 1º/12/2005 valeu a partir do dia 6");
   assert.deepEqual(d.juro(j.serie).map((q) => iso(q[0])).slice(-2), ["2005-12-11", "2026-12-24"], "o juro em vigor continua na data em que passou a valer");
+  const c = K.abrirDados({series: {[j.serie]: {pontos: [["2008-07-13", 3.25], ["2008-11-16", 2.75], ["2008-12-14", 2]]}}});
+  assert.deepEqual(c.decisoes(j).map((q) => iso(q[0])), ["2008-07-13", "2008-10-08", "2008-12-04"], "o primeiro corte de 2008 foi decidido em 8 de outubro");
 });
 
 test("tabela das altas: uma linha por alta, com os mesmos números do gráfico", () => {

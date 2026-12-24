@@ -50,7 +50,11 @@
       juro: (id) => preparar("juro", id, C.mudancas),
       // As mesmas mudanças no dia da decisão, que é quando os preços reagem. Desde 2004 o BCE decide na quinta-feira, e o juro
       // novo só vale na quarta seguinte; no Fed e no Banco Central do Brasil ele vale no dia seguinte, na mesma semana.
-      decisoes(j) { return this.juro(j.serie).map(([t, v], i) => [i && j.decide_antes_desde && t >= C.tDe(j.decide_antes_desde) ? segunda(t) - 4 * DIA : t, v]); },
+      // `decisao_de` corrige as datas em que isso não basta: {mês em que a mudança aparece na série: dia da decisão}.
+      decisoes(j) {
+        const avulsa = (t) => (j.decisao_de || {})[new Date(t).toISOString().slice(0, 7)], antes = (t) => j.decide_antes_desde && t >= C.tDe(j.decide_antes_desde) ? segunda(t) - 4 * DIA : t;
+        return this.juro(j.serie).map(([t, v], i) => [!i ? t : avulsa(t) ? C.tDe(avulsa(t)) : antes(t), v]);
+      },
       // Quando o último dado foi negociado: "em 23/12" ou, com a semana já encerrada, "na semana até 25/12".
       quando(id, comAno) {
         const t = ultimo(this.semanal(id))[0], d = comAno ? dataBR(t) : dataBR(t).slice(0, 5);
@@ -297,6 +301,6 @@
     return {hoje: dados.hoje, paineis, comparar: paises.every((p) => p.cartoes.every((c) => c.resumo)) ? comparar(cfg, paises, dados) : null};
   }
 
-  const api = {montar, abrirDados, num, comSinal, soMenos, pct, taxa, pontos, dataBR, mesAno, lista};
+  const api = {montar, abrirDados, fontes, tentar, num, comSinal, soMenos, pct, taxa, pontos, dataBR, mesAno, lista};
   if (emNode) module.exports = api; else raiz.CartoesPorMercado = api;
 })(this);
