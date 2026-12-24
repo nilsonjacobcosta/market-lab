@@ -64,6 +64,7 @@ URL_SHILLER = "https://shillerdata.com/"
 ANOS_BLS = 10
 URL_FRB = "https://www.federalreserve.gov/releases/{0}/data/FRB_{0}_xml.zip"
 URL_SOFR = "https://markets.newyorkfed.org/api/rates/secured/sofr/search.json?startDate={}&endDate={}"
+URL_EFFR = "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate={}&endDate={}"
 URL_ONRRP = ("https://markets.newyorkfed.org/api/rp/results/search.json?startDate={}&endDate={}"
              "&operationTypes=Reverse%20Repo")
 URL_BEA = "https://apps.bea.gov/national/Release/TXT/NipaDataQ.txt"
@@ -166,7 +167,7 @@ def enderecos(serie: dict, hoje: dt.date) -> list[str]:
     if fonte == "frb":
         return [URL_FRB.format(serie["release"])]
     if fonte == "nyfed":
-        modelo = {"SOFR": URL_SOFR, "ONRRP": URL_ONRRP}[codigo]
+        modelo = {"SOFR": URL_SOFR, "ONRRP": URL_ONRRP, "EFFR.targetRateTo": URL_EFFR}[codigo]
         return [modelo.format(serie.get("inicio") or INICIO_PADRAO, hoje.isoformat())]
     if fonte == "bea":
         return [URL_BEA]
@@ -207,7 +208,8 @@ def ler(serie: dict, conteudo: str | bytes) -> list[tuple[str, float]]:
     if fonte == "frb":
         return fontes.ler_frb(conteudo, codigo, serie["unit_mult"])
     if fonte == "nyfed":
-        return (fontes.ler_sofr if codigo == "SOFR" else fontes.ler_onrrp)(conteudo)
+        leitor = {"SOFR": fontes.ler_sofr, "ONRRP": fontes.ler_onrrp, "EFFR.targetRateTo": fontes.ler_teto_fed}[codigo]
+        return leitor(conteudo)
     if fonte == "bea":
         return fontes.ler_bea(conteudo, codigo)
     if fonte == "shiller":

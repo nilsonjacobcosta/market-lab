@@ -124,6 +124,19 @@ class LeitoresTests(unittest.TestCase):
                                          {"effectiveDate": "2026-12-09", "type": "SOFR", "percentRate": 3.91}]})
         self.assertEqual(fontes.ler_sofr(texto), [("2026-12-09", 3.91), ("2026-12-10", 4.15)])
 
+    def test_juro_basico_dos_eua_le_o_teto_da_faixa(self):
+        def dia(data, piso, teto=None, tipo="EFFR"):
+            item = {"effectiveDate": data, "type": tipo, "percentRate": 9.99, "targetRateFrom": piso}
+            return item if teto is None else {**item, "targetRateTo": teto}
+        texto = json.dumps({"refRates": [dia("2026-12-11", 4.0), dia("2026-12-10", 4.0, 4.25), dia("2026-12-09", 3.75, 4.0),
+                                         dia("2008-12-16", 0.0, 0.25), dia("2008-12-15", 1.0),
+                                         dia("2026-12-10", 1.0, 1.0, tipo="OBFR")]})
+        # 11/12/2026 vem sem teto: o dia é ignorado, e o piso não vira uma queda de juro que não houve
+        self.assertEqual(fontes.ler_teto_fed(texto), [("2008-12-15", 1.0), ("2008-12-16", 0.25),
+                                                      ("2026-12-09", 4.0), ("2026-12-10", 4.25)])
+        with self.assertRaises(ValueError):
+            fontes.ler_teto_fed(json.dumps({"refRates": [dia("2026-12-10", 1.0, 1.0, tipo="OBFR")]}))
+
     def test_recompra_reversa_soma_so_a_facilidade_em_titulos_do_tesouro(self):
         def op(metodo, valor, prazo="Overnight", tipo="Treasury", dia="2026-12-10"):
             return {"operationDate": dia, "operationType": "Reverse Repo", "term": prazo, "operationMethod": metodo,
@@ -365,7 +378,7 @@ class CatalogoTests(unittest.TestCase):
         "cpi_eua", "liq_eua_m2", "liq_fed_balanco", "infl_eua_12m", "liq_eua_m2_var12m",
         "liq_fed_balanco_var12m", "infl_br_12m", "juros_br_selic", "liq_br_base", "liq_br_m2", "juros_br_real",
         "liq_br_m2_var12m", "liq_br_base_var12m", "infl_ea_12m", "infl_pt_12m", "liq_ea_m3", "liq_bce_balanco",
-        "liq_ea_m3_var12m", "liq_bce_balanco_var12m",
+        "liq_ea_m3_var12m", "liq_bce_balanco_var12m", "juros_eua_fed", "juros_ea_bce",
     }
 
     def test_ids_unicos_e_fixos(self):
@@ -427,6 +440,11 @@ class CatalogoTests(unittest.TestCase):
         self.assertIn("geo=PT", col.enderecos(por_id["infl_pt_12m"], HOJE)[0])
         self.assertEqual(col.enderecos(por_id["liq_ea_m3"], HOJE)[0],
                          "https://data-api.ecb.europa.eu/service/data/BSI/M.U2.Y.V.M30.X.1.U2.2300.Z01.E?format=csvdata")
+        self.assertEqual(col.enderecos(por_id["juros_ea_bce"], HOJE),
+                         ["https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.DFR.LEV?format=csvdata"])
+        self.assertEqual(col.enderecos(por_id["juros_eua_fed"], HOJE),
+                         ["https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json"
+                          "?startDate=2000-07-03&endDate=2026-11-16"])
         ipca = col.enderecos(por_id["infl_br_12m"], HOJE)
         self.assertEqual(len(ipca), 1)
         # A API do SGS não devolve a série 13522 sem janela de datas (visto na 1a coleta real, 17/11/2026).
@@ -511,6 +529,10 @@ def sintetica(nome):
     if nome == "RESPPMA_N.WW":
         return [(d + dt.timedelta(days=2), v) for d, v in semanas(120, 6000000.0, HOJE - dt.timedelta(days=7), 1000.0)]
     raise AssertionError(nome)
+
+
+def dias_uteis_desde(inicio):
+    return [d for d in (inicio + dt.timedelta(days=i) for i in range((HOJE - inicio).days)) if d.weekday() < 5]
 
 
 def tesouro_csv(ano):
@@ -655,6 +677,11 @@ def busca_falsa(falhar=()):
             return resposta_frb(url.split("/releases/")[1].split("/")[0], sem=falhar)
         if "rates/secured/sofr" in url:
             return resposta_sofr([p for p in sintetica("SOFR") if p[1] is not None])
+        if "rates/unsecured/effr" in url:  # como na fonte: valor único (5,00 e, de 03/08/2007 em diante, 4,25) até 15/12/2008; depois, faixa
+            return json.dumps({"refRates": [
+                {"effectiveDate": d.isoformat(), "type": "EFFR", "percentRate": 4.0,
+                 **({"targetRateFrom": 4.0, "targetRateTo": 4.25} if d > dt.date(2008, 12, 15) else {"targetRateFrom": 5.0 if d < dt.date(2007, 8, 3) else 4.25})}
+                for d in dias_uteis_desde(dt.date(2000, 7, 3))]})
         if "rp/results" in url:
             return json.dumps({"repo": {"operations": [
                 {"operationDate": d.isoformat(), "operationType": "Reverse Repo", "term": "Overnight",
@@ -682,6 +709,10 @@ def busca_falsa(falhar=()):
             if "/YC/" in url:  # juro à vista diário (aqui um ponto por semana): AAAA-MM-DD
                 valor0 = 2.0 if "SR_2Y" in url else 2.6
                 lin = [f"YC.B,B,{d.isoformat()},{v:.6f},A" for d, v in semanas(1180, valor0, HOJE - dt.timedelta(days=7), 0.001)]
+            elif "/FM/" in url:  # taxa de depósito: todos os dias; ida e volta de dois dias em out/2008
+                troca = {dt.date(2008, 10, 8): 2.75}
+                lin = [f"FM.D,D,{d.isoformat()},{troca.get(d, 3.25)},A" for d in
+                       (dt.date(1999, 1, 1) + dt.timedelta(days=i) for i in range((HOJE - dt.date(1999, 1, 1)).days + 1))]
             elif "/ILM/" in url:
                 lin = [f"ILM.W,W,{d.isocalendar()[0]}-W{d.isocalendar()[1]:02d},{v},A" for d, v in semanas(120, 5900000.0, HOJE - dt.timedelta(days=7), 100.0)]
             else:
@@ -749,6 +780,16 @@ class ColetaTests(unittest.TestCase):
         p = self.completa["series"]["juros_br_selic"]["pontos"]
         self.assertEqual(p[0][0], "2000-01-05")
         self.assertEqual(p[-1][0], "2026-11-15")
+
+    def test_juros_basicos_semanais_com_fim_de_mes(self):
+        s = self.completa["series"]
+        fed, bce = (dict(map(tuple, s[i]["pontos"])) for i in ("juros_eua_fed", "juros_ea_bce"))
+        self.assertEqual((s["juros_eua_fed"]["status"], s["juros_ea_bce"]["status"]), ("ok", "ok"))
+        self.assertEqual((fed["2007-07-31"], fed["2007-08-03"]), (5.0, 4.25))  # fim de mês e última sexta da semana
+        self.assertEqual(min(bce), "2000-01-02")   # o que vem antes do início do catálogo é cortado
+        self.assertIn("2026-10-31", bce)           # sábado: só entra por ser fim de mês
+        self.assertEqual(set(bce.values()), {3.25})  # a mudança técnica de 08/10/2008 some na redução semanal
+        self.assertEqual(s["juros_eua_fed"]["fonte"], "Federal Reserve Bank of New York (EFFR.targetRateTo)")
 
     def test_diaria_do_tesouro_reduzida_para_semanal(self):
         p = self.completa["series"]["juros_eua_10a"]["pontos"]

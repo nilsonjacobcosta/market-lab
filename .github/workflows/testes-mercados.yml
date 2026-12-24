@@ -1,0 +1,32 @@
+name: Testes do painel Mercados e ciclos
+
+on:
+  pull_request:
+    paths:
+      - "monitor/mercados/**"
+      - "scripts/mercados/**"
+      - "tests/test_mercados.py"
+      - "tests/mercados_calculos.test.js"
+      - ".github/workflows/testes-mercados.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # Os mesmos testes que travam a coleta diária: aqui o erro aparece antes do merge, não na coleta.
+      - name: Testes da coleta e da página (sem rede)
+        run: python3 -m unittest tests/test_mercados.py
+      - name: Testes dos cálculos da página (sem rede)
+        run: node --test tests/mercados_calculos.test.js

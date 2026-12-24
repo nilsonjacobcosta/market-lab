@@ -1,6 +1,6 @@
 {
   "descricao": "Catálogo de séries do painel Mercados e ciclos. Um item por série; ids fixos, usados pela página.",
-  "atualizado_em": "2026-12-20",
+  "atualizado_em": "2026-12-24",
   "series": [
     {
       "id": "idx_sp500",
@@ -425,6 +425,27 @@
       "observacao": "Taxa de rendimento constante para o prazo (CMT), lida na curva de juros que o Tesouro estima todo dia útil a partir de cotações indicativas de compra; não é a taxa de um leilão nem uma negociação."
     },
     {
+      "id": "juros_eua_fed",
+      "nome": "Juro básico dos EUA (teto da faixa do Fed)",
+      "fonte": "nyfed",
+      "codigo": "EFFR.targetRateTo",
+      "url_fonte": "https://www.newyorkfed.org/markets/reference-rates/effr",
+      "periodicidade": "semanal",
+      "unidade": "% a.a.",
+      "ajuste_sazonal": false,
+      "verificado": "Chamada real em 24/12/2026 (GitHub Actions, conferência só de leitura): a API de mercados do New York Fed devolveu 6.652 dias úteis, de 03/07/2000 a 22/12/2026 (último teto 4,25), que viram 1.558 pontos semanais. As 73 mudanças do período coincidem, em data e nível, com a tabela do Federal Reserve Board (federalreserve.gov/monetarypolicy/openmarket.htm), lida no mesmo dia.",
+      "defasagem_max_dias": 12,
+      "inicio": "2000-07-03",
+      "faixa": [
+        0,
+        10
+      ],
+      "min_pontos": 1300,
+      "reduzir_semanal": true,
+      "manter_fim_de_mes": true,
+      "observacao": "Limite superior da faixa que o Fed define para o juro de um dia; até 15/12/2008 o Fed fixava um valor só, e é esse o valor usado. Vem junto da taxa efetiva (EFFR), nos dias úteis; série diária reduzida ao último dia útil de cada semana e de cada mês."
+    },
+    {
       "id": "juros_ea_2a",
       "nome": "Juro à vista da zona do euro de 2 anos (BCE)",
       "fonte": "bce",
@@ -473,6 +494,28 @@
       ],
       "calculo": "diferenca_pp",
       "observacao": "Juro à vista de 10 anos menos o de 2 anos, na mesma data, em pontos percentuais (curva do BCE, todas as notas de crédito)."
+    },
+    {
+      "id": "juros_ea_bce",
+      "nome": "Juro básico da zona do euro (taxa de depósito do BCE)",
+      "fonte": "bce",
+      "codigo": "FM.D.U2.EUR.4F.KR.DFR.LEV",
+      "caminho": "FM/D.U2.EUR.4F.KR.DFR.LEV",
+      "url_fonte": "https://data.ecb.europa.eu/data/datasets/FM/FM.D.U2.EUR.4F.KR.DFR.LEV",
+      "periodicidade": "semanal",
+      "unidade": "% a.a.",
+      "ajuste_sazonal": false,
+      "verificado": "Chamada real em 24/12/2026 (GitHub Actions, conferência só de leitura): o BCE devolveu 10.220 dias, de 01/01/1999 a 24/12/2026 (último valor 2,75), que viram 1.687 pontos semanais desde 2000. As 60 mudanças desde 2000 coincidem, em data e nível, com a tabela de taxas do site do BCE, lida no mesmo dia.",
+      "defasagem_max_dias": 12,
+      "inicio": "2000-01-01",
+      "faixa": [
+        -2,
+        10
+      ],
+      "min_pontos": 1350,
+      "reduzir_semanal": true,
+      "manter_fim_de_mes": true,
+      "observacao": "Taxa que o BCE paga aos bancos pelo dinheiro que deixam com ele de um dia para o outro. Série diária reduzida ao último dia de cada semana e de cada mês; por isso a mudança técnica de dois dias em 08 e 09/10/2008 não aparece."
     },
     {
       "id": "risco_hy",

@@ -52,6 +52,7 @@ PERFIS = {
     "juros_eua_10a": (5.1, 0.08, "taxa", 0.5, 7), "juros_eua_10a2a": (0.27, 0.06, "taxa", -1.1, 2.9),
     "juros_eua_3m": (4.3, 0.08, "taxa", 0, 6.2), "juros_eua_6m": (4.4, 0.08, "taxa", 0, 6.3),  # valores inventados
     "juros_ea_2a": (2.4, 0.06, "taxa", -0.9, 5), "juros_ea_10a": (3.0, 0.06, "taxa", -0.7, 5),  # valores inventados
+    "juros_eua_fed": (4.25, 0.06, "taxa", 0.25, 6.5), "juros_ea_bce": (2.75, 0.05, "taxa", -0.5, 4),  # valores inventados
     "acoes_eua_dy": (1.07, 0.04, "taxa", 0.9, 14),  # valores inventados
     "risco_hy": (3.2, 0.15, "taxa", 2.5, 20), "infl_br_12m": (4.6, 0.35, "taxa", 1.8, 17),
     "juros_br_selic": (13.75, 0.12, "taxa", 2, 26.5), "infl_ea_12m": (4.0, 0.2, "taxa", -0.6, 10.6),

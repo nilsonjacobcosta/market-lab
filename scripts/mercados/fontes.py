@@ -190,6 +190,25 @@ def ler_sofr(texto: str) -> list[tuple[str, float]]:
     return _ordenar(pontos)
 
 
+def ler_teto_fed(texto: str) -> list[tuple[str, float]]:
+    """Juro básico dos EUA: teto da faixa do Fed (API de mercados do New York Fed, rates/unsecured/effr).
+
+    Cada dia útil da taxa efetiva traz a faixa em vigor: targetRateFrom (piso) e targetRateTo (teto). Até 15/12/2008
+    o Fed fixava um valor só, que vem em targetRateFrom. Depois disso, um dia sem teto é ignorado: usar o piso no lugar
+    dele criaria uma queda de juro que não houve."""
+    pontos = []
+    for item in json.loads(texto)["refRates"]:
+        data = data_do_periodo(item["effectiveDate"])
+        v = _numero(item.get("targetRateTo"))
+        if v is None and data <= "2008-12-15":
+            v = _numero(item.get("targetRateFrom"))
+        if item.get("type") == "EFFR" and v is not None:
+            pontos.append((data, v))
+    if not pontos:
+        raise ValueError("New York Fed: juro básico sem valores")
+    return _ordenar(pontos)
+
+
 def ler_onrrp(texto: str) -> list[tuple[str, float]]:
     """Recompra reversa de um dia (API de mercados do New York Fed, rp/results), em US$ bilhões.
 
