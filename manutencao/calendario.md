@@ -58,4 +58,4 @@ Dados Abertos da CVM são atualizados **semanalmente**, por isso a conferência 
 | Alerta `lacuna_proventos` novo, ou status "Abaixo do teto · conferir dados" | RB 09 |
 | Fato relevante de OPA, RJ, falência, incorporação, mudança de ticker | RB 02 + RB 03 (+ RB 01 se mudar o controle) |
 | Privatização, venda de controle, mudança de controlador | RB 01 |
-| Novo halving do Bitcoin (a cada 210 mil blocos; o próximo é o bloco 1050000) | Sem runbook: acrescentar a data, em UTC, em `scripts/mercados/eventos.json`, em `monitor/mercados/conjuntos.json` (`eventos`) e em `monitor/por-mercado/paineis.json` (`halvings`). Os testes comparam as listas |
+| Novo halving do Bitcoin (a cada 210 mil blocos; o próximo é o bloco 1050000) | Sem runbook: acrescentar a data, em UTC, em `scripts/mercados/eventos.json`, em `monitor/mercados/conjuntos.json` (`eventos`), em `monitor/por-mercado/paineis.json` (`halvings`) e na lista fixa de `test_eventos_halvings`, em `tests/test_mercados.py`, que trava a coleta. `tests/test_por_mercado.py` acusa se uma das listas ficar para trás |
