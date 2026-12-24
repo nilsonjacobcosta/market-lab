@@ -4,7 +4,7 @@
 (function (raiz) {
   "use strict";
   const {DIA, ano, ultimo, ate, desde, perto, marcasLineares, marcasLog} = raiz.ContasPorMercado;
-  const JANELAS = [[5, "5 anos"], [10, "10 anos"], [0, "Tudo"]], ANO = 365.25 * DIA, TRACO_DA_REFERENCIA = [9, 3, 2, 3];
+  const JANELAS = [[5, "5 anos"], [10, "10 anos"], [0, "Tudo"]], ANO = 365.25 * DIA, TRACO_DA_REFERENCIA = [9, 3, 2, 3], TRACO_DO_NORMAL = [4, 3];
   const redesenhos = [];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const cor = (variavel) => getComputedStyle(document.documentElement).getPropertyValue(variavel).trim();
@@ -14,6 +14,7 @@
     const itens = [linha(g.cor || "--s1") + esc(g.nome)];
     if (g.ref) itens.push(linha(g.ref.cor, true) + esc(g.ref.nome));
     if (g.nomeFaixa) itens.push(`<svg width="28" height="14" aria-hidden="true"><rect x="1" y="1" width="26" height="12" rx="2" fill="var(${g.corFaixa})" stroke="var(${g.corBorda || g.sub.cor})" stroke-opacity=".7"/></svg>${esc(g.nomeFaixa)}`);
+    if (g.nomeNormal) itens.push(`<svg width="28" height="10" aria-hidden="true"><line x1="1" y1="5" x2="27" y2="5" stroke="var(--txt)" stroke-width="2" stroke-dasharray="${TRACO_DO_NORMAL.join(" ")}"/><circle cx="24" cy="5" r="3" fill="var(--card)" stroke="var(--txt)" stroke-width="1.6"/></svg>${esc(g.nomeNormal)}`);
     if (g.marcos) itens.push(`<svg width="12" height="14" aria-hidden="true"><line x1="6" y1="0" x2="6" y2="14" stroke="var(--eixo)" stroke-width="1.6" stroke-dasharray="2 3"/></svg>${esc(g.nomeMarcos)}`);
     return `<ul class="legenda">${itens.map((x) => `<li>${x}</li>`).join("")}</ul>`;
   }
@@ -43,7 +44,8 @@
       // janela de tempo e escalas
       const comeco = g.serie[0][0], fim = ultimo(g.serie)[0], ini = anos ? Math.max(comeco, fim - anos * ANO) : comeco;
       const corta = (p) => p.filter((q) => q[0] >= ini && q[0] <= fim), principal = corta(g.serie), referencia = g.ref ? corta(g.ref.serie) : [], menor = corta(g.sub.serie);
-      const [min, max] = extremos([principal, referencia]), emLog = g.escala === "log", folga = emLog ? Math.pow(max / min, 0.05) : (max - min) * 0.06;
+      const normais = (g.faixas || []).map((x) => x.normal).filter((n) => n && n[0][0] >= ini);
+      const [min, max] = extremos([principal, referencia, ...normais]), emLog = g.escala === "log", folga = emLog ? Math.pow(max / min, 0.05) : (max - min) * 0.06;
       const lo = emLog ? min / folga : min - folga, hi = emLog ? max * folga : max + folga, marcasY = emLog ? marcasLog(lo, hi, 6) : marcasLineares(lo, hi, 8);
       let [a, b] = g.sub.dominio || extremos([menor, [[0, g.sub.zero]]]);
       if (!g.sub.dominio) { const f = (b - a) * 0.08; a -= f; b += f; }
@@ -55,7 +57,7 @@
       const faixas = (g.faixas || []).filter((x) => x.ate >= ini && x.de <= fim).map((x) => {
         let x0 = Math.max(mE, X(x.de)), x1 = Math.min(mE + pw, X(x.ate));
         if (x1 - x0 < 4) { x0 = Math.max(mE, Math.min((x0 + x1) / 2 - 2, mE + pw - 4)); x1 = x0 + 4; }   // período curto continua visível
-        return {rotulo: W < 460 && x.curto || x.rotulo, x0, x1};
+        return {rotulo: W < 640 && x.curto || x.rotulo, x0, x1};
       });
       const marcos = (g.marcos || []).filter((x) => x.t >= ini && x.t <= fim).map((x) => ({rotulo: x.rotulo, x0: X(x.t), x1: X(x.t)}));
       ctx.font = negrito;
@@ -89,7 +91,7 @@
       marcasY.forEach((v, i) => { horizontal(Y(v), cGrade); ctx.fillStyle = cEixo; ctx.fillText(rotulosY[i], mE - 7, Y(v)); });
       marcasS.forEach((v, i) => { horizontal(YS(v), v === g.sub.zero ? cEixo : cGrade); ctx.fillStyle = cEixo; ctx.fillText(rotulosS[i], mE - 7, YS(v)); });
       horizontal(mT + ph, cEixo);
-      ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillStyle = cTxt; ctx.fillText(g.sub.nome, mE, sT - 7);
+      ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillStyle = cTxt; ctx.fillText(g.sub.nome, mE, sT - 7, W - mE - 2);   // em tela muito estreita, o texto se aperta em vez de ser cortado
       const totalDeAnos = (fim - ini) / ANO, passo = [1, 2, 5, 10].find((p) => totalDeAnos / p <= pw / 56) || 10;
       ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = cEixo;
       for (let y = Math.ceil((ano(ini) + 0.05) / passo) * passo; Date.UTC(y, 0, 1) <= fim; y += passo) {
@@ -108,6 +110,11 @@
       const desdeABorda = (todos, visiveis, degrau) => { const q = degrau && ate(todos, ini); return q && q[0] < ini ? [[ini, q[1]], ...visiveis] : visiveis; };
       if (g.ref) linha(referencia, Y, cor(g.ref.cor), 1.9, TRACO_DA_REFERENCIA);
       linha(desdeABorda(g.serie, principal, g.degrau), Y, cor(g.cor || "--s1"), 1.9, null, g.degrau);
+      // o normal vai por cima, com um contorno da cor do fundo, para não sumir atrás da linha; a bolinha marca onde ele termina
+      normais.forEach((n) => {
+        linha(n, Y, cFundo, 4); linha(n, Y, cTxt, 1.8, TRACO_DO_NORMAL);
+        ctx.fillStyle = cFundo; ctx.strokeStyle = cTxt; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(X(n[1][0]), Y(n[1][1]), 3, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      });
       linha(desdeABorda(g.sub.serie, menor, g.sub.degrau), YS, cor(g.sub.cor), 1.7, null, g.sub.degrau);
       ctx.font = negrito; ctx.textBaseline = "top"; ctx.textAlign = "center"; ctx.fillStyle = cTxt;
       rotulos.forEach((r) => ctx.fillText(r.rotulo, r.xx, mT - 21 - 16 * r.altura));

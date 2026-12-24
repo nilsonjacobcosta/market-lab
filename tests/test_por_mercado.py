@@ -54,7 +54,8 @@ class EstruturaTests(unittest.TestCase):
     def test_as_mesmas_perguntas_nos_tres_paises(self):
         formato = [[(c["tipo"], c.get("tema"), c["titulo"].split(":")[0]) for c in p["cartoes"]] for p in PAISES]
         self.assertEqual(len(formato), 3)
-        self.assertEqual(formato[0], [("ciclos", "bolsa", "Juro e bolsa"), ("inflacao", None, "Juro e inflação"), ("ciclos", "moeda", "Juro e moeda")])
+        # a inflação vem primeiro porque é o motivo do juro
+        self.assertEqual(formato[0], [("inflacao", None, "Juro e inflação"), ("ciclos", "moeda", "Juro e moeda"), ("ciclos", "bolsa", "Juro e bolsa")])
         self.assertEqual(formato[1:], [formato[0]] * 2)
 
     def test_todo_cartao_tem_os_textos(self):
@@ -66,6 +67,23 @@ class EstruturaTests(unittest.TestCase):
             for campo in ("pergunta", "como_ler", "nao_diz", "regra"):
                 self.assertTrue(c.get(campo) or comum.get(campo), f"{c['id']}: {campo}")
             self.assertTrue((c.get("pergunta") or comum["pergunta"]).endswith("?"), c["id"])
+
+    def test_todo_cartao_tem_uma_pergunta_rapida(self):
+        for _, c in CARTOES:
+            q = c["rapida"]
+            self.assertEqual(set(q), {"pergunta", "opcoes", "certa", "explica"}, c["id"])
+            self.assertTrue(q["pergunta"].endswith("?") and q["explica"].endswith("."), c["id"])
+            self.assertIn(len(set(q["opcoes"])), (2, 3), c["id"])
+            self.assertIn(q["certa"], range(len(q["opcoes"])), c["id"])
+        certas = [c["rapida"]["certa"] for _, c in CARTOES]
+        self.assertLess(max(certas.count(i) for i in set(certas)), 9, "a resposta certa não fica sempre no mesmo lugar")
+
+    def test_cartao_com_o_normal_explica_a_linha_tracejada(self):
+        for _, c in CARTOES:
+            self.assertEqual("tracejada é o normal" in c.get("como_ler", ""), c.get("normal", False), c["id"])
+        for p in PAISES:
+            self.assertFalse(p["cartoes"][1]["como_ler"].startswith("Mesma leitura"), "o primeiro cartão de ciclos traz a leitura inteira")
+            self.assertTrue(p["cartoes"][2]["como_ler"].startswith("Mesma leitura do cartão anterior"), p["id"])
 
     def test_series_existem_no_catalogo(self):
         usadas = {p[k]["serie"] for p in PAISES for k in ("bolsa", "juro", "inflacao", "moeda")}
@@ -164,6 +182,10 @@ class RedacaoTests(unittest.TestCase):
         # passam os avisos em forma de negação e o nome oficial da série do Banco Central
         pagina = re.sub(r"Não é recomendação de investimento|Não prevê nem recomenda|meta Selic", "", visivel(HTML))
         self.assertIsNone(VETADAS.search(pagina), VETADAS.search(pagina))
+
+    def test_readme_sem_palavras_vetadas(self):
+        texto = re.sub(r"[Nn]ão é recomendação de investimento|[Mm]eta Selic|https?://\S+", "", (PASTA / "README.md").read_text(encoding="utf-8"))
+        self.assertIsNone(VETADAS.search(texto), VETADAS.search(texto))
 
     def test_detector_pega_exemplos_ruins(self):
         for ruim in ("o preço deve subir", "sinal de compra", "Oportunidade única", "previsão de alta", "o top 10"):

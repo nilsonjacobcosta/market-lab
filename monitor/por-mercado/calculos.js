@@ -67,14 +67,30 @@
     return c.map((x, i) => ({...x, encerrado: i < c.length - 1}));
   }
 
-  // Do último fechamento antes da semana da primeira mudança até o fechamento da semana da última, em %. Juro parado não
-  // estica o ciclo. null quando ele começou antes dos dados.
-  function variacaoNoCiclo(p, c) {
-    const a = ate(p, segunda(c.ini) - DIA), b = desde(p, segunda(c.fim)) || ultimo(p);
-    return a && (b[1] / a[1] - 1) * 100;
+  // As duas pontas de um ciclo: o último fechamento antes da semana da primeira mudança e o da semana da última. Juro
+  // parado não estica o ciclo. null quando ele começou antes dos dados.
+  function pontasDoCiclo(p, c) {
+    const a = ate(p, segunda(c.ini) - DIA);
+    return a && [a, desde(p, segunda(c.fim)) || ultimo(p)];
   }
+  const variacao = ([a, b]) => (b[1] / a[1] - 1) * 100;
+  const variacaoNoCiclo = (p, c) => { const x = pontasDoCiclo(p, c); return x && variacao(x); };
   // Do mesmo ponto de partida até o dado mais recente.
   const variacaoDesdeOInicio = (p, c) => { const a = ate(p, segunda(c.ini) - DIA); return a && (ultimo(p)[1] / a[1] - 1) * 100; };
+
+  // n semanas depois do ponto de partida, tenha o ciclo acabado ou não.
+  const variacaoApos = (p, c, n) => { const a = ate(p, segunda(c.ini) - DIA); return a && variacao([a, ate(p, segunda(a[0]) + n * SEMANA + 6 * DIA)]); };
+
+  const semanasEntre = (a, b) => Math.round((segunda(b) - segunda(a)) / SEMANA);
+  const mediana = (v) => { const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
+  // O normal para n semanas: a mediana da variação, em %, de todos os períodos de n semanas que cabem na série. Semana que
+  // falta na fonte só tira da conta os períodos que começam ou acabam nela.
+  function normalDe(p, n) {
+    const porSemana = new Map(p.map((q) => [segunda(q[0]), q[1]])), v = [];
+    porSemana.forEach((x, s) => { const y = porSemana.get(s + n * SEMANA); if (y !== undefined) v.push((y / x - 1) * 100); });
+    return v.length ? mediana(v) : null;
+  }
 
   // Junta em períodos os pontos em que a condição vale; intervalo de até `folga` dias conta como o mesmo período.
   function periodos(linhas, condicao, folga, minimo = 1) {
@@ -86,7 +102,10 @@
     }
     return e.filter((x) => x.n >= minimo);
   }
-  const semanasNoPeriodo = (e) => Math.round((segunda(e.fim) - segunda(e.ini)) / SEMANA) + 1;
+  const semanasNoPeriodo = (e) => semanasEntre(e.ini, e.fim) + 1;
+
+  // Quantos destes períodos [começo, fim] coincidem no tempo com pelo menos um outro da lista.
+  const quantosCoincidem = (l) => l.filter(([a, b], i) => l.some(([c, d], j) => j !== i && a <= d && c <= b)).length;
 
   // Linhas [t, a, b] das semanas em que as duas séries têm dado.
   function juntar(a, b) {
@@ -124,7 +143,8 @@
   }
 
   const api = {DIA, SEMANA, tDe, ano, ultimo, segunda, fimDoMes, ate, desde, perto, pontosDe, semanas, terminaEmSemanaInteira, meses,
-    mudancas, vigente, umAnoAntes, ciclosDeJuro, variacaoNoCiclo, variacaoDesdeOInicio, periodos, semanasNoPeriodo, juntar, mesmoLado, contagemMovel,
+    mudancas, vigente, umAnoAntes, ciclosDeJuro, pontasDoCiclo, variacao, variacaoNoCiclo, variacaoDesdeOInicio, variacaoApos,
+    semanasEntre, mediana, normalDe, periodos, semanasNoPeriodo, quantosCoincidem, juntar, mesmoLado, contagemMovel,
     marcasLineares, marcasLog};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.ContasPorMercado = api;

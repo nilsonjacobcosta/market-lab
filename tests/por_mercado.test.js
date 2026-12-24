@@ -58,6 +58,27 @@ test("variação no ciclo: do fechamento anterior à primeira mudança ao da sem
   assert.equal(C.variacaoNoCiclo(p, {...c, ini: t("2020-01-31")}), null, "ciclo que começou antes dos dados não tem número");
 });
 
+test("variação com o mesmo tempo: n semanas depois do ponto de partida; se a semana faltar, vale a anterior", () => {
+  const p = barras(["2020-01-31", 100], ["2020-02-07", 90], ["2020-02-14", 95], ["2020-02-28", 60]), c = {ini: t("2020-02-05")};
+  assert.deepEqual([1, 2, 3, 4].map((n) => Math.round(C.variacaoApos(p, c, n))), [-10, -5, -5, -40]);
+  assert.equal(C.variacaoApos(p, {ini: t("2020-01-31")}, 1), null);
+});
+
+/* ---------- o normal ---------- */
+test("normal: a mediana de todos os períodos com o mesmo número de semanas", () => {
+  const p = [100, 110, 99, 99, 198].map((v, i) => [t("2020-01-03") + i * 7 * DIA, v]);
+  assert.equal(C.normalDe(p, 1).toFixed(6), "5.000000", "variações de +10, −10, 0 e +100%: a mediana é a média das duas do meio");
+  assert.equal(C.normalDe(p, 2).toFixed(6), "-1.000000", "variações de −1, −10 e +100%");
+  assert.equal(C.normalDe(p, 5), null, "não cabe nenhum período");
+  assert.deepEqual([C.mediana([3, 1, 2]), C.mediana([4, 1, 3, 2])], [2, 2.5]);
+});
+
+test("normal: semana que falta na fonte não encurta os outros períodos", () => {
+  const p = Array.from({length: 30}, (_, i) => [t("2020-01-03") + i * 7 * DIA, 100 * 1.01 ** i]), esperado = (1.01 ** 4 - 1) * 100;
+  assert.ok(Math.abs(C.normalDe(p, 4) - esperado) < 1e-9);
+  assert.ok(Math.abs(C.normalDe(p.filter((_, i) => i !== 10 && i !== 11), 4) - esperado) < 1e-9);
+});
+
 /* ---------- períodos e contagens ---------- */
 test("períodos: junta intervalos dentro da folga, separa os maiores e aplica o mínimo de pontos", () => {
   const l = [0, 7, 14, 28, 100, 107].map((d) => [t("2020-01-06") + d * DIA, 1]);
@@ -105,7 +126,7 @@ function dadosInventados() {
   }
   return {gerado_brt: "24/12/2026 00:12", gerado_utc: "2026-12-24T03:12+00:00", series};
 }
-const DADOS = dadosInventados(), PAGINA = K.montar(CFG, DADOS), cartao = (id) => PAGINA.paineis.flatMap((p) => p.cartoes).find((c) => c.id === id);
+const DADOS = dadosInventados(), PAGINA = K.montar(CFG, DADOS), doId = (pagina, id) => pagina.paineis.flatMap((p) => p.cartoes).find((c) => c.id === id), cartao = (id) => doId(PAGINA, id);
 function textos(x, onde = "", out = []) {
   if (typeof x === "string") out.push([onde, x]);
   else if (Array.isArray(x)) x.forEach((y, i) => textos(y, `${onde}[${i}]`, out));
@@ -128,6 +149,32 @@ test("contagem dos ciclos: três altas encerradas; subiu nos anos pares e caiu n
   assert.deepEqual(c.grafico.sub.serie.length, c.grafico.serie.length);
 });
 
+test("normal no cartão: contagem, rótulo e linha tracejada saem da mesma conta, refeita aqui semana a semana", () => {
+  const c = cartao("us1"), s = DADOS.series.idx_sp500.pontos.map(([d, v], i, p) => [i === p.length - 1 ? "2026-12-21" : iso(t(d) + 2 * DIA), v]);   // cada barra na sua segunda-feira
+  const seg = (x) => { const d = new Date(x); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return iso(+d); }, onde = (dia) => s.findIndex((q) => q[0] === dia);
+  const juro = DADOS.series.juros_eua_fed.pontos, muda = juro.filter((q, i) => i && q[1] !== juro[i - 1][1]).map((q) => q[0]);
+  const conta = ["2010", "2015", "2022"].map((a) => {
+    const m = muda.filter((d) => d.startsWith(a)), i = onde(seg(t(m[0]))) - 1, j = onde(seg(t(m.at(-1)))), v = s.slice(0, s.length - (j - i)).map((q, k) => s[k + j - i][1] / q[1] - 1).sort((x, y) => x - y), n = v.length;
+    return {variacao: s[j][1] / s[i][1] - 1, normal: n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2, partida: s[i][1]};
+  });
+  assert.equal(c.resumo.abaixo, conta.filter((x) => x.variacao < x.normal).length);
+  conta.forEach((x, k) => {
+    const f = c.grafico.faixas[k];
+    assert.equal(f.rotulo, `${K.pct(100 * x.variacao)} (normal ${K.pct(100 * x.normal)})`);
+    assert.equal(f.curto, K.pct(100 * x.variacao), "em tela estreita, só a variação");
+    assert.ok(Math.abs(f.normal[0][1] - x.partida) < 1e-9 && Math.abs(f.normal[1][1] - x.partida * (1 + x.normal)) < 1e-6);
+  });
+  assert.equal(c.quadro[1][1], `S&P 500 abaixo do normal em ${c.resumo.abaixo} de 3`);
+  assert.match(c.regra, /O normal é a mediana/);
+});
+
+test("o normal só aparece nos cartões que o pedem", () => {
+  assert.deepEqual(PAGINA.paineis.flatMap((p) => p.cartoes).filter((c) => c.grafico.nomeNormal).map((c) => c.id), ["br3", "br1", "us1", "eu1"]);
+  const c = cartao("us3");
+  assert.deepEqual([c.quadro.length, c.resumo.abaixo, c.grafico.faixas.every((f) => f.normal === null && !f.rotulo.includes("normal"))], [2, null, true]);
+  assert.doesNotMatch(c.regra, /mediana/);
+});
+
 test("juro e inflação: conta os meses em que a inflação passou o juro", () => {
   const c = cartao("us2");   // inflação de 5% nos 12 meses de 2008 e de 2% no resto, com o juro entre 3% e 4,5%
   assert.deepEqual([c.resumo.acima, c.resumo.total], [12, 26 * 12 - 1]);
@@ -148,12 +195,54 @@ function cortar(dados, dia) {
 
 test("alta aberta: a faixa e o número param na última mudança, mesmo com o juro parado há meses", () => {
   const parado = K.montar(CFG, cortar(DADOS, "2015-12-31")), cortes = K.montar(CFG, cortar(DADOS, "2016-06-30"));
-  const alta = (p) => p.paineis[1].cartoes[0].grafico.faixas[1];
+  const alta = (p) => { const {rotulo, normal, ...f} = doId(p, "us1").grafico.faixas[1]; return f; };   // o normal muda com os dados novos; o número da alta, não
   assert.deepEqual(alta(parado), alta(cortes), "o primeiro corte não muda o número da alta que passou");
-  const c = parado.paineis[1].cartoes[0];
+  const c = doId(parado, "us1");
   assert.match(c.quadro[0][2], /Fora da conta: a iniciada em fev\/2015, que só se encerra no primeiro corte\./);
-  assert.equal(c.quadro[1][0], "Do começo da última alta do juro, em fev/2015, até hoje");
+  assert.equal(c.quadro[2][0], "Do começo da última alta do juro, em fev/2015, até hoje");
   assert.equal(c.grafico.leitura(c.grafico.serie.at(-1)[0]).nota, "", "fora da faixa, o cursor não fala da alta");
+});
+
+test("mesmo tempo: só entram as altas anteriores que chegaram a durar isso", () => {
+  const texto = (dia) => doId(K.montar(CFG, cortar(DADOS, dia)), "us1").quadro[2][2];   // as altas de 2010 e 2015 duraram 41 semanas
+  assert.match(texto("2015-06-30"), /^Com o mesmo tempo, \d+ semanas, a alta anterior estava em \+\d+%\. /);
+  assert.match(texto("2015-12-31"), /^A primeira alta foi há 46 semanas, mais do que durou qualquer alta anterior\. /);
+  assert.match(texto("2022-06-30"), /^Com o mesmo tempo, \d+ semanas, as altas anteriores estavam em \+\d+% e −\d+%\. /);
+  assert.doesNotMatch(cartao("us1").quadro[2][2], /mesmo tempo|primeira alta foi há/, "na queda do juro não há alta em andamento para comparar");
+  // a alta de 2010 com uma mudança só: em 30/06/2022, só a de 2015 tinha durado tanto
+  const curto = cortar(DADOS, "2022-06-30"), juro = curto.series.juros_eua_fed.pontos.map(([d, v]) => [d, d < "2010-02-19" || d >= "2012" ? v : d < "2011-02-18" ? 3.25 : 3]);
+  const r = doId(K.montar(CFG, {...curto, series: {...curto.series, juros_eua_fed: {...curto.series.juros_eua_fed, pontos: juro}}}), "us1");
+  assert.match(r.quadro[2][2], /^Com o mesmo tempo, \d+ semanas, a alta anterior que durou ao menos isso estava em −\d+%\. /);
+});
+
+test("BCE: a conta começa na semana da decisão, uma antes de o juro novo valer; antes de 2004, na mesma", () => {
+  const inicio = (id) => cartao(id).grafico.faixas.map((f) => f.de), us = inicio("us1"), eu = inicio("eu1");   // o mesmo juro inventado nos dois
+  assert.deepEqual(eu, us.map((x) => x - 7 * DIA));
+  const j = CFG.paineis.find((p) => p.id === "europa").juro, d = K.abrirDados({series: {[j.serie]: {pontos: [["2003-03-02", 1.75], ["2003-03-09", 1.5], ["2003-06-08", 1], ["2005-12-11", 1.25], ["2026-12-24", 1.5]]}}});
+  assert.deepEqual(d.decisoes(j).map((q) => iso(q[0])), ["2003-03-02", "2003-03-09", "2003-06-08", "2005-12-01", "2026-12-17"], "a decisão de 1º/12/2005 valeu a partir do dia 6");
+  assert.deepEqual(d.juro(j.serie).map((q) => iso(q[0])).slice(-2), ["2005-12-11", "2026-12-24"], "o juro em vigor continua na data em que passou a valer");
+});
+
+test("tabela das altas: uma linha por alta, com os mesmos números do gráfico", () => {
+  for (const id of ["br1", "br3", "us1", "us3", "eu1", "eu3"]) {
+    const c = cartao(id), comNormal = !!c.grafico.nomeNormal;
+    assert.deepEqual(c.tabela.linhas.map((l) => l[2] + (comNormal ? ` (normal ${l[3]})` : "")), c.grafico.faixas.map((f) => f.rotulo), id);
+    assert.ok(c.tabela.linhas.every((l) => l.length === c.tabela.colunas.length), id);
+  }
+  const ultima = (dia) => doId(K.montar(CFG, cortar(DADOS, dia)), "us1").tabela.linhas.at(-1)[0];
+  assert.deepEqual([ultima("2015-12-31"), ultima("2015-02-27")], ["fev/2015 a nov/2015 (aberta)", "fev/2015 (aberta)"]);
+});
+
+test("altas ao mesmo tempo contam como coincidentes, e encostar em um dia já basta", () => {
+  assert.equal(C.quantosCoincidem([[0, 5], [5, 9], [10, 12]]), 2);
+  assert.equal(C.quantosCoincidem([[0, 5], [6, 9]]), 0);
+  assert.match(PAGINA.comparar.muda, /Dessas 9 altas, 9 coincidiram no tempo com a de outro mercado, e por isso valem como menos casos\.$/);
+});
+
+test("alta que começou nesta semana: uma semana, no singular", () => {
+  const c = doId(K.montar(CFG, cortar(DADOS, "2015-02-20")), "us1");
+  assert.match(c.quadro[2][2], /^Com o mesmo tempo, 1 semana, a alta anterior estava em \+1%\. /);
+  assert.match(c.grafico.leitura(c.grafico.serie.at(-1)[0]).nota, /; o normal para 1 semana é [+−]1%\.$/);
 });
 
 test("moeda na alta aberta: se o dólar sobe 100%, o real perde 50%", () => {
@@ -166,6 +255,8 @@ test("Comparar: o que é igual nos três vai para o que se repete, e não para o
   assert.match(PAGINA.comparar.repete, /Nos três, o último movimento do juro foi de queda\./);
   assert.doesNotMatch(PAGINA.comparar.muda, /último movimento/);
   assert.deepEqual(PAGINA.comparar.colunas, ["Brasil", "EUA", "Zona do euro"]);
+  const n = ["br1", "us1", "eu1"].map((id) => cartao(id).resumo);
+  assert.ok(PAGINA.comparar.muda.includes(`Somando os três mercados, ficou abaixo do normal em ${n.reduce((s, x) => s + x.abaixo, 0)} de ${n.reduce((s, x) => s + x.n, 0)}. Normal é `));
 });
 
 test("Bitcoin: dias desde o halving, distância do topo e período abaixo do custo", () => {
@@ -214,7 +305,7 @@ test("a leitura do cursor funciona em todos os pontos de todos os gráficos", ()
 test("série que não veio: só o cartão dela vira aviso, e a comparação espera", () => {
   const {juros_eua_fed, btc_realizado, ...series} = DADOS.series, p = K.montar(CFG, {...DADOS, series});
   const falta = p.paineis.flatMap((x) => x.cartoes).filter((c) => c.falta).map((c) => c.id);
-  assert.deepEqual(falta, ["us1", "us2", "us3", "bt2"]);
+  assert.deepEqual(falta, ["us2", "us3", "us1", "bt2"]);
   assert.equal(p.paineis[1].numeros[1][1], "—");
   assert.equal(p.paineis[1].cartoes[0].falta, "falta a série “Juro do Fed”", "o aviso usa o nome, e não o código");
   assert.equal(p.comparar, null);
@@ -225,7 +316,7 @@ test("dado inesperado derruba só o próprio cartão", (t0) => {
   t0.mock.method(console, "error", () => {});
   const curta = {...DADOS.series.juros_ea_bce, pontos: DADOS.series.juros_ea_bce.pontos.slice(-3)};   // sem ciclo nem mês para contar
   const p = K.montar(CFG, {...DADOS, series: {...DADOS.series, juros_ea_bce: curta}}), falta = p.paineis.flatMap((x) => x.cartoes).filter((c) => c.falta);
-  assert.deepEqual(falta.map((c) => c.id), ["eu1", "eu2", "eu3"]);
+  assert.deepEqual(falta.map((c) => c.id), ["eu2", "eu3", "eu1"]);
   assert.match(falta[0].falta, /diferentes do esperado/);
   assert.equal(p.comparar, null);
 });
@@ -237,13 +328,13 @@ test("série de uma coleta anterior é avisada no número, no cartão e na compa
   assert.match(b.paineis[3].numeros[2][2], /\(dado de 23\/12\/2026, de uma coleta anterior\)$/, "a distância do topo também vem do preço");
   const aviso = ["Juro do Fed: último dado em 18/12/2026 (de uma coleta anterior)."];
   assert.deepEqual([p.paineis[1].cartoes[0].avisos, p.comparar.avisos, p.paineis[0].cartoes[0].avisos], [aviso, aviso, []]);
-  assert.doesNotMatch(p.paineis[1].numeros[0][2], /anterior/);
+  assert.doesNotMatch(p.paineis[1].numeros[3][2], /anterior/);
 });
 
 test("semana já encerrada é dita como semana, e não como dia", () => {
   const s = DADOS.series.idx_sp500, p = K.montar(CFG, {...DADOS, series: {...DADOS.series, idx_sp500: {...s, pontos: s.pontos.slice(0, -1)}}});
-  assert.match(p.paineis[1].numeros[0][2], /^na semana até \d\d\/\d\d; há um ano: /);
-  assert.match(PAGINA.paineis[1].numeros[0][2], /^em 23\/12; há um ano: /);
+  assert.match(p.paineis[1].numeros[3][2], /^na semana até \d\d\/\d\d; há um ano: /);
+  assert.match(PAGINA.paineis[1].numeros[3][2], /^em 23\/12; há um ano: /);
 });
 
 test("números por extenso: menos tipográfico, zero sem sinal e arredondamento", () => {
