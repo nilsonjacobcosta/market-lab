@@ -1,0 +1,55 @@
+name: Conferência temporária da expectativa para a Selic (Focus)
+
+# Só leitura: lê a pesquisa Focus na API aberta do Banco Central e mostra um resumo. Nada é gravado. Branch temporária.
+on:
+  push:
+    branches: [conferencia-focus-selic]
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ler a pesquisa na fonte
+        run: |
+          python3 - <<'PY'
+          import sys, json, time, urllib.parse, datetime as dt, collections
+          sys.path.insert(0, "scripts/mercados")
+          import coletar_mercados as col
+          BASE = "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/"
+          def aviso(titulo, texto): print(f"::notice title={titulo}::{texto}")
+          def ler(recurso, **q):
+              url = BASE + recurso + "?" + "&".join("$" + k + "=" + urllib.parse.quote(str(v), safe="',()") for k, v in q.items())
+              t = time.time(); texto = col.baixar(url); return json.loads(texto)["value"], round(time.time() - t, 1), len(texto), url
+          try:
+              v, s, n, url = ler("ExpectativasMercadoAnuais", top=3, filter="Indicador eq 'Selic'", orderby="Data asc", format="json")
+              aviso("primeiros registros", json.dumps(v, ensure_ascii=False) + " | " + url)
+              v, s, n, url = ler("ExpectativasMercadoAnuais", top=6, filter="Indicador eq 'Selic'", orderby="Data desc", format="json")
+              aviso("ultimos registros", json.dumps(v, ensure_ascii=False))
+              tudo, tempos = [], []
+              for a in range(2000, dt.date.today().year + 1, 5):
+                  v, s, n, url = ler("ExpectativasMercadoAnuais", filter=f"Indicador eq 'Selic' and Data ge '{a}-01-01' and Data le '{a + 4}-12-31'", select="IndicadorDetalhe,Data,DataReferencia,Mediana,numeroRespondentes,baseCalculo", format="json")
+                  tudo += v; tempos.append(f"{a}: {len(v)} linhas, {n // 1000} KB, {s}s")
+              aviso("janelas de cinco anos", "; ".join(tempos) + " | " + url)
+              c = collections.Counter((r.get("IndicadorDetalhe"), r.get("baseCalculo")) for r in tudo); aviso("detalhe e base", str(dict(c)))
+              dias = sorted({r["Data"] for r in tudo}); aviso("datas", f"{len(dias)} dias, de {dias[0]} a {dias[-1]}; anos de referência: {sorted({r['DataReferencia'] for r in tudo})}")
+              # último dia de cada semana: mediana (base 30 dias) para o fim do ano corrente e do seguinte, e quantos responderam
+              m = {(r["Data"], r["DataReferencia"]): (r["Mediana"], r["numeroRespondentes"]) for r in tudo if r["baseCalculo"] == 0 and (r.get("IndicadorDetalhe") in (None, "", "Fim do ano"))}
+              semanas = {}
+              for d in dias: semanas[dt.date.fromisoformat(d).isocalendar()[:2]] = d
+              linhas = []
+              for d in sorted(semanas.values()):
+                  y = int(d[:4]); a, b = m.get((d, str(y))), m.get((d, str(y + 1)))
+                  linhas.append(f"{d[2:4]}{d[5:7]}{d[8:]} " + " ".join("-" if x is None else f"{x[0]:g}" for x in (a, b)) + f" {(a or b or (0, 0))[1]}")
+              k = 350
+              for i in range(0, len(linhas), k): aviso(f"semanas {i // k + 1}", ";".join(linhas[i:i + k]))
+          except Exception as e:
+              print(f"::error title=falhou::{type(e).__name__}: {e}")
+          PY
