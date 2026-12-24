@@ -1,0 +1,34 @@
+name: Testes da seção Um mercado por vez
+
+on:
+  pull_request:
+    paths:
+      - "monitor/por-mercado/**"
+      - "monitor/mercados/calculos.js"
+      - "monitor/mercados/conjuntos.json"
+      - "scripts/mercados/catalogo_series.json"
+      - "scripts/mercados/eventos.json"
+      - "tests/test_por_mercado.py"
+      - "tests/por_mercado.test.js"
+      - ".github/workflows/testes-por-mercado.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Textos, ligações, fontes e regras do site (sem rede)
+        run: python3 -m unittest tests/test_por_mercado.py -v
+      - name: Contas e cartões (sem rede)
+        run: node --test tests/por_mercado.test.js

@@ -27,6 +27,7 @@ SAIDA_PADRAO = os.path.join(col.RAIZ, "monitor", "mercados", "_amostra", "mercad
 AGORA = dt.datetime(2026, 11, 16, 23, 10, tzinfo=dt.timezone.utc)
 SEMENTE = 20261116
 SERIE_ANTERIOR, SERIE_SEM_DADOS = "idx_psi", "risco_hy"
+JUROS_BASICOS = ("juros_br_selic", "juros_eua_fed", "juros_ea_bce")
 
 # id -> (valor final aproximado, volatilidade por passo, tipo). "nivel": passeio multiplicativo
 # com tendência; "taxa": passeio aditivo com retorno à média, dentro de [mín, máx].
@@ -116,6 +117,14 @@ def passeio(rng: random.Random, n: int, perfil: tuple) -> list[float]:
     return valores[::-1]
 
 
+def em_degraus(valores: list[float], cada: int = 40, passo: float = 0.25) -> list[float]:
+    """Juro básico muda em degraus e em ciclos: liga um valor a cada `cada` pontos, do fim para o começo, e arredonda."""
+    n, ultimo = len(valores), len(valores) - 1
+    ancoras = [valores[max(0, ultimo - k * cada)] for k in range(ultimo // cada + 2)]
+    ligados = [ancoras[i // cada] + (ancoras[i // cada + 1] - ancoras[i // cada]) * (i % cada) / cada for i in range(n)]
+    return [round(v / passo) * passo for v in reversed(ligados)]
+
+
 def gerar(catalogo: list[dict], agora: dt.datetime = AGORA) -> dict:
     hoje = agora.date()
     carimbo = agora.isoformat(timespec="minutes")
@@ -132,6 +141,8 @@ def gerar(catalogo: list[dict], agora: dt.datetime = AGORA) -> dict:
         if s["id"] == SERIE_ANTERIOR:  # bloco "anterior": parou alguns dias antes
             datas = [d for d in datas if d <= hoje - dt.timedelta(days=5)]
         valores = passeio(rng, len(datas), PERFIS[s["id"]])
+        if s["id"] in JUROS_BASICOS:
+            valores = em_degraus(valores)
         pontos = fontes.arredondar_pontos([(d.isoformat(), v) for d, v in zip(datas, valores)],
                                           s.get("algarismos", 4))
         if s["id"] == SERIE_ANTERIOR:
