@@ -59,7 +59,7 @@
         if (x1 - x0 < 4) { x0 = Math.max(mE, Math.min((x0 + x1) / 2 - 2, mE + pw - 4)); x1 = x0 + 4; }   // período curto continua visível
         return {rotulo: W < 640 && x.curto || x.rotulo, x0, x1};
       });
-      const marcos = (g.marcos || []).filter((x) => x.t >= ini && x.t <= fim).map((x) => ({rotulo: x.rotulo, x0: X(x.t), x1: X(x.t)}));
+      const marcos = (g.marcos || []).filter((x) => x.t >= ini && x.t <= fim).map((x) => ({rotulo: W < 640 && x.curto || x.rotulo, x0: X(x.t), x1: X(x.t)}));
       ctx.font = negrito;
       const ocupado = [-Infinity, -Infinity, -Infinity];
       const rotulos = [...faixas, ...marcos].filter((x) => x.rotulo).map((x) => {

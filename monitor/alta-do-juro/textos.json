@@ -1,0 +1,44 @@
+{
+ "descricao": "Textos de Antes e depois da alta do juro. Mercados, séries e níveis de evidência vêm de ../por-mercado/paineis.json; os números são calculados de mercados.json, e aqui não entra valor atual.",
+ "dois_anos": {
+  "eua": {"serie": "juros_eua_2a"},
+  "europa": {"serie": "juros_ea_2a"}
+ },
+ "antes": {
+  "titulo": "1. Antes: o mercado espera o banco central agir?",
+  "contexto": "Quando um governo toma dinheiro emprestado por 2 anos, combina um juro. O juro dos novos empréstimos muda todo dia, conforme o que o mercado espera: é o juro de 2 anos. Aqui ele é comparado com cada virada do juro do banco central: a primeira alta ou o primeiro corte de uma nova sequência.",
+  "palpite": {"pergunta": "Nos seis meses antes de uma virada, o que o juro de 2 anos mais fez?", "opcoes": ["Já andava na mesma direção", "Andava na direção contrária", "Quase não saía do lugar"]},
+  "como_ler": "A linha laranja é o juro do banco central. A verde tracejada é o juro de 2 anos. As linhas pontilhadas marcam as viradas. Na faixa de baixo, acima de zero, o juro de 2 anos está maior que o do banco central. Pode ser espera de altas, mas também cobrança maior pelo risco de emprestar.",
+  "licao": "O mercado se antecipa, e às vezes se engana. Quando a decisão sai, boa parte dela já está nos preços, e o que mexe com eles no dia é a surpresa.",
+  "nao_diz": "Que o mercado acerta sempre, nem quanto o juro anda depois. O juro de 2 anos também inclui um adicional pelo risco de emprestar, e não só a expectativa. O Brasil fica fora deste passo: a coleta ainda não traz o que o mercado espera para a Selic.",
+  "regra": "A conta compara o juro de 2 anos na semana anterior à decisão com o de 26 semanas antes. Menos de um décimo de ponto percentual conta como quase parado. Viradas sem 26 semanas de dados antes ficam de fora. O movimento sem virada é uma mudança de pelo menos meio ponto percentual em 26 semanas, contra o último passo do banco central, sem que a virada venha nas 26 semanas seguintes.",
+  "pesquisa": {"nivel": "B", "texto": "nos EUA, os juros de mercado reagem pouco à parte já esperada de uma mudança do Fed e muito à parte inesperada.",
+   "refs": [{"texto": "Kuttner (2001), Journal of Monetary Economics, 47(3), 523–544", "doi": "10.1016/S0304-3932(01)00055-1"}]}
+ },
+ "durante": {
+  "titulo": "2. Durante: a bolsa cai enquanto o juro sobe?",
+  "contexto": "Ver se a bolsa subiu ou caiu não basta, porque ela sobe na maioria dos períodos. A comparação justa é com o normal: o resultado do meio de todos os períodos com a mesma duração.",
+  "palpite": {"pergunta": "Em quantas altas de juro a bolsa ficou abaixo do normal?", "opcoes": ["Em metade ou menos", "Em mais da metade", "Em todas"]},
+  "como_ler": "Cada linha da tabela é uma alta de juro já encerrada. O ponto azul é quanto a bolsa, ou a moeda, variou do começo ao fim dela. O traço cinza é o normal. Ponto à esquerda do traço: rendeu menos do que costuma.",
+  "licao": "Um resultado só faz sentido comparado. Subir não quer dizer que foi bem, e cair não quer dizer que a culpa foi do juro.",
+  "nao_diz": "Que o juro causou a diferença: outros fatores agiram ao mesmo tempo. Os períodos usados no normal se sobrepõem. O Ibovespa inclui dividendos; os outros dois índices, não. Nada é descontado da inflação.",
+  "regra": "A variação compara o último fechamento semanal antes da decisão da primeira alta com o da semana da última. O normal é a mediana da variação de todos os períodos com o mesmo número de semanas que cabem na série. É a mesma conta de Um mercado por vez. No Brasil, a moeda é o inverso do preço do dólar.",
+  "pesquisa": {"nivel": "B", "texto": "no dia da decisão, o que mexe com a bolsa americana é sobretudo a parte inesperada; um corte inesperado de 0,25 ponto veio com alta média perto de 1%.",
+   "refs": [{"texto": "Bernanke e Kuttner (2005), The Journal of Finance, 60(3), 1221–1257", "doi": "10.1111/j.1540-6261.2005.00760.x"}]}
+ },
+ "depois": {
+  "titulo": "3. Depois: a inflação cai logo?",
+  "contexto": "O banco central sobe o juro para segurar os preços. Aqui o relógio começa no mês da primeira alta, e a conta mostra se a inflação em 12 meses ficou maior ou menor do que naquele mês.",
+  "palpite": {"pergunta": "Seis meses depois da primeira alta, como estava a inflação?", "opcoes": ["Menor, na maioria das vezes", "Maior, na maioria das vezes"]},
+  "como_ler": "Todas as linhas começam em zero, no mês da primeira alta. Acima de zero, a inflação estava maior do que naquele mês; abaixo, menor. Escolha uma alta para seguir a linha dela.",
+  "licao": "As pesquisas mostram que o efeito demora. Por isso, inflação ainda subindo meses depois da primeira alta não quer dizer que o juro falhou, nem que foi ele que a fez subir: em geral, o banco central age porque ela já preocupava.",
+  "nao_diz": "Quanto da queda veio do juro: petróleo, câmbio e alimentos também mexem com os preços. E a inflação em 12 meses demora a virar por conta própria: no sexto mês, metade dela ainda é de antes da alta. As altas que começaram em 2021 e 2022 foram quase juntas e contam quase como um caso só.",
+  "regra": "O mês zero é o da primeira alta, e a linha para quando começa outra sequência de altas. O mês qualquer é cada mês da série de inflação dos três mercados, tenha havido alta ou não. Fica fora a sequência que já vinha de antes dos dados. Mês sem inflação publicada fica sem ponto.",
+  "pesquisa": {"nivel": "A", "texto": "em 67 estudos, o efeito máximo de uma alta de juro sobre os preços apareceu, em média, 29 meses depois. Demorou mais em economias desenvolvidas, de 25 a 50 meses, do que em países que saíram do comunismo, de 10 a 20.",
+   "refs": [{"texto": "Havranek e Rusnák (2013), International Journal of Central Banking, 9(4)", "url": "https://www.ijcb.org/journal/ijcb13q4a2.htm"}]}
+ },
+ "agora": {
+  "titulo": "E agora?",
+  "contexto": "Onde cada mercado está na mesma linha do tempo. Nada aqui diz o que vem depois."
+ }
+}

@@ -102,7 +102,8 @@ class EstruturaTests(unittest.TestCase):
 class LigacoesTests(unittest.TestCase):
     def test_toda_ligacao_leva_a_uma_pagina_do_site(self):
         ids = {c["id"] for c in CONJUNTOS}
-        for p, itens in [(p["id"], [x[1] for x in p["aprofundar"]] + [x[1] for c in p["cartoes"] for x in c["completas"]]) for p in CFG["paineis"]]:
+        seguir = [("comparar", [x[1] for x in CFG["comuns"]["comparar"]["aprofundar"]])]
+        for p, itens in seguir + [(p["id"], [x[1] for x in p["aprofundar"]] + [x[1] for c in p["cartoes"] for x in c["completas"]]) for p in CFG["paineis"]]:
             for url in itens:
                 u = urlsplit(url)
                 self.assertEqual((u.scheme, u.netloc), ("", ""), url)
@@ -233,12 +234,13 @@ class PaginaTests(unittest.TestCase):
             self.assertIn(trecho, HTML)
 
     def test_cores_so_nas_variaveis(self):
-        css = HTML[HTML.index("<style>"):HTML.index("</style>")]
+        css = (PASTA / "estilo.css").read_text(encoding="utf-8")
+        self.assertIn('<link rel="stylesheet" href="./estilo.css">', HTML)
         fora = re.sub(r":root\{[^}]*\}", "", css)
         self.assertEqual(re.findall(r"#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)", fora), [])
         for nome, js in SCRIPTS.items():
             self.assertEqual(re.findall(r"""["']#[0-9a-fA-F]{3,8}["']|rgba?\(""", js), [], nome)
-        usadas = set(re.findall(r'"(--[a-z0-9-]+)"', " ".join(SCRIPTS.values()))) | set(re.findall(r"var\((--[a-z0-9-]+)\)", HTML + " ".join(SCRIPTS.values())))
+        usadas = set(re.findall(r'"(--[a-z0-9-]+)"', " ".join(SCRIPTS.values()))) | set(re.findall(r"var\((--[a-z0-9-]+)\)", css + HTML + " ".join(SCRIPTS.values())))
         claro, escuro = re.findall(r":root\{([^}]*)\}", css)
         self.assertEqual({v for v in usadas if v + ":" not in claro}, set())
         cores = {v for v in re.findall(r"(--[a-z0-9-]+):(?:#|rgba)", claro) if not v.startswith("--am-")}

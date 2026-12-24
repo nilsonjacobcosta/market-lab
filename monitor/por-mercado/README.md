@@ -9,7 +9,7 @@ Cada painel do market-lab trata de um tema. Quem queria entender um mercado prec
 - **Brasil, EUA e Europa:** os mesmos quatro números (inflação, juro, moeda e bolsa) e os mesmos três cartões, que ligam o juro a cada um dos outros. A inflação vem primeiro porque é o motivo do juro.
 - **Bitcoin:** quatro números e três perguntas próprias, porque não há banco central.
 - **Pergunta rápida:** uma por cartão, para conferir a leitura. A explicação aparece na hora; não há nota, e nada é guardado.
-- **Comparar:** as respostas dos três mercados na mesma tabela, com o que se repete e o que muda. Tabela e frases saem dos dados.
+- **Comparar:** as respostas dos três mercados na mesma tabela, com o que se repete e o que muda. Tabela e frases saem dos dados. No fim, ela leva às páginas que seguem uma pergunta.
 - **Para aprofundar:** até cinco ligações por painel para as páginas que já existem.
 
 Endereço direto de cada painel: `?painel=brasil`, `eua`, `europa`, `bitcoin` ou `comparar`.
@@ -25,7 +25,11 @@ Endereço direto de cada painel: `?painel=brasil`, `eua`, `europa`, `bitcoin` ou
 | `cartoes.js` | Junta textos e dados e monta números, cartões e a comparação. Sem DOM e sem rede |
 | `grafico.js` | Desenha o gráfico em canvas e lê o cursor, por toque, mouse ou setas |
 | `perguntas.js` | Pergunta com resposta na hora |
+| `comum.js` | Carga dos dados, data da coleta e textos de fonte e pesquisa |
+| `estilo.css` | Cores e medidas |
 | `pagina.js` | Carrega os dados, escreve a página e cuida das abas e do endereço |
+
+`calculos.js`, `cartoes.js`, `grafico.js`, `perguntas.js`, `comum.js` e `estilo.css` também servem a [Antes e depois da alta do juro](../alta-do-juro/README.md): uma mudança neles pede os testes das duas páginas.
 
 A distância do maior fechamento do Bitcoin usa a mesma função de Mercados e ciclos (`../mercados/calculos.js`).
 
