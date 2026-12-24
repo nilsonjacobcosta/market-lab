@@ -40,7 +40,7 @@ def tesouro():
     por = collections.defaultdict(list)
     for x in r:
         if x["Tipo Titulo"] == "Tesouro Prefixado":
-            t = [float(x[c].replace(",", ".")) for c in ("Taxa Venda Manha", "Taxa Compra Manha") if x[c] not in ("", "0,00")]
+            t = [float(x[c].replace(",", ".")) for c in ("Taxa Venda Manha", "Taxa Compra Manha") if x.get(c) not in (None, "", "0,00", "0")]
             if t:
                 por[data(x["Data Base"])].append((data(x["Data Vencimento"]), t[0]))
     sem = {}
@@ -59,4 +59,8 @@ def tesouro():
     pacote("prefixado dois", "\n".join(linhas))
 
 
-globals()[sys.argv[1]]()
+try:
+    globals()[sys.argv[1]]()
+except Exception as e:
+    import traceback
+    aviso("falhou", traceback.format_exc()[-1500:].replace("\n", " / "), "warning")
