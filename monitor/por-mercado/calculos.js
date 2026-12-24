@@ -55,7 +55,7 @@
 
   /* ---------- contas dos cartões ---------- */
 
-  // Sequências de mudanças do juro na mesma direção: s = 1 (alta) ou -1 (queda). A última está em curso.
+  // Sequências de mudanças do juro na mesma direção: s = 1 (alta) ou -1 (queda). Só a mudança de direção encerra um ciclo.
   function ciclosDeJuro(juro) {
     const c = [];
     for (let i = 1; i < juro.length; i++) {
@@ -64,15 +64,17 @@
       if (u && u.s === s) { u.fim = juro[i][0]; u.para = juro[i][1]; }
       else c.push({s, ini: juro[i][0], fim: juro[i][0], de: juro[i - 1][1], para: juro[i][1]});
     }
-    return c.map((x, i) => ({...x, emCurso: i === c.length - 1}));
+    return c.map((x, i) => ({...x, encerrado: i < c.length - 1}));
   }
 
-  // Do último fechamento antes da semana da primeira mudança até o fechamento da semana da última (ou o dado mais
-  // recente, no ciclo em curso), em %. null quando o ciclo começou antes dos dados.
+  // Do último fechamento antes da semana da primeira mudança até o fechamento da semana da última, em %. Juro parado não
+  // estica o ciclo. null quando ele começou antes dos dados.
   function variacaoNoCiclo(p, c) {
-    const a = ate(p, segunda(c.ini) - DIA), b = c.emCurso ? ultimo(p) : desde(p, segunda(c.fim)) || ultimo(p);
+    const a = ate(p, segunda(c.ini) - DIA), b = desde(p, segunda(c.fim)) || ultimo(p);
     return a && (b[1] / a[1] - 1) * 100;
   }
+  // Do mesmo ponto de partida até o dado mais recente.
+  const variacaoDesdeOInicio = (p, c) => { const a = ate(p, segunda(c.ini) - DIA); return a && (ultimo(p)[1] / a[1] - 1) * 100; };
 
   // Junta em períodos os pontos em que a condição vale; intervalo de até `folga` dias conta como o mesmo período.
   function periodos(linhas, condicao, folga, minimo = 1) {
@@ -122,7 +124,7 @@
   }
 
   const api = {DIA, SEMANA, tDe, ano, ultimo, segunda, fimDoMes, ate, desde, perto, pontosDe, semanas, terminaEmSemanaInteira, meses,
-    mudancas, vigente, umAnoAntes, ciclosDeJuro, variacaoNoCiclo, periodos, semanasNoPeriodo, juntar, mesmoLado, contagemMovel,
+    mudancas, vigente, umAnoAntes, ciclosDeJuro, variacaoNoCiclo, variacaoDesdeOInicio, periodos, semanasNoPeriodo, juntar, mesmoLado, contagemMovel,
     marcasLineares, marcasLog};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.ContasPorMercado = api;

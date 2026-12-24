@@ -15,12 +15,14 @@
 
   const pesquisa = (p) => `<p><b>O que a pesquisa diz.</b> ${esc(p.nivel)}: ${esc(p.texto)} ${p.refs.map((r) => `${esc(r.texto)}, <a href="https://doi.org/${esc(r.doi)}" rel="noopener">DOI ${esc(r.doi)}</a>`).join("; ")}.</p>`;
 
-  const fonte = (f) => `${esc(f.serie)}: <a href="${esc(f.url)}" rel="noopener">${esc(f.fonte)}</a>, ${esc(f.ultimo)}${f.anterior ? " (de uma coleta anterior)" : ""}${f.licenca ? `, <a href="${esc(f.licencaUrl)}" rel="noopener">licença ${esc(f.licenca)}</a>` : ""}`;
+  const fonte = (f) => `${esc(f.serie)}: <a href="${esc(f.url)}" rel="noopener">${esc(f.fonte)}</a>, ${esc(f.ultimo + f.atraso)}${f.licenca ? `, <a href="${esc(f.licencaUrl)}" rel="noopener">licença ${esc(f.licenca)}</a>` : ""}`;
+
+  const atrasos = (c) => c.avisos.map((a) => `<p class="atraso">${esc(a)}</p>`).join("");
 
   function cartao(c) {
-    if (c.falta) return `<article class="cartao" id="${esc(c.id)}"><h2>${esc(c.titulo)}</h2><p class="vazio">Sem dado nesta coleta: ${esc(c.falta)}. O cartão volta quando a série chegar.</p></article>`;
+    if (c.falta) return `<article class="cartao" id="${esc(c.id)}"><h2>${esc(c.titulo)}</h2><p class="vazio">Sem este cartão nesta coleta: ${esc(c.falta)}. Ele volta quando a coleta trouxer o dado.</p></article>`;
     return `<article class="cartao com-quadro" id="${esc(c.id)}" aria-labelledby="t-${esc(c.id)}">
-      <div><h2 id="t-${esc(c.id)}">${esc(c.titulo)}</h2><p class="pergunta">${esc(c.pergunta)}</p></div>
+      <div><h2 id="t-${esc(c.id)}">${esc(c.titulo)}</h2><p class="pergunta">${esc(c.pergunta)}</p>${atrasos(c)}</div>
       <section class="quadro" aria-label="Resumo de todo o período"><h3>Resumo de todo o período</h3><dl>${c.quadro.map(([k, v, d]) => `<div><dt>${esc(k)}</dt><dd><b>${esc(v)}</b>${esc(d)}</dd></div>`).join("")}</dl></section>
       <div class="corpo"></div>
       <div class="txt"><p><b>Como ler</b>${esc(c.comoLer)}</p><p><b>O que este gráfico não diz</b>${esc(c.naoDiz)}</p></div>
@@ -32,7 +34,7 @@
   const aprofundar = (itens) => `<section class="cartao fundo"><h2>Para aprofundar</h2><ul>${itens.map(([t, u, d]) => `<li>${ligacao(t, u)}${esc(d)}</li>`).join("")}</ul></section>`;
 
   const tabela = (t) => !t ? '<section class="cartao"><p class="vazio">Sem dado nesta coleta: a comparação volta quando os três mercados tiverem todas as séries.</p></section>'
-    : `<section class="cartao"><div><h2>${esc(t.titulo)}</h2><p class="pergunta">${esc(t.pergunta)}</p></div>
+    : `<section class="cartao"><div><h2>${esc(t.titulo)}</h2><p class="pergunta">${esc(t.pergunta)}</p>${atrasos(t)}</div>
       <table class="lado"><thead><tr><th scope="col">Pergunta</th>${t.colunas.map((c) => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead>
       <tbody>${t.linhas.map((l) => `<tr><th scope="row">${esc(l.pergunta)}</th>${l.celulas.map(([v, d]) => `<td><b>${esc(v)}</b>${esc(d)}</td>`).join("")}</tr>`).join("")}</tbody></table>
       <div class="txt"><p><b>O que se repete</b>${esc(t.repete)}</p><p><b>O que muda</b>${esc(t.muda)}</p><p><b>O que esta tabela não diz</b>${esc(t.naoDiz)}</p></div></section>`;
