@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "nota": "Arquivo lido por index.html. Para acrescentar um conjunto, basta acrescentar um item em 'conjuntos' (ver README.md). Limites: até 6 gráficos por conjunto, até 4 com iniciante=true, até 4 séries da mesma unidade por gráfico. Campo opcional 'unidade_eixo' (ex.: \"%\"): permite sobrepor séries cujas unidades são todas em porcentagem com rótulos diferentes (\"% a.a.\" e \"% em 12 meses\"). Campo opcional 'notas' no conjunto: frases extras com link.",
+ "nota": "Arquivo lido por index.html. Para acrescentar um conjunto, basta acrescentar um item em 'conjuntos' (ver README.md). Limites: até 6 gráficos por conjunto, até 4 com iniciante=true, até 4 séries da mesma unidade por gráfico. Campo opcional 'unidade_eixo' (ex.: \"%\"): permite sobrepor séries cujas unidades são todas em porcentagem com rótulos diferentes (\"% a.a.\" e \"% em 12 meses\"). Campo opcional 'notas' no conjunto: frases extras com link. Campo opcional 'fora_do_menu' em um conjunto (texto e ligacoes): ele sai do menu, mas continua abrindo pelo endereço, com o aviso no alto.",
  "eventos": {
   "halvings": {
    "nome": "Halvings do Bitcoin",
@@ -77,6 +77,35 @@
    "id": "visao-geral",
    "nome": "Visão geral",
    "subtitulo": "Um gráfico de cada grande tema: ações, juros, câmbio e Bitcoin.",
+   "fora_do_menu": {
+    "texto": "Este conjunto saiu do menu porque cada gráfico dele já está em outro lugar. Ele continua abrindo por este endereço. Onde está cada um:",
+    "ligacoes": [
+     [
+      "S&P 500",
+      "?conjunto=eua-europa"
+     ],
+     [
+      "Juro de 10 anos dos EUA",
+      "?conjunto=juros-eua"
+     ],
+     [
+      "Dólar em reais e DXY",
+      "?conjunto=forex"
+     ],
+     [
+      "Bitcoin",
+      "?conjunto=bitcoin-ciclos"
+     ],
+     [
+      "Ibovespa",
+      "?conjunto=brasil-portugal-asia"
+     ],
+     [
+      "Tudo junto, por mercado",
+      "../por-mercado/"
+     ]
+    ]
+   },
    "nao_diz": "Estes gráficos mostram o que já aconteceu com cada mercado, e não o que acontecerá. Mercados que subiram ou caíram juntos em um período andaram separados em outros. Cada gráfico está na sua própria moeda e unidade, por isso as alturas das linhas não são comparáveis entre si.",
    "graficos": [
     {
@@ -345,9 +374,9 @@
   },
   {
    "id": "dividendos-eua",
-   "nome": "Dividendos (EUA)",
-   "subtitulo": "Quanto o índice S&P 500 pagou de dividendos em relação ao seu preço, mês a mês, de 1871 a 2026. Material para estudo.",
-   "nao_diz": "O gráfico descreve dividendos já pagos: não diz quanto será pago nem se o preço do índice está alto ou baixo. Não inclui recompras de ações, outra forma de devolver dinheiro aos acionistas. A série vem de uma planilha de pesquisa de Robert J. Shiller (Yale), com meses interpolados e os dividendos mais recentes ainda não publicados. A página do Shiller não declara licença de redistribuição; os dados são usados aqui só para estudo. Material para estudo, não é recomendação de investimento.",
+   "nome": "Dividendos e setores (EUA)",
+   "subtitulo": "Quanto o índice S&P 500 pagou de dividendos em relação ao seu preço, mês a mês, de 1871 a 2026, e, no modo Avançado, a relação entre dois setores da bolsa americana. Material para estudo.",
+   "nao_diz": "O gráfico dos dividendos descreve o que já foi pago: não diz quanto será pago nem se o preço do índice está alto ou baixo. Não inclui recompras de ações, outra forma de devolver dinheiro aos acionistas. A série vem de uma planilha de pesquisa de Robert J. Shiller (Yale), com meses interpolados e os dividendos mais recentes ainda não publicados. A página do Shiller não declara licença de redistribuição; os dados são usados aqui só para estudo. Material para estudo, não é recomendação de investimento.",
    "graficos": [
     {
      "id": "dv-sp500",
@@ -364,6 +393,25 @@
      "ja_se_observou": "Na série coletada (mensal, de 01/1871 a 09/2026), o valor mais alto foi 13,84% (06/1932) e o mais baixo, 1,06% (08/2026); a média de toda a série é cerca de 4,2%. Antes de 2020, o menor valor foi 1,11% (08/2000). São números descritos, que não indicam o que vem depois.",
      "termos": [
       "rendimento_dividendos",
+      "acoes",
+      "indice_acoes"
+     ]
+    },
+    {
+     "id": "rc-xlp-xlk",
+     "titulo": "Consumo básico sobre tecnologia (XLP ÷ XLK)",
+     "tipo": "proprio",
+     "series": [
+      "rel_xlp_xlk"
+     ],
+     "escala": "linear",
+     "janela_padrao": "tudo",
+     "iniciante": false,
+     "o_que_e": "É a razão entre o preço do ETF de bens de consumo básico dos EUA (XLP) e o preço do ETF de tecnologia dos EUA (XLK), semana a semana. Cada ETF reúne ações de empresas de um mesmo setor da bolsa americana.",
+     "como_ler": "Quando a linha sobe, o setor de consumo básico ganhou preço em relação ao de tecnologia no período; quando desce, ocorreu o contrário. Valores são razões, sem unidade: se a razão vai de 1,0 para 2,0, o XLP passou a custar o dobro do XLK. A linha não mostra a causa do movimento nem o que vem depois.",
+     "ja_se_observou": "Na série, a razão subiu de 0,64 (semana de 18/03/2000) para 3,36 (semana de 28/09/2002), alta de 5,2 vezes. Em 2008, subiu de 2,25 (semana de 10/05) para 3,31 (semana de 15/11), alta de 47%. Entre a semana de 06/02/2016 (2,55) e a de 26/09/2026 (0,40), caiu 84%, com altas e quedas no meio do caminho: de 0,93 (semana de 08/01/2022) a 1,22 (semana de 31/12/2022), alta de 31%, e de 1,15 (semana de 07/01/2023) a 0,74 (semana de 16/12/2023), queda de 35%. Esses são trechos escolhidos como exemplo entre os cerca de 27 anos da série, e podem não se repetir. Em 5 de dezembro de 2025, o XLK passou por um desdobramento: cada cota virou duas, e o preço de cada uma caiu pela metade. A fonte de dados ajustou os preços anteriores do XLK para a metade, e por isso a razão antes dessa data aparece com o dobro do valor calculado com os preços da época. A série continua comparável de ponta a ponta, e as variações em porcentagem não mudam.",
+     "termos": [
+      "etf",
       "acoes",
       "indice_acoes"
      ]
@@ -1037,6 +1085,27 @@
    "id": "risco-credito",
    "nome": "Risco e crédito",
    "subtitulo": "Quatro indicadores acompanhados em períodos de tensão nos mercados: o VIX, a curva de juros americana, o dólar e o ouro.",
+   "fora_do_menu": {
+    "texto": "Este conjunto saiu do menu e se juntou a Risco e tensão financeira. Ele continua abrindo por este endereço. Onde está cada gráfico:",
+    "ligacoes": [
+     [
+      "VIX, curva de juros e S&P 500",
+      "?conjunto=tensao-financeira"
+     ],
+     [
+      "Índice do dólar",
+      "?conjunto=forex"
+     ],
+     [
+      "Ouro",
+      "?conjunto=commodities"
+     ],
+     [
+      "Consumo básico sobre tecnologia",
+      "?conjunto=dividendos-eua&modo=avancado"
+     ]
+    ]
+   },
    "nao_diz": "Estes indicadores mostram o que os preços embutiam em cada momento, e não o que aconteceu depois. Níveis altos ou baixos não informam a direção seguinte das ações. Cada gráfico tem unidade própria e eixo próprio; as alturas das linhas não são comparáveis entre si. O VIX e a curva de juros se referem ao mercado americano.",
    "graficos": [
     {
@@ -1134,25 +1203,6 @@
       "escala_log",
       "media_movel"
      ]
-    },
-    {
-     "id": "rc-xlp-xlk",
-     "titulo": "Consumo básico sobre tecnologia (XLP ÷ XLK)",
-     "tipo": "proprio",
-     "series": [
-      "rel_xlp_xlk"
-     ],
-     "escala": "linear",
-     "janela_padrao": "tudo",
-     "iniciante": false,
-     "o_que_e": "É a razão entre o preço do ETF de bens de consumo básico dos EUA (XLP) e o preço do ETF de tecnologia dos EUA (XLK), semana a semana. Cada ETF reúne ações de empresas de um mesmo setor da bolsa americana.",
-     "como_ler": "Quando a linha sobe, o setor de consumo básico ganhou preço em relação ao de tecnologia no período; quando desce, ocorreu o contrário. Valores são razões, sem unidade: se a razão vai de 1,0 para 2,0, o XLP passou a custar o dobro do XLK. A linha não mostra a causa do movimento nem o que vem depois.",
-     "ja_se_observou": "Na série, a razão subiu de 0,64 (semana de 18/03/2000) para 3,36 (semana de 28/09/2002), alta de 5,2 vezes. Em 2008, subiu de 2,25 (semana de 10/05) para 3,31 (semana de 15/11), alta de 47%. Entre a semana de 06/02/2016 (2,55) e a de 26/09/2026 (0,40), caiu 84%, com altas e quedas no meio do caminho: de 0,93 (semana de 08/01/2022) a 1,22 (semana de 31/12/2022), alta de 31%, e de 1,15 (semana de 07/01/2023) a 0,74 (semana de 16/12/2023), queda de 35%. Esses são trechos escolhidos como exemplo entre os cerca de 27 anos da série, e podem não se repetir. Em 5 de dezembro de 2025, o XLK passou por um desdobramento: cada cota virou duas, e o preço de cada uma caiu pela metade. A fonte de dados ajustou os preços anteriores do XLK para a metade, e por isso a razão antes dessa data aparece com o dobro do valor calculado com os preços da época. A série continua comparável de ponta a ponta, e as variações em porcentagem não mudam.",
-     "termos": [
-      "etf",
-      "acoes",
-      "indice_acoes"
-     ]
     }
    ],
    "notas": [
@@ -1165,7 +1215,7 @@
   },
   {
    "id": "tensao-financeira",
-   "nome": "Indicadores de tensão financeira",
+   "nome": "Risco e tensão financeira",
    "subtitulo": "O que mudou: quatro medidas acompanhadas em períodos de tensão nos mercados, a partir de dados públicos.",
    "nao_diz": "Material educativo. Não é recomendação de investimento. Rentabilidade passada não garante resultado futuro. Conteúdo pessoal do autor, que não representa nenhuma instituição. Estas medidas descrevem o que os preços e as taxas mostraram em cada data; não preveem crises, não dizem quando uma queda começa ou termina e não dizem o que fazer com uma carteira. Um valor alto de volatilidade, uma curva invertida ou uma queda grande já ocorreram sem crise depois, e crises já ocorreram sem que todas as medidas se movessem juntas. Cada gráfico tem unidade e eixo próprios, e as alturas das linhas não são comparáveis entre si. Medidas que dependem de dados dentro do dia e o spread de crédito de empresas de maior risco não estão aqui, por falta de fonte pública com licença de reuso.",
    "notas": [

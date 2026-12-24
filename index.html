@@ -39,6 +39,9 @@ p{margin:0;max-width:62ch;color:var(--ink-2)}
 .trilha ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px;font-size:.94rem}
 .trilha a{color:var(--ink);font-weight:600}
 .trilha li span{color:var(--ink-2)}
+.mercados{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.trilha .mercados a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--surface-2);text-decoration:none}
+.trilha .mercados a:hover{border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .card{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-decoration:none;color:inherit;min-width:0}
 a.card:hover{border-color:var(--ink)}
@@ -78,7 +81,18 @@ footer a{color:var(--ink-2)}
 
   <section class="sec" aria-labelledby="comece">
     <h2 id="comece">Comece por aqui</h2>
-    <p>Duas sequências sugeridas, cada uma na ordem em que um painel prepara o seguinte. Você também pode ir direto a qualquer grupo abaixo.</p>
+    <p>Escolha um mercado, ou siga uma das duas sequências, cada uma na ordem em que um painel prepara o seguinte. Você também pode ir direto a qualquer grupo abaixo.</p>
+    <div class="trilha">
+      <h3><a href="monitor/por-mercado/">Um mercado por vez</a></h3>
+      <span class="selos"><span class="selo">◐ Em teste</span><span class="selo dado">Atualiza sozinho</span></span>
+      <p>Quatro números com data, três perguntas respondidas por gráficos e o que estudar depois, em cada painel.</p>
+      <ul class="mercados">
+        <li><a href="monitor/por-mercado/?painel=brasil">Brasil</a></li>
+        <li><a href="monitor/por-mercado/?painel=eua">EUA</a></li>
+        <li><a href="monitor/por-mercado/?painel=europa">Europa</a></li>
+        <li><a href="monitor/por-mercado/?painel=bitcoin">Bitcoin</a></li>
+      </ul>
+    </div>
     <div class="trilhas">
       <div class="trilha">
         <h3>Entender o contexto macro</h3>
@@ -106,7 +120,7 @@ footer a{color:var(--ink-2)}
     <a class="card" href="monitor/mercados/">
       <h3>Mercados e ciclos</h3>
       <span class="selos"><span class="selo">● Publicado</span><span class="selo dado">Atualiza sozinho</span></span>
-      <p>Quinze conjuntos de gráficos: índices, juros, inflação, liquidez, risco, câmbio, commodities e Bitcoin.</p>
+      <p>Treze conjuntos de gráficos: índices, juros, inflação, liquidez, risco, câmbio, commodities e Bitcoin.</p>
     </a>
     <a class="card" href="macro/termometro-midterm/">
       <h3>Termômetro do midterm</h3>
