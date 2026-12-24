@@ -7,6 +7,7 @@ on:
       - "README.md"
       - "monitor/por-mercado/**"
       - "monitor/alta-do-juro/**"
+      - "monitor/quanto-rendeu/**"
       - "monitor/mercados/**"
       - "scripts/mercados/catalogo_series.json"
       - "scripts/mercados/eventos.json"
@@ -14,6 +15,8 @@ on:
       - "tests/por_mercado.test.js"
       - "tests/test_alta_do_juro.py"
       - "tests/alta_do_juro.test.js"
+      - "tests/test_quanto_rendeu.py"
+      - "tests/quanto_rendeu.test.js"
       - ".github/workflows/testes-por-mercado.yml"
   workflow_dispatch:
 
@@ -33,6 +36,6 @@ jobs:
         with:
           node-version: "22"
       - name: Textos, ligações, fontes e regras do site (sem rede)
-        run: python3 -m unittest tests/test_por_mercado.py tests/test_alta_do_juro.py -v
+        run: python3 -m unittest tests/test_por_mercado.py tests/test_alta_do_juro.py tests/test_quanto_rendeu.py -v
       - name: Contas e cartões (sem rede)
-        run: node --test tests/por_mercado.test.js tests/alta_do_juro.test.js
+        run: node --test tests/por_mercado.test.js tests/alta_do_juro.test.js tests/quanto_rendeu.test.js

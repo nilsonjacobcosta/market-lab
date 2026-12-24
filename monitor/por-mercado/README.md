@@ -29,7 +29,7 @@ Endereço direto de cada painel: `?painel=brasil`, `eua`, `europa`, `bitcoin` ou
 | `estilo.css` | Cores e medidas |
 | `pagina.js` | Carrega os dados, escreve a página e cuida das abas e do endereço |
 
-`calculos.js`, `cartoes.js`, `grafico.js`, `perguntas.js`, `comum.js` e `estilo.css` também servem a [Antes e depois da alta do juro](../alta-do-juro/README.md): uma mudança neles pede os testes das duas páginas.
+`calculos.js`, `cartoes.js`, `grafico.js`, `perguntas.js`, `comum.js` e `estilo.css` também servem a [Antes e depois da alta do juro](../alta-do-juro/README.md) e a [Quanto rendeu de verdade?](../quanto-rendeu/README.md): uma mudança neles pede os testes das três páginas.
 
 A distância do maior fechamento do Bitcoin usa a mesma função de Mercados e ciclos (`../mercados/calculos.js`).
 
