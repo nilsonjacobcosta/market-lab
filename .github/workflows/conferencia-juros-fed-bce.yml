@@ -1,0 +1,54 @@
+name: Conferência temporária dos juros do Fed e do BCE
+
+# Só leitura: lê as duas séries novas na fonte e mostra as datas de mudança. Nada é gravado. Branch temporária.
+on:
+  push:
+    branches: [conferencia-juros-fed-bce]
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ler as duas séries na fonte
+        run: |
+          python3 - <<'PY'
+          import sys, json, datetime as dt
+          sys.path.insert(0, "scripts/mercados")
+          import coletar_mercados as col, fontes
+          hoje = dt.date.today()
+          def aviso(titulo, texto):
+              print(f"::notice title={titulo}::{texto}")
+          for s in col.carregar_catalogo():
+              if s["id"] not in ("juros_eua_fed", "juros_ea_bce"):
+                  continue
+              try:
+                  guardado = {}
+                  def buscar(url):
+                      if url not in guardado:
+                          guardado[url] = col.baixar(url)
+                      return guardado[url]
+                  bruto = fontes.limpar(col.buscar_pontos(s, buscar, hoje), hoje.isoformat(), None)
+                  mud = [f"{d} {v:g}" for i, (d, v) in enumerate(bruto) if i == 0 or v != bruto[i - 1][1]]
+                  aviso(s["id"] + " bruta", f"{len(bruto)} dias, {bruto[0]} a {bruto[-1]}. Mudancas: " + "; ".join(mud))
+                  fim = col.coletar_serie(s, buscar, hoje)
+                  red = [f"{d} {v:g}" for i, (d, v) in enumerate(fim) if i == 0 or v != fim[i - 1][1]]
+                  aviso(s["id"] + " reduzida", f"{len(fim)} pontos, {fim[0]} a {fim[-1]}. Mudancas: " + "; ".join(red))
+                  texto = next(iter(guardado.values()))
+                  if s["fonte"] == "nyfed":
+                      itens = {i["effectiveDate"]: i for i in json.loads(texto)["refRates"]}
+                      for d in (min(itens), "2008-12-15", "2008-12-16", max(itens)):
+                          aviso("registro " + d, json.dumps(itens.get(d)))
+                  else:
+                      linhas = texto.splitlines()
+                      aviso("csv", linhas[0] + " || " + linhas[1] + " || " + linhas[-1])
+              except Exception as e:
+                  print(f"::warning title={s['id']} falhou::{type(e).__name__}: {e}")
+          PY
