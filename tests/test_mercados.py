@@ -128,9 +128,10 @@ class LeitoresTests(unittest.TestCase):
         def dia(data, piso, teto=None, tipo="EFFR"):
             item = {"effectiveDate": data, "type": tipo, "percentRate": 9.99, "targetRateFrom": piso}
             return item if teto is None else {**item, "targetRateTo": teto}
-        texto = json.dumps({"refRates": [dia("2026-12-10", 4.0, 4.25), dia("2026-12-09", 3.75, 4.0),
+        texto = json.dumps({"refRates": [dia("2026-12-11", 4.0), dia("2026-12-10", 4.0, 4.25), dia("2026-12-09", 3.75, 4.0),
                                          dia("2008-12-16", 0.0, 0.25), dia("2008-12-15", 1.0),
                                          dia("2026-12-10", 1.0, 1.0, tipo="OBFR")]})
+        # 11/12/2026 vem sem teto: o dia é ignorado, e o piso não vira uma queda de juro que não houve
         self.assertEqual(fontes.ler_teto_fed(texto), [("2008-12-15", 1.0), ("2008-12-16", 0.25),
                                                       ("2026-12-09", 4.0), ("2026-12-10", 4.25)])
         with self.assertRaises(ValueError):
@@ -676,10 +677,10 @@ def busca_falsa(falhar=()):
             return resposta_frb(url.split("/releases/")[1].split("/")[0], sem=falhar)
         if "rates/secured/sofr" in url:
             return resposta_sofr([p for p in sintetica("SOFR") if p[1] is not None])
-        if "rates/unsecured/effr" in url:  # teto de 5,00 até 02/08/2007 e de 4,25 depois, em dias úteis
+        if "rates/unsecured/effr" in url:  # como na fonte: valor único (5,00 e, de 03/08/2007 em diante, 4,25) até 15/12/2008; depois, faixa
             return json.dumps({"refRates": [
                 {"effectiveDate": d.isoformat(), "type": "EFFR", "percentRate": 4.0,
-                 "targetRateFrom": 4.75 if d < dt.date(2007, 8, 3) else 4.0, "targetRateTo": 5.0 if d < dt.date(2007, 8, 3) else 4.25}
+                 **({"targetRateFrom": 4.0, "targetRateTo": 4.25} if d > dt.date(2008, 12, 15) else {"targetRateFrom": 5.0 if d < dt.date(2007, 8, 3) else 4.25})}
                 for d in dias_uteis_desde(dt.date(2000, 7, 3))]})
         if "rp/results" in url:
             return json.dumps({"repo": {"operations": [
