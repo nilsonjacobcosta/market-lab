@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../../comum/paraque.css">
 <script src="../../comum/coleta.js" data-rotina="atualizar-mercados.yml" data-o-que="as séries"></script>
 <title>Mercados e ciclos · market-lab</title>
-<meta name="description" content="Painel educativo com quinze conjuntos de gráficos: ações, juros, inflação, liquidez, risco, tensão financeira, câmbio, commodities e Bitcoin. Material educativo, não é recomendação de investimento.">
+<meta name="description" content="Painel educativo com treze conjuntos de gráficos: ações, juros, inflação, liquidez, risco, tensão financeira, câmbio, commodities e Bitcoin. Material educativo, não é recomendação de investimento.">
 <style>
 :root{
   --bg:#f2f4f7; --card:#ffffff; --card-2:#e9edf2; --line:#cbd5e0; --txt:#152131; --txt-2:#3d4b5c; --mut:#566577;
@@ -238,7 +238,7 @@ footer p{color:var(--mut);max-width:90ch}
   <header>
     <div class="eyebrow"><a href="../../">market-lab</a> · monitor · mercados</div>
     <h1>Mercados e ciclos</h1>
-    <p>Quinze conjuntos de gráficos para aprender a ler ações, juros, inflação, liquidez, risco, tensão financeira, câmbio, commodities e Bitcoin. Cada gráfico explica o que é, como ler e o que já se observou.</p>
+    <p>Treze conjuntos de gráficos para aprender a ler ações, juros, inflação, liquidez, risco, tensão financeira, câmbio, commodities e Bitcoin. Cada gráfico explica o que é, como ler e o que já se observou. Para ver bolsa, juro, inflação e moeda do mesmo mercado juntos, abra <a href="../por-mercado/">Um mercado por vez</a>.</p>
     <div class="status" id="status" role="status" aria-live="polite">Carregando dados…</div>
     <div class="aviso" id="aviso"><b>Material educativo.</b> Não é recomendação de investimento. Rentabilidade passada não garante resultado futuro.</div>
   </header>
@@ -248,7 +248,7 @@ footer p{color:var(--mut);max-width:90ch}
 <details>
 <summary>O que mostra, como ler e o que não mostra</summary>
 <dl>
-<dt>O que mostra</dt><dd>15 conjuntos de gráficos, de 1 a 6 cada. Séries semanais ou mensais (uma diária), coletadas uma vez por dia útil; fontes como Yahoo Finance, FRED, BCB, Eurostat e Coin Metrics, indicadas em cada gráfico.</dd>
+<dt>O que mostra</dt><dd>13 conjuntos de gráficos, de 1 a 6 cada. Séries semanais ou mensais (uma diária), coletadas uma vez por dia útil; fontes como Yahoo Finance, Tesouro dos EUA, BCB, Eurostat e Coin Metrics, indicadas em cada gráfico.</dd>
 <dt>Como ler</dt><dd>Escolha um conjunto e o modo Iniciante ou Avançado. Em cada gráfico, leia primeiro "O que é" e "Como ler"; a data do último dado aparece no próprio gráfico.</dd>
 <dt>O que não mostra</dt><dd>Séries mensais podem ter semanas de defasagem. Gráficos de câmbio e cripto podem vir do TradingView, com números diferentes dos próprios. Mostra o que já ocorreu, não causas. Não prevê nem recomenda.</dd>
 </dl>
@@ -352,9 +352,10 @@ function lerURL() {
   const p = new URLSearchParams(location.search);
   return {conjunto: p.get("conjunto"), modo: p.get("modo")};
 }
+const noMenu = () => estado.cfg.conjuntos.filter(x => !x.fora_do_menu);
 function normalizar(c, m) {
-  const ids = estado.cfg.conjuntos.map(x => x.id);
-  return {conjunto: ids.includes(c) ? c : ids[0], modo: MODOS.includes(m) ? m : "iniciante"};
+  const existe = estado.cfg.conjuntos.some(x => x.id === c);   // vale também para o que saiu do menu: o endereço antigo continua abrindo
+  return {conjunto: existe ? c : noMenu()[0].id, modo: MODOS.includes(m) ? m : "iniciante"};
 }
 function gravarURL(empilhar) {
   const p = new URLSearchParams(location.search);
@@ -389,12 +390,13 @@ function desenharStatus() {
 
 /* ---------- seletores ---------- */
 function desenharSeletores() {
-  const cs = estado.cfg.conjuntos;
+  const aberto = conjuntoAtual(), cs = aberto.fora_do_menu ? [...noMenu(), aberto] : noMenu();   // fora do menu, só aparece enquanto está aberto
+  const nome = (c) => esc(c.nome) + (c.fora_do_menu ? " (fora do menu)" : "");
   $("tabs").innerHTML = cs.map((c, i) => {
     const sel = c.id === estado.conjunto;
-    return `<button type="button" role="tab" id="tab-${esc(c.id)}" data-conj="${esc(c.id)}" aria-selected="${sel}" aria-controls="painel" tabindex="${sel ? 0 : -1}"><span class="n">${i + 1}</span>${esc(c.nome)}</button>`;
+    return `<button type="button" role="tab" id="tab-${esc(c.id)}" data-conj="${esc(c.id)}" aria-selected="${sel}" aria-controls="painel" tabindex="${sel ? 0 : -1}">${c.fora_do_menu ? "" : `<span class="n">${i + 1}</span>`}${nome(c)}</button>`;
   }).join("");
-  $("sel-conj").innerHTML = cs.map((c, i) => `<option value="${esc(c.id)}"${c.id === estado.conjunto ? " selected" : ""}>${i + 1}. ${esc(c.nome)}</option>`).join("");
+  $("sel-conj").innerHTML = cs.map((c, i) => `<option value="${esc(c.id)}"${c.id === estado.conjunto ? " selected" : ""}>${c.fora_do_menu ? "" : `${i + 1}. `}${nome(c)}</option>`).join("");
   document.querySelectorAll("[data-modo]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.modo === estado.modo)));
   $("painel").setAttribute("aria-labelledby", "tab-" + estado.conjunto);
   const ativa = $("tab-" + estado.conjunto);
@@ -1215,6 +1217,7 @@ function desenharPainel() {
   const cab = document.createElement("div"); cab.className = "cab-conj"; cab.style.marginBottom = "14px";
   const total = (c.graficos || []).length;
   cab.innerHTML = `<div><h2 id="h-conj">${esc(c.nome)}</h2><p>${esc(c.subtitulo || "")}</p></div>
+    ${c.fora_do_menu ? `<p class="aviso">${esc(c.fora_do_menu.texto)} ${c.fora_do_menu.ligacoes.map(([r, u]) => `<a href="${esc(u)}">${esc(r)}</a>`).join(" · ")}</p>` : ""}
     <div class="naodiz"><b>O que este conjunto não diz</b>${esc(c.nao_diz || "")}</div>
     ${(c.notas || []).map(n => `<p class="nota">${esc(n.texto)}${n.link_url ? ` <a href="${esc(n.link_url)}" rel="noopener">${esc(n.link_rotulo || n.link_url)}</a>.` : ""}</p>`).join("")}
     <p class="meta">${inic ? `Modo Iniciante: ${graficos.length} de ${Math.min(total, LIM_TOTAL)} gráficos, com os textos abertos. O modo Avançado mostra todos e acrescenta janela de tempo, escala e, em alguns gráficos, médias móveis.`
@@ -1320,7 +1323,7 @@ try {
 } catch (e) { /* sem matchMedia: segue o tema inicial */ }
 $("tabs").addEventListener("keydown", (e) => {
   if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key) || !estado.cfg) return;
-  const ids = estado.cfg.conjuntos.map(c => c.id); let i = ids.indexOf(estado.conjunto);
+  const ids = [...$("tabs").children].map(b => b.dataset.conj); let i = ids.indexOf(estado.conjunto);
   i = e.key === "Home" ? 0 : e.key === "End" ? ids.length - 1 : (i + (e.key === "ArrowRight" ? 1 : -1) + ids.length) % ids.length;
   e.preventDefault(); irPara(ids[i], null); const b = $("tab-" + ids[i]); if (b) b.focus();
 });
@@ -1342,8 +1345,8 @@ Promise.all([buscar(CONJ_URL), buscar(DADOS_URL).catch(() => null)]).then(([cfg,
   try { estado.fonte = JSON.parse(ler("mercados-fonte") || "{}") || {}; } catch (e) { estado.fonte = {}; }
   try { estado.moeda = JSON.parse(ler("mercados-moeda") || "{}") || {}; } catch (e) { estado.moeda = {}; }
   try { estado.recolhido = JSON.parse(ler("mercados-recolhidos") || "{}") || {}; } catch (e) { estado.recolhido = {}; }
-  const u = lerURL();
-  const n = normalizar(u.conjunto || ler("mercados-conjunto"), u.modo || ler("mercados-modo"));
+  const u = lerURL(), guardado = ler("mercados-conjunto");   // o conjunto lembrado só vale se ainda estiver no menu
+  const n = normalizar(u.conjunto || (noMenu().some(c => c.id === guardado) ? guardado : null), u.modo || ler("mercados-modo"));
   estado.conjunto = n.conjunto; estado.modo = n.modo;
   gravarURL(false);
   desenharStatus(); desenharRodapeFontes(); desenharTudo();

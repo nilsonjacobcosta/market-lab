@@ -105,6 +105,56 @@ class LigacoesTests(unittest.TestCase):
         self.assertIn('<a href="../mercados/">Mercados e ciclos</a>', HTML)
 
 
+class MenuTests(unittest.TestCase):
+    """O menu de Mercados e ciclos depois da retirada dos repetidos. Fica aqui, e não em test_mercados.py, para não travar a coleta."""
+    POR_ID = {c["id"]: c for c in CONJUNTOS}
+    MENU = [c for c in CONJUNTOS if "fora_do_menu" not in c]
+    FORA = [c for c in CONJUNTOS if "fora_do_menu" in c]
+
+    def test_todos_os_enderecos_antigos_continuam_valendo(self):
+        self.assertLessEqual({"visao-geral", "eua-europa", "dividendos-eua", "brasil-portugal-asia", "juros-eua", "juros-brasil", "juros-zona-euro", "inflacao",
+                              "liquidez-moeda", "liquidez-bancaria-eua", "risco-credito", "tensao-financeira", "forex", "commodities", "bitcoin-ciclos"}, set(self.POR_ID))
+        self.assertEqual([c["id"] for c in self.FORA], ["visao-geral", "risco-credito"])
+
+    def test_nada_do_que_saiu_do_menu_se_perde(self):
+        no_menu = {s for c in self.MENU for g in c["graficos"] for s in g["series"]}
+        for c in self.FORA:
+            self.assertEqual({s for g in c["graficos"] for s in g["series"]} - no_menu, set(), c["id"])
+
+    def test_aviso_de_quem_saiu_diz_onde_esta_cada_grafico(self):
+        no_menu = {c["id"]: {s for g in c["graficos"] for s in g["series"]} for c in self.MENU}
+        for c in self.FORA:
+            aviso, achadas = c["fora_do_menu"], set()
+            self.assertIsNone(VETADAS.search(aviso["texto"]), c["id"])
+            for rotulo, url in aviso["ligacoes"]:
+                u = urlsplit(url)
+                if u.query:
+                    destino = parse_qs(u.query)["conjunto"][0]
+                    self.assertIn(destino, no_menu, f"{c['id']}: {rotulo}")
+                    achadas |= no_menu[destino]
+                else:
+                    self.assertTrue((RAIZ / "monitor" / "mercados" / u.path / "index.html").is_file(), url)
+            self.assertEqual({s for g in c["graficos"] for s in g["series"]} - achadas, set(), c["id"])
+
+    def test_a_secao_nao_leva_a_conjunto_fora_do_menu(self):
+        fora = {c["id"] for c in self.FORA}
+        for _, t in textos(CFG["paineis"]):
+            self.assertEqual(set(parse_qs(urlsplit(t).query).get("conjunto", [])) & fora, set(), t)
+
+    def test_as_paginas_dizem_quantos_conjuntos_ha_no_menu(self):
+        n = len(self.MENU)
+        por_extenso = {11: "onze", 12: "doze", 13: "treze", 14: "quatorze", 15: "quinze"}[n]
+        for caminho in ("index.html", "README.md", "monitor/mercados/README.md", "monitor/mercados/index.html"):
+            texto = (RAIZ / caminho).read_text(encoding="utf-8")
+            citados = {x.lower() for x in re.findall(r"\b(onze|doze|treze|quatorze|quinze|\d+) conjuntos de gráficos", texto, re.I)}
+            self.assertEqual(citados - {str(n)}, {por_extenso}, caminho)
+
+    def test_a_pagina_inicial_abre_cada_painel(self):
+        inicial = (RAIZ / "index.html").read_text(encoding="utf-8")
+        for p in CFG["paineis"]:
+            self.assertIn(f'<a href="monitor/por-mercado/?painel={p["id"]}">{p["nome"]}</a>', inicial)
+
+
 class RedacaoTests(unittest.TestCase):
     def test_sem_palavras_vetadas(self):
         for onde, t in textos({"comuns": CFG["comuns"], "paineis": CFG["paineis"]}):

@@ -3,9 +3,10 @@ name: Testes da seção Um mercado por vez
 on:
   pull_request:
     paths:
+      - "index.html"
+      - "README.md"
       - "monitor/por-mercado/**"
-      - "monitor/mercados/calculos.js"
-      - "monitor/mercados/conjuntos.json"
+      - "monitor/mercados/**"
       - "scripts/mercados/catalogo_series.json"
       - "scripts/mercados/eventos.json"
       - "tests/test_por_mercado.py"
