@@ -1,7 +1,7 @@
 /* Página "Um mercado por vez": carrega textos e dados, escreve os painéis e cuida das abas e do endereço (?painel=). */
 (() => {
   "use strict";
-  const {montar} = window.CartoesPorMercado, {criar, redesenhar, esc} = window.GraficoPorMercado;
+  const {montar} = window.CartoesPorMercado, {criar, redesenhar, esc} = window.GraficoPorMercado, perguntas = window.PerguntasPorMercado;
   const SITE = new URL("../../", location.href).href;
   // Os dados são os mesmos de Mercados e ciclos (branch dados-mercados). Em localhost vale a amostra sintética.
   const DADOS_URL = ["localhost", "127.0.0.1"].includes(location.hostname) ? "../mercados/_amostra/mercados.json"
@@ -19,17 +19,22 @@
 
   const atrasos = (c) => c.avisos.map((a) => `<p class="atraso">${esc(a)}</p>`).join("");
 
-  function cartao(c) {
+  // Nos países, "Como ler" fica à vista só no primeiro cartão: nos outros a leitura é parecida e abre com um toque.
+  function cartao(c, recolher) {
     if (c.falta) return `<article class="cartao" id="${esc(c.id)}"><h2>${esc(c.titulo)}</h2><p class="vazio">Sem este cartão nesta coleta: ${esc(c.falta)}. Ele volta quando a coleta trouxer o dado.</p></article>`;
     return `<article class="cartao com-quadro" id="${esc(c.id)}" aria-labelledby="t-${esc(c.id)}">
       <div><h2 id="t-${esc(c.id)}">${esc(c.titulo)}</h2><p class="pergunta">${esc(c.pergunta)}</p>${atrasos(c)}</div>
       <section class="quadro" aria-label="Resumo de todo o período"><h3>Resumo de todo o período</h3><dl>${c.quadro.map(([k, v, d]) => `<div><dt>${esc(k)}</dt><dd><b>${esc(v)}</b>${esc(d)}</dd></div>`).join("")}</dl></section>
       <div class="corpo"></div>
-      <div class="txt"><p><b>Como ler</b>${esc(c.comoLer)}</p><p><b>O que este gráfico não diz</b>${esc(c.naoDiz)}</p></div>
+      <div class="txt">${recolher ? "" : `<p><b>Como ler</b>${esc(c.comoLer)}</p>`}<p><b>O que este gráfico não diz</b>${esc(c.naoDiz)}</p></div>
+      <div class="abrir">${c.tabela ? tabelaSimples(c.tabela) : ""}${recolher ? `<details><summary>Como ler</summary><p>${esc(c.comoLer)}</p></details>` : ""}
+      <details class="rapida"><summary><b>Pergunta rápida.</b> ${esc(c.rapida.pergunta)}</summary>${perguntas.respostas(c.rapida)}</details>
       <details><summary>Regra, pesquisa e fontes</summary><p><b>Regra.</b> ${esc(c.regra)}</p>${c.pesquisa ? pesquisa(c.pesquisa) : ""}
         <p><b>Fontes.</b> ${c.fontes.map(fonte).join("; ")}.</p>
-        <p><b>Séries completas no market-lab.</b> ${c.completas.map(([t, u]) => ligacao(t, u)).join(" · ")}</p></details></article>`;
+        <p><b>Séries completas no market-lab.</b> ${c.completas.map(([t, u]) => ligacao(t, u)).join(" · ")}</p></details></div></article>`;
   }
+
+  const tabelaSimples = (t) => `<details><summary>${esc(t.titulo)}</summary><table class="dados"><thead><tr>${t.colunas.map((c) => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead><tbody>${t.linhas.map((l) => `<tr>${l.map((x, i) => i ? `<td>${esc(x)}</td>` : `<th scope="row">${esc(x)}</th>`).join("")}</tr>`).join("")}</tbody></table></details>`;
 
   const aprofundar = (itens) => `<section class="cartao fundo"><h2>Para aprofundar</h2><ul>${itens.map(([t, u, d]) => `<li>${ligacao(t, u)}${esc(d)}</li>`).join("")}</ul></section>`;
 
@@ -74,12 +79,12 @@
   }
   function mostrar(cfg, dados) {
     const {paineis, comparar} = montar(cfg, dados);
-    const todos = [...paineis.map((p) => ({id: p.id, nome: p.nome, html: numeros(p.nome, p.numeros) + (p.abertura ? `<p>${esc(p.abertura)}</p>` : "") + p.cartoes.map(cartao).join("") + aprofundar(p.aprofundar)})),
+    const todos = [...paineis.map((p) => ({id: p.id, nome: p.nome, html: numeros(p.nome, p.numeros) + (p.abertura ? `<p>${esc(p.abertura)}</p>` : "") + p.cartoes.map((c, i) => cartao(c, p.painel.juro && i > 0)).join("") + aprofundar(p.aprofundar)})),
       {id: "comparar", nome: "Comparar", html: tabela(comparar)}];
     ids = todos.map((p) => p.id);
     abas.innerHTML = todos.map((p) => `<button type="button" role="tab" id="a-${esc(p.id)}" aria-controls="p-${esc(p.id)}">${esc(p.nome)}</button>`).join("");
     principal.innerHTML = todos.map((p) => `<section class="painel" role="tabpanel" id="p-${esc(p.id)}" aria-labelledby="a-${esc(p.id)}" hidden>${p.html}</section>`).join("");
-    paineis.forEach((p) => p.cartoes.filter((c) => c.grafico).forEach((c) => criar($(c.id).querySelector(".corpo"), c.grafico)));
+    paineis.forEach((p) => p.cartoes.filter((c) => c.grafico).forEach((c) => { criar($(c.id).querySelector(".corpo"), c.grafico); perguntas.ligar($(c.id).querySelector(".rapida"), c.rapida); }));
     abrir(noEndereco());
   }
   const buscar = (url) => fetch(url + "?v=" + Date.now(), {cache: "no-store"}).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });

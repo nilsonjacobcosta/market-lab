@@ -6,8 +6,9 @@
 
 Cada painel do market-lab trata de um tema. Quem queria entender um mercado precisava juntar pedaços de vários deles. Esta seção faz o caminho inverso: abre um mercado de cada vez e põe lado a lado o que estava separado.
 
-- **Brasil, EUA e Europa:** os mesmos quatro números (bolsa, juro, inflação e moeda) e os mesmos três cartões, que ligam o juro a cada um dos outros.
+- **Brasil, EUA e Europa:** os mesmos quatro números (inflação, juro, moeda e bolsa) e os mesmos três cartões, que ligam o juro a cada um dos outros. A inflação vem primeiro porque é o motivo do juro.
 - **Bitcoin:** quatro números e três perguntas próprias, porque não há banco central.
+- **Pergunta rápida:** uma por cartão, para conferir a leitura. A explicação aparece na hora; não há nota, e nada é guardado.
 - **Comparar:** as respostas dos três mercados na mesma tabela, com o que se repete e o que muda. Tabela e frases saem dos dados.
 - **Para aprofundar:** até cinco ligações por painel para as páginas que já existem.
 
@@ -23,6 +24,7 @@ Endereço direto de cada painel: `?painel=brasil`, `eua`, `europa`, `bitcoin` ou
 | `calculos.js` | Contas puras: semanas, ciclos do juro, períodos, marcas dos eixos |
 | `cartoes.js` | Junta textos e dados e monta números, cartões e a comparação. Sem DOM e sem rede |
 | `grafico.js` | Desenha o gráfico em canvas e lê o cursor, por toque, mouse ou setas |
+| `perguntas.js` | Pergunta com resposta na hora |
 | `pagina.js` | Carrega os dados, escreve a página e cuida das abas e do endereço |
 
 A distância do maior fechamento do Bitcoin usa a mesma função de Mercados e ciclos (`../mercados/calculos.js`).
@@ -31,7 +33,11 @@ A distância do maior fechamento do Bitcoin usa a mesma função de Mercados e c
 
 - **Semana.** O Yahoo data a barra semanal pelo começo da semana: sábado nos índices, segunda no câmbio e no Bitcoin. A página leva cada barra para o último dia da própria semana, e assim as séries se alinham. A cotação mais recente fica com o dia real; no fim de semana, quando a fonte só traz a barra, o texto diz "na semana até".
 - **Juro básico.** Meta Selic; teto da faixa do Fed; taxa de depósito do BCE. As três são reduzidas ao fim de cada semana e de cada mês.
-- **Ciclo.** Sequência de mudanças do juro na mesma direção. A variação vai do último fechamento semanal antes da primeira mudança ao fechamento da semana da última, e juro parado não a estica: o número de uma alta não muda quando vem o corte. Uma alta só se encerra, e entra na contagem, no primeiro corte. O resumo traz à parte a variação do começo do último ciclo até hoje. Ciclo que começou antes dos dados aparece no gráfico, sem número e fora da conta.
+- **Ciclo.** Sequência de mudanças do juro na mesma direção. A variação compara o último fechamento semanal antes da primeira decisão com o da semana da última, e juro parado não a estica: o número de uma alta não muda quando vem o corte. Uma alta só se encerra, e entra na contagem, no primeiro corte. O resumo traz à parte a variação do começo do último ciclo até hoje. Ciclo que começou antes dos dados aparece no gráfico, sem número e fora da conta.
+- **Normal.** Nos cartões de bolsa e no do dólar em reais, cada alta é comparada com a mediana da variação de todos os períodos com o mesmo número de semanas que cabem na série. Esses períodos se sobrepõem e incluem as próprias altas, e o normal muda um pouco a cada coleta. No DXY e no euro ele fica perto de zero e não é mostrado. É uma comparação, e não uma prova: são poucas altas.
+- **Data da decisão.** Os preços reagem à decisão, e não ao dia em que o juro novo passa a valer. No Fed e no Banco Central do Brasil os dois caem na mesma semana. O BCE, desde março de 2004, decide na quinta-feira e o juro novo só vale na quarta seguinte; por isso as contas de ciclo usam a quinta-feira anterior (`decide_antes_desde`). O corte de 8/10/2008 não aparece na série: no dia seguinte, o BCE estreitou o corredor e a taxa de depósito voltou ao nível anterior ([comunicado do corte](https://www.ecb.europa.eu/press/pr/date/2008/html/pr081008.en.html), [comunicado do corredor](https://www.ecb.europa.eu/press/pr/date/2008/html/pr081008_2.en.html)). Isso não muda nenhuma alta.
+- **Mesmo tempo.** Com uma alta em andamento, o resumo diz onde estavam, com o mesmo número de semanas, as anteriores que chegaram a durar isso.
+- **Altas ao mesmo tempo.** A soma dos três mercados diz quantas altas coincidiram no tempo com a de outro. Elas valem como menos casos.
 - **Juro e inflação.** Juro em vigor no último dia do mês menos a inflação em 12 meses daquele mês, desde 2001. É a inflação que já passou, não a esperada.
 - **Moeda local.** No Brasil a série é o preço do dólar; quando ela cai, o real ganhou valor. Na tabela Comparar, a variação do real é a do inverso desse preço: se o dólar sobe 100%, o real perde 50%. Nos EUA vale o DXY; na zona do euro, o euro em dólares.
 - **Bitcoin e halvings.** A comparação usa a semana com o mesmo número de dias depois de cada halving, enquanto ela cai antes do halving seguinte. As datas são as de `scripts/mercados/eventos.json` (há teste); depois de um halving novo, é preciso acrescentá-lo aqui e lá.
@@ -45,7 +51,7 @@ As séries, os endereços e as licenças estão no [README de Mercados e ciclos]
 
 ## Limites
 
-- Os cartões mostram o que aconteceu ao mesmo tempo, e não a causa. São poucos ciclos: de dois a oito por gráfico na coleta de 24/12/2026.
+- Os cartões mostram o que aconteceu ao mesmo tempo, e não a causa. São poucos ciclos: de dois a oito por gráfico na coleta de 24/12/2026, e sete das 13 altas somadas em Comparar coincidiram no tempo com outra.
 - Os valores vêm arredondados a quatro algarismos e podem diferir um pouco dos de outros painéis, como o de Ativos.
 - O Ibovespa inclui dividendos; S&P 500 e Euro Stoxx 50, não. Nada é descontado da inflação.
 - O dólar em reais começa em março de 2006, porque a fonte tem uma falha entre 2004 e 2006. O Euro Stoxx 50 começa em 2007.
@@ -55,7 +61,7 @@ As séries, os endereços e as licenças estão no [README de Mercados e ciclos]
 ## Como acrescentar ou trocar um cartão
 
 1. Em `paineis.json`, escolha o painel e escreva o cartão com um dos tipos: `ciclos` (tema `bolsa` ou `moeda`), `inflacao`, `halvings`, `custo` ou `mesmo_lado`. Um tipo novo é uma função em `cartoes.js`, registrada em `TIPOS`.
-2. Todo cartão tem pergunta, como ler, o que não diz e regra. Pesquisa citada leva nível e DOI conferido na fonte.
+2. Todo cartão tem pergunta, como ler, o que não diz, regra e uma pergunta rápida (`rapida`). Com `"normal": true`, um cartão de ciclos ganha a comparação com o normal. Pesquisa citada leva nível e DOI conferido na fonte.
 3. Rode os testes abaixo. Eles recusam palavra vetada no site, ligação quebrada, valor atual escrito à mão e cor fora das variáveis.
 
 ## Como testar
