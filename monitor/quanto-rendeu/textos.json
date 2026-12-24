@@ -1,0 +1,17 @@
+{
+ "descricao": "Textos de Quanto rendeu de verdade?. As séries do Brasil e os níveis de evidência vêm de ../por-mercado/paineis.json; os números são calculados de mercados.json, e aqui não entra valor atual.",
+ "primeiro_ano": 2006,
+ "reguas": {
+  "reais": {"nome": "Em reais", "explica": "É o número que costuma aparecer nas notícias. Ele não diz se o dinheiro compra mais ou menos coisas."},
+  "real": {"nome": "Sem a inflação", "explica": "É o que muda no poder de compra: quanto a mais, ou a menos, dá para comprar com o mesmo investimento."},
+  "dolar": {"nome": "Em dólares", "explica": "É a conta de quem trocou dólares por reais, aplicou no Ibovespa e olha o resultado em dólares."},
+  "selic": {"nome": "Ao lado da Selic", "explica": "A Selic é o juro básico. Colocar as duas lado a lado mostra se a bolsa rendeu mais ou menos que o juro naquele período."}
+ },
+ "licao": "O mesmo investimento parece bom ou ruim conforme a régua, a data de começo e a do fim. Antes de dizer que algo rendeu bem, pergunte: tirando a inflação? Em qual moeda? Comparado com quê? De quando até quando?",
+ "como_ler": "Escolha uma régua para ver a linha dela ao lado do valor em reais. Depois mude o ano de começo. A linha tem um ponto por ano, sempre no mesmo mês, e não mostra as quedas no meio do caminho. Nas barras, prazo curto muda muito mais que prazo longo: uma barra alta e vazada não quer dizer que aquele foi um bom ano para começar.",
+ "nao_diz": "Que uma aplicação seja melhor do que outra, nem o que vem depois. Ficam fora impostos, taxas e o risco de cada uma. A inflação é a média do país, e a sua pode ser outra. A Selic acumulada usa a taxa fixada pelo Banco Central; o que cada aplicação paga é diferente.",
+ "so_brasil": "Só o Brasil aparece aqui porque o Ibovespa já inclui os dividendos. O S&P 500 e o Euro Stoxx 50 desta coleta não incluem, e a comparação sairia injusta.",
+ "regra": "Cada ano vale no fim do mesmo mês, o último com inflação publicada. O Ibovespa e o dólar usam o último fechamento semanal até essa data. A inflação encadeia o IPCA em 12 meses desse mês, ano a ano, e por isso é exata de um ano para o outro. A Selic rende dia a dia, pela taxa em vigor, em base anual de 365 dias.",
+ "pesquisa": {"nivel": "B", "texto": "as pessoas pensam no valor escrito na nota e no que ele compra, e costumam dar peso demais ao primeiro. Os autores chamam isso de ilusão monetária.",
+  "refs": [{"texto": "Shafir, Diamond e Tversky (1997), The Quarterly Journal of Economics, 112(2), 341–374", "doi": "10.1162/003355397555208"}]}
+}

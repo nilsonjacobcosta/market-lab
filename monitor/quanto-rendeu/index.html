@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../../comum/tema.js"></script>
+<link rel="stylesheet" href="../../comum/paraque.css">
+<script src="../../comum/coleta.js" data-rotina="atualizar-mercados.yml" data-o-que="as séries"></script>
+<title>Quanto rendeu de verdade? · market-lab</title>
+<meta name="description" content="R$ 100 no Ibovespa medidos com quatro réguas: em reais, sem a inflação, em dólares e ao lado da Selic, com o ano de começo à escolha. Material educativo, não é recomendação de investimento.">
+<link rel="stylesheet" href="../por-mercado/estilo.css">
+<style>
+.linhas svg,.barras svg{display:block;font:13px var(--f)}
+.linhas text,.barras text{fill:var(--eixo)}
+.linhas .valor{font-weight:700}
+.barras{cursor:pointer;margin-top:6px}
+.comeco>b,.comeco label b{color:var(--txt)}
+.comeco>b::before{content:"· ";font-weight:400}
+.comeco input{-webkit-appearance:none;appearance:none;display:block;height:32px;margin:0;background:transparent;cursor:pointer}
+.comeco input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+.comeco input::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+.comeco input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:var(--acc);border:2px solid var(--card)}
+.comeco input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--acc);border:2px solid var(--card)}
+.comeco input:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow"><a href="../../">market-lab</a> · monitor · quanto rendeu</div>
+    <h1>Quanto rendeu de verdade?</h1>
+    <p>O mesmo investimento, medido com quatro réguas: em reais, sem a inflação, em dólares e ao lado da Selic. O resultado muda em cada uma.</p>
+    <p class="nota">Azul é o Ibovespa em reais, rosa é sem a inflação, verde é em dólares e laranja é a Selic.</p>
+    <p class="status" id="status" role="status" aria-live="polite">Carregando dados…</p>
+  </header>
+  <div id="selo-dados" data-painel="mercados"></div>
+<section class="pq" aria-label="Para que serve este painel">
+<p><b>Para que serve:</b> Aprender a perguntar “rendeu quanto?” com a régua e a data de começo na mão.</p>
+<details>
+<summary>O que mostra, como ler e o que não mostra</summary>
+<dl>
+<dt>O que mostra</dt><dd>R$&nbsp;100 aplicados no Ibovespa, com dividendos, em cada ano desde 2006: quanto viraram, quanto isso compra, quanto dá em dólares e quanto a Selic teria rendido.</dd>
+<dt>Como ler</dt><dd>Dê o seu palpite, troque a régua e mude o ano de começo. O palpite não vale nota e nada fica guardado.</dd>
+<dt>O que não mostra</dt><dd>Impostos, taxas e o risco de cada aplicação. Não prevê nem recomenda.</dd>
+</dl>
+</details>
+</section>
+  <div class="amostra" id="amostra" role="alert" hidden>DADOS SINTÉTICOS DE TESTE: os números abaixo são inventados e não representam o mercado.</div>
+  <main id="rendimento" class="painel"></main>
+  <footer>
+    <p><b>Licenças.</b> Banco Central do Brasil: <a href="https://opendatacommons.org/licenses/odbl/summary/" rel="noopener">ODbL</a> (conferida na série da meta Selic). A licença do código do market-lab não se estende aos dados.</p>
+    <p>Regras das contas, fontes e limites: <a href="README.md">README deste painel</a> · código no <a href="https://github.com/nilsonjacobcosta/market-lab">GitHub</a>.</p>
+    <p>Material educativo. Não é recomendação de investimento. Rentabilidade passada não garante resultado futuro.</p>
+  </footer>
+</div>
+<script src="../mercados/calculos.js"></script>
+<script src="../por-mercado/calculos.js"></script>
+<script src="../por-mercado/cartoes.js"></script>
+<script src="../por-mercado/grafico.js"></script>
+<script src="../por-mercado/perguntas.js"></script>
+<script src="../por-mercado/comum.js"></script>
+<script src="./contas.js"></script>
+<script src="./desenho.js"></script>
+<script src="./pagina.js"></script>
+<script src="../../comum/selo.js"></script>
+</body>
+</html>
