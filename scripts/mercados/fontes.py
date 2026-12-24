@@ -199,7 +199,9 @@ def ler_teto_fed(texto: str) -> list[tuple[str, float]]:
     pontos = []
     for item in json.loads(texto)["refRates"]:
         data = data_do_periodo(item["effectiveDate"])
-        v = _numero(item.get("targetRateTo" if data > "2008-12-15" else "targetRateFrom"))
+        v = _numero(item.get("targetRateTo"))
+        if v is None and data <= "2008-12-15":
+            v = _numero(item.get("targetRateFrom"))
         if item.get("type") == "EFFR" and v is not None:
             pontos.append((data, v))
     if not pontos:
