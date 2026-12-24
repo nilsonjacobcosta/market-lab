@@ -42,7 +42,7 @@
     return {
       hoje: coleta ? Date.UTC(+coleta[3], coleta[2] - 1, +coleta[1]) : C.tDe(String((mercados && mercados.gerado_utc) || "1970-01-01")),
       bloco: (id) => series[id],
-      atraso: (id) => series[id].status === "anterior" ? " (de uma coleta anterior)" : "",
+      atraso: (id, comData) => series[id].status !== "anterior" ? "" : ` (${comData ? `dado de ${dataBR(C.tDe(ultimo(series[id].pontos)[0]))}, ` : ""}de uma coleta anterior)`,
       bruta: (id) => preparar("bruta", id, (p) => p),
       semanal: (id, desde) => { const p = preparar("semanal", id, (q) => C.semanas(q, NEGOCIA_TODO_DIA.includes(id))); return desde ? p.filter((q) => q[0] >= C.tDe(desde)) : p; },
       mensal: (id) => preparar("mensal", id, C.meses),
@@ -161,11 +161,12 @@
     // o custo sai com um dia de atraso: na virada da semana, o preço do dia é comparado com o último custo divulgado
     if (segunda(hoje[0]) > segunda(ultimo(l)[0])) l.push([hoje[0], hoje[1], ultimo(custo)[1]]);
     const fim = ultimo(l);
-    const abaixo = C.periodos(l, (x) => x[1] < x[2], 13 * 7), emCurso = fim[1] < fim[2], atual = ultimo(abaixo), anteriores = emCurso ? abaixo.slice(0, -1) : abaixo;
+    const FOLGA = 13 * 7, abaixo = C.periodos(l, (x) => x[1] < x[2], FOLGA), atual = ultimo(abaixo), aberto = atual && fim[0] - atual.fim <= FOLGA * DIA, anteriores = aberto ? abaixo.slice(0, -1) : abaixo;
     const duracoes = anteriores.map(semanas).sort((a, b) => a - b), dif = (fim[1] / fim[2] - 1) * 100, quantas = (n) => `${n} ${n === 1 ? "semana" : "semanas"}`;
     return comTextos(cfg, c, {}, {
       quadro: [
-        ["Hoje", dif < 0 ? "no prejuízo" : "no lucro", `Preço ${num(Math.abs(dif), 1)}% ${dif < 0 ? "abaixo" : "acima"} do custo médio${emCurso ? `, na ${semanas(atual)}ª semana, contada desde ${dataBR(segunda(atual.ini))}` : ""}.`],
+        ["Hoje", dif < 0 ? "no prejuízo" : "no lucro", `Preço ${num(Math.abs(dif), 1)}% ${dif < 0 ? "abaixo" : "acima"} do custo médio${!aberto ? "" : dif < 0 ? `, na ${semanas(atual)}ª semana, contada desde ${dataBR(segunda(atual.ini))}`
+          : `. O período abaixo do custo iniciado em ${dataBR(segunda(atual.ini))} só se encerra depois de 13 semanas acima dele`}.`],
         [`${duracoes.length} vezes anteriores, desde ${ano(l[0][0])}`, `de ${duracoes[0]} a ${ultimo(duracoes)} semanas`, `Duraram ${lista(duracoes.map(String))} semanas.`]],
       grafico: {
         nome: c.legenda, serie: preco, escala: "log", rotulo: (x) => num(x), ref: {nome: "Custo médio aproximado", serie: custo, cor: "--s3"}, nomeFaixa: "Preço abaixo do custo", corFaixa: "--f3",
@@ -175,7 +176,7 @@
         leitura(t) {
           const x = C.perto(l, t), e = abaixo.find((a) => x[0] >= a.ini && x[0] <= a.fim);
           return {titulo: `Semana até ${dataBR(x[0])}`, linhas: [["Preço", dolares(x[1])], ["Custo médio", dolares(x[2])], ["Distância", pct((x[1] / x[2] - 1) * 100)]],
-            nota: e ? `Período de ${quantas(semanas(e))} abaixo do custo${e === atual && emCurso ? ", em curso" : ""}.` : ""};
+            nota: e ? `Período de ${quantas(semanas(e))} abaixo do custo${e === atual && aberto ? ", ainda aberto" : ""}.` : ""};
         }},
       fontes: fontes(dados, [{id: painel.preco, forma: "semanal"}, {id: painel.custo, forma: "semanal"}])});
   }
@@ -210,7 +211,7 @@
       return [f(ultimo(p)[1]), `${dados.quando(x.serie)}${dados.atraso(x.serie)}; há um ano: ${f(C.umAnoAntes(p)[1])}`];
     };
     return [[bolsa.rotulo, preco(bolsa)],
-      [juro.rotulo, () => { const j = dados.juro(juro.serie), a = C.ate(j, dados.hoje - 365 * DIA); return [taxa(ultimo(j)[1]), `desde ${mesAno(ultimo(j)[0])}${dados.atraso(juro.serie)}; há um ano: ${taxa(a[1])}`]; }],
+      [juro.rotulo, () => { const j = dados.juro(juro.serie), a = C.ate(j, dados.hoje - 365 * DIA); return [taxa(ultimo(j)[1]), `desde ${mesAno(ultimo(j)[0])}${dados.atraso(juro.serie, true)}; há um ano: ${taxa(a[1])}`]; }],
       [inflacao.rotulo, () => {
         const p = dados.mensal(inflacao.serie), u = ultimo(p), a = p.find((q) => q[0] === C.fimDoMes(Date.UTC(ano(u[0]) - 1, new Date(u[0]).getUTCMonth(), 1)));
         return [soMenos(u[1], 1) + "%", mesAno(u[0]) + dados.atraso(inflacao.serie) + (a ? `; um ano antes: ${soMenos(a[1], 1)}%` : "")];
@@ -220,7 +221,7 @@
   function numerosDoBitcoin(cfg, painel, dados) {
     const preco = (id) => () => { const p = dados.semanal(id); return [dolares(ultimo(p)[1]), `${dados.quando(id)}${dados.atraso(id)}; há um ano: ${dolares(C.umAnoAntes(p)[1])}`]; };
     return [["Preço", preco(painel.preco)], ["Custo médio aproximado", preco(painel.custo)],
-      ["Distância do maior fechamento", () => { const b = bitcoinNoTempo(cfg, painel, dados); return [pct(ultimo(b.distancia)[1]), `${dolares(b.topo[1])}, em ${mesAno(b.topo[0])}`]; }],
+      ["Distância do maior fechamento", () => { const b = bitcoinNoTempo(cfg, painel, dados); return [pct(ultimo(b.distancia)[1]), `${dolares(b.topo[1])}, em ${mesAno(b.topo[0])}${dados.atraso(painel.preco, true)}`]; }],
       ["Tempo desde o halving", () => { const b = bitcoinNoTempo(cfg, painel, dados); return [`${num(b.dias)} dias`, `o último foi em ${dataBR(ultimo(b.halvings))}`]; }]];
   }
 
@@ -233,7 +234,7 @@
       return {painel, bolsa, inflacao, ganhou: inverte ? moeda.caiu : moeda.subiu, moeda, moedaNaAlta, em12: (ultimo(p)[1] / C.umAnoAntes(p)[1] - 1) * 100};
     });
     const onde = (f) => lista(r.filter(f).map((x) => x.painel.onde)), todos = (f) => r.every(f), nenhum = (f) => !r.some(f), subindo = (x) => x.bolsa.atual.s > 0, acimaDoJuro = (x) => x.inflacao.parte >= 50;
-    const naAberta = (x, v) => subindo(x) ? `; na que começou em ${mesAno(x.bolsa.atual.ini)}, ${pct(v)}` : "";
+    const naAberta = (x, v) => subindo(x) ? `; na que começou em ${mesAno(x.bolsa.atual.ini)}, ${pct(v)} até a última mudança do juro` : "";
     const linhas = [
       ["Último movimento do juro básico", (x) => [subindo(x) ? "alta" : "queda", `${taxa(x.bolsa.atual.de)} → ${taxa(x.bolsa.atual.para)}, ${quandoFoi(x.bolsa.atual.ini, x.bolsa.atual.fim)}`]],
       ["Juro de hoje menos a última inflação, em pontos", (x) => [comSinal(x.inflacao.dif, 1), `inflação de ${soMenos(x.inflacao.inflacao, 1)}% em 12 meses`]],

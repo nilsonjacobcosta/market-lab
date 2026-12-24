@@ -159,7 +159,7 @@ test("alta aberta: a faixa e o número param na última mudança, mesmo com o ju
 test("moeda na alta aberta: se o dólar sobe 100%, o real perde 50%", () => {
   const dobro = (s) => ({...s, pontos: s.pontos.map(([d, v]) => [d, d < "2022-02-16" ? 5 : 10])});
   const d = cortar(DADOS, "2022-12-30"), p = K.montar(CFG, {...d, series: {...d.series, fx_usdbrl: dobro(d.series.fx_usdbrl)}});
-  assert.match(p.comparar.linhas.find((l) => l.pergunta.includes("moeda local")).celulas[0][1], /na que começou em fev\/2022, −50%/);
+  assert.match(p.comparar.linhas.find((l) => l.pergunta.includes("moeda local")).celulas[0][1], /na que começou em fev\/2022, −50% até a última mudança do juro$/);
 });
 
 test("Comparar: o que é igual nos três vai para o que se repete, e não para o que muda", () => {
@@ -180,7 +180,10 @@ test("Bitcoin: na segunda-feira, o preço do dia é comparado com o último cust
   const troca = (id, pontos) => ({...DADOS.series[id], pontos: [...DADOS.series[id].pontos.filter((p) => p[0] < "2026-12-21"), ...pontos]});
   const p = K.montar(CFG, {...DADOS, gerado_brt: "28/12/2026 23:10", series: {...DADOS.series, btc_usd: troca("btc_usd", [["2026-12-21", 9], ["2026-12-28", 11]]), btc_realizado: troca("btc_realizado", [["2026-12-27", 10]])}});
   const hoje = p.paineis[3].cartoes[1].quadro[0];
-  assert.deepEqual([hoje[1], hoje[2]], ["no lucro", "Preço 10,0% acima do custo médio."]);
+  assert.equal(hoje[1], "no lucro");
+  assert.match(hoje[2], /^Preço 10,0% acima do custo médio\. O período abaixo do custo iniciado em 21\/12\/2026 só se encerra depois de 13 semanas acima dele\.$/);
+  const antes = (x) => x.paineis[3].cartoes[1].quadro[1][0];
+  assert.equal(antes(p), antes(PAGINA), "um dia acima do custo não transforma o período aberto em vez anterior");
 });
 
 test("Bitcoin: ciclo que já passou do halving seguinte sai da comparação", () => {
@@ -229,7 +232,9 @@ test("dado inesperado derruba só o próprio cartão", (t0) => {
 
 test("série de uma coleta anterior é avisada no número, no cartão e na comparação", () => {
   const p = K.montar(CFG, {...DADOS, series: {...DADOS.series, juros_eua_fed: {...DADOS.series.juros_eua_fed, status: "anterior"}}});
-  assert.match(p.paineis[1].numeros[1][2], /^desde [a-z]{3}\/2023 \(de uma coleta anterior\); há um ano: /);
+  assert.match(p.paineis[1].numeros[1][2], /^desde [a-z]{3}\/2023 \(dado de 18\/12\/2026, de uma coleta anterior\); há um ano: /);
+  const b = K.montar(CFG, {...DADOS, series: {...DADOS.series, btc_usd: {...DADOS.series.btc_usd, status: "anterior"}}});
+  assert.match(b.paineis[3].numeros[2][2], /\(dado de 23\/12\/2026, de uma coleta anterior\)$/, "a distância do topo também vem do preço");
   const aviso = ["Juro do Fed: último dado em 18/12/2026 (de uma coleta anterior)."];
   assert.deepEqual([p.paineis[1].cartoes[0].avisos, p.comparar.avisos, p.paineis[0].cartoes[0].avisos], [aviso, aviso, []]);
   assert.doesNotMatch(p.paineis[1].numeros[0][2], /anterior/);

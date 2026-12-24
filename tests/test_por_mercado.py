@@ -77,6 +77,8 @@ class EstruturaTests(unittest.TestCase):
     def test_halvings_iguais_aos_eventos_conferidos(self):
         eventos = json.loads((RAIZ / "scripts" / "mercados" / "eventos.json").read_text(encoding="utf-8"))["halvings"]
         self.assertEqual(CFG["halvings"], [e["data"] for e in eventos])
+        em_mercados = json.loads((RAIZ / "monitor" / "mercados" / "conjuntos.json").read_text(encoding="utf-8"))["eventos"]["halvings"]["itens"]
+        self.assertEqual([e["data"] for e in em_mercados], [e["data"] for e in eventos], "a página de Mercados e ciclos tem a própria cópia")
 
 
 class LigacoesTests(unittest.TestCase):

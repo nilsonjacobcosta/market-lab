@@ -540,7 +540,7 @@
      "legenda": "Bitcoin em dólares (escala log)",
      "como_ler": "A linha azul é o preço do Bitcoin. A faixa de baixo conta, nas últimas 52 semanas, em quantas ele e o Nasdaq 100, índice em que as empresas de tecnologia pesam mais, foram para o mesmo lado. Perto de 50% é cara ou coroa. O fundo colorido marca quando chegou a 65%.",
      "nao_diz": "Que um move o outro. A conta olha só a direção, não o tamanho de cada movimento, e muda devagar porque usa um ano inteiro.",
-     "regra": "Direção do fechamento semanal de cada um. Sem relação entre os dois, uma janela de 52 semanas teria 34 ou mais para o mesmo lado (65%) em menos de 2,5% das vezes. O gráfico olha centenas de janelas, e por isso o acaso também pinta faixas: em 20 mil históricos sorteados do mesmo tamanho, perto de metade teve ao menos uma.",
+     "regra": "Direção do fechamento semanal de cada um. Sem relação entre os dois, uma janela de 52 semanas teria 34 ou mais para o mesmo lado (65%) em menos de 2,5% das vezes. O gráfico olha centenas de janelas, e por isso o acaso também pinta faixas: em 20 mil históricos sorteados do mesmo tamanho, perto de metade teve ao menos uma. Quedas de até quatro semanas não interrompem a faixa, e períodos de menos de quatro semanas não aparecem.",
      "pesquisa": {
       "nivel": "B",
       "texto": "a ligação entre o Bitcoin e as ações americanas cresceu a partir da pandemia de 2020 e apareceu mais em épocas de tensão.",
