@@ -1,6 +1,6 @@
 {
- "gerado_utc": "2026-12-24T16:20+00:00",
- "gerado_brt": "24/12/2026 13:20",
+ "gerado_utc": "2026-12-24T17:24+00:00",
+ "gerado_brt": "24/12/2026 14:24",
  "fonte": "Yahoo Finance (endpoint chart), atraso variável; juros em fechamento diário de fontes oficiais; captura de 10/11/2026 onde a coleta nunca funcionou",
  "cotacoes_ok": 85,
  "destaques": [
@@ -17,27 +17,27 @@
    "nome": "Índice DX (dólar)",
    "ticker": "DX-Y.NYB",
    "detalhe": "EUA · índice do dólar contra uma cesta de 6 moedas (euro, iene, libra, dólar canadense, coroa sueca, franco suíço). Sobe quando o dólar se valoriza.",
-   "valor": 106.096,
-   "var": -0.25290274056314344,
-   "hora": "2026-12-24T16:10:25+00:00",
+   "valor": 106.054,
+   "var": -0.29238941381092287,
+   "hora": "2026-12-24T17:14:13+00:00",
    "status": "ok"
   },
   {
    "nome": "S&P 500 Futuro",
    "ticker": "ES=F",
    "detalhe": "EUA · contrato futuro do S&P 500, negocia quase 24 horas.",
-   "valor": 7491.5,
-   "var": 0.6719075455217327,
-   "hora": "2026-12-24T16:10:24+00:00",
+   "valor": 7490.0,
+   "var": 0.6517503191560747,
+   "hora": "2026-12-24T17:14:15+00:00",
    "status": "ok"
   },
   {
    "nome": "Petróleo WTI (US$)",
    "ticker": "CL=F",
    "detalhe": "EUA · petróleo West Texas Intermediate, referência americana. Unidade: US$ por barril.",
-   "valor": 80.75,
-   "var": -0.6642883503506058,
-   "hora": "2026-12-24T16:10:19+00:00",
+   "valor": 81.03,
+   "var": -0.319842539057702,
+   "hora": "2026-12-24T17:14:09+00:00",
    "status": "ok"
   },
   {
@@ -60,9 +60,9 @@
    "nome": "Bitcoin",
    "ticker": "BTC-USD",
    "detalhe": "Criptomoeda descentralizada. Preço em dólares americanos por unidade.",
-   "valor": 49720.38,
-   "var": 5.7869846833446426,
-   "hora": "2026-12-24T16:20:38+00:00",
+   "valor": 49771.6,
+   "var": 5.895962316972558,
+   "hora": "2026-12-24T17:24:32+00:00",
    "status": "ok"
   }
  ],
@@ -83,63 +83,63 @@
      "nome": "S&P/TSX",
      "ticker": "^GSPTSE",
      "detalhe": "Canadá · índice da Bolsa de Toronto (TSX), das maiores empresas do país.",
-     "valor": 35524.34,
-     "var": 0.7073029955628529,
-     "hora": "2026-12-24T16:20:16+00:00",
+     "valor": 35509.26,
+     "var": 0.6645529788370519,
+     "hora": "2026-12-24T17:24:16+00:00",
      "status": "ok"
     },
     {
      "nome": "Dow Jones",
      "ticker": "^DJI",
      "detalhe": "EUA · índice de 30 grandes empresas americanas (Dow Jones Industrial Average), pontos.",
-     "valor": 50503.01,
-     "var": 0.7914149193537279,
-     "hora": "2026-12-24T16:20:27+00:00",
+     "valor": 50525.2,
+     "var": 0.8357006262266431,
+     "hora": "2026-12-24T17:24:18+00:00",
      "status": "ok"
     },
     {
      "nome": "Nasdaq Composto",
      "ticker": "^IXIC",
      "detalhe": "EUA · índice de quase todas as ações da Nasdaq, com peso forte em tecnologia.",
-     "valor": 25241.492,
-     "var": 0.8491322632903309,
-     "hora": "2026-12-24T16:20:27+00:00",
+     "valor": 25207.76,
+     "var": 0.714360399190328,
+     "hora": "2026-12-24T17:24:19+00:00",
      "status": "ok"
     },
     {
      "nome": "Russell 2000",
      "ticker": "^RUT",
      "detalhe": "EUA · índice de 2.000 empresas de porte pequeno dos EUA.",
-     "valor": 2704.3276,
-     "var": 0.5782474265836335,
-     "hora": "2026-12-24T16:05:25+00:00",
+     "valor": 2707.662,
+     "var": 0.7022590693369635,
+     "hora": "2026-12-24T17:09:15+00:00",
      "status": "ok"
     },
     {
      "nome": "S&P 500",
      "ticker": "^GSPC",
      "detalhe": "EUA · índice das 500 maiores empresas listadas nos EUA, pontos.",
-     "valor": 7431.71,
-     "var": 0.7219683293487655,
-     "hora": "2026-12-24T16:20:28+00:00",
+     "valor": 7432.33,
+     "var": 0.7303711895739529,
+     "hora": "2026-12-24T17:24:19+00:00",
      "status": "ok"
     },
     {
      "nome": "S&P 500 VIX",
      "ticker": "^VIX",
      "detalhe": "EUA · índice de volatilidade implícita do S&P 500, conhecido como 'índice do medo'. Sobe quando há mais receio no mercado.",
-     "valor": 15.01,
-     "var": -4.272959183673464,
-     "hora": "2026-12-24T16:05:16+00:00",
+     "valor": 14.96,
+     "var": -4.5918367346938656,
+     "hora": "2026-12-24T17:09:16+00:00",
      "status": "ok"
     },
     {
      "nome": "S&P/BMV IPC",
      "ticker": "^MXX",
      "detalhe": "México · índice da Bolsa Mexicana de Valores (BMV), pontos.",
-     "valor": 70736.17,
-     "var": -0.04890436420228461,
-     "hora": "2026-12-24T16:00:28+00:00",
+     "valor": 70811.21,
+     "var": 0.05712809721754031,
+     "hora": "2026-12-24T17:04:19+00:00",
      "status": "ok"
     }
    ]
@@ -171,7 +171,7 @@
      "detalhe": "França · índice das 40 maiores empresas da Bolsa de Paris.",
      "valor": 8382.2,
      "var": 0.31738888995271886,
-     "hora": "2026-12-24T16:05:30+00:00",
+     "hora": "2026-12-24T17:05:02+00:00",
      "status": "ok"
     },
     {
@@ -196,9 +196,9 @@
      "nome": "FTSE 100",
      "ticker": "^FTSE",
      "detalhe": "Reino Unido · índice das 100 maiores empresas da Bolsa de Londres.",
-     "valor": 10946.32,
-     "var": 0.3566379583806123,
-     "hora": "2026-12-24T12:29:59+00:00",
+     "valor": 10938.0,
+     "var": 0.2803596084133497,
+     "hora": "2026-12-24T16:28:01+00:00",
      "status": "ok"
     },
     {
@@ -223,9 +223,9 @@
      "nome": "Euro Stoxx 50",
      "ticker": "^STOXX50E",
      "detalhe": "Zona do euro · índice das 50 maiores empresas da região.",
-     "valor": 6241.5,
-     "var": 1.1091797707122764,
-     "hora": "2026-12-24T16:05:30+00:00",
+     "valor": 6257.19,
+     "var": 1.3633499270212512,
+     "hora": "2026-12-24T17:00:00+00:00",
      "status": "ok"
     }
    ]
@@ -323,63 +323,63 @@
      "nome": "DX",
      "ticker": "DX-Y.NYB",
      "detalhe": "EUA · índice do dólar contra uma cesta de 6 moedas. Sobe quando o dólar se valoriza.",
-     "valor": 106.096,
-     "var": -0.25290274056314344,
-     "hora": "2026-12-24T16:10:25+00:00",
+     "valor": 106.054,
+     "var": -0.29238941381092287,
+     "hora": "2026-12-24T17:14:13+00:00",
      "status": "ok"
     },
     {
      "nome": "USD/EUR",
      "ticker": "EURUSD=X",
      "detalhe": "Zona do euro · quantos euros valem 1 dólar americano.",
-     "valor": 0.9337068160597572,
-     "var": -0.2801120448179262,
-     "hora": "2026-12-24T16:20:08+00:00",
+     "valor": 0.9336196433572963,
+     "var": -0.28942208944074954,
+     "hora": "2026-12-24T17:24:09+00:00",
      "status": "ok"
     },
     {
      "nome": "USD/JPY",
      "ticker": "JPY=X",
      "detalhe": "Japão · quantos ienes valem 1 dólar americano.",
-     "valor": 162.013,
-     "var": 0.15207057063555407,
-     "hora": "2026-12-24T16:20:35+00:00",
+     "valor": 161.865,
+     "var": 0.060580959033673665,
+     "hora": "2026-12-24T17:24:28+00:00",
      "status": "ok"
     },
     {
      "nome": "USD/GBP",
      "ticker": "GBPUSD=X",
      "detalhe": "Reino Unido · quantas libras valem 1 dólar americano.",
-     "valor": 0.7811889696117491,
-     "var": -0.35153503632527894,
-     "hora": "2026-12-24T16:20:08+00:00",
+     "valor": 0.7811279487580065,
+     "var": -0.359318856428692,
+     "hora": "2026-12-24T17:24:09+00:00",
      "status": "ok"
     },
     {
      "nome": "USD/CAD",
      "ticker": "CAD=X",
      "detalhe": "Canadá · quantos dólares canadenses valem 1 dólar americano.",
-     "valor": 1.4343,
-     "var": -0.16010023666992446,
-     "hora": "2026-12-24T16:20:34+00:00",
+     "valor": 1.4335,
+     "var": -0.21578727551163635,
+     "hora": "2026-12-24T17:24:28+00:00",
      "status": "ok"
     },
     {
      "nome": "USD/SEK",
      "ticker": "SEK=X",
      "detalhe": "Suécia · quantas coroas suecas valem 1 dólar americano.",
-     "valor": 10.4811,
-     "var": -0.2673847676321728,
-     "hora": "2026-12-24T16:20:35+00:00",
+     "valor": 10.4789,
+     "var": -0.28831880637917306,
+     "hora": "2026-12-24T17:24:29+00:00",
      "status": "ok"
     },
     {
      "nome": "USD/CHF",
      "ticker": "CHF=X",
      "detalhe": "Suíça · quantos francos suíços valem 1 dólar americano.",
-     "valor": 0.8625,
-     "var": -0.27748872702045846,
-     "hora": "2026-12-24T16:20:35+00:00",
+     "valor": 0.8623,
+     "var": -0.30061278760551424,
+     "hora": "2026-12-24T17:24:29+00:00",
      "status": "ok"
     }
    ]
@@ -391,45 +391,45 @@
      "nome": "Cobre",
      "ticker": "HG=F",
      "detalhe": "Metal industrial, referência da bolsa de Nova York (COMEX). Unidade: US$ por libra-peso.",
-     "valor": 5.5205,
-     "var": 0.8955496664534435,
-     "hora": "2026-12-24T16:10:32+00:00",
+     "valor": 5.518,
+     "var": 0.8498583569405138,
+     "hora": "2026-12-24T17:14:10+00:00",
      "status": "ok"
     },
     {
      "nome": "Prata",
      "ticker": "SI=F",
      "detalhe": "Metal precioso, referência da COMEX. Unidade: US$ por onça troy.",
-     "valor": 42.8,
-     "var": 2.3752003253043608,
-     "hora": "2026-12-24T16:10:35+00:00",
+     "valor": 42.79,
+     "var": 2.351280885976026,
+     "hora": "2026-12-24T17:14:25+00:00",
      "status": "ok"
     },
     {
      "nome": "Ouro",
      "ticker": "GC=F",
      "detalhe": "Metal precioso, referência da COMEX. Unidade: US$ por onça troy.",
-     "valor": 3649.6,
-     "var": 0.8566849057646708,
-     "hora": "2026-12-24T16:10:32+00:00",
+     "valor": 3647.6,
+     "var": 0.8014149118443559,
+     "hora": "2026-12-24T17:14:19+00:00",
      "status": "ok"
     },
     {
      "nome": "Petróleo Brent",
      "ticker": "BZ=F",
      "detalhe": "Referência internacional de petróleo, do Mar do Norte. Unidade: US$ por barril.",
-     "valor": 87.99,
-     "var": -0.5200678349350008,
-     "hora": "2026-12-24T16:10:30+00:00",
+     "valor": 88.21,
+     "var": -0.2713397399660922,
+     "hora": "2026-12-24T17:14:03+00:00",
      "status": "ok"
     },
     {
      "nome": "Petróleo WTI",
      "ticker": "CL=F",
      "detalhe": "Referência americana de petróleo. Unidade: US$ por barril.",
-     "valor": 80.75,
-     "var": -0.6642883503506058,
-     "hora": "2026-12-24T16:10:19+00:00",
+     "valor": 81.03,
+     "var": -0.319842539057702,
+     "hora": "2026-12-24T17:14:09+00:00",
      "status": "ok"
     }
    ]
@@ -441,36 +441,36 @@
      "nome": "S&P 500 Futuro",
      "ticker": "ES=F",
      "detalhe": "EUA · contrato futuro do S&P 500, negocia quase 24 horas.",
-     "valor": 7491.5,
-     "var": 0.6719075455217327,
-     "hora": "2026-12-24T16:10:24+00:00",
+     "valor": 7490.0,
+     "var": 0.6517503191560747,
+     "hora": "2026-12-24T17:14:15+00:00",
      "status": "ok"
     },
     {
      "nome": "Nasdaq 100 Futuro",
      "ticker": "NQ=F",
      "detalhe": "EUA · contrato futuro do Nasdaq-100 (100 maiores empresas não financeiras da Nasdaq). Costuma ter valor diferente do Nasdaq Composto.",
-     "valor": 28363.0,
-     "var": 0.78351248112285,
-     "hora": "2026-12-24T16:10:37+00:00",
+     "valor": 28315.25,
+     "var": 0.6138402771608709,
+     "hora": "2026-12-24T17:14:30+00:00",
      "status": "ok"
     },
     {
      "nome": "Dow Futuro",
      "ticker": "YM=F",
      "detalhe": "EUA · contrato futuro do Dow Jones (30 grandes empresas).",
-     "valor": 50848.0,
-     "var": 0.7210205213532994,
-     "hora": "2026-12-24T16:10:34+00:00",
+     "valor": 50857.0,
+     "var": 0.7388479518263269,
+     "hora": "2026-12-24T17:14:25+00:00",
      "status": "ok"
     },
     {
      "nome": "Russell 2000 Futuro",
      "ticker": "RTY=F",
      "detalhe": "EUA · contrato futuro do Russell 2000 (empresas de porte pequeno).",
-     "valor": 2724.0,
-     "var": 0.5499981543686028,
-     "hora": "2026-12-24T16:10:38+00:00",
+     "valor": 2723.6,
+     "var": 0.5352331032446145,
+     "hora": "2026-12-24T17:14:29+00:00",
      "status": "ok"
     },
     {
@@ -488,9 +488,9 @@
      "nome": "US 10 anos (%)",
      "ticker": "^TNX",
      "detalhe": "EUA · rendimento do título do Tesouro americano de 10 anos, em % ao ano. Referência de juros longos.",
-     "valor": 5.024,
-     "var": -0.07955449482894839,
-     "hora": "2026-12-24T16:05:34+00:00",
+     "valor": 5.034,
+     "var": 0.11933174224343368,
+     "hora": "2026-12-24T17:09:24+00:00",
      "status": "ok"
     },
     {
@@ -530,18 +530,18 @@
      "nome": "EWZ (ETF Brasil)",
      "ticker": "EWZ",
      "detalhe": "EUA · fundo negociado em Nova York que replica ações brasileiras. Preço em dólares.",
-     "valor": 30.355,
-     "var": 0.4134965266291868,
-     "hora": "2026-12-24T16:20:26+00:00",
+     "valor": 30.445,
+     "var": 0.7112140258021871,
+     "hora": "2026-12-24T17:24:36+00:00",
      "status": "ok"
     },
     {
      "nome": "Bitcoin",
      "ticker": "BTC-USD",
      "detalhe": "Criptomoeda descentralizada. Preço em dólares americanos por unidade.",
-     "valor": 49720.38,
-     "var": 5.7869846833446426,
-     "hora": "2026-12-24T16:20:38+00:00",
+     "valor": 49771.6,
+     "var": 5.895962316972558,
+     "hora": "2026-12-24T17:24:32+00:00",
      "status": "ok"
     }
    ]
@@ -555,25 +555,25 @@
      "detalhe": "Nicarágua · córdoba nicaraguense (NIO). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 36.6243,
      "var": 0.0,
-     "hora": "2026-12-24T16:00:12+00:00",
+     "hora": "2026-12-24T17:00:12+00:00",
      "status": "ok"
     },
     {
      "nome": "DOP",
      "ticker": "USDDOP=X",
      "detalhe": "República Dominicana · peso dominicano (DOP). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 60.78,
-     "var": 0.679145270829884,
-     "hora": "2026-12-24T16:18:33+00:00",
+     "valor": 60.48,
+     "var": 0.18220970680802306,
+     "hora": "2026-12-24T16:51:16+00:00",
      "status": "ok"
     },
     {
      "nome": "UYU",
      "ticker": "USDUYU=X",
      "detalhe": "Uruguai · peso uruguaio (UYU). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 41.454,
-     "var": 0.0,
-     "hora": "2026-12-24T16:14:41+00:00",
+     "valor": 41.3,
+     "var": -0.37149611617697254,
+     "hora": "2026-12-24T16:34:10+00:00",
      "status": "ok"
     },
     {
@@ -582,16 +582,16 @@
      "detalhe": "Costa Rica · colón costarriquenho (CRC). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 445.01,
      "var": 0.8521246458923493,
-     "hora": "2026-12-24T16:14:41+00:00",
+     "hora": "2026-12-24T16:34:10+00:00",
      "status": "ok"
     },
     {
      "nome": "PEN",
      "ticker": "USDPEN=X",
      "detalhe": "Peru · sol peruano (PEN). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 3.4903,
-     "var": 0.09176679762554762,
-     "hora": "2026-12-24T16:19:44+00:00",
+     "valor": 3.4888,
+     "var": 0.04875111123856524,
+     "hora": "2026-12-24T17:24:34+00:00",
      "status": "ok"
     },
     {
@@ -600,61 +600,61 @@
      "detalhe": "Jamaica · dólar jamaicano (JMD). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 157.88,
      "var": 0.1331895731591315,
-     "hora": "2026-12-24T16:18:40+00:00",
+     "hora": "2026-12-24T17:18:40+00:00",
      "status": "ok"
     },
     {
      "nome": "PYG",
      "ticker": "USDPYG=X",
      "detalhe": "Paraguai · guarani paraguaio (PYG). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 6166.04,
-     "var": 0.0,
-     "hora": "2026-12-24T16:14:41+00:00",
+     "valor": 6169.21,
+     "var": 0.05141062983697875,
+     "hora": "2026-12-24T16:34:10+00:00",
      "status": "ok"
     },
     {
      "nome": "CZK",
      "ticker": "USDCZK=X",
      "detalhe": "República Tcheca · coroa tcheca (CZK). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 22.8507,
-     "var": -0.17299904326286697,
-     "hora": "2026-12-24T16:20:44+00:00",
+     "valor": 22.8455,
+     "var": -0.19571608934788598,
+     "hora": "2026-12-24T17:24:39+00:00",
      "status": "ok"
     },
     {
      "nome": "DKK",
      "ticker": "USDDKK=X",
      "detalhe": "Dinamarca · coroa dinamarquesa (DKK). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 6.9809,
-     "var": -0.2671581233213316,
-     "hora": "2026-12-24T16:20:44+00:00",
+     "valor": 6.9797,
+     "var": -0.28430196011199893,
+     "hora": "2026-12-24T17:24:39+00:00",
      "status": "ok"
     },
     {
      "nome": "HUF",
      "ticker": "USDHUF=X",
      "detalhe": "Hungria · florim húngaro (HUF). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 341.049,
-     "var": -0.548508441956097,
-     "hora": "2026-12-24T16:20:44+00:00",
+     "valor": 341.33,
+     "var": -0.46656752106845056,
+     "hora": "2026-12-24T17:24:40+00:00",
      "status": "ok"
     },
     {
      "nome": "NOK",
      "ticker": "USDNOK=X",
      "detalhe": "Noruega · coroa norueguesa (NOK). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 9.9297,
-     "var": -0.05133470225870962,
-     "hora": "2026-12-24T16:20:45+00:00",
+     "valor": 9.9303,
+     "var": -0.045295325522387575,
+     "hora": "2026-12-24T17:24:40+00:00",
      "status": "ok"
     },
     {
      "nome": "NGN",
      "ticker": "USDNGN=X",
      "detalhe": "Nigéria · naira (NGN). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 1394.55,
-     "var": -0.21109123434704946,
-     "hora": "2026-12-24T16:20:19+00:00",
+     "valor": 1394.31,
+     "var": -0.22826475849732075,
+     "hora": "2026-12-24T17:23:31+00:00",
      "status": "ok"
     },
     {
@@ -663,52 +663,52 @@
      "detalhe": "Egito · libra egípcia (EGP). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 53.83,
      "var": -0.03714020427112441,
-     "hora": "2026-12-24T16:14:41+00:00",
+     "hora": "2026-12-24T16:34:10+00:00",
      "status": "ok"
     },
     {
      "nome": "PHP",
      "ticker": "USDPHP=X",
      "detalhe": "Filipinas · peso filipino (PHP). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 63.962,
-     "var": -0.3054958072259084,
-     "hora": "2026-12-24T16:20:40+00:00",
+     "valor": 63.92,
+     "var": -0.37095919448860704,
+     "hora": "2026-12-24T17:23:51+00:00",
      "status": "ok"
     },
     {
      "nome": "ILS",
      "ticker": "USDILS=X",
      "detalhe": "Israel · novo shekel israelense (ILS). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 3.3006,
-     "var": 0.006059871530728067,
-     "hora": "2026-12-24T16:20:44+00:00",
+     "valor": 3.296,
+     "var": -0.13331717367591756,
+     "hora": "2026-12-24T17:24:41+00:00",
      "status": "ok"
     },
     {
      "nome": "TWD",
      "ticker": "USDTWD=X",
      "detalhe": "Taiwan · novo dólar taiwanês (TWD). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 32.97,
-     "var": -0.23602033405956124,
-     "hora": "2026-12-24T16:18:52+00:00",
+     "valor": 32.985,
+     "var": -0.19063180827887383,
+     "hora": "2026-12-24T17:24:18+00:00",
      "status": "ok"
     },
     {
      "nome": "HKD",
      "ticker": "USDHKD=X",
      "detalhe": "Hong Kong · dólar de Hong Kong (HKD). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 7.8385,
-     "var": 0.04850217621605868,
-     "hora": "2026-12-24T16:20:41+00:00",
+     "valor": 7.8384,
+     "var": 0.047225803157746604,
+     "hora": "2026-12-24T17:24:42+00:00",
      "status": "ok"
     },
     {
      "nome": "NZD",
      "ticker": "USDNZD=X",
      "detalhe": "Nova Zelândia · dólar neozelandês (NZD). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 1.8539,
-     "var": -0.29043188296670186,
-     "hora": "2026-12-24T16:20:08+00:00",
+     "valor": 1.8529,
+     "var": -0.3442155649975742,
+     "hora": "2026-12-24T17:24:09+00:00",
      "status": "ok"
     }
    ]
@@ -722,52 +722,52 @@
      "detalhe": "Argentina · peso argentino (ARS). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 1629.0,
      "var": 0.0,
-     "hora": "2026-12-24T16:18:29+00:00",
+     "hora": "2026-12-24T16:34:10+00:00",
      "status": "ok"
     },
     {
      "nome": "AUD",
      "ticker": "USDAUD=X",
      "detalhe": "Austrália · dólar australiano (AUD). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 1.533,
-     "var": -0.2602472348731344,
-     "hora": "2026-12-24T16:20:08+00:00",
+     "valor": 1.5325,
+     "var": -0.2927781392322637,
+     "hora": "2026-12-24T17:24:09+00:00",
      "status": "ok"
     },
     {
      "nome": "BRL",
      "ticker": "USDBRL=X",
      "detalhe": "Brasil · real (BRL). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 5.6487,
-     "var": 0.04250571170500983,
-     "hora": "2026-12-24T16:14:41+00:00",
+     "valor": 5.6474,
+     "var": 0.01948178453146099,
+     "hora": "2026-12-24T17:00:19+00:00",
      "status": "ok"
     },
     {
      "nome": "CLP",
      "ticker": "USDCLP=X",
      "detalhe": "Chile · peso chileno (CLP). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 1015.4,
-     "var": 0.1775848460931373,
-     "hora": "2026-12-24T16:20:46+00:00",
+     "valor": 1015.68,
+     "var": 0.20520915548538632,
+     "hora": "2026-12-24T17:07:19+00:00",
      "status": "ok"
     },
     {
      "nome": "CNY",
      "ticker": "USDCNY=X",
      "detalhe": "China · yuan chinês (CNY). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 6.6683,
-     "var": -0.40773044984765416,
-     "hora": "2026-12-24T16:16:55+00:00",
+     "valor": 6.6684,
+     "var": -0.4062369317163417,
+     "hora": "2026-12-24T17:24:25+00:00",
      "status": "ok"
     },
     {
      "nome": "COP",
      "ticker": "USDCOP=X",
      "detalhe": "Colômbia · peso colombiano (COP). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 3387.18,
-     "var": -0.7236500804544188,
-     "hora": "2026-12-24T16:20:07+00:00",
+     "valor": 3388.53,
+     "var": -0.6840823360796167,
+     "hora": "2026-12-24T17:24:01+00:00",
      "status": "ok"
     },
     {
@@ -776,25 +776,25 @@
      "detalhe": "Índia · rúpia indiana (INR). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 92.827,
      "var": -0.008617439543268102,
-     "hora": "2026-12-24T16:14:41+00:00",
+     "hora": "2026-12-24T16:34:10+00:00",
      "status": "ok"
     },
     {
      "nome": "KRW",
      "ticker": "USDKRW=X",
      "detalhe": "Coreia do Sul · won sul-coreano (KRW). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 1333.6,
-     "var": -0.24609354546748508,
-     "hora": "2026-12-24T16:20:49+00:00",
+     "valor": 1332.98,
+     "var": -0.2924698367105849,
+     "hora": "2026-12-24T17:24:40+00:00",
      "status": "ok"
     },
     {
      "nome": "MXN",
      "ticker": "USDMXN=X",
      "detalhe": "México · peso mexicano (MXN). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 19.839,
-     "var": -0.22229822161422552,
-     "hora": "2026-12-24T16:20:49+00:00",
+     "valor": 19.841,
+     "var": -0.21223947855474323,
+     "hora": "2026-12-24T17:24:45+00:00",
      "status": "ok"
     },
     {
@@ -803,7 +803,7 @@
      "detalhe": "Rússia · rublo russo (RUB). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 81.99,
      "var": -0.8417386256440174,
-     "hora": "2026-12-24T16:14:41+00:00",
+     "hora": "2026-12-24T16:34:10+00:00",
      "status": "ok"
     },
     {
@@ -819,18 +819,18 @@
      "nome": "TRY",
      "ticker": "USDTRY=X",
      "detalhe": "Turquia · lira turca (TRY). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 51.6204,
-     "var": 0.3760670464930893,
-     "hora": "2026-12-24T16:20:49+00:00",
+     "valor": 51.6137,
+     "var": 0.36303887063215967,
+     "hora": "2026-12-24T17:24:47+00:00",
      "status": "ok"
     },
     {
      "nome": "ZAR",
      "ticker": "USDZAR=X",
      "detalhe": "África do Sul · rand sul-africano (ZAR). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 17.7083,
-     "var": -0.38309218964468483,
-     "hora": "2026-12-24T16:20:49+00:00",
+     "valor": 17.7118,
+     "var": -0.36340316374517956,
+     "hora": "2026-12-24T17:24:47+00:00",
      "status": "ok"
     }
    ]
