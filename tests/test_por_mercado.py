@@ -173,7 +173,7 @@ class RedacaoTests(unittest.TestCase):
         # Preço, juro e data de hoje saem dos dados. Aqui só passam constantes da conta, tamanhos de amostra e períodos já fechados.
         permitido = [r"doi|10\.\d{4,}/\S+", r"\b(19|20)\d{2}\b", r"S&P 500|Stoxx 50|Nasdaq 100", r"\b\d+\(\d+\), \d+–\d+|\b\d+, \d+(–\d+)?\b|2022/001",
                      r"\b(12|52) (meses|semanas)", r"13 semanas", r"\b200 semanas", r"\b(2|10) anos", r"de 2 e de 10 anos", r"\b50 grandes empresas", r"\b0%|\babaixo de 0\b",
-                     r"\b50%|\b65%", r"34 ou mais|52 semanas independentes|2,5% das vezes"]
+                     r"\b50%|\b65%", r"34 ou mais|2,5% das vezes|20 mil históricos sorteados"]
         for p, c in CARTOES:
             for onde, t in textos({k: v for k, v in c.items() if k not in ("id", "completas", "pesquisa")}, c["id"]):
                 for r in permitido:

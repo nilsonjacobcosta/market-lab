@@ -19,6 +19,7 @@
   const pontos = (v) => `${comSinal(v, 1)} ${Math.abs(v) < 2 ? "ponto" : "pontos"}`;
   const dataBR = (t) => new Date(t).toISOString().slice(0, 10).split("-").reverse().join("/");
   const mesAno = (t) => `${MESES[new Date(t).getUTCMonth()]}/${ano(t)}`;
+  const quandoFoi = (ini, fim) => mesAno(ini) === mesAno(fim) ? `em ${mesAno(ini)}` : `de ${mesAno(ini)} a ${mesAno(fim)}`;
   const lista = (x) => x.length < 2 ? x.join("") : x.slice(0, -1).join(", ") + " e " + ultimo(x);
   const maiuscula = (s) => s[0].toUpperCase() + s.slice(1);
 
@@ -26,14 +27,14 @@
   class SemDado extends Error { constructor(serie) { super(serie); this.serie = serie; } }
   const NEGOCIA_TODO_DIA = ["btc_usd", "btc_realizado"];
 
-  function abrirDados(mercados) {
+  function abrirDados(mercados, nomes = new Map()) {
     const series = (mercados && mercados.series) || {}, prontas = new Map();
     const coleta = /^(\d\d)\/(\d\d)\/(\d{4})/.exec((mercados && mercados.gerado_brt) || "");
     const preparar = (forma, id, f) => {
       const k = forma + id;
       if (!prontas.has(k)) {
         const p = C.pontosDe(series[id]);
-        if (p.length < 2) throw new SemDado((series[id] && series[id].nome) || id);
+        if (p.length < 2) throw new SemDado((series[id] && series[id].nome) || nomes.get(id) || id);
         prontas.set(k, f(p));
       }
       return prontas.get(k);
@@ -41,6 +42,7 @@
     return {
       hoje: coleta ? Date.UTC(+coleta[3], coleta[2] - 1, +coleta[1]) : C.tDe(String((mercados && mercados.gerado_utc) || "1970-01-01")),
       bloco: (id) => series[id],
+      atraso: (id) => series[id].status === "anterior" ? " (de uma coleta anterior)" : "",
       bruta: (id) => preparar("bruta", id, (p) => p),
       semanal: (id, desde) => { const p = preparar("semanal", id, (q) => C.semanas(q, NEGOCIA_TODO_DIA.includes(id))); return desde ? p.filter((q) => q[0] >= C.tDe(desde)) : p; },
       mensal: (id) => preparar("mensal", id, C.meses),
@@ -59,7 +61,7 @@
       const s = dados.bloco(id), b = base && dados.bloco(base);
       return {serie: s.nome, fonte: b ? `cálculo do market-lab com o índice de ${b.fonte}` : s.fonte, url: s.url_fonte, licenca: s.licenca, licencaUrl: s.licenca_url,
         ultimo: "último dado " + (forma === "semanal" ? dados.quando(id, true) : forma === "mensal" ? `de ${mesAno(ultimo(dados.bruta(id))[0])}` : `em ${dataBR(ultimo(dados.bruta(id))[0])}`),
-        anterior: s.status === "anterior"};
+        atraso: dados.atraso(id)};
     });
   }
 
@@ -67,33 +69,32 @@
   const comTextos = (cfg, c, comum, resto) => ({id: c.id, titulo: c.titulo, pergunta: c.pergunta || comum.pergunta, comoLer: c.como_ler || comum.como_ler,
     naoDiz: c.nao_diz || (typeof comum.nao_diz === "string" ? comum.nao_diz : comum.nao_diz[c.tema]), regra: [comum.regra, c.regra].filter(Boolean).join(" "),
     pesquisa: c.pesquisa && {nivel: `Nível ${c.pesquisa.nivel} (${cfg.niveis[c.pesquisa.nivel]})`, texto: c.pesquisa.texto, refs: c.pesquisa.refs},
-    completas: c.completas, ...resto});
+    completas: c.completas, avisos: resto.fontes.filter((f) => f.atraso).map((f) => `${f.serie}: ${f.ultimo}${f.atraso}.`), ...resto});
 
   /* ---------- o que a bolsa ou a moeda fez enquanto o juro subia ---------- */
   function cartaoDeCiclos(cfg, painel, c, dados) {
     const alvo = painel[c.tema], juro = painel.juro, serie = dados.semanal(alvo.serie, alvo.desde), taxas = dados.juro(juro.serie), fim = ultimo(serie)[0];
     const leitura = (v) => (alvo.prefixo || "") + num(v, alvo.casas_leitura ?? alvo.casas ?? 0);
     const ciclos = C.ciclosDeJuro(taxas).map((x) => ({...x, variacao: C.variacaoNoCiclo(serie, x)})), atual = ultimo(ciclos);
-    const altas = ciclos.filter((x) => x.s > 0 && x.fim >= serie[0][0]).map((x) => ({...x, de0: segunda(x.ini), ate0: x.emCurso ? fim : segunda(x.fim) + 4 * DIA}));
-    const encerradas = altas.filter((x) => x.variacao != null && !x.emCurso), v = encerradas.map((x) => x.variacao), subiu = v.filter((x) => x > 0).length, caiu = v.length - subiu;
+    const altas = ciclos.filter((x) => x.s > 0 && x.fim >= serie[0][0]).map((x) => ({...x, de0: segunda(x.ini), ate0: Math.min(fim, segunda(x.fim) + 4 * DIA)}));
+    const encerradas = altas.filter((x) => x.variacao != null && x.encerrado), v = encerradas.map((x) => x.variacao), subiu = v.filter((x) => x > 0).length, caiu = v.length - subiu;
     const conta = !caiu ? `subiu nas ${subiu}` : !subiu ? `caiu nas ${caiu}` : caiu >= subiu ? `caiu em ${caiu} e subiu em ${subiu}` : `subiu em ${subiu} e caiu em ${caiu}`;
-    const fora = altas.filter((x) => x.variacao == null).map((x) => `Fora da conta: a de ${ano(x.ini)} a ${ano(x.fim)}, que começou antes dos dados.`);
-    const ateQuando = (x) => x.emCurso ? "hoje" : mesAno(x.fim);
+    const fora = altas.filter((x) => !encerradas.includes(x)).map((x) => x.encerrado ? `a de ${ano(x.ini)} a ${ano(x.fim)}, que começou antes dos dados` : `a iniciada em ${mesAno(x.ini)}, que só se encerra no primeiro corte`);
     return comTextos(cfg, c, cfg.comuns.ciclos, {
       quadro: [
         [`${v.length} altas de juro encerradas, desde ${ano(encerradas[0].ini)}`, `${alvo.nome} ${conta}`,
-          [`Os extremos foram ${pct(Math.min(...v))} e ${pct(Math.max(...v))}.`, ...fora, c.nota_quadro].filter(Boolean).join(" ")],
-        [`Desde o começo da última ${atual.s > 0 ? "alta" : "queda"} do juro, em ${mesAno(atual.ini)}`, `${alvo.nome} ${pct(atual.variacao)}`,
+          [`Os extremos foram ${pct(Math.min(...v))} e ${pct(Math.max(...v))}.`, fora.length && `Fora da conta: ${fora.join("; ")}.`, c.nota_quadro].filter(Boolean).join(" ")],
+        [`Do começo da última ${atual.s > 0 ? "alta" : "queda"} do juro, em ${mesAno(atual.ini)}, até hoje`, `${alvo.nome} ${pct(C.variacaoDesdeOInicio(serie, atual))}`,
           `${juro.nome}: de ${taxa(atual.de)} para ${taxa(atual.para)}, com a última mudança em ${mesAno(atual.fim)}. Último preço ${dados.quando(alvo.serie, true)}.`]],
       grafico: {
         nome: c.legenda, serie, escala: c.escala, rotulo: (x) => num(x, alvo.casas_eixo || 0), nomeFaixa: `${juro.nome} subindo`, corFaixa: "--f2",
         faixas: altas.map((x) => ({de: x.de0, ate: x.ate0, rotulo: x.variacao == null ? "sem dado" : pct(x.variacao), curto: x.variacao == null ? "—" : ""})),
         sub: {nome: juro.eixo, serie: serie.map((q) => [q[0], C.vigente(taxas, q[0])]).filter((q) => q[1] != null), cor: "--s2", degrau: true, zero: 0, rotulo: (x) => soMenos(x)},
-        descricao: `${alvo.nome} de ${dataBR(serie[0][0])} a ${dataBR(fim)}, com os períodos de alta do juro marcados: ${altas.map((x) => `${mesAno(x.ini)} a ${ateQuando(x)}, ${x.variacao == null ? "sem número" : pct(x.variacao)}`).join("; ")}.`,
+        descricao: `${alvo.nome} de ${dataBR(serie[0][0])} a ${dataBR(fim)}, com os períodos de alta do juro marcados: ${altas.map((x) => `${quandoFoi(x.ini, x.fim)}, ${x.variacao == null ? "sem número" : pct(x.variacao)}`).join("; ")}.`,
         leitura(t) {
           const q = C.perto(serie, t), j = C.vigente(taxas, q[0]), x = altas.find((a) => q[0] >= a.de0 && q[0] <= a.ate0);
           return {titulo: `Semana até ${dataBR(q[0])}`, linhas: [[alvo.nome, leitura(q[1])], [juro.nome, j == null ? "sem dado" : taxa(j)]],
-            nota: x ? `${juro.nome} subiu de ${taxa(x.de)} para ${taxa(x.para)}, de ${mesAno(x.ini)} a ${ateQuando(x)}. ${x.variacao == null ? "Começou antes destes dados." : `${alvo.nome} variou ${pct(x.variacao)}.`}` : ""};
+            nota: x ? `${juro.nome} subiu de ${taxa(x.de)} para ${taxa(x.para)}, ${quandoFoi(x.ini, x.fim)}. ${x.variacao == null ? "Começou antes destes dados." : `${alvo.nome} variou ${pct(x.variacao)}.`}` : ""};
         }},
       fontes: fontes(dados, [{id: alvo.serie, forma: "semanal"}, {id: juro.serie}]),
       resumo: {subiu, caiu, n: v.length, desde: ano(encerradas[0].ini), atual}});
@@ -138,11 +139,12 @@
 
   function cartaoDeHalvings(cfg, painel, c, dados) {
     const {preco, distancia, topo, halvings, dias} = bitcoinNoTempo(cfg, painel, dados), agora = ultimo(distancia)[1];
-    const antes = halvings.slice(0, -1).map((h) => ({ano: ano(h), d: distancia.find((q) => segunda(q[0]) === segunda(h + dias * DIA))[1]}));
+    // só compara enquanto a mesma quantidade de dias ainda cai antes do halving seguinte
+    const antes = halvings.slice(0, -1).filter((h, i) => h + dias * DIA < halvings[i + 1]).map((h) => ({ano: ano(h), d: C.desde(distancia, segunda(h + dias * DIA))[1]}));
     return comTextos(cfg, c, {}, {
       quadro: [
         [`Hoje, ${num(dias)} dias depois do halving de ${ano(ultimo(halvings))}`, `${num(Math.abs(agora))}% abaixo do maior fechamento`, `O maior foi em ${mesAno(topo[0])}.`],
-        [`Com os mesmos ${num(dias)} dias, nos ciclos anteriores`, `${lista(antes.map((x) => num(Math.abs(x.d)) + "%"))} abaixo`, `Depois dos halvings de ${lista(antes.map((x) => String(x.ano)))}.`]],
+        ...(!antes.length ? [] : [[`Com os mesmos ${num(dias)} dias, nos ciclos anteriores`, `${lista(antes.map((x) => num(Math.abs(x.d)) + "%"))} abaixo`, `Depois ${antes.length > 1 ? "dos halvings" : "do halving"} de ${lista(antes.map((x) => String(x.ano)))}.`]])],
       grafico: {
         nome: c.legenda, serie: preco, escala: "log", rotulo: (x) => num(x), marcos: halvings.map((t) => ({t, rotulo: `halving ${ano(t)}`})), nomeMarcos: "Halving",
         sub: {nome: "Distância do maior fechamento", serie: distancia, cor: "--s5", zero: 0, rotulo: (x) => soMenos(x) + "%"},
@@ -155,7 +157,10 @@
   }
 
   function cartaoDeCusto(cfg, painel, c, dados) {
-    const preco = dados.semanal(painel.preco), custo = dados.semanal(painel.custo), l = C.juntar(preco, custo), fim = ultimo(l), semanas = C.semanasNoPeriodo;
+    const preco = dados.semanal(painel.preco), custo = dados.semanal(painel.custo), l = C.juntar(preco, custo), hoje = ultimo(preco), semanas = C.semanasNoPeriodo;
+    // o custo sai com um dia de atraso: na virada da semana, o preço do dia é comparado com o último custo divulgado
+    if (segunda(hoje[0]) > segunda(ultimo(l)[0])) l.push([hoje[0], hoje[1], ultimo(custo)[1]]);
+    const fim = ultimo(l);
     const abaixo = C.periodos(l, (x) => x[1] < x[2], 13 * 7), emCurso = fim[1] < fim[2], atual = ultimo(abaixo), anteriores = emCurso ? abaixo.slice(0, -1) : abaixo;
     const duracoes = anteriores.map(semanas).sort((a, b) => a - b), dif = (fim[1] / fim[2] - 1) * 100, quantas = (n) => `${n} ${n === 1 ? "semana" : "semanas"}`;
     return comTextos(cfg, c, {}, {
@@ -176,7 +181,7 @@
   }
 
   function cartaoDeMesmoLado(cfg, painel, c, dados) {
-    const N = 52, ACASO = 34;   // 34 de 52 (65%): com semanas independentes e sem relação, viria em menos de 2,5% das vezes
+    const N = 52, MUITAS = 34;   // 34 de 52 são 65%
     const preco = dados.semanal(painel.preco), l = C.juntar(preco, dados.semanal(painel.bolsa_americana)), lados = C.mesmoLado(l), conta = C.contagemMovel(lados, N), hoje = ultimo(conta)[1];
     const parte = (n, de) => Math.round(100 * n / de), bolsa = new Map(l.map((x) => [x[0], x[2]])), contaDe = new Map(conta);
     const anos = [...new Set(lados.map((x) => ano(x[0])))].map((y) => { const s = lados.filter((x) => ano(x[0]) === y); return {ano: y, n: s.filter((x) => x[1]).length, de: s.length}; })
@@ -186,8 +191,8 @@
         [`Nas últimas ${N} semanas`, `${hoje} de ${N} para o mesmo lado`, `São ${parte(hoje, N)}%; cara ou coroa daria perto de 50%.`],
         ["O ano com menos e o ano com mais", `${parte(menos.n, menos.de)}% em ${menos.ano}, ${parte(mais.n, mais.de)}% em ${mais.ano}`, `${menos.n} de ${menos.de} e ${mais.n} de ${mais.de} semanas.`]],
       grafico: {
-        nome: c.legenda, serie: preco, escala: "log", rotulo: (x) => num(x), nomeFaixa: "Andaram juntos mais do que o acaso explica", corFaixa: "--f5",
-        faixas: C.periodos(conta, (x) => x[1] >= ACASO, 28, 4).map((e) => ({de: segunda(e.ini), ate: e.fim})),
+        nome: c.legenda, serie: preco, escala: "log", rotulo: (x) => num(x), nomeFaixa: "Mesmo lado em 65% das semanas ou mais", corFaixa: "--f5",
+        faixas: C.periodos(conta, (x) => x[1] >= MUITAS, 28, 4).map((e) => ({de: segunda(e.ini), ate: e.fim})),
         sub: {nome: "Mesmo lado que o Nasdaq 100", serie: conta.map((x) => [x[0], 100 * x[1] / N]), cor: "--s5", zero: 50, marcas: [40, 50, 65, 80], dominio: [32, 84], rotulo: (x) => num(x) + "%"},
         descricao: `Bitcoin de ${dataBR(preco[0][0])} a ${dataBR(ultimo(preco)[0])} e a parcela das últimas ${N} semanas em que ele e o Nasdaq 100 foram para o mesmo lado.`,
         leitura(t) {
@@ -202,18 +207,18 @@
     const {bolsa, juro, inflacao, moeda} = painel;
     const preco = (x) => () => {
       const p = dados.semanal(x.serie, x.desde), f = (v) => (x.prefixo || "") + num(v, x.casas || 0);
-      return [f(ultimo(p)[1]), `${dados.quando(x.serie)}; há um ano: ${f(C.umAnoAntes(p)[1])}`];
+      return [f(ultimo(p)[1]), `${dados.quando(x.serie)}${dados.atraso(x.serie)}; há um ano: ${f(C.umAnoAntes(p)[1])}`];
     };
     return [[bolsa.rotulo, preco(bolsa)],
-      [juro.rotulo, () => { const j = dados.juro(juro.serie), a = C.ate(j, dados.hoje - 365 * DIA); return [taxa(ultimo(j)[1]), `desde ${mesAno(ultimo(j)[0])}; há um ano: ${taxa(a[1])}`]; }],
+      [juro.rotulo, () => { const j = dados.juro(juro.serie), a = C.ate(j, dados.hoje - 365 * DIA); return [taxa(ultimo(j)[1]), `desde ${mesAno(ultimo(j)[0])}${dados.atraso(juro.serie)}; há um ano: ${taxa(a[1])}`]; }],
       [inflacao.rotulo, () => {
         const p = dados.mensal(inflacao.serie), u = ultimo(p), a = p.find((q) => q[0] === C.fimDoMes(Date.UTC(ano(u[0]) - 1, new Date(u[0]).getUTCMonth(), 1)));
-        return [soMenos(u[1], 1) + "%", mesAno(u[0]) + (a ? `; um ano antes: ${soMenos(a[1], 1)}%` : "")];
+        return [soMenos(u[1], 1) + "%", mesAno(u[0]) + dados.atraso(inflacao.serie) + (a ? `; um ano antes: ${soMenos(a[1], 1)}%` : "")];
       }],
       [moeda.rotulo, preco(moeda)]];
   }
   function numerosDoBitcoin(cfg, painel, dados) {
-    const preco = (id) => () => { const p = dados.semanal(id); return [dolares(ultimo(p)[1]), `${dados.quando(id)}; há um ano: ${dolares(C.umAnoAntes(p)[1])}`]; };
+    const preco = (id) => () => { const p = dados.semanal(id); return [dolares(ultimo(p)[1]), `${dados.quando(id)}${dados.atraso(id)}; há um ano: ${dolares(C.umAnoAntes(p)[1])}`]; };
     return [["Preço", preco(painel.preco)], ["Custo médio aproximado", preco(painel.custo)],
       ["Distância do maior fechamento", () => { const b = bitcoinNoTempo(cfg, painel, dados); return [pct(ultimo(b.distancia)[1]), `${dolares(b.topo[1])}, em ${mesAno(b.topo[0])}`]; }],
       ["Tempo desde o halving", () => { const b = bitcoinNoTempo(cfg, painel, dados); return [`${num(b.dias)} dias`, `o último foi em ${dataBR(ultimo(b.halvings))}`]; }]];
@@ -223,16 +228,18 @@
   function comparar(cfg, paises, dados) {
     const r = paises.map(({painel, cartoes}) => {
       const [bolsa, inflacao, moeda] = cartoes.map((c) => c.resumo), p = dados.semanal(painel.bolsa.serie), inverte = painel.moeda.sobe_quando_a_moeda_local_perde;
-      return {painel, bolsa, inflacao, ganhou: inverte ? moeda.caiu : moeda.subiu, moeda, moedaAgora: moeda.atual.variacao * (inverte ? -1 : 1), em12: (ultimo(p)[1] / C.umAnoAntes(p)[1] - 1) * 100};
+      // no Brasil a série é o preço do dólar: se ele sobe 100%, o real perde 50%, e não 100%
+      const naAlta = moeda.atual.variacao, moedaNaAlta = inverte ? (1 / (1 + naAlta / 100) - 1) * 100 : naAlta;
+      return {painel, bolsa, inflacao, ganhou: inverte ? moeda.caiu : moeda.subiu, moeda, moedaNaAlta, em12: (ultimo(p)[1] / C.umAnoAntes(p)[1] - 1) * 100};
     });
     const onde = (f) => lista(r.filter(f).map((x) => x.painel.onde)), todos = (f) => r.every(f), nenhum = (f) => !r.some(f), subindo = (x) => x.bolsa.atual.s > 0, acimaDoJuro = (x) => x.inflacao.parte >= 50;
-    const naAlta = (x, v) => subindo(x) ? `; na alta atual, ${pct(v)}` : "";
+    const naAberta = (x, v) => subindo(x) ? `; na que começou em ${mesAno(x.bolsa.atual.ini)}, ${pct(v)}` : "";
     const linhas = [
-      ["Último movimento do juro básico", (x) => [subindo(x) ? "alta" : "queda", `${taxa(x.bolsa.atual.de)} → ${taxa(x.bolsa.atual.para)}, de ${mesAno(x.bolsa.atual.ini)} a ${mesAno(x.bolsa.atual.fim)}`]],
+      ["Último movimento do juro básico", (x) => [subindo(x) ? "alta" : "queda", `${taxa(x.bolsa.atual.de)} → ${taxa(x.bolsa.atual.para)}, ${quandoFoi(x.bolsa.atual.ini, x.bolsa.atual.fim)}`]],
       ["Juro de hoje menos a última inflação, em pontos", (x) => [comSinal(x.inflacao.dif, 1), `inflação de ${soMenos(x.inflacao.inflacao, 1)}% em 12 meses`]],
       ["Meses com a inflação acima do juro, desde 2001", (x) => [`${x.inflacao.parte}%`, `${x.inflacao.acima} de ${x.inflacao.total} meses`]],
-      ["Altas de juro encerradas em que a bolsa subiu", (x) => [`${x.bolsa.subiu} de ${x.bolsa.n}`, `desde ${x.bolsa.desde}${naAlta(x, x.bolsa.atual.variacao)}`]],
-      ["Altas de juro encerradas em que a moeda local ganhou valor", (x) => [`${x.ganhou} de ${x.moeda.n}`, `${x.painel.moeda_local}, desde ${x.moeda.desde}${naAlta(x, x.moedaAgora)}`]],
+      ["Altas de juro encerradas em que a bolsa subiu", (x) => [`${x.bolsa.subiu} de ${x.bolsa.n}`, `desde ${x.bolsa.desde}${naAberta(x, x.bolsa.atual.variacao)}`]],
+      ["Altas de juro encerradas em que a moeda local ganhou valor", (x) => [`${x.ganhou} de ${x.moeda.n}`, `${x.painel.moeda_local}, desde ${x.moeda.desde}${naAberta(x, x.moedaNaAlta)}`]],
       ["Bolsa em 12 meses", (x) => [pct(x.em12), x.painel.bolsa.nome]]].map(([k, f]) => ({pergunta: k, celulas: r.map(f)}));
     const repete = [
       todos(subindo) ? "Nos três, o último movimento do juro foi de alta." : nenhum(subindo) ? "Nos três, o último movimento do juro foi de queda." : "",
@@ -243,20 +250,27 @@
       !todos(acimaDoJuro) && !nenhum(acimaDoJuro) ? `${maiuscula(onde((x) => !acimaDoJuro(x)))}, o juro ficou acima da inflação na maior parte dos meses; ${onde(acimaDoJuro)}, ficou abaixo.` : "",
       `Nas altas de juro já encerradas, a bolsa subiu em ${lista(r.map((x) => `${x.bolsa.subiu} de ${x.bolsa.n} ${x.painel.onde}`))}.`].filter(Boolean);
     const t = cfg.comuns.comparar;
-    return {titulo: t.titulo, pergunta: t.pergunta, naoDiz: t.nao_diz, colunas: r.map((x) => x.painel.coluna || x.painel.nome), linhas,
+    return {titulo: t.titulo, pergunta: t.pergunta, naoDiz: t.nao_diz, avisos: [...new Set(paises.flatMap((p) => p.cartoes.flatMap((c) => c.avisos)))], colunas: r.map((x) => x.painel.coluna || x.painel.nome), linhas,
       repete: repete.join(" ") || "Nenhuma das respostas se repete nos três.", muda: muda.join(" ")};
   }
 
   /* ---------- tudo junto ---------- */
   const TIPOS = {ciclos: cartaoDeCiclos, inflacao: cartaoDeInflacao, halvings: cartaoDeHalvings, custo: cartaoDeCusto, mesmo_lado: cartaoDeMesmoLado};
-  // Sem a série, o cartão vira um aviso e os outros seguem; qualquer outro erro sobe.
-  const semDado = (f, falta) => { try { return f(); } catch (e) { if (e instanceof SemDado) return falta(e.serie); throw e; } };
+  // Um cartão que não fecha (série ausente ou dado inesperado) vira aviso, e os outros seguem.
+  const tentar = (f, aviso) => {
+    try { return f(); } catch (e) {
+      if (e instanceof SemDado) return aviso(`falta a série “${e.serie}”`);
+      console.error(e);
+      return aviso("os dados vieram diferentes do esperado");
+    }
+  };
 
   function montar(cfg, mercados) {
-    const dados = abrirDados(mercados);
+    const nomes = cfg.paineis.flatMap((p) => p.juro ? [p.bolsa, p.juro, p.inflacao, p.moeda].map((x) => [x.serie, x.nome]) : [[p.preco, "Bitcoin em dólares"], [p.custo, "custo médio do Bitcoin"], [p.bolsa_americana, "Nasdaq 100"]]);
+    const dados = abrirDados(mercados, new Map(nomes));
     const paineis = cfg.paineis.map((painel) => ({id: painel.id, nome: painel.nome, abertura: painel.abertura, aprofundar: painel.aprofundar, painel,
-      numeros: (painel.juro ? numerosDoPais : numerosDoBitcoin)(cfg, painel, dados).map(([rotulo, f]) => [rotulo, ...semDado(f, () => ["—", "sem dado nesta coleta"])]),
-      cartoes: painel.cartoes.map((c) => semDado(() => TIPOS[c.tipo](cfg, painel, c, dados), (serie) => ({id: c.id, titulo: c.titulo, falta: serie})))}));
+      numeros: (painel.juro ? numerosDoPais : numerosDoBitcoin)(cfg, painel, dados).map(([rotulo, f]) => [rotulo, ...tentar(f, () => ["—", "sem dado nesta coleta"])]),
+      cartoes: painel.cartoes.map((c) => tentar(() => TIPOS[c.tipo](cfg, painel, c, dados), (falta) => ({id: c.id, titulo: c.titulo, falta})))}));
     const paises = paineis.filter((p) => p.painel.juro);
     return {hoje: dados.hoje, paineis, comparar: paises.every((p) => p.cartoes.every((c) => c.resumo)) ? comparar(cfg, paises, dados) : null};
   }

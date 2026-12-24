@@ -15,7 +15,7 @@
  ],
  "comuns": {
   "ciclos": {
-   "regra": "Ciclo é uma sequência de mudanças do juro na mesma direção. A variação compara o último fechamento semanal antes da primeira mudança com o fechamento da semana da última; no ciclo em curso, com o dado mais recente.",
+   "regra": "Ciclo é uma sequência de mudanças do juro na mesma direção. A variação compara o último fechamento semanal antes da primeira mudança com o fechamento da semana da última. Uma alta só se encerra, e entra na contagem, quando vem o primeiro corte.",
    "nao_diz": {
     "bolsa": "Que o juro causou o movimento: outros fatores agiram nos mesmos períodos. São poucos ciclos, de durações bem diferentes, e os valores não descontam a inflação.",
     "moeda": "Que o juro comandou o câmbio: a moeda também responde ao que acontece nos outros países. São poucos ciclos, de durações bem diferentes."
@@ -103,7 +103,7 @@
      "titulo": "Juro e inflação: Selic e IPCA",
      "pesquisa": {
       "nivel": "B",
-      "texto": "descontar a inflação passada não é o mesmo que descontar a inflação esperada, e as duas contas podem dar resultados bem diferentes.",
+      "texto": "o juro real calculado com a inflação que de fato ocorreu carrega surpresas, e elas escondem parte do comportamento do juro real esperado. Este cartão desconta a inflação dos 12 meses anteriores, que também não é a esperada.",
       "refs": [
        {
         "texto": "Sun e Phillips (2004), Journal of Applied Econometrics, 19(7), 869–886",
@@ -247,10 +247,10 @@
      "id": "us2",
      "tipo": "inflacao",
      "titulo": "Juro e inflação: Fed e CPI",
-     "regra": "O juro é o teto da faixa do Fed. Meses sem inflação divulgada ficam de fora da contagem.",
+     "regra": "O juro é o teto da faixa do Fed. Ficam de fora da contagem os meses em que falta o índice, ou o índice do mesmo mês do ano anterior.",
      "pesquisa": {
       "nivel": "B",
-      "texto": "descontar a inflação passada não é o mesmo que descontar a inflação esperada, e as duas contas podem dar resultados bem diferentes.",
+      "texto": "o juro real calculado com a inflação que de fato ocorreu carrega surpresas, e elas escondem parte do comportamento do juro real esperado. Este cartão desconta a inflação dos 12 meses anteriores, que também não é a esperada.",
       "refs": [
        {
         "texto": "Sun e Phillips (2004), Journal of Applied Econometrics, 19(7), 869–886",
@@ -399,7 +399,7 @@
      "regra": "O juro é a taxa de depósito do BCE.",
      "pesquisa": {
       "nivel": "B",
-      "texto": "descontar a inflação passada não é o mesmo que descontar a inflação esperada, e as duas contas podem dar resultados bem diferentes.",
+      "texto": "o juro real calculado com a inflação que de fato ocorreu carrega surpresas, e elas escondem parte do comportamento do juro real esperado. Este cartão desconta a inflação dos 12 meses anteriores, que também não é a esperada.",
       "refs": [
        {
         "texto": "Sun e Phillips (2004), Journal of Applied Econometrics, 19(7), 869–886",
@@ -512,9 +512,9 @@
      "titulo": "Custo: Bitcoin e o custo médio",
      "pergunta": "Na média, quem tem bitcoin está no lucro ou no prejuízo?",
      "legenda": "Bitcoin em dólares (escala log)",
-     "como_ler": "A linha rosa é o custo médio, também chamado de preço realizado: a média do preço de cada bitcoin no dia em que foi transferido pela última vez. O fundo colorido marca quando o preço ficou abaixo dele, e o rótulo diz por quantas semanas. Na faixa de baixo, 0% é o empate.",
+     "como_ler": "A linha rosa é o custo médio, também chamado de preço realizado: a média do preço de cada bitcoin no dia em que foi transferido pela última vez. O fundo colorido marca quando o preço ficou abaixo dele, e o rótulo diz quantas semanas o período durou, contando voltas curtas acima do custo. Na faixa de baixo, 0% é o empate.",
      "nao_diz": "Que a queda terminou, nem quando termina. O custo é aproximado: transferências entre carteiras do mesmo dono mudam o registro, e negócios dentro de corretoras não aparecem.",
-     "regra": "Fechamento semanal abaixo do custo médio da mesma semana; volta acima por até 13 semanas conta como o mesmo período.",
+     "regra": "Fechamento semanal abaixo do custo médio da mesma semana; volta acima por até 13 semanas conta como o mesmo período. Na semana em curso, vale o último custo divulgado.",
      "pesquisa": {
       "nivel": "B",
       "texto": "há poucos estudos revisados sobre o preço realizado, e o mais direto usa três ciclos, que são só três casos.",
@@ -538,9 +538,9 @@
      "titulo": "Com quem anda: Bitcoin e a bolsa americana",
      "pergunta": "O Bitcoin anda junto com as ações de tecnologia?",
      "legenda": "Bitcoin em dólares (escala log)",
-     "como_ler": "A linha azul é o preço do Bitcoin. A faixa de baixo conta, nas últimas 52 semanas, em quantas ele e o Nasdaq 100, índice em que as empresas de tecnologia pesam mais, foram para o mesmo lado. Perto de 50% é cara ou coroa. O fundo colorido marca quando passou de 65%.",
+     "como_ler": "A linha azul é o preço do Bitcoin. A faixa de baixo conta, nas últimas 52 semanas, em quantas ele e o Nasdaq 100, índice em que as empresas de tecnologia pesam mais, foram para o mesmo lado. Perto de 50% é cara ou coroa. O fundo colorido marca quando chegou a 65%.",
      "nao_diz": "Que um move o outro. A conta olha só a direção, não o tamanho de cada movimento, e muda devagar porque usa um ano inteiro.",
-     "regra": "Direção do fechamento semanal de cada um. Com 52 semanas independentes e sem relação entre os dois, 34 ou mais para o mesmo lado (65%) apareceriam em menos de 2,5% das vezes.",
+     "regra": "Direção do fechamento semanal de cada um. Sem relação entre os dois, uma janela de 52 semanas teria 34 ou mais para o mesmo lado (65%) em menos de 2,5% das vezes. O gráfico olha centenas de janelas, e por isso o acaso também pinta faixas: em 20 mil históricos sorteados do mesmo tamanho, perto de metade teve ao menos uma.",
      "pesquisa": {
       "nivel": "B",
       "texto": "a ligação entre o Bitcoin e as ações americanas cresceu a partir da pandemia de 2020 e apareceu mais em épocas de tensão.",
