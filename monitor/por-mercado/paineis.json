@@ -1,0 +1,589 @@
+{
+ "descricao": "Textos e configuração da seção Um mercado por vez. Os números da página são calculados de mercados.json; aqui não entra valor atual.",
+ "niveis": {
+  "A": "meta-análise ou revisão sistemática",
+  "B": "estudo empírico revisado por pares ou documento de organismo multilateral",
+  "C": "especialista sem dados citados",
+  "D": "opinião, imprensa, redes sociais",
+  "controverso": "evidências em conflito"
+ },
+ "halvings": [
+  "2012-11-28",
+  "2016-07-09",
+  "2020-05-11",
+  "2024-04-20"
+ ],
+ "comuns": {
+  "ciclos": {
+   "regra": "Ciclo é uma sequência de mudanças do juro na mesma direção. A variação compara o último fechamento semanal antes da primeira mudança com o fechamento da semana da última. Uma alta só se encerra, e entra na contagem, quando vem o primeiro corte.",
+   "nao_diz": {
+    "bolsa": "Que o juro causou o movimento: outros fatores agiram nos mesmos períodos. São poucos ciclos, de durações bem diferentes, e os valores não descontam a inflação.",
+    "moeda": "Que o juro comandou o câmbio: a moeda também responde ao que acontece nos outros países. São poucos ciclos, de durações bem diferentes."
+   }
+  },
+  "inflacao": {
+   "pergunta": "O juro básico está acima ou abaixo da inflação?",
+   "como_ler": "A linha laranja é o juro básico e a rosa é a inflação dos últimos 12 meses. O fundo colorido marca os meses em que a inflação ficou acima do juro. A faixa de baixo mostra a diferença: abaixo de 0, o juro perdeu para a inflação.",
+   "nao_diz": "Quanto uma aplicação rendeu. A conta usa a inflação que já passou, não a futura, e deixa de fora impostos e taxas.",
+   "regra": "Juro em vigor no último dia de cada mês menos a inflação acumulada nos 12 meses até aquele mês."
+  },
+  "comparar": {
+   "titulo": "As mesmas perguntas, lado a lado",
+   "pergunta": "O que se repete nos três mercados, e o que muda?",
+   "nao_diz": "Que um mercado seja melhor do que outro. São poucos ciclos, e eles não aconteceram nas mesmas datas. O Ibovespa inclui dividendos; os outros dois índices, não. Quem está fora do país ainda ganha ou perde com o câmbio."
+  }
+ },
+ "paineis": [
+  {
+   "id": "brasil",
+   "nome": "Brasil",
+   "onde": "no Brasil",
+   "moeda_local": "real",
+   "bolsa": {
+    "serie": "idx_ibovespa",
+    "nome": "Ibovespa",
+    "rotulo": "Bolsa: Ibovespa"
+   },
+   "juro": {
+    "serie": "juros_br_selic",
+    "nome": "Selic",
+    "rotulo": "Juro: Selic",
+    "eixo": "Selic, % ao ano"
+   },
+   "inflacao": {
+    "serie": "infl_br_12m",
+    "nome": "IPCA",
+    "rotulo": "Inflação: IPCA em 12 meses"
+   },
+   "moeda": {
+    "serie": "fx_usdbrl",
+    "nome": "Dólar",
+    "rotulo": "Moeda: dólar em reais",
+    "prefixo": "R$ ",
+    "casas": 2,
+    "casas_eixo": 2,
+    "desde": "2006-03-20",
+    "sobe_quando_a_moeda_local_perde": true
+   },
+   "cartoes": [
+    {
+     "id": "br1",
+     "tipo": "ciclos",
+     "tema": "bolsa",
+     "titulo": "Juro e bolsa: Ibovespa nos ciclos da Selic",
+     "pergunta": "O que a bolsa brasileira fez enquanto o Banco Central subia os juros?",
+     "legenda": "Ibovespa, em pontos (escala log)",
+     "escala": "log",
+     "como_ler": "A linha azul é o Ibovespa. O fundo colorido marca quando a Selic estava subindo, e o número no alto é quanto o Ibovespa variou nesse período. A faixa de baixo é a própria Selic, o juro básico do Brasil. A escala é logarítmica: a mesma altura vale a mesma variação em %.",
+     "regra": "Ciclos que começaram antes dos dados ficam sem número. O Ibovespa já inclui os dividendos reinvestidos.",
+     "pesquisa": {
+      "nivel": "B",
+      "texto": "entre 1996 e 2006, o Ibovespa pouco reagiu às mudanças da Selic que já eram esperadas; nas surpresas, caiu em média 1,3% para cada ponto a mais, no dia da decisão. O fundo colorido mostra a mudança inteira, não a surpresa.",
+      "refs": [
+       {
+        "texto": "Gonçalves Junior e Eid Junior (2011), Revista de Economia Política, 31(3), 435–454",
+        "doi": "10.1590/S0101-31572011000300007"
+       }
+      ]
+     },
+     "completas": [
+      [
+       "Ibovespa",
+       "monitor/mercados/?conjunto=brasil-portugal-asia"
+      ],
+      [
+       "Selic",
+       "monitor/mercados/?conjunto=juros-brasil"
+      ]
+     ]
+    },
+    {
+     "id": "br2",
+     "tipo": "inflacao",
+     "titulo": "Juro e inflação: Selic e IPCA",
+     "pesquisa": {
+      "nivel": "B",
+      "texto": "o juro real calculado com a inflação que de fato ocorreu carrega surpresas, e elas escondem parte do comportamento do juro real esperado. Este cartão desconta a inflação dos 12 meses anteriores, que também não é a esperada.",
+      "refs": [
+       {
+        "texto": "Sun e Phillips (2004), Journal of Applied Econometrics, 19(7), 869–886",
+        "doi": "10.1002/jae.760"
+       }
+      ]
+     },
+     "completas": [
+      [
+       "Selic e IPCA",
+       "monitor/mercados/?conjunto=juros-brasil"
+      ],
+      [
+       "Inflação em quatro economias",
+       "monitor/mercados/?conjunto=inflacao"
+      ]
+     ]
+    },
+    {
+     "id": "br3",
+     "tipo": "ciclos",
+     "tema": "moeda",
+     "titulo": "Juro e moeda: dólar nos ciclos da Selic",
+     "pergunta": "O dólar caiu enquanto o Banco Central subia os juros?",
+     "legenda": "Dólar em reais",
+     "escala": "linear",
+     "como_ler": "Mesma leitura do primeiro cartão: o fundo colorido marca quando a Selic estava subindo, e o número no alto é quanto o dólar variou nesse período. A linha azul é quanto custa um dólar em reais.",
+     "nota_quadro": "Os dados do dólar começam em 2006.",
+     "regra": "A série do dólar em reais começa em mar/2006, porque a fonte tem uma falha entre 2004 e 2006; os ciclos anteriores ficam de fora.",
+     "pesquisa": {
+      "nivel": "B",
+      "texto": "o real também se moveu com fatores globais, e não só do Brasil (dados de 1999 a 2011).",
+      "refs": [
+       {
+        "texto": "Felício e Rossi Júnior (2014), Revista Brasileira de Economia, 68(1), 49–71",
+        "doi": "10.1590/S0034-71402014000100004"
+       }
+      ]
+     },
+     "completas": [
+      [
+       "Dólar em reais",
+       "monitor/mercados/?conjunto=forex"
+      ],
+      [
+       "Selic",
+       "monitor/mercados/?conjunto=juros-brasil"
+      ]
+     ]
+    }
+   ],
+   "aprofundar": [
+    [
+     "Monitor BESST",
+     "carteiras/monitor-besst/",
+     "Bancos, energia, seguros, saneamento e telecomunicações: preço-teto, dividendos e controle acionário."
+    ],
+    [
+     "Quadro do BESST",
+     "carteiras/besst-quadro/",
+     "As mesmas ações em um mapa de setores e características."
+    ],
+    [
+     "Como o preço se moveu",
+     "carteiras/besst-movimento/",
+     "Uma ação por vez, no mês, na semana e no dia."
+    ],
+    [
+     "Velas do BESST",
+     "monitor/besst-price-action/",
+     "Faixas onde o preço de cada ação já reagiu."
+    ],
+    [
+     "Velas do dólar em reais",
+     "monitor/forex-price-action/#usdbrl",
+     "A mesma leitura para o par USD/BRL."
+    ]
+   ]
+  },
+  {
+   "id": "eua",
+   "nome": "EUA",
+   "onde": "nos EUA",
+   "moeda_local": "dólar",
+   "bolsa": {
+    "serie": "idx_sp500",
+    "nome": "S&P 500",
+    "rotulo": "Bolsa: S&P 500"
+   },
+   "juro": {
+    "serie": "juros_eua_fed",
+    "nome": "Juro do Fed",
+    "rotulo": "Juro: teto da faixa do Fed",
+    "eixo": "Juro do Fed (teto da faixa), % ao ano"
+   },
+   "inflacao": {
+    "serie": "infl_eua_12m",
+    "serie_base": "cpi_eua",
+    "nome": "CPI",
+    "rotulo": "Inflação: CPI em 12 meses"
+   },
+   "moeda": {
+    "serie": "fx_dxy",
+    "nome": "Dólar no mundo",
+    "rotulo": "Moeda: dólar no mundo (DXY)",
+    "casas": 1
+   },
+   "cartoes": [
+    {
+     "id": "us1",
+     "tipo": "ciclos",
+     "tema": "bolsa",
+     "titulo": "Juro e bolsa: S&P 500 nos ciclos do Fed",
+     "pergunta": "O que a bolsa americana fez enquanto o banco central subia os juros?",
+     "legenda": "S&P 500, em pontos (escala log)",
+     "escala": "log",
+     "como_ler": "A linha azul é o S&P 500. O fundo colorido marca quando o juro do Fed, o banco central americano, estava subindo, e o número no alto é quanto o S&P 500 variou nesse período. A faixa de baixo é o próprio juro: o Fed define uma faixa, e aqui aparece o teto dela. A escala é logarítmica: a mesma altura vale a mesma variação em %.",
+     "regra": "Os dados do juro começam em jul/2000. O S&P 500 mostrado aqui não inclui dividendos.",
+     "pesquisa": {
+      "nivel": "B",
+      "texto": "no dia da decisão, o que mexe com a bolsa americana é sobretudo a parte inesperada; um corte inesperado de 0,25 ponto veio com alta média perto de 1%. O fundo colorido mostra a mudança inteira, não a surpresa.",
+      "refs": [
+       {
+        "texto": "Bernanke e Kuttner (2005), The Journal of Finance, 60(3), 1221–1257",
+        "doi": "10.1111/j.1540-6261.2005.00760.x"
+       }
+      ]
+     },
+     "completas": [
+      [
+       "S&P 500",
+       "monitor/mercados/?conjunto=eua-europa"
+      ],
+      [
+       "Juros dos EUA",
+       "monitor/mercados/?conjunto=juros-eua"
+      ]
+     ]
+    },
+    {
+     "id": "us2",
+     "tipo": "inflacao",
+     "titulo": "Juro e inflação: Fed e CPI",
+     "regra": "O juro é o teto da faixa do Fed. Ficam de fora da contagem os meses em que falta o índice, ou o índice do mesmo mês do ano anterior.",
+     "pesquisa": {
+      "nivel": "B",
+      "texto": "o juro real calculado com a inflação que de fato ocorreu carrega surpresas, e elas escondem parte do comportamento do juro real esperado. Este cartão desconta a inflação dos 12 meses anteriores, que também não é a esperada.",
+      "refs": [
+       {
+        "texto": "Sun e Phillips (2004), Journal of Applied Econometrics, 19(7), 869–886",
+        "doi": "10.1002/jae.760"
+       }
+      ]
+     },
+     "completas": [
+      [
+       "Juro de 10 anos e inflação",
+       "monitor/mercados/?conjunto=juros-eua"
+      ],
+      [
+       "Inflação em quatro economias",
+       "monitor/mercados/?conjunto=inflacao"
+      ]
+     ]
+    },
+    {
+     "id": "us3",
+     "tipo": "ciclos",
+     "tema": "moeda",
+     "titulo": "Juro e moeda: dólar no mundo nos ciclos do Fed",
+     "pergunta": "O dólar subiu no mundo enquanto o Fed subia os juros?",
+     "legenda": "Dólar no mundo (índice DXY)",
+     "escala": "linear",
+     "como_ler": "Mesma leitura do primeiro cartão: o fundo colorido marca quando o juro do Fed estava subindo, e o número no alto é quanto o dólar variou nesse período. A linha azul é o DXY, que compara o dólar com seis moedas de países ricos. Como é um índice, o que interessa é a variação, não o nível.",
+     "regra": "Os dados do juro começam em jul/2000.",
+     "pesquisa": {
+      "nivel": "B",
+      "texto": "conforme o país, de 18% a 80% da variação mensal do câmbio acompanhou dois fatores globais, um deles o próprio dólar.",
+      "refs": [
+       {
+        "texto": "Verdelhan (2018), The Journal of Finance, 73(1), 375–418",
+        "doi": "10.1111/jofi.12587"
+       }
+      ]
+     },
+     "completas": [
+      [
+       "Índice do dólar",
+       "monitor/mercados/?conjunto=forex"
+      ],
+      [
+       "Juros dos EUA",
+       "monitor/mercados/?conjunto=juros-eua"
+      ]
+     ]
+    }
+   ],
+   "aprofundar": [
+    [
+     "Termômetro do midterm",
+     "macro/termometro-midterm/",
+     "Juros, petróleo, dólar e índices no ciclo presidencial."
+    ],
+    [
+     "Rali do Midterm",
+     "sazonalidade/rali-midterm/",
+     "O S&P 500 em anos de eleição de meio de mandato, de 1950 a 2026."
+    ],
+    [
+     "Tendências de mercado (EUA)",
+     "tendencias/",
+     "Ações americanas por porte e estilo."
+    ],
+    [
+     "Juros (EUA)",
+     "monitor/mercados/?conjunto=juros-eua",
+     "T-Bills, 2 anos, 10 anos e a diferença entre eles."
+    ],
+    [
+     "Tensão financeira",
+     "monitor/mercados/?conjunto=tensao-financeira",
+     "VIX, quedas do S&P 500 e o juro de um dia."
+    ]
+   ]
+  },
+  {
+   "id": "europa",
+   "nome": "Europa",
+   "coluna": "Zona do euro",
+   "onde": "na zona do euro",
+   "moeda_local": "euro",
+   "bolsa": {
+    "serie": "idx_eurostoxx50",
+    "nome": "Euro Stoxx 50",
+    "rotulo": "Bolsa: Euro Stoxx 50"
+   },
+   "juro": {
+    "serie": "juros_ea_bce",
+    "nome": "Juro do BCE",
+    "rotulo": "Juro: taxa de depósito do BCE",
+    "eixo": "Juro do BCE (depósito), % ao ano"
+   },
+   "inflacao": {
+    "serie": "infl_ea_12m",
+    "nome": "HICP",
+    "rotulo": "Inflação: HICP em 12 meses"
+   },
+   "moeda": {
+    "serie": "fx_eurusd",
+    "nome": "Euro",
+    "rotulo": "Moeda: euro em dólares",
+    "prefixo": "US$ ",
+    "casas": 2,
+    "casas_leitura": 3,
+    "casas_eixo": 2
+   },
+   "cartoes": [
+    {
+     "id": "eu1",
+     "tipo": "ciclos",
+     "tema": "bolsa",
+     "titulo": "Juro e bolsa: Euro Stoxx 50 nos ciclos do BCE",
+     "pergunta": "O que a bolsa da zona do euro fez enquanto o banco central subia os juros?",
+     "legenda": "Euro Stoxx 50, em pontos (escala log)",
+     "escala": "log",
+     "como_ler": "A linha azul é o Euro Stoxx 50, com 50 grandes empresas da zona do euro. O fundo colorido marca quando o juro do BCE, o banco central da zona do euro, estava subindo, e o número no alto é quanto o Euro Stoxx 50 variou nesse período. A faixa de baixo é o próprio juro: a taxa que o BCE paga aos bancos que deixam dinheiro com ele. A escala é logarítmica: a mesma altura vale a mesma variação em %.",
+     "regra": "O ciclo de 2005 a 2008 começou antes dos dados do índice, que são de 2007 em diante, e fica sem número. O Euro Stoxx 50 mostrado aqui não inclui dividendos. O juro usa o fim de cada semana, e por isso uma mudança técnica de dois dias, em out/2008, não aparece.",
+     "pesquisa": {
+      "nivel": "B",
+      "texto": "entre 1999 e 2015, as surpresas que mais mexeram com as ações da zona do euro vieram de medidas extras, como compra de títulos, que este gráfico não mostra.",
+      "refs": [
+       {
+        "texto": "Haitsma, Unalmis e de Haan (2016), Journal of Macroeconomics, 48, 101–116",
+        "doi": "10.1016/j.jmacro.2016.02.004"
+       }
+      ]
+     },
+     "completas": [
+      [
+       "Euro Stoxx 50",
+       "monitor/mercados/?conjunto=eua-europa"
+      ],
+      [
+       "Juros da zona do euro",
+       "monitor/mercados/?conjunto=juros-zona-euro"
+      ]
+     ]
+    },
+    {
+     "id": "eu2",
+     "tipo": "inflacao",
+     "titulo": "Juro e inflação: BCE e HICP",
+     "regra": "O juro é a taxa de depósito do BCE.",
+     "pesquisa": {
+      "nivel": "B",
+      "texto": "o juro real calculado com a inflação que de fato ocorreu carrega surpresas, e elas escondem parte do comportamento do juro real esperado. Este cartão desconta a inflação dos 12 meses anteriores, que também não é a esperada.",
+      "refs": [
+       {
+        "texto": "Sun e Phillips (2004), Journal of Applied Econometrics, 19(7), 869–886",
+        "doi": "10.1002/jae.760"
+       }
+      ]
+     },
+     "completas": [
+      [
+       "Inflação na zona do euro e em Portugal",
+       "monitor/mercados/?conjunto=inflacao"
+      ],
+      [
+       "Juros da zona do euro",
+       "monitor/mercados/?conjunto=juros-zona-euro"
+      ]
+     ]
+    },
+    {
+     "id": "eu3",
+     "tipo": "ciclos",
+     "tema": "moeda",
+     "titulo": "Juro e moeda: euro nos ciclos do BCE",
+     "pergunta": "O euro subiu enquanto o BCE subia os juros?",
+     "legenda": "Um euro em dólares",
+     "escala": "linear",
+     "como_ler": "Mesma leitura do primeiro cartão: o fundo colorido marca quando o juro do BCE estava subindo, e o número no alto é quanto o euro variou nesse período. A linha azul é quanto vale um euro em dólares.",
+     "regra": "O juro usa o fim de cada semana, e por isso uma mudança técnica de dois dias, em out/2008, não aparece.",
+     "pesquisa": {
+      "nivel": "controverso",
+      "texto": "pela teoria, a moeda de juro maior perderia depois o que rendeu a mais. Os dados não confirmam isso de forma estável, e a relação mudou de direção ao longo do tempo.",
+      "refs": [
+       {
+        "texto": "Engel (2016), American Economic Review, 106(2), 436–474",
+        "doi": "10.1257/aer.20121365"
+       },
+       {
+        "texto": "Bussière e outros (2022), IMF Economic Review, 70(3), 451–486",
+        "doi": "10.1057/s41308-022-00161-z"
+       }
+      ]
+     },
+     "completas": [
+      [
+       "Euro em dólares",
+       "monitor/mercados/?conjunto=forex"
+      ],
+      [
+       "Juros da zona do euro",
+       "monitor/mercados/?conjunto=juros-zona-euro"
+      ]
+     ]
+    }
+   ],
+   "aprofundar": [
+    [
+     "Monitor de Dividendos Lisboa",
+     "portugal/monitor/",
+     "As ações mais líquidas de Portugal, com proventos ligados ao comunicado da empresa."
+    ],
+    [
+     "Velas de Lisboa",
+     "monitor/lisboa-price-action/",
+     "Faixas onde o preço das ações portuguesas já reagiu."
+    ],
+    [
+     "Velas do euro em dólares",
+     "monitor/forex-price-action/#eurusd",
+     "A mesma leitura para o par EUR/USD."
+    ],
+    [
+     "Inflação",
+     "monitor/mercados/?conjunto=inflacao",
+     "Portugal, zona do euro, Brasil e EUA."
+    ],
+    [
+     "Juros (zona do euro)",
+     "monitor/mercados/?conjunto=juros-zona-euro",
+     "Juros de 2 e de 10 anos estimados pelo BCE."
+    ]
+   ]
+  },
+  {
+   "id": "bitcoin",
+   "nome": "Bitcoin",
+   "preco": "btc_usd",
+   "custo": "btc_realizado",
+   "bolsa_americana": "idx_nasdaq100",
+   "abertura": "O Bitcoin não tem banco central, então as perguntas dele são outras: quanto tempo passou, quanto custou e com quem ele anda.",
+   "cartoes": [
+    {
+     "id": "bt1",
+     "tipo": "halvings",
+     "titulo": "Tempo: Bitcoin e os halvings",
+     "pergunta": "Onde o preço está, comparado com os ciclos anteriores?",
+     "legenda": "Bitcoin em dólares (escala log)",
+     "como_ler": "A linha azul é o preço. As linhas pontilhadas marcam os halvings, as datas em que a criação de bitcoins novos caiu pela metade. A faixa de baixo mostra quanto o preço estava abaixo do maior fechamento já visto. A escala é logarítmica: a mesma altura vale a mesma variação em %.",
+     "nao_diz": "Que o próximo ciclo repete os anteriores. São poucos halvings no gráfico, e o mercado mudou de tamanho entre eles.",
+     "regra": "Fechamentos semanais. A comparação usa a semana com o mesmo número de dias depois de cada halving. O gráfico completo, com média de 200 semanas, preço em reais e tabela de ciclos, está em Mercados e ciclos. Datas dos halvings lidas no explorador mempool.space, em UTC.",
+     "completas": [
+      [
+       "Bitcoin em dólares e os halvings",
+       "monitor/mercados/?conjunto=bitcoin-ciclos"
+      ]
+     ]
+    },
+    {
+     "id": "bt2",
+     "tipo": "custo",
+     "titulo": "Custo: Bitcoin e o custo médio",
+     "pergunta": "Na média, quem tem bitcoin está no lucro ou no prejuízo?",
+     "legenda": "Bitcoin em dólares (escala log)",
+     "como_ler": "A linha rosa é o custo médio, também chamado de preço realizado: a média do preço de cada bitcoin no dia em que foi transferido pela última vez. O fundo colorido marca quando o preço ficou abaixo dele, e o rótulo diz quantas semanas o período durou, contando voltas curtas acima do custo. Na faixa de baixo, 0% é o empate.",
+     "nao_diz": "Que a queda terminou, nem quando termina. O custo é aproximado: transferências entre carteiras do mesmo dono mudam o registro, e negócios dentro de corretoras não aparecem.",
+     "regra": "Fechamento semanal abaixo do custo médio da mesma semana; volta acima por até 13 semanas conta como o mesmo período. Na semana em curso, vale o último custo divulgado.",
+     "pesquisa": {
+      "nivel": "B",
+      "texto": "há poucos estudos revisados sobre o preço realizado, e o mais direto usa três ciclos, que são só três casos.",
+      "refs": [
+       {
+        "texto": "Grobys, Näsman e Sandretto (2026), Research in International Business and Finance, 89, 103486",
+        "doi": "10.1016/j.ribaf.2026.103486"
+       }
+      ]
+     },
+     "completas": [
+      [
+       "Preço realizado, no modo Avançado",
+       "monitor/mercados/?conjunto=bitcoin-ciclos&modo=avancado"
+      ]
+     ]
+    },
+    {
+     "id": "bt3",
+     "tipo": "mesmo_lado",
+     "titulo": "Com quem anda: Bitcoin e a bolsa americana",
+     "pergunta": "O Bitcoin anda junto com as ações de tecnologia?",
+     "legenda": "Bitcoin em dólares (escala log)",
+     "como_ler": "A linha azul é o preço do Bitcoin. A faixa de baixo conta, nas últimas 52 semanas, em quantas ele e o Nasdaq 100, índice em que as empresas de tecnologia pesam mais, foram para o mesmo lado. Perto de 50% é cara ou coroa. O fundo colorido marca quando chegou a 65%.",
+     "nao_diz": "Que um move o outro. A conta olha só a direção, não o tamanho de cada movimento, e muda devagar porque usa um ano inteiro.",
+     "regra": "Direção do fechamento semanal de cada um. Sem relação entre os dois, uma janela de 52 semanas teria 34 ou mais para o mesmo lado (65%) em menos de 2,5% das vezes. O gráfico olha centenas de janelas, e por isso o acaso também pinta faixas: em 20 mil históricos sorteados do mesmo tamanho, perto de metade teve ao menos uma. Quedas de até quatro semanas não interrompem a faixa, e períodos de menos de quatro semanas não aparecem.",
+     "pesquisa": {
+      "nivel": "B",
+      "texto": "a ligação entre o Bitcoin e as ações americanas cresceu a partir da pandemia de 2020 e apareceu mais em épocas de tensão.",
+      "refs": [
+       {
+        "texto": "Iyer (2022), FMI, Global Financial Stability Notes, 2022/001",
+        "doi": "10.5089/9781616358068.065"
+       },
+       {
+        "texto": "Nguyen (2022), Finance Research Letters, 46, 102284",
+        "doi": "10.1016/j.frl.2021.102284"
+       }
+      ]
+     },
+     "completas": [
+      [
+       "Bitcoin e ciclos",
+       "monitor/mercados/?conjunto=bitcoin-ciclos"
+      ],
+      [
+       "Nasdaq 100",
+       "monitor/mercados/?conjunto=eua-europa"
+      ]
+     ]
+    }
+   ],
+   "aprofundar": [
+    [
+     "Bitcoin e ciclos",
+     "monitor/mercados/?conjunto=bitcoin-ciclos&modo=avancado",
+     "O gráfico completo dos halvings, com reais, tela cheia e tabela de ciclos."
+    ],
+    [
+     "Velas do Bitcoin",
+     "monitor/price-action/",
+     "Faixas onde o preço já reagiu, no dia, na semana e no mês."
+    ],
+    [
+     "Mapa de Leitura",
+     "monitor/leitura/?ativo=btcusd",
+     "Para onde o preço andou no mês, na semana e no dia, em frases simples."
+    ]
+   ]
+  }
+ ]
+}
