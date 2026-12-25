@@ -71,6 +71,11 @@ URL_BEA = "https://apps.bea.gov/national/Release/TXT/NipaDataQ.txt"
 # Fontes cujo mesmo endereço atende várias séries: a resposta é reaproveitada dentro da coleta.
 HOSTS_REAPROVEITADOS = ("https://home.treasury.gov/", "https://www.federalreserve.gov/")
 URL_BCB = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{}/dados?formato=json"
+# Pesquisa Focus: a Selic que as instituições esperam para o fim de cada ano. baseCalculo 0 = estatística principal, a que o
+# relatório semanal publica (respostas dos últimos 30 dias).
+URL_FOCUS = ("https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?$format=json"
+             "&$select=Data,DataReferencia,Mediana&$filter=Indicador%20eq%20'Selic'%20and%20baseCalculo%20eq%200"
+             "%20and%20Data%20ge%20'{}-01-01'%20and%20Data%20le%20'{}-12-31'")
 URL_EUROSTAT = ("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr"
                 "?format=JSON&geo={}&unit=RCH_A&coicop18=TOTAL&sinceTimePeriod=2000-01")
 URL_BCE = "https://data-api.ecb.europa.eu/service/data/{}?format=csvdata"
@@ -87,6 +92,7 @@ MIN_COBERTURA = 0.95      # fração mínima das semanas esperadas entre o "inic
 NOME_FONTE = {
     "yahoo": "Yahoo Finance ({codigo})",
     "bcb": "Banco Central do Brasil (SGS {codigo})",
+    "focus": "Cálculo do market-lab com a pesquisa Focus, do Banco Central do Brasil",
     "eurostat": "Eurostat (prc_hicp_minr, geo={geo})",
     "bce": "Banco Central Europeu ({codigo})",
     "tesouro": "U.S. Department of the Treasury (par yield curve, {codigo})",
@@ -183,6 +189,9 @@ def enderecos(serie: dict, hoje: dt.date) -> list[str]:
         return [URL_COINPAPRIKA]
     if fonte == "composta":
         return [u for c in serie["componentes"] for u in enderecos(c, hoje)]
+    if fonte == "focus":  # em janelas de anos: a resposta com todos passaria de 2 MB
+        primeiro, anos = int(serie["inicio"][:4]), serie["janela_anos"]
+        return [URL_FOCUS.format(ano, ano + anos - 1) for ano in range(primeiro, hoje.year + 1, anos)]
     if fonte == "bcb":
         base = URL_BCB.format(codigo)
         anos = serie.get("janela_anos")
@@ -224,7 +233,7 @@ def buscar_pontos(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> lis
         lidos = ler(serie, buscar(url))
         # Fontes pedidas por janelas de anos: só a janela que começa no ano corrente pode vir vazia
         # (início de janeiro). Janela antiga vazia encurtaria o histórico em silêncio.
-        janela = re.search(r"(?:field_tdr_date_value|startyear)=(\d{4})", url)
+        janela = re.search(r"(?:field_tdr_date_value=|startyear=|Data%20ge%20')(\d{4})", url)
         if not lidos and janela and int(janela.group(1)) < hoje.year:
             raise ValueError(f"{serie['fonte']}: sem valores a partir de {janela.group(1)}")
         pontos.extend(lidos)
@@ -241,6 +250,10 @@ def coletar_serie(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> lis
         pontos = fontes.reduzir_semanal(pontos, bool(serie.get("manter_fim_de_mes")))
     if not pontos:
         raise ValueError("nenhum ponto válido depois da limpeza")
+    if serie["fonte"] == "focus":  # pesquisa sem publicação nova vira "anterior", em vez de reprovar a coleta inteira no aceite
+        idade = fontes.idade_dias(pontos, hoje.isoformat())
+        if idade > serie["defasagem_max_dias"]:
+            raise ValueError(f"última pesquisa há {idade} dias, máximo {serie['defasagem_max_dias']}")
     return fontes.arredondar_pontos(pontos, serie.get("algarismos", 4))
 
 

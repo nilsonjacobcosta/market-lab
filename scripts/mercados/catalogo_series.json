@@ -612,6 +612,27 @@
       "observacao": "Série diária reduzida a um ponto por semana, mantendo também o último dia de cada mês (usado no juro real)."
     },
     {
+      "id": "juros_br_focus",
+      "nome": "Selic esperada para um ano depois (pesquisa Focus)",
+      "fonte": "focus",
+      "codigo": "ExpectativasMercadoAnuais",
+      "url_fonte": "https://dadosabertos.bcb.gov.br/dataset/expectativas-mercado",
+      "periodicidade": "semanal",
+      "unidade": "% a.a.",
+      "ajuste_sazonal": false,
+      "verificado": "Chamada real em 24/12/2026 (GitHub Actions, conferência só de leitura): a API devolveu 6.764 dias de pesquisa, de 03/01/2000 a 18/12/2026, que viram 1.376 pontos semanais desde 07/08/2000 (último valor 12,79). As medianas de seis relatórios de 2026 (divulgados em 23/03, 20/04, 06/07, 03/08, 10/08 e 21/09) coincidem com as noticiadas pela imprensa.",
+      "defasagem_max_dias": 21,
+      "inicio": "2000-08-07",
+      "faixa": [
+        0,
+        40
+      ],
+      "min_pontos": 1300,
+      "reduzir_semanal": true,
+      "janela_anos": 5,
+      "observacao": "A pesquisa traz a mediana das respostas das instituições para a Selic no fim de cada ano. O valor é a média entre o fim deste ano e o do próximo, em que o deste ano pesa a parte do ano que ainda falta: chega-se sempre a um ano depois do dia da pesquisa. É uma pesquisa, e não um preço de mercado. A série começa em 07/08/2000 porque, nesse dia, a mediana para o fim de 2000 passou de 17,50 para 15,50, sem decisão do Copom que explique o salto."
+    },
+    {
       "id": "liq_br_base",
       "nome": "Base monetária restrita (Brasil)",
       "fonte": "bcb",
