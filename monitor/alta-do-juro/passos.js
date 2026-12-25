@@ -8,6 +8,7 @@
   const K = emNode ? require("../por-mercado/cartoes.js") : raiz.CartoesPorMercado;
   const {DIA, SEMANA, segunda, ultimo, ano} = C, {num, pct, taxa, pontos, soMenos, comSinal, mesAno, dataBR, lista} = K;
   const MEIO_ANO = 26, MESES_NO_GRAFICO = 36;   // semanas; meses
+  const VESPERA = 3 * SEMANA;   // o último dado antes da decisão pode ter até três semanas
   const PARADO = 0.1, MOVIMENTO = 0.5;   // em pontos percentuais: menos que o primeiro é ficar parado; a partir do segundo é um movimento
   const maiuscula = (s) => s[0].toUpperCase() + s.slice(1), umaCasa = (v) => soMenos(v, 1) + "%";
   const conta = (l, f) => l.filter(f).length, parte = (n, de) => `${Math.round(100 * n / de)}%`, tipo = (s) => s > 0 ? "alta" : "corte";
@@ -18,15 +19,16 @@
 
   /* ---------- 1. antes: o que se esperava e as viradas do banco central ---------- */
   // Vezes em que a expectativa fez um movimento em 26 semanas contra o último passo do banco central, e se a virada veio até
-  // 26 semanas depois. Semanas separadas por menos que isso são a mesma vez; a que ainda está em aberto não conta.
+  // 26 semanas depois. Semanas separadas por menos que isso são a mesma vez; a que ainda está em aberto não conta. A comparação é
+  // por semana: a Selic vem datada no domingo e a pesquisa, na sexta, e a sexta da semana da decisão já é depois dela.
   function movimentos(espera, ciclos) {
     const l = [], prazo = MEIO_ANO * SEMANA, fim = ultimo(espera)[0];
     espera.forEach(([x, v]) => {
-      const a = C.ate(espera, segunda(x) - prazo + 6 * DIA), c = ultimo(ciclos.filter((y) => y.ini <= x)), u = ultimo(l);
+      const a = C.ate(espera, segunda(x) - prazo + 6 * DIA), c = ultimo(ciclos.filter((y) => segunda(y.ini) <= x)), u = ultimo(l);
       if (!a || !c || Number(((v - a[1]) * -c.s).toFixed(4)) < MOVIMENTO) return;
       if (u && u.s === -c.s && x - u.fim <= prazo) u.fim = x; else l.push({s: -c.s, ini: x, fim: x});
     });
-    return l.map((m) => ({...m, virou: ciclos.some((c) => c.s === m.s && c.ini > m.ini && c.ini <= m.fim + prazo)})).filter((m) => m.virou || m.fim + prazo <= fim);
+    return l.map((m) => ({...m, virou: ciclos.some((c) => c.s === m.s && segunda(c.ini) > m.ini && segunda(c.ini) <= m.fim + prazo)})).filter((m) => m.virou || m.fim + prazo <= fim);
   }
 
   // A pesquisa tem data marcada, e por isso dá para conferir: a distância média entre o que ela esperava e o que aconteceu, ao lado
@@ -37,11 +39,11 @@
   }
 
   function antes(t, base, paises, dados) {
-    const mercados = paises.filter((m) => t.expectativa[m.id]).map((m) => {
+    const feitos = paises.filter((m) => t.expectativa[m.id]).map((m) => K.tentar(() => {
       const e = t.expectativa[m.id], espera = dados.bruta(e.serie), taxas = dados.juro(m.juro.serie), ciclos = C.ciclosDeJuro(dados.decisoes(m.juro));
       const viradas = ciclos.flatMap((c) => {
         const b = C.ate(espera, segunda(c.ini) - DIA), a = b && C.ate(espera, segunda(b[0]) - MEIO_ANO * SEMANA + 6 * DIA);
-        if (!a) return [];
+        if (!a || segunda(c.ini) - b[0] > VESPERA) return [];
         const dif = Number((b[1] - a[1]).toFixed(4)), lado = Math.abs(dif) < PARADO ? 0 : Math.sign(dif) * c.s;   // 1: na direção da virada; -1: contra
         return [{s: c.s, ini: c.ini, de: a[1], para: b[1], janela: [a[0], b[0]], lado, antecipou: lado === 1}];
       });
@@ -51,28 +53,32 @@
         .map((l) => `${l[0].s > 0 ? (l.length > 1 ? "das altas" : "da alta") : (l.length > 1 ? "dos cortes" : "do corte")} de ${lista(l.map((v) => mesAno(v.ini)))}`);
       return {id: m.id, nome: m.nome, onde: m.onde, viradas,
         texto: e.o_que_e + (excecoes.length ? ` Essa linha não andava na direção da virada antes ${excecoes.join(" nem ")}.` : ""),
-        acertou: erro ? `E a pesquisa acertou? Um ano depois, a ${m.juro.nome} estava, em média, a ${num(erro[0], 1)} pontos percentuais do esperado. Quem supusesse que ela não mudaria teria errado por ${num(erro[1], 1)}.` : "",
+        erro, acertou: erro ? `E a pesquisa acertou? Compare a linha verde com a laranja um ano à direita: em média, a ${m.juro.nome} estava a ${num(erro[0], 1)} pontos percentuais do esperado. Quem supusesse que ela não mudaria teria errado por ${num(erro[1], 1)}.` : "",
         movimentos: movimentos(espera, ciclos), sim: conta(viradas, (v) => v.antecipou), grafico: {
         nome: m.juro.nome, cor: "--s2", serie: juro, escala: "linear", degrau: true, rotulo: (x) => soMenos(x) + "%",
         ref: {nome: e.nome, serie: espera, cor: "--s5"}, nomeMarcos: "Primeira alta (▲) ou primeiro corte (▼)",
         marcos: viradas.map((v) => ({t: v.ini, rotulo: `${v.s > 0 ? "▲" : "▼"} ${tipo(v.s)} ${ano(v.ini)}`, curto: `${v.s > 0 ? "▲" : "▼"}${ano(v.ini)}`, minimo: v.s > 0 ? "▲" : "▼"})),
-        sub: {nome: "Diferença, em pontos percentuais", serie: juro.map((q) => [q[0], esperado.get(q[0]) - q[1]]), cor: "--s5", zero: 0, rotulo: (x) => comSinal(x)},
+        sub: {nome: "Expectativa menos juro do dia, em pontos", serie: juro.map((q) => [q[0], esperado.get(q[0]) - q[1]]), cor: "--s5", zero: 0, rotulo: (x) => comSinal(x)},
         descricao: `Duas linhas, ${m.juro.nome} e ${e.nome}, de ${dataBR(juro[0][0])} a ${dataBR(ultimo(juro)[0])}, com ${viradas.length} viradas marcadas.`,
         leitura(x) {
           const j = C.perto(juro, x), d = esperado.get(j[0]), v = viradas.find((y) => j[0] >= y.janela[0] && j[0] <= y.ini);
           return {titulo: `Semana de ${dataBR(j[0])}`, linhas: [[e.nome, taxa(d)], [m.juro.nome, taxa(j[1])], ["Diferença", pontos(d - j[1])]],
             nota: v ? `Nos seis meses antes ${v.s > 0 ? "da alta" : "do corte"} de ${mesAno(v.ini)}, a expectativa foi de ${taxa(v.de)} para ${taxa(v.para)}.` : ""};
         }}};
-    });
+    }, (falta) => ({nome: m.nome, falta})));
+    // um mercado sem dado fica de fora, com aviso, e os outros seguem
+    const mercados = feitos.filter((m) => !m.falta), semDado = feitos.filter((m) => m.falta);
+    if (!mercados.length) return {titulo: t.antes.titulo, falta: semDado[0].falta};
     const todas = mercados.flatMap((m) => m.viradas.map((v) => ({...v, onde: m.onde}))).sort((x, y) => x.ini - y.ini), sim = conta(todas, (v) => v.antecipou);
     const vezes = mercados.flatMap((m) => m.movimentos), emVao = conta(vezes, (v) => !v.virou);
     const lados = [1, -1, 0].map((k) => conta(todas, (v) => v.lado === k));   // na ordem das respostas do palpite
-    return passo(t.antes, base, dados, lados.indexOf(Math.max(...lados)), {
+    const p = passo(t.antes, base, dados, lados.indexOf(Math.max(...lados)), {
       resposta: `Em ${sim} das ${todas.length} viradas, ela já andava na mesma direção.`,
       detalhes: [maiuscula(`${mercados.map((m) => `${m.onde}, ${m.sim} de ${m.viradas.length}`).join("; ")}.`),
         emVao && `Mas nem todo movimento acaba em virada: em ${emVao} das ${vezes.length} vezes em que a expectativa andou pelo menos meio ponto contra o último passo do banco central, a virada não veio nos seis meses seguintes.`].filter(Boolean),
       mercados, viradas: todas.map((v) => [`${maiuscula(tipo(v.s))} de ${mesAno(v.ini)}, ${v.onde}`, taxa(v.de), taxa(v.para), v.antecipou ? "sim" : "não"]),
-      fontes: K.fontes(dados, mercados.flatMap((m) => [{id: t.expectativa[m.id].serie}, {id: paises.find((p) => p.id === m.id).juro.serie}]))});
+      fontes: K.fontes(dados, mercados.flatMap((m) => [{id: t.expectativa[m.id].serie}, {id: paises.find((x) => x.id === m.id).juro.serie}]))});
+    return {...p, avisos: [...p.avisos, ...semDado.map((m) => `${m.nome} fica fora deste passo nesta coleta: ${m.falta}.`)]};
   }
 
   /* ---------- 2. durante: bolsa e moeda comparadas com o normal ---------- */

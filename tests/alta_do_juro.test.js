@@ -79,13 +79,29 @@ test("antes: virada sem meio ano de dados antes dela fica de fora", () => {
   assert.deepEqual(montar(d).passos[0].mercados.map((m) => m.viradas.length), [6, 5, 6]);
 });
 
+// Como na coleta: a Selic datada no domingo e a pesquisa, na sexta. O salto da sexta da semana da decisão é reação a ela, e não aviso.
+test("antes: o que a expectativa faz na semana da decisão já conta como depois dela", () => {
+  const d = dados(), salto = t("2010-03-05"); d.series.juros_br_selic.pontos = d.series.juros_br_selic.pontos.map(([x, v]) => [iso(t(x) + 2 * DIA), v]);
+  d.series.juros_br_focus.pontos = sextas("2003-01-03").map((x) => [iso(x), x < salto ? 5 : 6]);
+  const m = doMercado(montar(d).passos[0], "brasil");
+  assert.deepEqual(m.movimentos.filter((x) => x.ini < t("2011-01-01")), []);
+  assert.deepEqual(m.viradas.filter((v) => iso(v.ini).startsWith("2010")).map((v) => [v.de, v.para, v.lado]), [[5, 5, 0]]);
+});
+
+test("antes: virada com o último dado velho demais fica de fora", () => {
+  const d = dados(), ate = (dia) => { d.series.juros_br_focus.pontos = d.series.juros_br_focus.pontos.filter((p) => p[0] <= dia); return doMercado(montar(d).passos[0], "brasil").viradas.length; };
+  assert.deepEqual([ate("2026-05-15"), ate("2026-05-08")], [6, 5], "a virada é na semana de 1º de junho");
+});
+
 // A pesquisa inventada diz sempre meio ponto a mais do que a Selic de 52 semanas depois.
 test("antes: no Brasil, diz quanto a pesquisa errou em um ano e quanto teria errado quem supusesse juro parado", () => {
   const d = dados(), ANO = 52 * SEMANA, sel = d.series.juros_br_focus;
   sel.pontos = sextas("2003-01-03").map((x) => [iso(x), juroEm(x + ANO) + 0.5]);
   const quem = sextas("2003-01-03").filter((x) => x + ANO + DIA <= FIM), parado = quem.reduce((s, x) => s + Math.abs(juroEm(x) - juroEm(x + ANO)), 0) / quem.length;
-  assert.deepEqual(montar(d).passos[0].mercados.map((m) => m.acertou),
-    [`E a pesquisa acertou? Um ano depois, a Selic estava, em média, a 0,5 pontos percentuais do esperado. Quem supusesse que ela não mudaria teria errado por ${K.num(parado, 1)}.`, "", ""]);
+  const [brasil, eua, europa] = montar(d).passos[0].mercados;
+  assert.ok(Math.abs(brasil.erro[0] - 0.5) < 1e-9 && Math.abs(brasil.erro[1] - parado) < 1e-9, `${brasil.erro} e não 0.5, ${parado}`);
+  assert.equal(brasil.acertou, `E a pesquisa acertou? Compare a linha verde com a laranja um ano à direita: em média, a Selic estava a 0,5 pontos percentuais do esperado. Quem supusesse que ela não mudaria teria errado por ${K.num(parado, 1)}.`);
+  assert.deepEqual([eua.acertou, europa.acertou], ["", ""], "o juro de 2 anos não diz um valor para uma data");
   sel.pontos = sel.pontos.filter((p) => p[0] >= "2026-01-01");   // menos de um ano de pesquisa: ainda não há o que conferir
   assert.equal(doMercado(montar(d).passos[0], "brasil").acertou, "");
 });
@@ -191,10 +207,18 @@ test("agora: diz a direção do juro e, na alta em andamento, onde as anteriores
   assert.doesNotMatch(queda[2], /inflação/);
 });
 
+test("série de expectativa que não veio: o passo 1 segue com os outros mercados e avisa", () => {
+  const d = dados(); delete d.series.juros_br_focus;
+  const [antes, durante] = montar(d).passos;
+  assert.deepEqual([antes.falta, antes.resposta, durante.avisos], [undefined, "Em 11 das 12 viradas, ela já andava na mesma direção.", []]);
+  assert.deepEqual(antes.avisos, ["Brasil fica fora deste passo nesta coleta: falta a série “Selic esperada para um ano depois”."]);
+  assert.deepEqual(antes.mercados.map((m) => m.id), ["eua", "europa"]);
+  for (const k of ESPERA) delete d.series[k];
+  assert.equal(montar(d).passos[0].falta, "falta a série “Selic esperada para um ano depois”");
+});
+
 test("série que não veio: só o passo que depende dela vira aviso", () => {
   const sem = (k) => { const d = dados(); delete d.series[k]; return montar(d).passos.map((p) => p.falta); };
-  assert.deepEqual(sem("juros_ea_2a"), ["falta a série “Juro de 2 anos”", undefined, undefined]);
-  assert.deepEqual(sem("juros_br_focus"), ["falta a série “Selic esperada para um ano depois”", undefined, undefined]);
   assert.deepEqual(sem("idx_sp500"), [undefined, "falta a série “S&P 500”", undefined]);
   assert.deepEqual(sem("infl_br_12m"), [undefined, undefined, "falta a série “IPCA”"]);
   assert.equal(P.montar(TEXTOS, BASE, {}).passos.every((p) => p.falta), true, "sem dado nenhum a página ainda abre");
