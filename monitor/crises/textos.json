@@ -1,0 +1,40 @@
+{
+ "descricao": "Textos de Crises no mundo. O que está entre chaves é calculado de mercados.json por contas.js, e aqui não entra valor medido. Os níveis de evidência vêm de ../por-mercado/paineis.json.",
+ "regioes": [
+  {"nome": "Américas", "bolsas": [["idx_sp500", "EUA", "dos EUA"], ["idx_tsx", "Canadá", "do Canadá"], ["idx_bmv", "México", "do México"], ["idx_ibovespa", "Brasil", "do Brasil"]]},
+  {"nome": "Europa", "bolsas": [["idx_ftse100", "Reino Unido", "do Reino Unido"], ["idx_dax", "Alemanha", "da Alemanha"], ["idx_cac40", "França", "da França"], ["idx_ibex35", "Espanha", "da Espanha"],
+   ["idx_ftsemib", "Itália", "da Itália"], ["idx_smi", "Suíça", "da Suíça"], ["idx_aex", "Holanda", "da Holanda"]]},
+  {"nome": "Ásia-Pacífico", "bolsas": [["idx_nikkei", "Japão", "do Japão"], ["idx_xangai", "China", "da China"], ["idx_hangseng", "Hong Kong", "de Hong Kong"], ["idx_sensex", "Índia", "da Índia"], ["idx_kospi", "Coreia do Sul", "da Coreia do Sul"],
+   ["idx_taiex", "Taiwan", "de Taiwan"], ["idx_sti", "Singapura", "de Singapura"], ["idx_jakarta", "Indonésia", "da Indonésia"], ["idx_klci", "Malásia", "da Malásia"], ["idx_asx200", "Austrália", "da Austrália"]]},
+  {"nome": "Oriente Médio", "bolsas": [["idx_ta125", "Israel", "de Israel"], ["idx_bist100", "Turquia", "da Turquia"]]}
+ ],
+ "periodos": [
+  {"id": "internet", "nome": "Bolha da internet", "quando": "2000 a 2003", "meses": ["2000-01", "2003-12"],
+   "frase": "O pior momento não foi o mesmo para todas: ficou entre {pior_ini} e {pior_fim}. A bolsa {ultima} foi a que mais demorou a voltar ao topo: {ultima_tempo}."},
+  {"id": "financeira", "nome": "Crise financeira", "quando": "2007 a 2009", "meses": ["2007-01", "2009-12"], "recorte": "2008-09-14",
+   "frase": "A crise nasceu nos EUA. Mas, na véspera da quebra do banco Lehman Brothers (15/9/2008), {recorte_mais_que_eua} das outras {outras} bolsas já estavam mais abaixo do topo do que a americana."},
+  {"id": "euro", "nome": "Dívida na zona do euro", "quando": "2011 e 2012", "meses": ["2011-01", "2012-12"],
+   "frase": "A dívida era de países da Europa. As maiores quedas foram as das bolsas {maior1} ({maior1_q}%) e {maior2} ({maior2_q}%). A dos EUA caiu {eua_q}%."},
+  {"id": "china", "nome": "China", "quando": "2015 e 2016", "meses": ["2015-01", "2016-12"],
+   "frase": "A bolsa da China chegou ao topo em {china_topo} e depois caiu {china_q}%. A dos EUA caiu {eua_q}%."},
+  {"id": "pandemia", "nome": "Pandemia", "quando": "2020", "meses": ["2020-01", "2020-12"], "recorte": "2020-03-31",
+   "frase": "No fim de março, {recorte_cairam} das {n} bolsas já tinham caído 20% ou mais. A que menos caiu foi a {menor1}: {menor1_q}%."},
+  {"id": "juros", "nome": "Inflação e juros", "quando": "2022 e 2023", "meses": ["2022-01", "2023-12"],
+   "frase": "Vários bancos centrais subiram os juros para conter a inflação. Mesmo assim, {nao_cairam} das {n} bolsas não chegaram a cair 20%."},
+  {"id": "agora", "nome": "Agora", "quando": "últimos 12 meses", "ultimos": 12,
+   "frases": {"nenhuma": "Nenhuma das {n} bolsas está 20% ou mais abaixo do topo dos últimos 12 meses. Isso descreve o momento e não diz o que vem depois.",
+    "uma": "Só uma das {n} bolsas está 20% ou mais abaixo do topo dos últimos 12 meses: a {ainda}. Isso descreve o momento e não diz o que vem depois.",
+    "varias": "{ainda_n} das {n} bolsas estão 20% ou mais abaixo do topo dos últimos 12 meses: {ainda}. Isso descreve o momento e não diz o que vem depois."}}
+ ],
+ "faixas": ["menos de 10%", "10% a 19%", "20% a 39%", "40% a 59%", "60% ou mais"],
+ "nota": "Cada coluna é um mês, e a cor mostra o pior momento dele. Cada bolsa está na própria moeda e sem descontar a inflação: não é comparação de ganho.",
+ "licao": "Cada crise tem um alcance. Em algumas, todas as bolsas caem muito; em outras, só uma parte delas. O país onde a crise começa nem sempre é o que mais cai. E voltar ao topo pode levar meses ou décadas.",
+ "rapida": {"pergunta": "Uma bolsa caiu 50%. Quanto ela precisa subir para voltar ao topo?", "opcoes": ["50%", "75%", "100%"], "certa": 2,
+  "explica": "De 100 para 50, ela perdeu metade. De 50 para 100, precisa dobrar. Na crise de 2007 a 2009, metade das bolsas caiu ao menos {metade}%, e voltar pedia uma alta de ao menos {alta}%."},
+ "nao_diz": "Quando vem a próxima crise, nem quem cai mais nela. Alguns índices, como o Ibovespa e o DAX, incluem os dividendos, e isso encurta a volta ao topo; outros, não. Onde a inflação é alta, voltar ao topo pode não devolver o que o dinheiro comprava.",
+ "regra": "O topo é o maior fechamento semanal desde o começo do período, e não o recorde da história. A queda é a distância até esse topo. Cada semana conta no mês da sexta-feira dela. A porcentagem é cortada, sem arredondar para cima: 19,9% aparece como 19%. Os preços da coleta têm quatro algarismos. A bolsa volta ao topo na primeira semana, depois do pior momento, com fechamento igual ou maior que ele, e o tempo é contado de um topo ao outro. “Metade” é a bolsa do meio, com todas em ordem.",
+ "escolhas": "Os períodos das crises começam em janeiro e terminam em dezembro; com outras datas, os números mudam. Entram bolsas com histórico desde 2000 nesta fonte. Áustria e Grécia ficaram fora por serem bolsas pequenas; Emirados Árabes, Arábia Saudita e Argentina, porque a fonte não traz o histórico dos índices deles.",
+ "pesquisa": {"nivel": "B", "texto": "os preços de ativos de risco do mundo têm um movimento em comum, que cai depois de uma alta de juros nos EUA (Miranda-Agrippino e Rey). Saber antes quem sofre mais é outra história: a maioria das causas citadas para a crise de 2008 não explicou em quais países ela pesou mais (Rose e Spiegel, com 107 países).",
+  "refs": [{"texto": "Miranda-Agrippino e Rey (2020), The Review of Economic Studies, 87(6), 2754–2776", "doi": "10.1093/restud/rdaa019"},
+   {"texto": "Rose e Spiegel (2012), Japan and the World Economy, 24(1), 1–16", "url": "https://www.nber.org/papers/w15357"}]}
+}
