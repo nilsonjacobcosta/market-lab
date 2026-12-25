@@ -1908,6 +1908,26 @@ class InstantaneoCriptoTests(unittest.TestCase):
         d0 = self.coletar(falhar=("api.coinpaprika.com",))   # sem histórico publicado
         self.assertEqual(d0["series"]["cripto_valor_total"]["status"], "sem dados")
 
+    def test_falha_da_fonte_nao_apaga_o_historico_publicado(self):
+        """O histórico só existe no arquivo publicado: tem de passar pela coleta e pelo aceite, por mais que a falha dure."""
+        dia, fora = (lambda n: AGORA + dt.timedelta(days=n)), {"falhar": ("api.coinpaprika.com",)}
+        ids = ("cripto_dominancia_btc", "cripto_valor_total")
+        publicado = self.coletar(dia(1), self.coletar())
+        guardado = {i: publicado["series"][i]["pontos"] for i in ids}
+        avisos = lambda dados, n: [a for a in aceite.isolar_opcionais(dados, CATALOGO, dia(n).date()) if a.startswith(ids)]
+        # O leitor aceita estes valores absurdos; a faixa do catálogo, não.
+        for n, resposta in ((2, fora), (3, {"total": 5e17, "dominancia": 0.05}), (12, fora)):
+            novo = self.coletar(dia(n), publicado, **resposta)
+            self.assertEqual(avisos(novo, n), [])
+            for i in ids:
+                b = novo["series"][i]
+                self.assertEqual((b["status"], b["pontos"], b["anterior_desde"]), ("anterior", guardado[i], dia(2).date().isoformat()))
+            publicado = novo
+        volta = self.coletar(dia(13), publicado, dominancia=56.5)
+        self.assertEqual(avisos(volta, 13), [])
+        b = volta["series"]["cripto_dominancia_btc"]
+        self.assertEqual((b["status"], b["pontos"]), ("ok", guardado["cripto_dominancia_btc"] + [[dia(13).date().isoformat(), 56.5]]))
+
     def test_falha_so_das_cripto_nao_derruba_a_coleta(self):
         self.assertIsNotNone(self.coletar(falhar=("api.coinpaprika.com",)))
 

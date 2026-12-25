@@ -10,9 +10,9 @@ Critérios:
   dentro da faixa plausível da unidade (ou da "faixa" própria no catálogo);
 - pelo menos 60% das séries com status "ok" ou "anterior";
 - com --anterior: reprova se alguma série "ok" encolher mais de 5% em número de pontos.
-- séries "opcional" no catálogo (Coin Metrics) nunca reprovam a publicação: problema vira aviso,
-  e elas ficam fora da conta dos 60%. Se o defeito for de conteúdo, o bloco é esvaziado ("sem dados")
-  no arquivo que será publicado.
+- séries "opcional" no catálogo (Coin Metrics e CoinPaprika) nunca reprovam a publicação: problema vira
+  aviso, e elas ficam fora da conta dos 60%. Se o defeito for de conteúdo, o bloco é esvaziado ("sem dados")
+  no arquivo que será publicado. "anterior" só é aceito nas "acumulativa", que não têm histórico em outro lugar.
 --amostra ignora a defasagem (arquivo sintético de teste) e exige "amostra_sintetica": true;
 sem --amostra, um arquivo marcado como sintético é reprovado (não pode ser publicado).
 """
@@ -155,15 +155,9 @@ def isolar_opcionais(dados: dict, catalogo: list[dict], hoje: dt.date) -> list[s
         if isinstance(b, dict) and b.get("status") == "sem dados" and not b.get("pontos"):
             avisos.append(f"{sid}: série opcional sem dados ({b.get('motivo', 'sem motivo registrado')})")
             continue
-        minimo, maximo = faixa_da_serie(item)
+        aceitos = ("ok", "anterior") if item.get("acumulativa") else ("ok",)
         try:
-            pontos = b["pontos"]
-            datas = [dt.date.fromisoformat(p[0]) for p in pontos]
-            valido = (b["status"] == "ok" and len(pontos) >= item.get("min_pontos", 2) and all(c in b for c in CAMPOS_SERIE)
-                      and all(x < y for x, y in zip(datas, datas[1:])) and datas[-1] <= hoje
-                      and (hoje - datas[-1]).days <= item["defasagem_max_dias"]
-                      and b["ultimo_dado"] == pontos[-1][0]
-                      and all(minimo <= p[1] <= maximo for p in pontos))
+            valido = b["status"] in aceitos and not defeitos(item, b, hoje)
         except (KeyError, TypeError, ValueError, IndexError):
             valido = False
         if not valido:
