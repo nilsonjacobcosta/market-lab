@@ -53,22 +53,29 @@
       const mE = Math.ceil(Math.max(...[...rotulosY, ...rotulosS].map((r) => ctx.measureText(r).width))) + 12, mD = 10, mB = 24, pw = W - mE - mD;
       const X = (t) => mE + (t - ini) / (fim - ini) * pw;
 
-      // rótulos do alto (períodos e marcos), em até 3 alturas, sempre na mais baixa que tem espaço
+      // rótulos do alto (períodos e marcos), em até 3 alturas, sempre na mais baixa que tem espaço; se algum não couber, todos
+      // passam para a forma seguinte, mais curta
+      const formas = (x) => [W >= 640 && x.rotulo, x.curto || x.rotulo, x.minimo].filter(Boolean);
       const faixas = (g.faixas || []).filter((x) => x.ate >= ini && x.de <= fim).map((x) => {
         let x0 = Math.max(mE, X(x.de)), x1 = Math.min(mE + pw, X(x.ate));
         if (x1 - x0 < 4) { x0 = Math.max(mE, Math.min((x0 + x1) / 2 - 2, mE + pw - 4)); x1 = x0 + 4; }   // período curto continua visível
-        return {rotulo: W < 640 && x.curto || x.rotulo, x0, x1};
+        return {formas: formas(x), x0, x1};
       });
-      const marcos = (g.marcos || []).filter((x) => x.t >= ini && x.t <= fim).map((x) => ({rotulo: W < 640 && x.curto || x.rotulo, x0: X(x.t), x1: X(x.t)}));
+      const marcos = (g.marcos || []).filter((x) => x.t >= ini && x.t <= fim).map((x) => ({formas: formas(x), x0: X(x.t), x1: X(x.t)}));
       ctx.font = negrito;
-      const ocupado = [-Infinity, -Infinity, -Infinity];
-      const rotulos = [...faixas, ...marcos].filter((x) => x.rotulo).map((x) => {
-        const w = ctx.measureText(x.rotulo).width, xx = Math.min(Math.max(mE + w / 2, (x.x0 + x.x1) / 2), mE + pw - w / 2);
-        let altura = ocupado.findIndex((o) => xx - w / 2 - 6 > o);
-        if (altura < 0) altura = ocupado.indexOf(Math.min(...ocupado));
-        ocupado[altura] = xx + w / 2;
-        return {rotulo: x.rotulo, xx, altura};
-      });
+      const comRotulo = [...faixas, ...marcos].filter((x) => x.formas.length), maisCurta = Math.max(0, ...comRotulo.map((x) => x.formas.length - 1));
+      const arrumar = (forma) => {
+        const ocupado = [-Infinity, -Infinity, -Infinity]; let couberam = true;
+        const l = comRotulo.map((x) => {
+          const rotulo = x.formas[Math.min(forma, x.formas.length - 1)], w = ctx.measureText(rotulo).width, xx = Math.min(Math.max(mE + w / 2, (x.x0 + x.x1) / 2), mE + pw - w / 2);
+          let altura = ocupado.findIndex((o) => xx - w / 2 - 6 > o);
+          if (altura < 0) { altura = ocupado.indexOf(Math.min(...ocupado)); if (xx - w / 2 < ocupado[altura] + 2) couberam = false; }   // apertado ainda vale; encostado, não
+          ocupado[altura] = xx + w / 2;
+          return {rotulo, xx, altura};
+        });
+        return couberam || forma >= maisCurta ? l : arrumar(forma + 1);
+      };
+      const rotulos = arrumar(0);
       const mT = rotulos.length ? 22 + 16 * Math.max(...rotulos.map((r) => r.altura)) : 10;
       const sH = Math.min(104, H * 0.23), vao = 32, ph = H - mT - mB - sH - vao, sT = mT + ph + vao, base = sT + sH;
       const Y = emLog ? (v) => mT + (1 - Math.log(v / lo) / Math.log(hi / lo)) * ph : (v) => mT + (1 - (v - lo) / (hi - lo)) * ph;

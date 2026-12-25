@@ -10,9 +10,13 @@
   /* ---------- o miolo de cada passo: o que escrever e o que fazer quando ele abre ---------- */
   const MIOLO = {
     antes: {
-      html: (p) => `<div class="escolha">${escolha("Mercado", p.mercados.map((m) => m.nome), 0)}</div><div class="corpo"></div>`,
+      html: (p) => `<div class="escolha">${escolha("Mercado", p.mercados.map((m) => m.nome), 0)}</div><p class="leitura" aria-live="polite"></p><div class="corpo"></div><p class="leitura acertou"></p>`,
       extra: (p) => `<details><summary>Ver as ${p.viradas.length} viradas</summary>${tabela(["Virada", "26 semanas antes", "Na véspera", "Mesma direção?"], p.viradas)}</details>`,
-      abrir: (el, p) => trocar(el.querySelector(".escolha"), (i) => criar(el.querySelector(".corpo"), p.mercados[i].grafico), 0)},
+      abrir: (el, p) => trocar(el.querySelector(".escolha"), (i) => {
+        const m = p.mercados[i], acertou = el.querySelector(".acertou");
+        el.querySelector(".leitura").textContent = m.texto; acertou.textContent = m.acertou; acertou.hidden = !m.acertou;
+        criar(el.querySelector(".corpo"), m.grafico);
+      }, 0)},
     durante: {
       html: (p) => `<div class="escolha">${escolha("O que comparar", p.vistas.map((v) => v.nome), 0)}</div><div class="corpo"></div>`,
       extra: () => "",
