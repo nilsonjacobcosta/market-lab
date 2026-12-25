@@ -7,8 +7,8 @@ mvrv sth_mvrv lth_mvrv nupl sth_nupl lth_nupl supply_in_profit_share price_drawd
 realized_cap sth_realized_cap market_cap thermo_cap liveliness puell_multiple sopr_24h sth_sopr_24h lth_sopr_24h
 sell_side_risk_ratio_24h""".split()
 saida, medidas = {}, []
-for i in range(0, len(SERIES), 4):
-    lote = SERIES[i:i + 4]
+for i in range(0, len(SERIES), 2):
+    lote = SERIES[i:i + 2]
     t = time.time()
     try:
         req = urllib.request.Request(BASE + ",".join(lote), headers={"User-Agent": "market-lab/1.0 (+https://github.com/nilsonjacobcosta/market-lab)", "Accept": "application/json"})
@@ -21,5 +21,17 @@ for i in range(0, len(SERIES), 4):
     except Exception as e:  # noqa: BLE001
         medidas.append({"lote": lote, "erro": f"{type(e).__name__}: {e}"[:300], "s": round(time.time() - t, 2)})
     print(medidas[-1])
+def ler(url):
+    t = time.time()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "market-lab/1.0", "Accept": "application/json"}), timeout=60) as r:
+            return {"status": r.status, "cabecalhos": dict(r.headers), "corpo": r.read().decode()[:4000], "s": round(time.time() - t, 2)}
+    except Exception as e:  # noqa: BLE001
+        return {"erro": f"{type(e).__name__}: {e}"[:300], "s": round(time.time() - t, 2)}
+
+
+json.dump({n: ler(f"https://bitview.space/api/series/{n}") for n in SERIES} | {
+    "_um": ler("https://bitview.space/api/series/mvrv/day1?start=-3"), "_um_inteiro": ler("https://bitview.space/api/series/mvrv/day1"),
+    "_versao": ler("https://bitview.space/version"), "_saude": ler("https://bitview.space/health")}, open("descricoes.json", "w"), indent=1, ensure_ascii=False)
 json.dump({"credito": "Bitview (bitview.space), CC BY 4.0", "medidas": medidas, "series": saida}, open("bruto.json", "w"), separators=(",", ":"))
 json.dump(medidas, open("medidas.json", "w"), indent=1)

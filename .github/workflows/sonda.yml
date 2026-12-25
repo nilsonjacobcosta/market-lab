@@ -14,6 +14,6 @@ jobs:
       - run: |
           git config user.name "market-lab bot"
           git config user.email "actions@users.noreply.github.com"
-          git add bruto.json medidas.json
+          git add bruto.json medidas.json descricoes.json
           git commit -m "Resultado da sonda"
           git push origin HEAD:sonda-bitview
