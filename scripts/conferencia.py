@@ -1,30 +1,34 @@
-"""Conferência temporária (só leitura): o BIS responde ao GitHub Actions? Juros básicos e inflação por país. Não vai para o main."""
-import csv, io, os, sys, time, zipfile, collections
+"""Conferência temporária (só leitura): as 16 bolsas novas pelo coletor de verdade, com barra semanal, comparadas com os fechamentos diários. Não vai para o main."""
+import base64, datetime as dt, json, os, sys, time, urllib.parse, zlib
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "mercados"))
+import aceite
 import coletar_mercados as col
-for url in ("https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip", "https://data.bis.org/static/bulk/WS_LONG_CPI_csv_flat.zip", "https://data.bis.org/static/bulk/WS_EER_csv_flat.zip",
-            "https://stats.bis.org/api/v1/data/WS_CBPOL/M.JP/all?format=csv", "https://stats.bis.org/api/v1/data/WS_CBPOL/M.BR+JP+CN+IN+GB+SA/all?format=csv",
-            "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_LONG_CPI/1.0/M.JP.771?format=csv"):
-    t0 = time.time()
-    try:
-        b = col.baixar(url)
-        if isinstance(b, bytes):
-            z = zipfile.ZipFile(io.BytesIO(b)); n = z.namelist()[0]; linhas = csv.DictReader(io.TextIOWrapper(z.open(n), "utf-8-sig"))
-        else:
-            linhas = csv.DictReader(io.StringIO(b))
-        campos = linhas.fieldnames; area = next(c for c in campos if c.upper().startswith("REF_AREA")); per = next(c for c in campos if c.upper().startswith("TIME_PERIOD")); val = next(c for c in campos if c.upper().startswith("OBS_VALUE"))
-        freq = next((c for c in campos if c.upper().startswith("FREQ")), None); uni = next((c for c in campos if c.upper().startswith("UNIT_MEASURE")), None); tipo = next((c for c in campos if c.upper().startswith("EER_TYPE")), None); cesta = next((c for c in campos if c.upper().startswith("EER_BASKET")), None)
-        r = {}
-        for x in linhas:
-            if freq and not x[freq].startswith("M"): continue
-            if "LONG_CPI" in url and uni and "771" not in x[uni]: continue
-            if tipo and not (x[tipo].startswith("N") and x[cesta].startswith("B")): continue
-            if x[val] in ("", "NaN"): continue
-            y = r.setdefault(x[area], [x[per], x[per], x[val], 0]); y[3] += 1
-            if x[per] < y[0]: y[0] = x[per]
-            if x[per] >= y[1]: y[1], y[2] = x[per], x[val]
-        print("OK", url, f"{len(b)/1e6:.1f} MB {time.time()-t0:.0f}s campos={campos[:12]}")
-        print("AREAS", len(r), " | ".join(f"{a}: {v[0]}→{v[1]} ({v[2]})" for a, v in sorted(r.items())))
-    except Exception as e:
-        print("FALHOU", url, type(e).__name__, str(e)[:160], f"{time.time()-t0:.0f}s")
-    time.sleep(1)
+import fontes
+AGORA = dt.datetime.now(dt.timezone.utc); HOJE = AGORA.date(); D = dt.date.fromisoformat
+CAT = col.carregar_catalogo(); NOVAS = [s for s in CAT if s["verificado"] == "PENDENTE"]
+PUB = json.load(open("_dados/mercados.json", encoding="utf-8"))
+memo = {}
+def buscar(u):
+    memo[u] = memo[u] if u in memo else col.baixar(u); return memo[u]
+novo = col.coletar(CAT, buscar, PUB, AGORA, 0.4)
+print("ACEITE", aceite.isolar_opcionais(novo, CAT, HOJE), aceite.validar(novo, CAT, HOJE, PUB))
+print("STATUS", {i: b["status"] for i, b in novo["series"].items() if b["status"] != "ok"}, len(novo["series"]))
+saida = {}
+for s in NOVAS:
+    u = next(x for x in memo if urllib.parse.quote(s["codigo"], safe="") in x or urllib.parse.quote(s["codigo"]) in x or s["codigo"] in x)
+    meta = json.loads(memo[u])["chart"]["result"][0]["meta"]; b = novo["series"][s["id"]]
+    t = col.baixar(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(s['codigo'])}?period1=946684800&period2={int(time.time())}&interval=1d"); diario = sorted(fontes.ler_yahoo(t, "1d")); time.sleep(.4)
+    # fechamento da ultima sessao de cada semana (segunda a domingo) contra a barra semanal
+    semana = lambda x: (x - dt.timedelta(days=x.weekday())).isoformat(); porsem = {}
+    for d, v in diario: porsem[semana(D(d))] = v
+    sab = D(b["pontos"][0][0]).weekday() == 5; dif = []; comuns = 0
+    for d, v in b["pontos"][:-1]:
+        x = D(d); k = semana(x + dt.timedelta(days=2) if x.weekday() == 5 else x + dt.timedelta(days=1) if x.weekday() == 6 else x)
+        if k in porsem: comuns += 1; dif.append((round(100 * (v / porsem[k] - 1), 2), d)) if abs(v / porsem[k] - 1) > .0011 else None
+    sem_barra = [k for k in porsem if k not in {semana(D(d) + dt.timedelta(days=2) if D(d).weekday() == 5 else D(d) + dt.timedelta(days=1) if D(d).weekday() == 6 else D(d)) for d, _ in b["pontos"]}]
+    print("SERIE", json.dumps({"id": s["id"], "codigo": s["codigo"], "longName": meta.get("longName"), "shortName": meta.get("shortName"), "tipo": meta.get("instrumentType"), "moeda": meta.get("currency"), "fuso": meta.get("exchangeTimezoneName"), "gran": meta.get("dataGranularity"),
+        "barras": len(b["pontos"]), "ini": b["pontos"][0][0], "dia_ini": D(b["pontos"][0][0]).strftime("%a"), "ult": b["ultimo_dado"], "ultimo": b["pontos"][-1][1], "status": b["status"], "comuns": comuns, "diferentes": len(dif), "maiores": sorted(dif, key=lambda z: -abs(z[0]))[:4], "semanas_sem_barra": len(sem_barra), "ex": sem_barra[:4]}, ensure_ascii=False))
+    saida[s["id"]] = b
+b64 = base64.b64encode(zlib.compress(json.dumps(novo, ensure_ascii=False, separators=(",", ":")).encode(), 9)).decode()
+for i in range(0, len(b64), 3000): print("DADOS|" + b64[i:i + 3000])
+print("FIM", len(b64))
