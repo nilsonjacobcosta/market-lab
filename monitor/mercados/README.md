@@ -131,7 +131,6 @@ Coleta por `scripts/mercados/coletar_mercados.py`, a partir de `scripts/mercados
 
 - Contam só as respostas dos 30 dias anteriores, e a pesquisa sai às segundas-feiras, com dados até a sexta ([perguntas frequentes do BCB](https://www.bcb.gov.br/content/controleinflacao/Documents/Expectativas_mercado/FAQ13-Expectativas-de-Mercado.pdf), com informações até junho de 2016). Por isso o último dado pode ter mais de uma semana.
 - A série começa em 07/08/2000. Nesse dia a mediana para o fim de 2000 passou de 17,50 para 15,50, sem decisão do Copom que explique o salto. É provável que antes a pergunta fosse sobre a média do ano, que fechou perto de 17,6%, mas a documentação lida não diz isso.
-- Se a pesquisa vier parada (último dado com mais de 21 dias), cortada (menos pontos que o mínimo, ou 5% a menos que na coleta anterior) ou com valor fora da faixa, a série fica **anterior**. As outras são publicadas do mesmo jeito.
 
 Endereços das APIs: BCB `https://api.bcb.gov.br/dados/serie/bcdata.sgs.{codigo}/dados?formato=json` e, para a pesquisa Focus, `https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais`; Eurostat `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr`; BCE `https://data-api.ecb.europa.eu/service/data/{chave}?format=csvdata`; Yahoo Finance, endpoint `chart`, como nos outros painéis.
 
@@ -156,6 +155,7 @@ Halvings do Bitcoin: datas em `scripts/mercados/eventos.json`, copiadas para `co
 - Workflow `.github/workflows/atualizar-mercados.yml`: dias úteis às 23h10 UTC, com repescagem às 11h10 UTC. O GitHub pode atrasar ou pular execuções. O SOFR do dia útil anterior é publicado por volta das 8h de Nova York, depois da repescagem; quem traz o dia é a coleta das 23h10 (a `defasagem_max_dias` do spread, 8 dias corridos, já conta com isso).
 - Ordem: testes (`tests/test_mercados.py`) → coleta → aceite (`scripts/mercados/aceite.py`) → publicação de `mercados.json` na branch `dados-mercados`. Se os testes ou o aceite reprovarem, nada é publicado e o arquivo anterior fica no ar.
 - Se uma série falhar, o painel mantém o último bloco e marca **anterior**. Série nunca coletada aparece como **sem dados**.
+- Responder com defeito também é falhar. A coleta passa cada série pela mesma conferência do aceite: último dado velho demais, menos pontos que o mínimo, 5% a menos que na coleta anterior ou valor fora da faixa. A série com defeito fica **anterior**, com o motivo no campo `motivo`, e as outras são publicadas. Se o defeito só aparece na conta feita com ela (a fonte trocou a unidade, por exemplo), ficam **anterior** a série derivada e as bases dela. O aceite segue como última trava.
 - A página avisa em texto quando a coleta tem mais de 4 dias.
 - Mudanças de código, de conjuntos ou de textos passam pelos juízes J1, J2 e J3 antes de ir para a `main` (pareceres em `docs/monitor-mercados/`).
 

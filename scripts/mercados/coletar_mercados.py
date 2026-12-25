@@ -9,10 +9,12 @@ Regras:
 - Pontos em ordem crescente, sem datas futuras, a partir do início definido no catálogo.
 - Séries diárias são reduzidas a um ponto por semana (último valor da semana ISO).
 - Se uma série falhar, o bloco inteiro do arquivo anterior é reaproveitado com status "anterior";
-  sem arquivo anterior, a série sai com status "sem dados" e pontos vazios.
+  sem arquivo anterior, a série sai com status "sem dados" e pontos vazios. Falhar inclui responder com defeito:
+  cada série passa aqui pela mesma conferência do aceite (aceite.defeitos), para que uma resposta cortada, parada
+  ou absurda não impeça a publicação das outras. O aceite segue como última trava.
 - Séries derivadas são recalculadas das séries-base do próprio arquivo e herdam "anterior",
   com anterior_desde igual ao mais antigo das bases "anterior" (ou o dia da coleta, se nenhuma
-  base tiver a data).
+  base tiver a data). Se a conta sair com defeito, a derivada e as bases dela ficam com o bloco anterior.
 - Séries compostas (fonte "composta") leem vários componentes e calculam o resultado na hora.
   São atômicas: se qualquer componente falhar, o bloco anterior inteiro é mantido ("anterior"),
   nunca uma mistura de componente novo com componente antigo.
@@ -36,6 +38,7 @@ import urllib.request
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import aceite  # noqa: E402
 import fontes  # noqa: E402
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -46,7 +49,6 @@ ANTERIOR = os.environ.get("MERCADOS_ANTERIOR") or SAIDA
 BRT = ZoneInfo("America/Sao_Paulo")
 UA = "Mozilla/5.0 (X11; Linux x86_64) painel-mercados/1.0"
 INICIO_PADRAO = "2000-01-01"
-MAX_ENCOLHIMENTO = 0.05  # mesmo limite do aceite (aceite.py) para séries "ok" que encolhem
 
 # period1/period2 em vez de range=max: com range=max o Yahoo devolve barras mensais ou trimestrais
 # mesmo pedindo interval=1wk (teste real de 16/11/2026). period1 = 01/01/2000 (UTC).
@@ -253,21 +255,6 @@ def coletar_serie(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> lis
     return fontes.arredondar_pontos(pontos, serie.get("algarismos", 4))
 
 
-def coletar_pesquisa(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0, n_anterior: int = 0) -> list[list]:
-    """Pesquisa Focus: recusa aqui a resposta parada, cortada ou com valor absurdo, pelas mesmas regras do aceite. Assim ela fica
-    com o bloco anterior, em vez de reprovar a publicação das outras séries."""
-    pontos = coletar_serie(serie, buscar, hoje, pausa)
-    idade, (minimo, maximo) = fontes.idade_dias(pontos, hoje.isoformat()), serie["faixa"]
-    fora = [p for p in pontos if not minimo <= p[1] <= maximo]
-    if idade > serie["defasagem_max_dias"]:
-        raise ValueError(f"última pesquisa há {idade} dias, máximo {serie['defasagem_max_dias']}")
-    if len(pontos) < max(serie["min_pontos"], n_anterior * (1 - MAX_ENCOLHIMENTO)):
-        raise ValueError(f"{len(pontos)} pontos, mínimo {serie['min_pontos']}; na coleta anterior eram {n_anterior} (resposta cortada?)")
-    if fora:
-        raise ValueError(f"valor {fora[0][1]} em {fora[0][0]} fora da faixa [{minimo}, {maximo}]")
-    return pontos
-
-
 def coletar_instantaneo(serie: dict, buscar, hoje: dt.date, anterior: dict | None) -> list[list]:
     """Série "acumulativa": a fonte só dá o valor de agora, então cada coleta acrescenta o ponto do dia
     (data UTC de last_updated) ao histórico já publicado. Um ponto do mesmo dia é substituído.
@@ -282,16 +269,12 @@ def coletar_instantaneo(serie: dict, buscar, hoje: dt.date, anterior: dict | Non
     return fontes.arredondar_pontos(pontos, serie.get("algarismos", 4))
 
 
-def coletar_composta(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0,
-                     n_anterior: int = 0) -> tuple[list[list], dict]:
+def coletar_composta(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> tuple[list[list], dict]:
     """Lê cada componente, aplica o fator e calcula a série composta. Devolve (pontos, extras).
 
     Qualquer falha de um componente (rede, formato, sem pontos, ponto mais velho que
     idade_maxima_dias) levanta exceção com o código do componente: a série inteira falha.
-    O resultado também falha se tiver menos que min_pontos ou se o último ponto passar de
-    defasagem_max_dias: assim um componente que respondeu incompleto ou parado deixa a série
-    em "anterior", em vez de reprovar a publicação inteira no aceite. Pelo mesmo motivo, falha
-    se encolher mais que o aceite permite em relação ao bloco anterior (n_anterior pontos).
+    Componente incompleto ou parado aparece no resultado, que coletar() confere.
     extras: campos a mais para o bloco (ex.: pib_trimestre_usado na razão trimestral)."""
     hoje_iso = hoje.isoformat()
     lidos = []
@@ -322,16 +305,6 @@ def coletar_composta(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0,
         pontos = fontes.reduzir_semanal(pontos, bool(serie.get("manter_fim_de_mes")))
     if not pontos:
         raise ValueError("nenhum ponto depois do cálculo")
-    minimo = serie.get("min_pontos", 0)
-    if len(pontos) < minimo:
-        raise ValueError(f"resultado com {len(pontos)} pontos, mínimo {minimo} (componente incompleto?)")
-    if n_anterior and len(pontos) < n_anterior * (1 - MAX_ENCOLHIMENTO):
-        raise ValueError(f"resultado com {len(pontos)} pontos, eram {n_anterior} (encolheu mais de "
-                         f"{MAX_ENCOLHIMENTO:.0%}; componente incompleto?)")
-    idade = fontes.idade_dias(pontos, hoje_iso)
-    if idade > serie["defasagem_max_dias"]:
-        raise ValueError(f"último ponto do resultado há {idade} dias, máximo {serie['defasagem_max_dias']} "
-                         "(componente parado?)")
     if calculo == "razao_trimestral":
         extras["pib_trimestre_usado"] = fontes.trimestre_usado(pontos[-1][0], lidos[1])
     return fontes.arredondar_pontos(pontos, serie.get("algarismos", 4)), extras
@@ -497,6 +470,7 @@ def coletar(catalogo: list[dict], buscar=baixar, anterior: dict | None = None,
     hoje = agora_utc.date()
     carimbo = agora_utc.isoformat(timespec="minutes")
     series, tentadas, obtidas = {}, 0, 0
+    publicadas = (anterior or {}).get("series") or {}
     buscar = reaproveitando(buscar)
     for s in catalogo:
         if s["fonte"] == "derivada":
@@ -513,12 +487,7 @@ def coletar(catalogo: list[dict], buscar=baixar, anterior: dict | None = None,
             elif s["fonte"] == "coinpaprika":
                 pontos = coletar_instantaneo(s, buscar, hoje, anterior)
             elif s["fonte"] == "composta":
-                velho = ((anterior or {}).get("series") or {}).get(s["id"]) or {}
-                n_ant = len(velho.get("pontos") or []) if velho.get("status") == "ok" else 0
-                pontos, extras = coletar_composta(s, buscar, hoje, pausa, n_ant)
-            elif s["fonte"] == "focus":
-                velho = ((anterior or {}).get("series") or {}).get(s["id"]) or {}
-                pontos = coletar_pesquisa(s, buscar, hoje, pausa, len(velho.get("pontos") or []))
+                pontos, extras = coletar_composta(s, buscar, hoje, pausa)
             else:
                 pontos = coletar_serie(s, buscar, hoje, pausa)
             series[s["id"]] = bloco(s, catalogo, pontos, "ok", carimbo, hoje)
@@ -526,8 +495,11 @@ def coletar(catalogo: list[dict], buscar=baixar, anterior: dict | None = None,
                 pts = series[s["id"]].pop("pontos")
                 series[s["id"]].update(extras)
                 series[s["id"]]["pontos"] = pts  # "pontos" fica por último no bloco
+            ruins = [] if opcional else aceite.defeitos(s, series[s["id"]], hoje, publicadas.get(s["id"]))
+            if ruins:
+                raise ValueError("; ".join(ruins))
             obtidas += not opcional
-        except Exception as e:  # noqa: BLE001 - falha de rede/formato vira "anterior" ou "sem dados"
+        except Exception as e:  # noqa: BLE001 - falha de rede, de formato ou de conteúdo vira "anterior" ou "sem dados"
             motivo = f"{type(e).__name__}: {e}"
             print(f"[aviso] {s['id']} ({s['fonte']} {s['codigo']}): {motivo}", file=sys.stderr)
             # Série acumulativa também reaproveita o bloco anterior: perder o histórico não tem volta.
@@ -556,6 +528,13 @@ def coletar(catalogo: list[dict], buscar=baixar, anterior: dict | None = None,
         series[s["id"]] = bloco(s, catalogo, fontes.arredondar_pontos(pontos, 4), herdado, coletado)
         if herdado == "anterior":  # alimenta o aviso de dado antigo da página (3 dias ou mais)
             series[s["id"]]["anterior_desde"] = desde_herdado(bases, hoje)
+        ruins = aceite.defeitos(s, series[s["id"]], hoje, publicadas.get(s["id"]))
+        if ruins:  # o erro veio de uma base que passou sozinha na conferência (ex.: a fonte trocou a unidade)
+            motivo = f"conta com defeito: {'; '.join(ruins)}"[:300]
+            print(f"[aviso] {motivo}", file=sys.stderr)
+            for item in catalogo:
+                if item["id"] in (s["id"], *s["derivada_de"]):
+                    series[item["id"]] = _reaproveitar(item, catalogo, anterior, hoje, motivo)
     ordenadas = {s["id"]: series[s["id"]] for s in catalogo}
     return {
         "gerado_utc": carimbo,

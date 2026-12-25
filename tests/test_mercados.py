@@ -846,10 +846,10 @@ class ColetaTests(unittest.TestCase):
             return col.coletar(serie, buscar, anterior, quando)["series"]["juros_br_focus"]
         maior = {"series": {"juros_br_focus": {"status": "ok", "pontos": bom + [["2027-01-01", 5.0]] * 100}}}
         casos = {
-            "última pesquisa há 33 dias": dict(mexer=lambda l: l, quando=AGORA + dt.timedelta(days=30)),
+            "último dado há 33 dias": dict(mexer=lambda l: l, quando=AGORA + dt.timedelta(days=30)),
             "sem valores a partir de 2010": dict(mexer=lambda l: [] if l and l[0]["Data"][:4] == "2010" else l),
-            "resposta cortada": dict(mexer=lambda l: [x for x in l if not "2012-06" < x["Data"] < "2015"]),
-            "na coleta anterior eram 1471": dict(mexer=lambda l: l, anterior=maior),
+            "pontos, mínimo 1300": dict(mexer=lambda l: [x for x in l if not "2012-06" < x["Data"] < "2015"]),
+            "encolheu de 1471 para 1371": dict(mexer=lambda l: l, anterior=maior),
             "em 2020-11-06 fora da faixa": dict(mexer=lambda l: [{**x, "Mediana": 145} if (x["Data"], x["DataReferencia"]) == ("2020-11-06", "2021") else x for x in l]),
             "duas medianas para 2010": dict(mexer=lambda l: l + [{**x, "Mediana": 9} for x in l[:1]] if l[0]["Data"][:4] == "2010" else l),
             "KeyError": dict(mexer=lambda l: [{k: v for k, v in x.items() if k != "Mediana"} for x in l]),
@@ -861,8 +861,56 @@ class ColetaTests(unittest.TestCase):
         self.assertEqual(coletar(lambda l: l)["pontos"], bom)
         self.assertEqual(coletar(lambda l: l, anterior=None)["status"], "ok")   # a primeira coleta não tem bloco anterior
 
-        cortada = col.coletar(CATALOGO, lambda u: focus_json() if "2010-01-01" in u else base(u), self.completa, AGORA)
-        self.assertEqual(aceite.validar(cortada, CATALOGO, HOJE, self.completa), [])
+    def test_resposta_com_defeito_nao_impede_a_publicacao_das_outras_series(self):
+        """Uma série de cada fonte responde cortada, parada ou com um valor absurdo, em duas coletas seguidas."""
+        por_fonte = {s["fonte"]: s for s in CATALOGO if s["fonte"] != "derivada" and s.get("coletar") is not False and not s.get("opcional")}
+        self.assertEqual(set(por_fonte), {"yahoo", "tesouro", "bls", "frb", "nyfed", "bcb", "focus", "eurostat", "bce", "shiller", "composta"})
+        limite = (HOJE - dt.timedelta(days=420)).isoformat()
+        estragos = {"encolheu": lambda p: p[len(p) // 8:], "último dado há": lambda p: [x for x in p if x[0] <= limite],
+                    "fora da faixa": lambda p: [(d, -9e14) if 0 <= i - len(p) // 2 < 7 else (d, v) for i, (d, v) in enumerate(p)]}
+        ler_pontos, buscar = col.buscar_pontos, busca_falsa()
+        for fonte, ruim in por_fonte.items():
+            boa = next(s for s in CATALOGO if s["id"] == ("juros_br_selic" if ruim["id"] == "infl_br_12m" or fonte != "bcb" else "infl_br_12m"))
+            catalogo, estragada = [boa, ruim], (ruim["componentes"][0] if fonte == "composta" else ruim)["codigo"]
+            for motivo, estragar in estragos.items():
+                def estragados(serie, *resto):
+                    p = sorted(ler_pontos(serie, *resto))
+                    return estragar(p) if serie["codigo"] == estragada else p
+                publicado = {**self.completa, "series": {s["id"]: self.completa["series"][s["id"]] for s in catalogo}}
+                for vez in (1, 2):
+                    with self.subTest(fonte=fonte, defeito=motivo, coleta=vez), mock.patch.object(col, "buscar_pontos", estragados):
+                        novo = col.coletar(catalogo, buscar, publicado, AGORA)
+                        b = novo["series"][ruim["id"]]
+                        self.assertEqual((b["status"], b["pontos"]), ("anterior", self.completa["series"][ruim["id"]]["pontos"]))
+                        self.assertIn(motivo, b["motivo"])
+                        self.assertEqual(novo["series"][boa["id"]]["status"], "ok")
+                        self.assertEqual(aceite.validar(novo, catalogo, HOJE, publicado), [])
+                        publicado = novo
+
+    def test_base_que_estraga_a_conta_fica_anterior_com_a_derivada(self):
+        """A fonte troca a unidade ou abre um buraco: a base passa na própria conferência, e quem acusa é a conta."""
+        ids, ler_pontos = {s["id"]: s for s in CATALOGO}, col.buscar_pontos
+        estragos = {"fora da faixa": lambda p: p[:-20] + [(d, v * 1000) for d, v in p[-20:]],
+                    "encolheu": lambda p: p[:-28] + p[-14:]}
+        for ruim, derivada, motivo in (("cpi_eua", "infl_eua_12m", "fora da faixa"), ("idx_xlk", "rel_xlp_xlk", "fora da faixa"),
+                                       ("cpi_eua", "infl_eua_12m", "encolheu")):
+            def estragados(serie, *resto):
+                p = sorted(ler_pontos(serie, *resto))
+                return estragos[motivo](p) if serie["codigo"] == ids[ruim]["codigo"] else p
+            presas = {derivada, *ids[derivada]["derivada_de"]}
+            catalogo = [s for s in CATALOGO if s["id"] in presas | {"idx_sp500"}]
+            publicado = {**self.completa, "series": {s["id"]: self.completa["series"][s["id"]] for s in catalogo}}
+            for vez in (1, 2):
+                with self.subTest(base=ruim, defeito=motivo, coleta=vez), mock.patch.object(col, "buscar_pontos", estragados):
+                    novo = col.coletar(catalogo, busca_falsa(), publicado, AGORA)
+                    for sid in presas:
+                        b = novo["series"][sid]
+                        self.assertEqual((b["status"], b["pontos"]), ("anterior", self.completa["series"][sid]["pontos"]), sid)
+                        self.assertIn(motivo, b["motivo"])
+                        self.assertIn(derivada, b["motivo"])
+                    self.assertEqual(novo["series"]["idx_sp500"]["status"], "ok")
+                    self.assertEqual(aceite.validar(novo, catalogo, HOJE, publicado), [])
+                    publicado = novo
 
     def test_diaria_do_tesouro_reduzida_para_semanal(self):
         p = self.completa["series"]["juros_eua_10a"]["pontos"]
@@ -896,7 +944,7 @@ class ColetaTests(unittest.TestCase):
 
     def test_falha_de_uma_serie_vira_anterior_com_bloco_antigo(self):
         anterior = json.loads(json.dumps(self.completa))
-        anterior["series"]["cpi_eua"]["pontos"][-1][1] = 999.0  # marca para reconhecer o bloco antigo
+        anterior["series"]["cpi_eua"]["pontos"][-1][1] = 630.0  # marca para reconhecer o bloco antigo
         depois = AGORA + dt.timedelta(days=1)
         s = col.coletar(CATALOGO, busca_falsa(falhar=("CUSR0000SA0",)), anterior, depois)
         b = s["series"]["cpi_eua"]
@@ -1075,7 +1123,8 @@ class ColetaTests(unittest.TestCase):
             self.assertFalse(os.path.exists(vazio))
 
     def test_main_grava_compacto_e_reaproveita_o_proprio_arquivo(self):
-        with tempfile.TemporaryDirectory() as pasta:
+        # relógio parado em AGORA: as respostas falsas terminam nessa data e, com o relógio real, ficariam velhas
+        with tempfile.TemporaryDirectory() as pasta, mock.patch.object(col, "coletar", functools.partial(col.coletar, agora_utc=AGORA)):
             caminho = os.path.join(pasta, "sub", "mercados.json")
             self.assertEqual(col.main(busca_falsa(), caminho, pausa=0), 0)
             bruto = Path(caminho).read_text(encoding="utf-8")
@@ -1428,7 +1477,7 @@ class LiquidezBancariaTests(unittest.TestCase):
     # 10. idade do PIB
     def _coletar_com_pib_de_idade(self, dias, anterior=None):
         """Coleta com o PIB cujo último ponto tem `dias` de idade em AGORA; o resto vem da busca falsa."""
-        pib = [("2002-10-01", 11061.433), ((HOJE - dt.timedelta(days=dias)).isoformat(), 33056.203)]
+        pib = [("2002-10-01", 20000.0), ((HOJE - dt.timedelta(days=dias)).isoformat(), 33056.203)]
         with mock.patch.object(fontes, "ler_bea", lambda texto, codigo: [(d, v * 1000) for d, v in pib]):
             return col.coletar(CATALOGO, busca_falsa(), anterior, AGORA)
 
@@ -1468,8 +1517,7 @@ class LiquidezBancariaTests(unittest.TestCase):
             return buscar
         ioer_truncado = ioer_ate(dt.date(2019, 1, 1))
         ioer_cortado_em_2021 = ioer_ate(dt.date(2021, 1, 1))  # acima de min_pontos, mas encolhe mais de 5%
-        self.assertEqual(col.MAX_ENCOLHIMENTO, aceite.MAX_ENCOLHIMENTO)
-        for buscar, trecho in ((sofr_parado, "parado"), (ioer_truncado, "mínimo 2000"),
+        for buscar, trecho in ((sofr_parado, "último dado há"), (ioer_truncado, "mínimo 2000"),
                                (ioer_cortado_em_2021, "encolheu")):
             s = col.coletar(CATALOGO, buscar, self.completa, AGORA)
             b = s["series"]["liq_sofr_iorb"]
