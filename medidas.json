@@ -2,70 +2,122 @@
  {
   "lote": [
    "price_close",
-   "realized_price",
+   "realized_price"
+  ],
+  "status": 200,
+  "tipo": "application/json",
+  "bytes": 96596,
+  "s": 0.19
+ },
+ {
+  "lote": [
    "sth_realized_price",
    "lth_realized_price"
   ],
-  "erro": "HTTPError: HTTP Error 400: Bad Request",
-  "s": 0.23
+  "status": 200,
+  "tipo": "application/json",
+  "bytes": 95731,
+  "s": 0.16
  },
  {
   "lote": [
    "price_sma_200w",
-   "price_sma_200d",
+   "price_sma_200d"
+  ],
+  "status": 200,
+  "tipo": "application/json",
+  "bytes": 95360,
+  "s": 0.15
+ },
+ {
+  "lote": [
    "mvrv",
    "sth_mvrv"
   ],
   "status": 200,
   "tipo": "application/json",
-  "bytes": 220590,
-  "s": 0.23
+  "bytes": 125231,
+  "s": 0.18
  },
  {
   "lote": [
    "lth_mvrv",
-   "nupl",
+   "nupl"
+  ],
+  "status": 200,
+  "tipo": "application/json",
+  "bytes": 118032,
+  "s": 0.16
+ },
+ {
+  "lote": [
    "sth_nupl",
    "lth_nupl"
   ],
   "status": 200,
   "tipo": "application/json",
-  "bytes": 232612,
-  "s": 0.22
+  "bytes": 114581,
+  "s": 0.17
  },
  {
   "lote": [
    "supply_in_profit_share",
-   "price_drawdown",
+   "price_drawdown"
+  ],
+  "status": 200,
+  "tipo": "application/json",
+  "bytes": 111367,
+  "s": 0.17
+ },
+ {
+  "lote": [
    "reserve_risk",
    "rhodl_ratio"
   ],
   "status": 200,
   "tipo": "application/json",
-  "bytes": 248597,
-  "s": 0.24
+  "bytes": 137231,
+  "s": 0.17
  },
  {
   "lote": [
    "realized_cap",
-   "sth_realized_cap",
+   "sth_realized_cap"
+  ],
+  "status": 200,
+  "tipo": "application/json",
+  "bytes": 178792,
+  "s": 0.17
+ },
+ {
+  "lote": [
    "market_cap",
    "thermo_cap"
   ],
-  "erro": "HTTPError: HTTP Error 400: Bad Request",
-  "s": 0.19
+  "status": 200,
+  "tipo": "application/json",
+  "bytes": 177555,
+  "s": 0.23
  },
  {
   "lote": [
    "liveliness",
-   "puell_multiple",
+   "puell_multiple"
+  ],
+  "status": 200,
+  "tipo": "application/json",
+  "bytes": 131133,
+  "s": 0.14
+ },
+ {
+  "lote": [
    "sopr_24h",
    "sth_sopr_24h"
   ],
   "status": 200,
   "tipo": "application/json",
-  "bytes": 257347,
-  "s": 0.23
+  "bytes": 126215,
+  "s": 0.18
  },
  {
   "lote": [
@@ -75,6 +127,6 @@
   "status": 200,
   "tipo": "application/json",
   "bytes": 117674,
-  "s": 0.17
+  "s": 0.15
  }
 ]
