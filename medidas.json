@@ -1,0 +1,80 @@
+[
+ {
+  "lote": [
+   "price_close",
+   "realized_price",
+   "sth_realized_price",
+   "lth_realized_price"
+  ],
+  "erro": "HTTPError: HTTP Error 400: Bad Request",
+  "s": 0.23
+ },
+ {
+  "lote": [
+   "price_sma_200w",
+   "price_sma_200d",
+   "mvrv",
+   "sth_mvrv"
+  ],
+  "status": 200,
+  "tipo": "application/json",
+  "bytes": 220590,
+  "s": 0.23
+ },
+ {
+  "lote": [
+   "lth_mvrv",
+   "nupl",
+   "sth_nupl",
+   "lth_nupl"
+  ],
+  "status": 200,
+  "tipo": "application/json",
+  "bytes": 232612,
+  "s": 0.22
+ },
+ {
+  "lote": [
+   "supply_in_profit_share",
+   "price_drawdown",
+   "reserve_risk",
+   "rhodl_ratio"
+  ],
+  "status": 200,
+  "tipo": "application/json",
+  "bytes": 248597,
+  "s": 0.24
+ },
+ {
+  "lote": [
+   "realized_cap",
+   "sth_realized_cap",
+   "market_cap",
+   "thermo_cap"
+  ],
+  "erro": "HTTPError: HTTP Error 400: Bad Request",
+  "s": 0.19
+ },
+ {
+  "lote": [
+   "liveliness",
+   "puell_multiple",
+   "sopr_24h",
+   "sth_sopr_24h"
+  ],
+  "status": 200,
+  "tipo": "application/json",
+  "bytes": 257347,
+  "s": 0.23
+ },
+ {
+  "lote": [
+   "lth_sopr_24h",
+   "sell_side_risk_ratio_24h"
+  ],
+  "status": 200,
+  "tipo": "application/json",
+  "bytes": 117674,
+  "s": 0.17
+ }
+]
