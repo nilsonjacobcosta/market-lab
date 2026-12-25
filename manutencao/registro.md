@@ -139,3 +139,9 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 ## 24/12/2026 — Mercados e ciclos: falha da CoinPaprika não apaga mais o histórico de cripto
 - Achado: a dominância do Bitcoin e o valor total de cripto só têm histórico no arquivo publicado (a fonte informa apenas o valor de agora). Quando a fonte falhava, a coleta guardava o histórico como "anterior", mas o aceite só aceitava "ok" e esvaziava a série. Uma única falha apagaria tudo. Nas 13 publicações desde 21/12/2026, não aconteceu.
 - O aceite passa a publicar o bloco "anterior" das séries acumulativas, e a coleta recusa nelas o valor fora da faixa do catálogo. A série da Coin Metrics continua sem reaproveitar bloco antigo.
+
+## 25/12/2026 — Mercados e ciclos: mais 16 bolsas na coleta
+- Entram Canadá, México, França, Espanha, Itália, Suíça, Holanda, Índia, Coreia do Sul, Taiwan, Singapura, Indonésia, Malásia, Austrália, Israel e Turquia: índice de ações do Yahoo Finance, em barras semanais desde 2000, como as bolsas que já existiam. Servem à comparação de crises no mundo todo, e nenhum gráfico de Mercados e ciclos muda.
+- Conferência real em 25/12/2026, com o próprio coletor no GitHub Actions, só de leitura: as 16 saíram "ok" e o aceite não apontou erro. Comparadas com os fechamentos diários do próprio Yahoo, a maior diferença foi de 1,7% (Indonésia, semana de 26/04/2008).
+- O prazo para uma série ser dada como atrasada passa de 12 para 16 dias na China e no Japão, e nasce com 16 na Coreia do Sul, em Taiwan e na Indonésia: essas bolsas já ficaram uma semana inteira sem pregão por causa de feriado. Com 12, a China apareceria como atrasada todo ano, no Ano Novo Lunar e no feriado nacional de outubro.
+- O `mercados.json` passa de 1,5 MB para 1,9 MB (de 0,36 MB para 0,48 MB no download comprimido).

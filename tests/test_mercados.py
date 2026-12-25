@@ -1212,6 +1212,15 @@ class AceiteTests(unittest.TestCase):
         d["series"]["infl_pt_12m"]["pontos"] = d["series"]["infl_pt_12m"]["pontos"][-5:]
         self.assertTrue(any("mínimo" in e for e in self.erros(d)))
 
+    def test_semana_inteira_sem_pregao_nao_atrasa_a_serie(self):
+        # Xangai ficou fechada de 14 a 22/02/2026: no domingo, a barra mais nova ainda era a de 07/02, com 15 dias.
+        por_id = {s["id"]: s for s in CATALOGO}
+        for sid in ("idx_xangai", "idx_nikkei", "idx_kospi", "idx_taiex", "idx_jakarta"):
+            b = self.amostra["series"][sid]
+            ultimo = dt.date.fromisoformat(b["ultimo_dado"])
+            self.assertEqual(aceite.defeitos(por_id[sid], b, ultimo + dt.timedelta(days=16)), [], sid)
+            self.assertIn("máximo 16", " ".join(aceite.defeitos(por_id[sid], b, ultimo + dt.timedelta(days=17))), sid)
+
     def test_defasagem_reprova_fora_da_amostra_e_e_ignorada_nela(self):
         d = self.copia()
         d.pop("amostra_sintetica")
