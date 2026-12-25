@@ -18,8 +18,10 @@ Regras:
 - Séries compostas (fonte "composta") leem vários componentes e calculam o resultado na hora.
   São atômicas: se qualquer componente falhar, o bloco anterior inteiro é mantido ("anterior"),
   nunca uma mistura de componente novo com componente antigo.
-- Séries "opcional" (hoje, só a da Coin Metrics) nunca reaproveitam bloco antigo: se a coleta falhar
-  ou o dado estiver velho, saem como "sem dados" e a página não desenha linha nem valor.
+- A série "opcional" da Coin Metrics nunca reaproveita bloco antigo: se a coleta falhar ou o dado
+  estiver velho, sai como "sem dados" e a página não desenha linha nem valor.
+- As "acumulativa" (CoinPaprika) reaproveitam, mesmo sendo opcionais: a fonte só informa o valor de agora,
+  e o histórico delas só existe no arquivo publicado.
 - O motivo da falha fica gravado no bloco (campo "motivo") além de ir para o stderr.
 - Se TODAS as séries coletadas falharem, o arquivo não é regravado e o código de saída é 1.
 """
@@ -478,7 +480,8 @@ def coletar(catalogo: list[dict], buscar=baixar, anterior: dict | None = None,
         if s.get("coletar") is False:  # série desligada no catálogo (ver observação)
             series[s["id"]] = bloco(s, catalogo, [], "sem dados", None)
             continue
-        opcional = bool(s.get("opcional"))  # não conta para "todas falharam" nem reaproveita bloco antigo
+        opcional = bool(s.get("opcional"))  # não conta para "todas falharam"
+        guarda = not opcional or bool(s.get("acumulativa"))  # se falhar, fica com o bloco publicado antes
         tentadas += not opcional
         try:
             extras = {}
@@ -495,16 +498,14 @@ def coletar(catalogo: list[dict], buscar=baixar, anterior: dict | None = None,
                 pts = series[s["id"]].pop("pontos")
                 series[s["id"]].update(extras)
                 series[s["id"]]["pontos"] = pts  # "pontos" fica por último no bloco
-            ruins = [] if opcional else aceite.defeitos(s, series[s["id"]], hoje, publicadas.get(s["id"]))
+            ruins = aceite.defeitos(s, series[s["id"]], hoje, publicadas.get(s["id"])) if guarda else []
             if ruins:
                 raise ValueError("; ".join(ruins))
             obtidas += not opcional
         except Exception as e:  # noqa: BLE001 - falha de rede, de formato ou de conteúdo vira "anterior" ou "sem dados"
             motivo = f"{type(e).__name__}: {e}"
             print(f"[aviso] {s['id']} ({s['fonte']} {s['codigo']}): {motivo}", file=sys.stderr)
-            # Série acumulativa também reaproveita o bloco anterior: perder o histórico não tem volta.
-            reaproveita = anterior if (not opcional or s.get("acumulativa")) else None
-            series[s["id"]] = _reaproveitar(s, catalogo, reaproveita, hoje, motivo[:300])
+            series[s["id"]] = _reaproveitar(s, catalogo, anterior if guarda else None, hoje, motivo[:300])
     if tentadas and obtidas == 0:
         return None
     for s in catalogo:
