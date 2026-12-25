@@ -1,6 +1,6 @@
 {
- "gerado_utc": "2026-12-25T10:15+00:00",
- "gerado_brt": "25/12/2026 07:15",
+ "gerado_utc": "2026-12-25T16:26+00:00",
+ "gerado_brt": "25/12/2026 13:26",
  "fonte": "Yahoo Finance (endpoint chart), atraso variável; juros em fechamento diário de fontes oficiais; captura de 10/11/2026 onde a coleta nunca funcionou",
  "cotacoes_ok": 85,
  "destaques": [
@@ -60,9 +60,9 @@
    "nome": "Bitcoin",
    "ticker": "BTC-USD",
    "detalhe": "Criptomoeda descentralizada. Preço em dólares americanos por unidade.",
-   "valor": 50343.19,
-   "var": 2.3385083170281096,
-   "hora": "2026-12-25T10:15:50+00:00",
+   "valor": 49374.44,
+   "var": 0.3692165432624739,
+   "hora": "2026-12-25T16:27:18+00:00",
    "status": "ok"
   }
  ],
@@ -84,7 +84,7 @@
      "ticker": "^GSPTSE",
      "detalhe": "Canadá · índice da Bolsa de Toronto (TSX), das maiores empresas do país.",
      "valor": 35460.25,
-     "var": 0.5257294159003001,
+     "var": 0.5256154244781985,
      "hora": "2026-12-24T18:20:01+00:00",
      "status": "ok"
     },
@@ -110,8 +110,8 @@
      "nome": "Russell 2000",
      "ticker": "^RUT",
      "detalhe": "EUA · índice de 2.000 empresas de porte pequeno dos EUA.",
-     "valor": 2701.397,
-     "var": 0.4692462752623694,
+     "valor": 2701.3967,
+     "var": 0.4692425910072684,
      "hora": "2026-12-24T18:22:02+00:00",
      "status": "ok"
     },
@@ -138,7 +138,7 @@
      "ticker": "^MXX",
      "detalhe": "México · índice da Bolsa Mexicana de Valores (BMV), pontos.",
      "valor": 70820.65,
-     "var": 0.07043865549067885,
+     "var": 0.07046693564771722,
      "hora": "2026-12-24T19:30:02+00:00",
      "status": "ok"
     }
@@ -309,9 +309,9 @@
      "nome": "BIST 100",
      "ticker": "XU100.IS",
      "detalhe": "Turquia · índice das 100 maiores empresas da Bolsa de Istambul.",
-     "valor": 11073.82,
-     "var": 1.136317971761014,
-     "hora": "2026-12-25T10:00:46+00:00",
+     "valor": 11073.51,
+     "var": 1.133486766398173,
+     "hora": "2026-12-25T15:10:11+00:00",
      "status": "ok"
     }
    ]
@@ -361,7 +361,7 @@
      "detalhe": "Canadá · quantos dólares canadenses valem 1 dólar americano.",
      "valor": 1.4341,
      "var": 0.013947974056760515,
-     "hora": "2026-12-25T10:00:31+00:00",
+     "hora": "2026-12-25T16:00:31+00:00",
      "status": "ok"
     },
     {
@@ -370,7 +370,7 @@
      "detalhe": "Suécia · quantas coroas suecas valem 1 dólar americano.",
      "valor": 10.4963,
      "var": 0.17465165107843905,
-     "hora": "2026-12-25T10:14:20+00:00",
+     "hora": "2026-12-25T16:00:31+00:00",
      "status": "ok"
     },
     {
@@ -539,9 +539,9 @@
      "nome": "Bitcoin",
      "ticker": "BTC-USD",
      "detalhe": "Criptomoeda descentralizada. Preço em dólares americanos por unidade.",
-     "valor": 50343.19,
-     "var": 2.3385083170281096,
-     "hora": "2026-12-25T10:15:50+00:00",
+     "valor": 49374.44,
+     "var": 0.3692165432624739,
+     "hora": "2026-12-25T16:27:18+00:00",
      "status": "ok"
     }
    ]
@@ -555,7 +555,7 @@
      "detalhe": "Nicarágua · córdoba nicaraguense (NIO). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 36.6243,
      "var": 0.0,
-     "hora": "2026-12-25T10:00:13+00:00",
+     "hora": "2026-12-25T16:00:13+00:00",
      "status": "ok"
     },
     {
@@ -589,9 +589,9 @@
      "nome": "PEN",
      "ticker": "USDPEN=X",
      "detalhe": "Peru · sol peruano (PEN). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 3.4884,
-     "var": 0.05162622612286949,
-     "hora": "2026-12-25T10:14:56+00:00",
+     "valor": 3.4899,
+     "var": 0.09464808122525703,
+     "hora": "2026-12-25T14:02:50+00:00",
      "status": "ok"
     },
     {
@@ -618,7 +618,7 @@
      "detalhe": "República Tcheca · coroa tcheca (CZK). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 22.821,
      "var": 0.0,
-     "hora": "2026-12-25T10:15:28+00:00",
+     "hora": "2026-12-25T16:27:05+00:00",
      "status": "ok"
     },
     {
@@ -627,7 +627,7 @@
      "detalhe": "Dinamarca · coroa dinamarquesa (DKK). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 6.9838,
      "var": 0.04870781044064021,
-     "hora": "2026-12-25T10:00:31+00:00",
+     "hora": "2026-12-25T16:00:31+00:00",
      "status": "ok"
     },
     {
@@ -636,7 +636,7 @@
      "detalhe": "Hungria · florim húngaro (HUF). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 341.68,
      "var": 0.19647517668104353,
-     "hora": "2026-12-25T10:15:48+00:00",
+     "hora": "2026-12-25T16:27:21+00:00",
      "status": "ok"
     },
     {
@@ -645,7 +645,7 @@
      "detalhe": "Noruega · coroa norueguesa (NOK). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 9.9432,
      "var": 0.10974295983809945,
-     "hora": "2026-12-25T10:00:31+00:00",
+     "hora": "2026-12-25T16:00:31+00:00",
      "status": "ok"
     },
     {
@@ -670,9 +670,9 @@
      "nome": "PHP",
      "ticker": "USDPHP=X",
      "detalhe": "Filipinas · peso filipino (PHP). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 64.056,
-     "var": -0.15898251192369983,
-     "hora": "2026-12-25T10:15:26+00:00",
+     "valor": 64.061,
+     "var": -0.1511892515352664,
+     "hora": "2026-12-25T16:25:36+00:00",
      "status": "ok"
     },
     {
@@ -688,9 +688,9 @@
      "nome": "TWD",
      "ticker": "USDTWD=X",
      "detalhe": "Taiwan · novo dólar taiwanês (TWD). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 32.983,
-     "var": -0.0030317729808548854,
-     "hora": "2026-12-25T10:15:05+00:00",
+     "valor": 32.986,
+     "var": 0.006063545961665362,
+     "hora": "2026-12-25T16:25:12+00:00",
      "status": "ok"
     },
     {
@@ -699,7 +699,7 @@
      "detalhe": "Hong Kong · dólar de Hong Kong (HKD). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 7.8374,
      "var": 0.0012759496255121405,
-     "hora": "2026-12-25T10:15:50+00:00",
+     "hora": "2026-12-25T16:27:05+00:00",
      "status": "ok"
     },
     {
@@ -708,7 +708,7 @@
      "detalhe": "Nova Zelândia · dólar neozelandês (NZD). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 1.8522,
      "var": -0.15632580453883715,
-     "hora": "2026-12-25T10:14:08+00:00",
+     "hora": "2026-12-25T16:26:10+00:00",
      "status": "ok"
     }
    ]
@@ -731,16 +731,16 @@
      "detalhe": "Austrália · dólar australiano (AUD). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 1.5324,
      "var": -0.11732499022292231,
-     "hora": "2026-12-25T10:14:08+00:00",
+     "hora": "2026-12-25T16:26:10+00:00",
      "status": "ok"
     },
     {
      "nome": "BRL",
      "ticker": "USDBRL=X",
      "detalhe": "Brasil · real (BRL). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 5.642,
-     "var": 0.0,
-     "hora": "2026-12-25T09:45:00+00:00",
+     "valor": 5.6474,
+     "var": 0.09571074087202369,
+     "hora": "2026-12-25T12:03:00+00:00",
      "status": "ok"
     },
     {
@@ -749,16 +749,16 @@
      "detalhe": "Chile · peso chileno (CLP). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 1012.93,
      "var": 0.0,
-     "hora": "2026-12-24T22:05:24+00:00",
+     "hora": "2026-12-25T10:58:13+00:00",
      "status": "ok"
     },
     {
      "nome": "CNY",
      "ticker": "USDCNY=X",
      "detalhe": "China · yuan chinês (CNY). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 6.6707,
-     "var": 0.02099170827523089,
-     "hora": "2026-12-25T10:08:19+00:00",
+     "valor": 6.6803,
+     "var": 0.16493485073396652,
+     "hora": "2026-12-25T16:26:15+00:00",
      "status": "ok"
     },
     {
@@ -783,27 +783,27 @@
      "nome": "KRW",
      "ticker": "USDKRW=X",
      "detalhe": "Coreia do Sul · won sul-coreano (KRW). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 1333.86,
-     "var": 0.06601749463606144,
-     "hora": "2026-12-25T10:14:55+00:00",
+     "valor": 1342.14,
+     "var": 0.6871821032573777,
+     "hora": "2026-12-25T15:53:03+00:00",
      "status": "ok"
     },
     {
      "nome": "MXN",
      "ticker": "USDMXN=X",
      "detalhe": "México · peso mexicano (MXN). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 19.848,
-     "var": 0.16148566814695453,
-     "hora": "2026-12-25T09:05:21+00:00",
+     "valor": 19.844,
+     "var": 0.14129995962859354,
+     "hora": "2026-12-25T13:00:01+00:00",
      "status": "ok"
     },
     {
      "nome": "RUB",
      "ticker": "USDRUB=X",
      "detalhe": "Rússia · rublo russo (RUB). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 81.866,
-     "var": -0.15123795584827127,
-     "hora": "2026-12-25T10:15:59+00:00",
+     "valor": 81.99,
+     "var": 0.0,
+     "hora": "2026-12-25T12:12:22+00:00",
      "status": "ok"
     },
     {
@@ -819,9 +819,9 @@
      "nome": "TRY",
      "ticker": "USDTRY=X",
      "detalhe": "Turquia · lira turca (TRY). Quantas unidades da moeda valem 1 dólar americano.",
-     "valor": 51.6081,
-     "var": -0.0019376427800477103,
-     "hora": "2026-12-25T10:15:59+00:00",
+     "valor": 51.6111,
+     "var": 0.003875285560117625,
+     "hora": "2026-12-25T16:27:29+00:00",
      "status": "ok"
     },
     {
@@ -830,7 +830,7 @@
      "detalhe": "África do Sul · rand sul-africano (ZAR). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 17.7337,
      "var": 0.0011278089491639776,
-     "hora": "2026-12-25T10:00:31+00:00",
+     "hora": "2026-12-25T16:00:31+00:00",
      "status": "ok"
     }
    ]
