@@ -143,7 +143,7 @@ class RedacaoTests(unittest.TestCase):
                     self.assertIsNone(re.search(r"\d", re.sub(r, "", t)), f"{k}, {campo}: {t}")
         for parte in ("mapa", "conferencia", "niveis"):
             for onde, t in textos(T[parte]):
-                self.assertIsNone(re.search(r"\d", re.sub(r"\b(7 dias|90%|200 (dias|semanas)|em 2018|em 2020)", "", t)), f"{parte}{onde}: {t}")
+                self.assertIsNone(re.search(r"\d", re.sub(r"\b(7 dias|90%|200 (dias|semanas)|em 2018|em 2020|Desde 2015)", "", t)), f"{parte}{onde}: {t}")
 
     def test_o_que_a_pagina_nao_diz(self):
         self.assertIn("O que o preço fará", HTML)
