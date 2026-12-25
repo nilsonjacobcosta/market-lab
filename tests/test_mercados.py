@@ -1,9 +1,11 @@
 """Testes do painel Mercados e ciclos. Sem rede: as amostras abaixo reproduzem o formato real
 de cada fonte (trechos conferidos em 16/11/2026) e a busca é injetada por função."""
 import datetime as dt
+import functools
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import threading
@@ -74,6 +76,11 @@ BCE_BSI = (
     "CURRENCY_TRANS,BS_SUFFIX,TIME_PERIOD,OBS_VALUE,OBS_STATUS,CONF_STATUS,TITLE\r\n"
     'BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E,M,U2,Y,V,M30,X,1,U2,2300,Z01,E,2026-08,17647597,A,F,"Monetary aggregate M3, Stocks"\r\n'
 )
+
+
+def focus_json(*linhas):
+    """Resposta da API de expectativas do Banco Central: uma linha por dia da pesquisa e ano de referência."""
+    return json.dumps({"value": [{"Data": d, "DataReferencia": str(ano), "Mediana": v} for d, ano, v in linhas]})
 
 
 def ts(ano, mes, dia, hora=0):
@@ -202,6 +209,18 @@ class LeitoresTests(unittest.TestCase):
         s = fontes.ler_bcb(BCB_M2)
         self.assertEqual([d for d, _ in s], ["2026-07-01", "2026-08-01", "2026-09-01"])
         self.assertEqual(s[-1][1], 7870395191.0)
+
+    def test_focus_vira_a_selic_esperada_para_um_ano_depois(self):
+        pontos = dict(fontes.ler_focus(focus_json(
+            ("2026-12-31", 2027, 12.0), ("2026-12-10", 2026, None), ("2026-12-10", 2027, 12.0), ("2026-12-09", 2026, 13.75), ("2026-12-09", 2027, 12.0),
+            ("2026-07-02", 2026, 14.0), ("2026-07-02", 2027, 12.0), ("2026-07-02", 2028, 10.5), ("2027-01-04", 2027, 12.0))))
+        self.assertAlmostEqual(pontos["2026-07-02"], (182 * 14 + 183 * 12) / 365)       # faltam 182 dias para o fim de 2026
+        self.assertAlmostEqual(pontos["2026-12-10"], (21 * 13.75 + 344 * 12) / 365)     # sem o ano corrente, vale a última mediana dele
+        self.assertAlmostEqual(pontos["2026-12-31"], 12.0)
+        self.assertNotIn("2027-01-04", pontos)                                          # sem o ano seguinte não há conta
+        self.assertEqual(fontes.ler_focus(focus_json()), [])
+        with self.assertRaisesRegex(ValueError, "duas medianas para 2026"):             # outra estatística misturada na resposta
+            fontes.ler_focus(focus_json(("2026-07-02", 2026, 14.0), ("2026-07-02", 2026, 14.5)))
 
     def test_bcb_resposta_de_erro_falha(self):
         with self.assertRaises(ValueError):
@@ -378,7 +397,7 @@ class CatalogoTests(unittest.TestCase):
         "cpi_eua", "liq_eua_m2", "liq_fed_balanco", "infl_eua_12m", "liq_eua_m2_var12m",
         "liq_fed_balanco_var12m", "infl_br_12m", "juros_br_selic", "liq_br_base", "liq_br_m2", "juros_br_real",
         "liq_br_m2_var12m", "liq_br_base_var12m", "infl_ea_12m", "infl_pt_12m", "liq_ea_m3", "liq_bce_balanco",
-        "liq_ea_m3_var12m", "liq_bce_balanco_var12m", "juros_eua_fed", "juros_ea_bce",
+        "liq_ea_m3_var12m", "liq_bce_balanco_var12m", "juros_eua_fed", "juros_ea_bce", "juros_br_focus",
     }
 
     def test_ids_unicos_e_fixos(self):
@@ -390,7 +409,7 @@ class CatalogoTests(unittest.TestCase):
         for s in CATALOGO:
             for c in self.OBRIGATORIOS:
                 self.assertIn(c, s, f"{s.get('id')}: falta {c}")
-            self.assertIn(s["fonte"], ("yahoo", "tesouro", "bls", "frb", "nyfed", "bea", "ice", "bcb", "eurostat", "bce", "derivada", "composta",
+            self.assertIn(s["fonte"], ("yahoo", "tesouro", "bls", "frb", "nyfed", "bea", "ice", "bcb", "focus", "eurostat", "bce", "derivada", "composta",
                                        "shiller", "coinmetrics", "coinpaprika"), s["id"])
             self.assertIn(s["periodicidade"], ("diária", "semanal", "mensal"), s["id"])
             self.assertIn(s["ajuste_sazonal"], (True, False, None), s["id"])
@@ -460,6 +479,15 @@ class CatalogoTests(unittest.TestCase):
             ini = int(u.split("dataInicial=01/01/")[1][:4])
             fim = int(u.split("dataFinal=")[1][-4:])
             self.assertLess(fim - ini, 10)
+
+    def test_pesquisa_focus_em_janelas_de_cinco_anos(self):
+        urls = col.enderecos(next(s for s in CATALOGO if s["id"] == "juros_br_focus"), HOJE)
+        self.assertEqual([re.findall(r"'(\d{4})-\d\d-\d\d'", u) for u in urls],
+                         [["2000", "2004"], ["2005", "2009"], ["2010", "2014"], ["2015", "2019"], ["2020", "2024"], ["2025", "2029"]])
+        for u in urls:
+            self.assertIn("/odata/ExpectativasMercadoAnuais?$format=json&", u)
+            self.assertIn("Indicador%20eq%20'Selic'%20and%20baseCalculo%20eq%200%20and%20", u)
+            self.assertNotIn(" ", u)
 
     def test_eventos_halvings(self):
         with open(Path(col.AQUI) / "eventos.json", encoding="utf-8") as f:
@@ -533,6 +561,13 @@ def sintetica(nome):
 
 def dias_uteis_desde(inicio):
     return [d for d in (inicio + dt.timedelta(days=i) for i in range((HOJE - inicio).days)) if d.weekday() < 5]
+
+
+@functools.lru_cache
+def pesquisa_focus(ini, fim):
+    """Expectativa em linha reta: 5% no fim de 2000 e mais 0,25 a cada ano. Em dezembro some o ano corrente, como na fonte."""
+    return focus_json(*((d.isoformat(), ano, 5 + (ano - 2000) * 0.25) for d in dias_uteis_desde(dt.date(ini, 1, 1)) if d.year <= fim
+                        for ano in range(d.year + (d.month == 12), d.year + 3)))
 
 
 def tesouro_csv(ano):
@@ -691,6 +726,8 @@ def busca_falsa(falhar=()):
             return resposta_bea(sintetica("A191RC"))
         if url == col.URL_SHILLER:
             return xls_shiller_longa()
+        if "olinda.bcb.gov.br" in url:
+            return pesquisa_focus(*(int(url.split(k)[1][:4]) for k in ("ge%20'", "le%20'")))
         if "api.bcb.gov.br" in url:
             if "sgs.432/" in url:
                 ini = int(url.split("dataInicial=01/01/")[1][:4])
@@ -790,6 +827,27 @@ class ColetaTests(unittest.TestCase):
         self.assertIn("2026-10-31", bce)           # sábado: só entra por ser fim de mês
         self.assertEqual(set(bce.values()), {3.25})  # a mudança técnica de 08/10/2008 some na redução semanal
         self.assertEqual(s["juros_eua_fed"]["fonte"], "Federal Reserve Bank of New York (EFFR.targetRateTo)")
+
+    def test_selic_esperada_e_sempre_a_de_um_ano_depois(self):
+        b = self.completa["series"]["juros_br_focus"]
+        self.assertEqual((b["status"], b["pontos"][0][0], b["ultimo_dado"]), ("ok", "2000-08-11", "2026-11-13"))
+        for d, v in b["pontos"]:   # a expectativa da busca falsa anda em linha reta: o valor é o ponto da reta 365 dias depois
+            alvo = dt.date.fromisoformat(d) + dt.timedelta(days=365)
+            self.assertAlmostEqual(v, 5 + (alvo.year - 1 + alvo.timetuple().tm_yday / 365 - 2000) * 0.25, delta=0.006, msg=d)
+        self.assertEqual(b["fonte"], "Cálculo do market-lab com a pesquisa Focus, do Banco Central do Brasil")
+
+    def test_pesquisa_focus_parada_ou_incompleta_nao_trava_as_outras_series(self):
+        base = busca_falsa()
+
+        def coletar(trocar, quando=AGORA):
+            return col.coletar(CATALOGO, lambda u: trocar(u) if "olinda" in u and trocar(u) else base(u), self.completa, quando)
+        parada = coletar(lambda u: None, AGORA + dt.timedelta(days=30))["series"]["juros_br_focus"]
+        self.assertEqual((parada["status"], parada["pontos"]), ("anterior", self.completa["series"]["juros_br_focus"]["pontos"]))
+        self.assertIn("última pesquisa há 33 dias", parada["motivo"])
+        s = coletar(lambda u: focus_json() if "2010-01-01" in u else None)
+        self.assertEqual((s["series"]["juros_br_focus"]["status"], s["series"]["juros_br_selic"]["status"]), ("anterior", "ok"))
+        self.assertIn("2010", s["series"]["juros_br_focus"]["motivo"])
+        self.assertEqual(aceite.validar(s, CATALOGO, HOJE), [])
 
     def test_diaria_do_tesouro_reduzida_para_semanal(self):
         p = self.completa["series"]["juros_eua_10a"]["pontos"]

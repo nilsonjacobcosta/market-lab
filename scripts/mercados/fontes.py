@@ -270,6 +270,29 @@ def ler_bcb(texto: str) -> list[tuple[str, float]]:
     return _ordenar(pontos)
 
 
+def ler_focus(texto: str) -> list[tuple[str, float]]:
+    """Selic esperada para um ano depois, a partir da pesquisa Focus (dados abertos do Banco Central, expectativas anuais).
+
+    Em cada dia útil a pesquisa traz a mediana das respostas para a Selic no fim de cada ano (DataReferencia). Um ano depois
+    do dia da pesquisa cai entre o fim deste ano e o do próximo; o valor é a média das duas medianas, em que a deste ano
+    pesa a parte do ano que ainda falta. Depois da última reunião do Copom no ano, a pesquisa deixa de trazer o ano
+    corrente, e vale a última mediana dele. Janela ainda sem dados devolve lista vazia (quem chama decide)."""
+    medianas: dict[str, dict[int, float]] = {}
+    for item in json.loads(texto)["value"]:
+        v, ano = _numero(item["Mediana"]), int(item["DataReferencia"])
+        if v is not None and medianas.setdefault(data_do_periodo(item["Data"]), {}).setdefault(ano, v) != v:
+            raise ValueError(f"Focus: duas medianas para {ano} em {item['Data']}")
+    pontos, deste_ano = [], {}
+    for data, m in sorted(medianas.items()):
+        ano = int(data[:4])
+        if ano in m:
+            deste_ano[ano] = m[ano]
+        if ano in deste_ano and ano + 1 in m:
+            falta = (dt.date(ano, 12, 31) - dt.date.fromisoformat(data)).days / 365
+            pontos.append((data, falta * deste_ano[ano] + (1 - falta) * m[ano + 1]))
+    return pontos
+
+
 def ler_eurostat(texto: str) -> list[tuple[str, float]]:
     """JSON-stat do Eurostat com uma única série (todas as dimensões fixas, menos o tempo).
 
@@ -484,7 +507,7 @@ def ler_shiller(conteudo: bytes, codigo: str) -> list[tuple[str, float]]:
     return _ordenar(pontos)
 
 
-LEITORES = {"yahoo": ler_yahoo, "bcb": ler_bcb, "eurostat": ler_eurostat, "bce": ler_bce}
+LEITORES = {"yahoo": ler_yahoo, "bcb": ler_bcb, "focus": ler_focus, "eurostat": ler_eurostat, "bce": ler_bce}
 
 # ---------------------------------------------------------------- limpeza e redução
 
