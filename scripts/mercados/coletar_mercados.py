@@ -250,11 +250,22 @@ def coletar_serie(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> lis
         pontos = fontes.reduzir_semanal(pontos, bool(serie.get("manter_fim_de_mes")))
     if not pontos:
         raise ValueError("nenhum ponto válido depois da limpeza")
-    if serie["fonte"] == "focus":  # pesquisa sem publicação nova vira "anterior", em vez de reprovar a coleta inteira no aceite
-        idade = fontes.idade_dias(pontos, hoje.isoformat())
-        if idade > serie["defasagem_max_dias"]:
-            raise ValueError(f"última pesquisa há {idade} dias, máximo {serie['defasagem_max_dias']}")
     return fontes.arredondar_pontos(pontos, serie.get("algarismos", 4))
+
+
+def coletar_pesquisa(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0, n_anterior: int = 0) -> list[list]:
+    """Pesquisa Focus: recusa aqui a resposta parada, cortada ou com valor absurdo, pelas mesmas regras do aceite. Assim ela fica
+    com o bloco anterior, em vez de reprovar a publicação das outras séries."""
+    pontos = coletar_serie(serie, buscar, hoje, pausa)
+    idade, (minimo, maximo) = fontes.idade_dias(pontos, hoje.isoformat()), serie["faixa"]
+    fora = [p for p in pontos if not minimo <= p[1] <= maximo]
+    if idade > serie["defasagem_max_dias"]:
+        raise ValueError(f"última pesquisa há {idade} dias, máximo {serie['defasagem_max_dias']}")
+    if len(pontos) < max(serie["min_pontos"], n_anterior * (1 - MAX_ENCOLHIMENTO)):
+        raise ValueError(f"{len(pontos)} pontos, mínimo {serie['min_pontos']}; na coleta anterior eram {n_anterior} (resposta cortada?)")
+    if fora:
+        raise ValueError(f"valor {fora[0][1]} em {fora[0][0]} fora da faixa [{minimo}, {maximo}]")
+    return pontos
 
 
 def coletar_instantaneo(serie: dict, buscar, hoje: dt.date, anterior: dict | None) -> list[list]:
@@ -505,6 +516,9 @@ def coletar(catalogo: list[dict], buscar=baixar, anterior: dict | None = None,
                 velho = ((anterior or {}).get("series") or {}).get(s["id"]) or {}
                 n_ant = len(velho.get("pontos") or []) if velho.get("status") == "ok" else 0
                 pontos, extras = coletar_composta(s, buscar, hoje, pausa, n_ant)
+            elif s["fonte"] == "focus":
+                velho = ((anterior or {}).get("series") or {}).get(s["id"]) or {}
+                pontos = coletar_pesquisa(s, buscar, hoje, pausa, len(velho.get("pontos") or []))
             else:
                 pontos = coletar_serie(s, buscar, hoje, pausa)
             series[s["id"]] = bloco(s, catalogo, pontos, "ok", carimbo, hoje)

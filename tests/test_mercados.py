@@ -836,18 +836,33 @@ class ColetaTests(unittest.TestCase):
             self.assertAlmostEqual(v, 5 + (alvo.year - 1 + alvo.timetuple().tm_yday / 365 - 2000) * 0.25, delta=0.006, msg=d)
         self.assertEqual(b["fonte"], "Cálculo do market-lab com a pesquisa Focus, do Banco Central do Brasil")
 
-    def test_pesquisa_focus_parada_ou_incompleta_nao_trava_as_outras_series(self):
-        base = busca_falsa()
+    def test_pesquisa_focus_com_defeito_fica_com_o_bloco_anterior_e_nao_trava_as_outras_series(self):
+        base, serie = busca_falsa(), [s for s in CATALOGO if s["id"] in ("juros_br_selic", "juros_br_focus")]
+        bom = self.completa["series"]["juros_br_focus"]["pontos"]
 
-        def coletar(trocar, quando=AGORA):
-            return col.coletar(CATALOGO, lambda u: trocar(u) if "olinda" in u and trocar(u) else base(u), self.completa, quando)
-        parada = coletar(lambda u: None, AGORA + dt.timedelta(days=30))["series"]["juros_br_focus"]
-        self.assertEqual((parada["status"], parada["pontos"]), ("anterior", self.completa["series"]["juros_br_focus"]["pontos"]))
-        self.assertIn("última pesquisa há 33 dias", parada["motivo"])
-        s = coletar(lambda u: focus_json() if "2010-01-01" in u else None)
-        self.assertEqual((s["series"]["juros_br_focus"]["status"], s["series"]["juros_br_selic"]["status"]), ("anterior", "ok"))
-        self.assertIn("2010", s["series"]["juros_br_focus"]["motivo"])
-        self.assertEqual(aceite.validar(s, CATALOGO, HOJE), [])
+        def coletar(mexer, anterior=self.completa, quando=AGORA):   # mexer: muda as linhas da resposta da API, janela a janela
+            def buscar(u):
+                return base(u) if "olinda" not in u else json.dumps({"value": mexer(json.loads(base(u))["value"])})
+            return col.coletar(serie, buscar, anterior, quando)["series"]["juros_br_focus"]
+        maior = {"series": {"juros_br_focus": {"status": "ok", "pontos": bom + [["2027-01-01", 5.0]] * 100}}}
+        casos = {
+            "última pesquisa há 33 dias": dict(mexer=lambda l: l, quando=AGORA + dt.timedelta(days=30)),
+            "sem valores a partir de 2010": dict(mexer=lambda l: [] if l and l[0]["Data"][:4] == "2010" else l),
+            "resposta cortada": dict(mexer=lambda l: [x for x in l if not "2012-06" < x["Data"] < "2015"]),
+            "na coleta anterior eram 1471": dict(mexer=lambda l: l, anterior=maior),
+            "em 2020-11-06 fora da faixa": dict(mexer=lambda l: [{**x, "Mediana": 145} if (x["Data"], x["DataReferencia"]) == ("2020-11-06", "2021") else x for x in l]),
+            "duas medianas para 2010": dict(mexer=lambda l: l + [{**x, "Mediana": 9} for x in l[:1]] if l[0]["Data"][:4] == "2010" else l),
+            "KeyError": dict(mexer=lambda l: [{k: v for k, v in x.items() if k != "Mediana"} for x in l]),
+        }
+        for motivo, caso in casos.items():
+            b = coletar(**caso)
+            self.assertEqual(b["status"], "anterior", motivo)
+            self.assertIn(motivo, b["motivo"])
+        self.assertEqual(coletar(lambda l: l)["pontos"], bom)
+        self.assertEqual(coletar(lambda l: l, anterior=None)["status"], "ok")   # a primeira coleta não tem bloco anterior
+
+        cortada = col.coletar(CATALOGO, lambda u: focus_json() if "2010-01-01" in u else base(u), self.completa, AGORA)
+        self.assertEqual(aceite.validar(cortada, CATALOGO, HOJE, self.completa), [])
 
     def test_diaria_do_tesouro_reduzida_para_semanal(self):
         p = self.completa["series"]["juros_eua_10a"]["pontos"]

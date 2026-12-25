@@ -131,7 +131,7 @@ Coleta por `scripts/mercados/coletar_mercados.py`, a partir de `scripts/mercados
 
 - Contam só as respostas dos 30 dias anteriores, e a pesquisa sai às segundas-feiras, com dados até a sexta ([perguntas frequentes do BCB](https://www.bcb.gov.br/content/controleinflacao/Documents/Expectativas_mercado/FAQ13-Expectativas-de-Mercado.pdf), com informações até junho de 2016). Por isso o último dado pode ter mais de uma semana.
 - A série começa em 07/08/2000. Nesse dia a mediana para o fim de 2000 passou de 17,50 para 15,50, sem decisão do Copom que explique o salto. É provável que antes a pergunta fosse sobre a média do ano, que fechou perto de 17,6%, mas a documentação lida não diz isso.
-- Se o último dado da pesquisa tiver mais de 21 dias, a série passa a **anterior**, em vez de reprovar a coleta inteira.
+- Se a pesquisa vier parada (último dado com mais de 21 dias), cortada (menos pontos que o mínimo, ou 5% a menos que na coleta anterior) ou com valor fora da faixa, a série fica **anterior**. As outras são publicadas do mesmo jeito.
 
 Endereços das APIs: BCB `https://api.bcb.gov.br/dados/serie/bcdata.sgs.{codigo}/dados?formato=json` e, para a pesquisa Focus, `https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais`; Eurostat `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr`; BCE `https://data-api.ecb.europa.eu/service/data/{chave}?format=csvdata`; Yahoo Finance, endpoint `chart`, como nos outros painéis.
 
