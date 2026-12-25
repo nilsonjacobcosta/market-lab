@@ -59,7 +59,7 @@ O modo e o conjunto ficam guardados no endereço da página (`?conjunto=...&modo
 
 Coleta por `scripts/mercados/coletar_mercados.py`, a partir de `scripts/mercados/catalogo_series.json`. A coluna "Verificação" é a do catálogo.
 
-As 16 bolsas de `idx_tsx` a `idx_bist100` não têm gráfico nesta página: foram acrescentadas em 25/12/2026 para a comparação de crises no mundo todo. Emirados Árabes, Arábia Saudita, Argentina, Polônia, Tailândia, Filipinas, Vietnã e Egito ficaram fora porque, na conferência de 25/12/2026, o Yahoo só devolveu a cotação do dia dos índices deles, sem histórico.
+As 16 bolsas de `idx_tsx` a `idx_bist100` não têm gráfico nesta página: servem a [Crises no mundo](../crises/README.md), desde 25/12/2026. Emirados Árabes, Arábia Saudita, Argentina, Polônia, Tailândia, Filipinas, Vietnã e Egito ficaram fora porque, na conferência de 25/12/2026, o Yahoo só devolveu a cotação do dia dos índices deles, sem histórico.
 
 | Id | Série | Fonte | Código | Periodicidade | Verificação |
 |---|---|---|---|---|---|

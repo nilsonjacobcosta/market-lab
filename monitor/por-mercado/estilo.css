@@ -1,16 +1,18 @@
 /* Estilo de "Um mercado por vez" e dos painéis em passos. Mesmas cores e medidas de monitor/mercados/.
-   --s1 bolsa e moeda, --s2 juro do banco central, --s3 inflação, --s5 comparações. */
+   --s1 bolsa e moeda, --s2 juro do banco central, --s3 inflação, --s5 comparações, --q0 a --q4 tamanho da queda. */
 :root{
   --bg:#f2f4f7;--card:#ffffff;--card-2:#e9edf2;--line:#cbd5e0;--txt:#152131;--txt-2:#3d4b5c;--mut:#566577;--acc:#0b6e66;--on-acc:#ffffff;
   --warn:#7a4f00;--warn-bg:#fff3d6;--warn-bd:#d9bb70;--am-bg:#7a1f1f;--am-tx:#ffffff;--am-bd:#ffb4b4;
   --pop-bg:#ffffff;--pop-bd:#aab8c6;--sombra:rgba(21,33,49,.20);--grid:#d9e0e8;--eixo:#566577;
   --s1:#0072B2;--s2:#B35900;--s3:#A33E7E;--s5:#0b6e66;--f2:rgba(179,89,0,.15);--f3:rgba(163,62,126,.15);--f5:rgba(11,110,102,.15);
+  --q0:#e9eff4;--q1:#bcd6e8;--q2:#6aaed6;--q3:#1f7ab8;--q4:#05406e;
   --f:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--f-mono:ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
 @media (prefers-color-scheme: dark){:root{
   --bg:#0b0d10;--card:#14181d;--card-2:#1a2027;--line:#28313b;--txt:#e6edf3;--txt-2:#b6c2cf;--mut:#93a1af;--acc:#4fd1c5;--on-acc:#04201d;
   --warn:#f0b429;--warn-bg:#2b2210;--warn-bd:#5a4514;
   --pop-bg:#202833;--pop-bd:#3a4654;--sombra:rgba(0,0,0,.55);--grid:#222a33;--eixo:#9aa7b4;
-  --s1:#56B4E9;--s2:#E69F00;--s3:#CC79A7;--s5:#4fd1c5;--f2:rgba(230,159,0,.20);--f3:rgba(204,121,167,.24);--f5:rgba(79,209,197,.17);color-scheme:dark}}
+  --s1:#56B4E9;--s2:#E69F00;--s3:#CC79A7;--s5:#4fd1c5;--f2:rgba(230,159,0,.20);--f3:rgba(204,121,167,.24);--f5:rgba(79,209,197,.17);
+  --q0:#1d252e;--q1:#27465e;--q2:#3b86b5;--q3:#7fc0e6;--q4:#e3f2fb;color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 var(--f);overflow-x:clip}

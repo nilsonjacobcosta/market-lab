@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../../comum/tema.js"></script>
+<link rel="stylesheet" href="../../comum/paraque.css">
+<script src="../../comum/coleta.js" data-rotina="atualizar-mercados.yml" data-o-que="as séries"></script>
+<title>Crises no mundo · market-lab</title>
+<meta name="description" content="Quanto caíram as bolsas das Américas, da Europa, da Ásia e do Oriente Médio em seis crises desde 2000 e nos últimos 12 meses, mês a mês, e quando voltaram ao topo. Material educativo, não é recomendação de investimento.">
+<link rel="stylesheet" href="../por-mercado/estilo.css">
+<style>
+.periodos button{border-radius:8px;min-height:44px;line-height:1.25;text-align:left}
+.periodos small{display:block;font-size:.76rem;font-weight:400;color:var(--mut)}
+.leitura{display:grid;gap:12px}
+.leitura p{font-size:1rem;color:var(--txt)}
+.numeros.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mapa{position:relative;touch-action:pan-y}
+.mapa h3{font-size:.8rem;font-weight:600;color:var(--mut);margin:12px 0 2px}
+.linha{display:grid;grid-template-columns:104px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:.86rem;height:22px}
+.linha b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.linha svg{display:block;width:100%;height:16px}
+.eixo{font-size:.76rem;color:var(--mut)}
+.eixo div{position:relative;height:18px}
+.eixo div span{position:absolute;white-space:nowrap}
+.legenda i{width:12px;height:12px;border-radius:2px;flex:none}
+.rol{overflow-x:auto}
+.rol .dados{max-width:none}
+.rol tbody th,.rol td{white-space:nowrap}
+@media (max-width:480px){.numeros.tres div{padding:9px}.numeros.tres dt,.numeros.tres dd{font-size:.78rem}.numeros.tres dd b{font-size:1.1rem}}
+@media (max-width:359px){.linha{grid-template-columns:88px minmax(0,1fr) 40px;gap:6px}.eixo{font-size:.7rem}.numeros.tres div{padding:9px 6px}}
+@media (min-width:700px){.linha{grid-template-columns:130px minmax(0,1fr) 48px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow"><a href="../../">market-lab</a> · monitor · crises</div>
+    <h1>Crises no mundo</h1>
+    <p>As mesmas bolsas do mundo, uma linha para cada, sempre com as mesmas cores. Escolha uma crise ou veja os últimos 12 meses.</p>
+    <p class="status" id="status" role="status" aria-live="polite">Carregando dados…</p>
+  </header>
+  <div id="selo-dados" data-painel="mercados"></div>
+<section class="pq" aria-label="Para que serve este painel">
+<p><b>Para que serve:</b> Ver que uma crise não atinge todos os países do mesmo jeito, nem pelo mesmo tempo.</p>
+<details>
+<summary>O que mostra, como ler e o que não mostra</summary>
+<dl>
+<dt>O que mostra</dt><dd>Quanto cada bolsa caiu desde o topo em seis crises desde 2000 e nos últimos 12 meses, mês a mês, e quanto tempo levou para voltar.</dd>
+<dt>Como ler</dt><dd>Escolha um período. Cada linha é uma bolsa, cada coluna é um mês, e a cor diz quanto ela estava abaixo do topo. Toque ou deslize na linha para ver o valor do mês.</dd>
+<dt>O que não mostra</dt><dd>Ganho em dólar, efeito da inflação e o que vem depois. Não prevê nem recomenda.</dd>
+</dl>
+</details>
+</section>
+  <div class="amostra" id="amostra" role="alert" hidden>DADOS SINTÉTICOS DE TESTE: os números abaixo são inventados e não representam o mercado.</div>
+  <main id="crises" class="painel"></main>
+  <footer>
+    <p>Para ver bolsa, juro, inflação e moeda de um mercado juntos: <a href="../por-mercado/">Um mercado por vez</a>.</p>
+    <p>Cotações do Yahoo Finance, que não é a fonte oficial das bolsas. A licença do código do market-lab não se estende aos dados.</p>
+    <p>Regras das contas, fontes e limites: <a href="README.md">README deste painel</a> · código no <a href="https://github.com/nilsonjacobcosta/market-lab">GitHub</a>.</p>
+    <p>Material educativo. Não é recomendação de investimento. Rentabilidade passada não garante resultado futuro.</p>
+  </footer>
+</div>
+<script src="../mercados/calculos.js"></script>
+<script src="../por-mercado/calculos.js"></script>
+<script src="../por-mercado/cartoes.js"></script>
+<script src="../por-mercado/grafico.js"></script>
+<script src="../por-mercado/perguntas.js"></script>
+<script src="../por-mercado/comum.js"></script>
+<script src="./contas.js"></script>
+<script src="./pagina.js"></script>
+<script src="../../comum/selo.js"></script>
+</body>
+</html>
