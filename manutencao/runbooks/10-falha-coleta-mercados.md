@@ -2,7 +2,7 @@
 
 > Material educativo. Nada aqui é recomendação de investimento. Não crie tokens nem credenciais.
 
-**Última revisão deste runbook:** 2026-12-11 · **Responsável:** dono do repositório (ou IA em nova sessão)
+**Última revisão deste runbook:** 2026-12-24 · **Responsável:** dono do repositório (ou IA em nova sessão)
 
 ## 1. Objetivo
 Manter o `mercados.json` da branch `dados-mercados` atualizado, ou deixar a página avisando com clareza quando não estiver.
@@ -11,7 +11,7 @@ Manter o `mercados.json` da branch `dados-mercados` atualizado, ou deixar a pág
 - Periódico: nos primeiros dias depois de ligar o painel, conferir a aba Actions → "Atualizar Mercados e ciclos"; depois, a cada semana.
 - Por evento: workflow vermelho; faixa de aviso de coleta atrasada na página; muitas séries com a etiqueta "anterior".
 - Sinal de atraso: a página mostra "ATENÇÃO: a última coleta tem N dias" (a partir de 5 dias).
-- Falha geral (nenhuma série coletada) ou reprovação no aceite deixa o job vermelho e a publicação não roda; o arquivo publicado antes fica como está e a página avisa quando ele passa de 5 dias. Falha de algumas séries não deixa o job vermelho: elas saem com a etiqueta "anterior" (ver o aviso de 3 dias ou mais).
+- Falha geral (nenhuma série coletada) ou reprovação no aceite deixa o job vermelho e a publicação não roda; o arquivo publicado antes fica como está e a página avisa quando ele passa de 5 dias. Falha de algumas séries não deixa o job vermelho: elas saem com a etiqueta "anterior" (ver o aviso de 3 dias ou mais). Desde 24/12/2026, isso vale também para a série que responde com defeito (cortada, parada ou com valor fora da faixa).
 
 ## 3. Arquivos afetados
 | Arquivo | Campos que mudam | Quem lê |
@@ -28,7 +28,8 @@ Manter o `mercados.json` da branch `dados-mercados` atualizado, ou deixar a pág
 
 ## 5. Passo a passo
 1. Abra Actions → "Atualizar Mercados e ciclos" → última execução. Veja qual passo falhou: testes, coleta ou aceite.
-2. Aceite reprovado: leia a lista de erros no log (série, motivo). Causas comuns: série com poucos pontos (ajustar `min_pontos` só se a fonte realmente tem menos histórico), série "ok" com dado velho demais (conferir a fonte; ajustar `defasagem_max_dias` só com justificativa), menos de 60% das séries com dado (fonte fora do ar ou bloqueio).
+2. Série "anterior" por defeito na resposta: leia o campo `motivo` do bloco no `mercados.json`. Causas comuns: poucos pontos (ajustar `min_pontos` só se a fonte realmente tem menos histórico), dado velho demais (conferir a fonte; ajustar `defasagem_max_dias` só com justificativa), "encolheu" (a fonte cortou o histórico, ou o catálogo mudou de propósito) e "conta com defeito" (uma das bases da série derivada mudou de unidade ou veio com erro: compare o valor novo com a fonte). A série fica assim até a fonte voltar ao normal ou alguém agir. Se o corte for de propósito (por exemplo, `inicio` mais tarde no catálogo), apague o bloco da série no `mercados.json` da branch `dados-mercados` antes de rodar a coleta: sem bloco anterior, não há com o que comparar.
+   Aceite reprovado: leia a lista de erros no log. Como a coleta já isola a série com defeito, sobram os problemas gerais: menos de 60% das séries com dado (fonte fora do ar ou bloqueio) ou arquivo fora do formato.
 3. Coleta com muitas séries "anterior": rode localmente `MERCADOS_SAIDA=/tmp/m.json python3 scripts/mercados/coletar_mercados.py` num computador com acesso às fontes e veja os avisos; ambientes de IA costumam receber 403.
 4. Yahoo bloqueando o Actions (429 ou 403 nas 25 séries do Yahoo): aguardar e rodar de novo pelo botão "Run workflow"; se persistir, registrar e avaliar outra fonte (não contornar bloqueio).
 5. Se uma série foi descontinuada ou mudou de código: corrigir o catálogo, atualizar o campo `verificado` com a data e a evidência, e rodar os testes.

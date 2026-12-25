@@ -130,3 +130,8 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 
 ## 12/12/2026 — Mercados e ciclos: derivadas "anterior" passam a gravar `anterior_desde`
 - Corrige o achado de 11/12/2026: as derivadas que herdavam "anterior" de uma base não gravavam `anterior_desde`, e o aviso de dado antigo da página (3 dias ou mais) nunca aparecia para elas. Agora a derivada usa a data mais antiga entre as bases "anterior" (ou o dia da coleta, se nenhuma base tiver data). Valores das séries não mudam.
+
+## 24/12/2026 — Mercados e ciclos: série com defeito não impede a publicação das outras
+- Achado: se uma fonte respondesse com defeito, o aceite reprovava a coleta inteira. Em simulação com sete defeitos (histórico cortado, parado ou com buraco, valor absurdo, unidade mil vezes maior ou menor e um ponto solto errado), 51 das 52 séries coletadas podiam causar isso sozinhas. Agora, nenhuma. Nas 70 coletas desde 17/11/2026, não aconteceu.
+- A conferência de cada série virou a função `aceite.defeitos`, que a coleta também usa: a série com defeito fica "anterior", com o motivo, e as outras são publicadas. Se o defeito só aparece na conta de uma série derivada, ficam "anterior" ela e as bases dela. As regras e os limites não mudaram, e o aceite segue como última trava. Runbook RB 10 atualizado.
+- Saíram do coletor as cópias da mesma regra que existiam para as séries compostas e para a pesquisa Focus. Com elas foi embora um defeito: depois de duas coletas seguidas com a fonte cortada, a série composta também reprovava tudo.

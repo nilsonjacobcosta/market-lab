@@ -49,6 +49,66 @@ def faixa_da_serie(item: dict) -> tuple[float, float]:
     return FAIXAS.get(item["unidade"], FAIXA_POSITIVA)
 
 
+def defeitos(item: dict, b: dict | None, hoje: dt.date, velho: dict | None = None, amostra: bool = False) -> list[str]:
+    """Motivos para não publicar o bloco `b` da série `item` (vazio = pode); `velho` é o bloco publicado antes.
+
+    A coleta chama esta mesma função: a série com defeito fica com o bloco anterior, e as outras são publicadas."""
+    sid, hoje_iso = item["id"], hoje.isoformat()
+    if b is None:
+        return [f"{sid}: série do catálogo ausente"]
+    faltam = [c for c in CAMPOS_SERIE if c not in b]
+    if faltam:
+        return [f"{sid}: campos ausentes {faltam}"]
+    if b["status"] not in STATUS:
+        return [f"{sid}: status inválido {b['status']!r}"]
+    pontos = b["pontos"]
+    if b["status"] == "sem dados":
+        return [f"{sid}: 'sem dados' com pontos"] if pontos else []
+    if not pontos:
+        return [f"{sid}: status {b['status']} sem pontos"]
+    erros, ant = [], None
+    minimo, maximo = faixa_da_serie(item)
+    for p in pontos:
+        if not (isinstance(p, list) and len(p) == 2 and isinstance(p[0], str)
+                and isinstance(p[1], (int, float)) and not isinstance(p[1], bool) and math.isfinite(p[1])):
+            erros.append(f"{sid}: ponto malformado {p!r}")
+            break
+        try:
+            dt.date.fromisoformat(p[0])
+        except ValueError:
+            erros.append(f"{sid}: data inválida {p[0]!r}")
+            break
+        if ant is not None and p[0] <= ant:
+            erros.append(f"{sid}: datas fora de ordem ou repetidas em {p[0]}")
+            break
+        if p[0] > hoje_iso:
+            erros.append(f"{sid}: data futura {p[0]}")
+            break
+        if not minimo <= p[1] <= maximo:
+            erros.append(f"{sid}: valor {p[1]} em {p[0]} fora da faixa [{minimo}, {maximo}] ({item['unidade']})")
+            break
+        ant = p[0]
+    else:
+        if b["ultimo_dado"] != pontos[-1][0]:
+            erros.append(f"{sid}: ultimo_dado {b['ultimo_dado']} difere do último ponto {pontos[-1][0]}")
+    if b["status"] != "ok":
+        return erros
+    if len(pontos) < item.get("min_pontos", MIN_PONTOS):
+        erros.append(f"{sid}: {len(pontos)} pontos, mínimo {item.get('min_pontos', MIN_PONTOS)}")
+    if not amostra:
+        try:
+            atraso = (hoje - dt.date.fromisoformat(pontos[-1][0])).days
+        except ValueError:
+            atraso = None
+        if atraso is not None and atraso > item["defasagem_max_dias"]:
+            erros.append(f"{sid}: último dado há {atraso} dias, máximo {item['defasagem_max_dias']}")
+    if velho and velho.get("pontos"):
+        n_velho = len(velho["pontos"])
+        if len(pontos) < n_velho * (1 - MAX_ENCOLHIMENTO):
+            erros.append(f"{sid}: encolheu de {n_velho} para {len(pontos)} pontos (mais de 5%)")
+    return erros
+
+
 def validar(dados: dict, catalogo: list[dict], hoje: dt.date, anterior: dict | None = None,
             amostra: bool = False) -> list[str]:
     """Devolve a lista de motivos de reprovação (vazia = aprovado)."""
@@ -62,73 +122,11 @@ def validar(dados: dict, catalogo: list[dict], hoje: dt.date, anterior: dict | N
         erros.append("--amostra exige o campo amostra_sintetica: true")
     if not amostra and dados.get("amostra_sintetica"):
         erros.append("arquivo sintético não pode passar no aceite de publicação (use --amostra só em teste)")
-    series = dados["series"]
-    hoje_iso = hoje.isoformat()
+    series, antes = dados["series"], (anterior or {}).get("series") or {}
     opcionais = {i["id"] for i in catalogo if i.get("opcional")}
     for item in catalogo:
-        if item["id"] in opcionais:
-            continue
-        sid = item["id"]
-        b = series.get(sid)
-        if b is None:
-            erros.append(f"{sid}: série do catálogo ausente")
-            continue
-        faltam = [c for c in CAMPOS_SERIE if c not in b]
-        if faltam:
-            erros.append(f"{sid}: campos ausentes {faltam}")
-            continue
-        if b["status"] not in STATUS:
-            erros.append(f"{sid}: status inválido {b['status']!r}")
-            continue
-        pontos = b["pontos"]
-        if b["status"] == "sem dados":
-            if pontos:
-                erros.append(f"{sid}: 'sem dados' com pontos")
-            continue
-        if not pontos:
-            erros.append(f"{sid}: status {b['status']} sem pontos")
-            continue
-        minimo, maximo = faixa_da_serie(item)
-        ant = None
-        for p in pontos:
-            if not (isinstance(p, list) and len(p) == 2 and isinstance(p[0], str)
-                    and isinstance(p[1], (int, float)) and not isinstance(p[1], bool) and math.isfinite(p[1])):
-                erros.append(f"{sid}: ponto malformado {p!r}")
-                break
-            try:
-                dt.date.fromisoformat(p[0])
-            except ValueError:
-                erros.append(f"{sid}: data inválida {p[0]!r}")
-                break
-            if ant is not None and p[0] <= ant:
-                erros.append(f"{sid}: datas fora de ordem ou repetidas em {p[0]}")
-                break
-            if p[0] > hoje_iso:
-                erros.append(f"{sid}: data futura {p[0]}")
-                break
-            if not minimo <= p[1] <= maximo:
-                erros.append(f"{sid}: valor {p[1]} em {p[0]} fora da faixa [{minimo}, {maximo}] ({item['unidade']})")
-                break
-            ant = p[0]
-        else:
-            if b["ultimo_dado"] != pontos[-1][0]:
-                erros.append(f"{sid}: ultimo_dado {b['ultimo_dado']} difere do último ponto {pontos[-1][0]}")
-        if b["status"] != "ok":
-            continue
-        if len(pontos) < item.get("min_pontos", MIN_PONTOS):
-            erros.append(f"{sid}: {len(pontos)} pontos, mínimo {item.get('min_pontos', MIN_PONTOS)}")
-        if not amostra:
-            try:
-                atraso = (hoje - dt.date.fromisoformat(pontos[-1][0])).days
-            except ValueError:
-                atraso = None
-            if atraso is not None and atraso > item["defasagem_max_dias"]:
-                erros.append(f"{sid}: último dado há {atraso} dias, máximo {item['defasagem_max_dias']}")
-        velho = ((anterior or {}).get("series") or {}).get(sid)
-        if velho and velho.get("pontos"):
-            n_velho = len(velho["pontos"])
-            if len(pontos) < n_velho * (1 - MAX_ENCOLHIMENTO):
-                erros.append(f"{sid}: encolheu de {n_velho} para {len(pontos)} pontos (mais de 5%)")
+        if item["id"] not in opcionais:
+            erros += defeitos(item, series.get(item["id"]), hoje, antes.get(item["id"]), amostra)
     extras = sorted(set(series) - {i["id"] for i in catalogo})
     if extras:
         erros.append(f"séries fora do catálogo: {extras}")
