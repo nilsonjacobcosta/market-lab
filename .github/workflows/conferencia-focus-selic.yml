@@ -1,6 +1,6 @@
-name: Conferência temporária da expectativa para a Selic (Focus)
+name: Conferência temporária da coleta (só leitura)
 
-# Só leitura: lê dados abertos do Banco Central e do Tesouro Nacional e mostra um resumo. Nada é gravado. Branch temporária.
+# Só leitura: roda o coletor inteiro com as fontes de verdade e mostra um resumo. Nada é gravado nem publicado. Branch temporária.
 on:
   push:
     branches: [conferencia-focus-selic]
@@ -11,11 +11,15 @@ permissions:
 jobs:
   conferir:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: dados-mercados
+          path: _dados
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Coletor de verdade, só para a série nova
+      - name: Coletor de verdade, sem publicar
         run: python3 scripts/conferencia.py
