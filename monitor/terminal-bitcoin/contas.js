@@ -19,8 +19,9 @@
   const quantosDias = (n) => `${num(n)} ${n === 1 ? "dia" : "dias"}`, plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
   // Junta as frases trocando {chave} pelo fato calculado; a frase a que falta um fato não aparece.
-  const preencher = (frases, fatos) => [].concat(frases).filter((f) => (f.match(/(?<={)\w+(?=})/g) || []).every((k) => fatos[k] !== undefined && fatos[k] !== null))
-    .map((f) => f.replace(/{(\w+)}/g, (_, k) => fatos[k])).join(" ");
+  const LACUNA = /{(\w+)}/g;
+  const preencher = (frases, fatos) => [].concat(frases).filter((f) => [...f.matchAll(LACUNA)].every(([, k]) => fatos[k] !== undefined && fatos[k] !== null))
+    .map((f) => f.replace(LACUNA, (_, k) => fatos[k])).join(" ");
 
   /* ---------- séries ---------- */
   function serie(p, id) {

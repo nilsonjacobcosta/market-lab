@@ -3,11 +3,11 @@
 (() => {
   "use strict";
   const {montar, par, faixa} = window.ContasDoTerminal, {esc, criar, redesenhar} = window.GraficoPorMercado, perguntas = window.PerguntasPorMercado, {tabela, carregar} = window.ComumPorMercado;
-  const $ = (id) => document.getElementById(id), principal = $("terminal"), ficha = $("ficha"), endereco = new URL(location.href);
+  const $ = (id) => document.getElementById(id), principal = $("terminal"), ficha = $("ficha");
   const DADOS = ["localhost", "127.0.0.1"].includes(location.hostname) ? "./_amostra/terminal.json" : "https://raw.githubusercontent.com/nilsonjacobcosta/market-lab/dados-terminal/terminal.json";
   const MODOS = {iniciante: "Um indicador por família. Na régua, a esquerda é o nível mais baixo do histórico, e a direita, o mais alto.", avancado: "Os 20 indicadores. Na régua, a marca vazada é a posição de 30 dias antes. A última linha diz se há pesquisa sobre antecipar o preço e o que ela achou."};
   const TONS = ["quase nada em comum", "pouco", "parte", "muito", "quase a mesma história"];
-  let modo = endereco.searchParams.get("modo") === "avancado" ? "avancado" : "iniciante";
+  let modo = new URLSearchParams(location.search).get("modo") === "avancado" ? "avancado" : "iniciante";
 
   const degrau = (l) => l.texto ? `<li><button type="button" class="degrau" data-ficha="${l.id}"><b>${esc(l.nome)}</b><span class="v"><strong>${esc(l.dolares)}</strong><small>preço ${esc(l.texto)}</small></span></button></li>`
     : `<li class="preco"><div class="degrau"><b>${esc(l.nome)}</b><span class="v"><strong>${esc(l.dolares)}</strong></span></div></li>`;
@@ -48,11 +48,11 @@
     const $1 = (s) => principal.querySelector(s);
 
     /* ---------- modo ---------- */
-    const guardar = () => history.replaceState(null, "", endereco);
     function mudarModo(novo) {
       modo = novo;
-      if (modo === "avancado") endereco.searchParams.set("modo", modo); else endereco.searchParams.delete("modo");
-      guardar();
+      const u = new URL(location.href);
+      if (modo === "avancado") u.searchParams.set("modo", modo); else u.searchParams.delete("modo");
+      history.replaceState(history.state, "", u);
       principal.querySelectorAll("[data-modo]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.modo === modo)));
       $("modo-texto").textContent = MODOS[modo];
       const f = $1(".familias");
@@ -98,7 +98,10 @@
     });
 
     /* ---------- fichas ---------- */
-    function abrir(id) {
+    // Abrir uma ficha cria um passo no histórico, e assim o "voltar" do celular fecha a ficha em vez de sair da página.
+    let comPasso = false;
+    const comFicha = (id) => { const u = new URL(location.href); u.hash = id; return u; };
+    function mostrar(id) {
       const f = r.ficha(id);
       $("f-nome").textContent = f.nome; $("f-termo").textContent = f.termo;
       $("f-corpo").innerHTML = corpo(f);
@@ -107,15 +110,21 @@
       ficha.scrollTop = 0; $("f-nome").focus({preventScroll: true});
       criar(ficha.querySelector(".grafico"), f.grafico);
       perguntas.ligar(ficha.querySelector(".rapida"), f.rapida);
-      endereco.hash = id; guardar();
     }
-    const doEndereco = () => { const id = decodeURIComponent(location.hash.slice(1)); if (r.nomes[id]) abrir(id); };
+    function abrir(id) {
+      if (ficha.open) history.replaceState(null, "", comFicha(id)); else { history.pushState(null, "", comFicha(id)); comPasso = true; }
+      mostrar(id);
+    }
+    function seguirEndereco() {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (r.nomes[id]) mostrar(id); else if (ficha.open) { comPasso = false; ficha.close(); }
+    }
     document.addEventListener("click", (e) => { const b = e.target.closest("[data-ficha]"); if (b) abrir(b.dataset.ficha); });
     $("f-fechar").addEventListener("click", () => ficha.close());
     ficha.addEventListener("click", (e) => { if (e.target === ficha) ficha.close(); });
-    ficha.addEventListener("close", () => { endereco.hash = ""; guardar(); });
-    window.addEventListener("hashchange", () => { endereco.href = location.href; doEndereco(); });
-    doEndereco();
+    ficha.addEventListener("close", () => { if (comPasso) { comPasso = false; history.back(); } else if (location.hash) history.replaceState(null, "", comFicha("")); });
+    window.addEventListener("popstate", seguirEndereco);
+    seguirEndereco();
 
     /* ---------- busca ---------- */
     const q = $("q"), achados = $("achados");

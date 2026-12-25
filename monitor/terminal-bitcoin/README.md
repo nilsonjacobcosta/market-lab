@@ -38,7 +38,7 @@ Uma mudança nas peças de `../por-mercado/` pede os testes das cinco páginas q
 - **Última vez neste nível.** A última data com valor igual ou mais extremo, sem contar os últimos 90 dias, na série inteira.
 - **Períodos abaixo da linha.** Contados dia a dia. Volta de até 91 dias conta como o mesmo período, que só então se encerra. Entram os que terminaram de 2012 em diante.
 - **Épocas.** Menor e maior valor do dia entre um halving e o seguinte. As datas são as de `scripts/mercados/eventos.json`.
-- **Correlação.** De postos (Spearman), nos domingos desde 15/06/2014. Os grupos saem de um agrupamento por ligação média, sem olhar o sinal. As famílias da página são uma forma de organizar perguntas e não mudam com a conta do dia; se o bloco grande se dividir, a página avisa.
+- **Correlação.** De postos (Spearman), nos domingos desde 15/06/2014. Os grupos saem de um agrupamento por ligação média, que olha só o tamanho da correlação, positiva ou negativa. As famílias da página são uma forma de organizar perguntas e não mudam com a conta do dia; se o bloco grande se dividir, a página avisa.
 - **Quarto mais baixo.** Usa o histórico inteiro da amostra, inclusive o que ainda não existia em cada data. A comparação com o acaso supõe 20 indicadores independentes, cada um com 25% de chance (binomial).
 - **Quase igual.** Na escada, a referência que está a uma distância menor que a diferença entre as duas fontes de preço em 95% das semanas. Na ficha do MVRV e na do NUPL, a mesma margem evita dizer de que lado do empate o preço está.
 

@@ -12,8 +12,6 @@ on:
         description: "Publicar mesmo se a fonte tiver recalculado o passado (conferir o motivo antes)"
         type: boolean
         default: false
-  push:                       # temporário: prova da coleta neste ramo
-    branches: [terminal-bitcoin]
 
 permissions:
   contents: write
