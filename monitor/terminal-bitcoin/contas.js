@@ -107,12 +107,13 @@
   }
 
   /* ---------- ficha ---------- */
-  function periodos(f, r, fim) {
+  // A lista vale do começo do gráfico em diante: entra todo período que terminou depois dele.
+  function periodos(f, r, fim, inicio) {
     const l = (r.periodos || []).map(([a, b, n]) => ({de: tDe(a), ate: tDe(b), dias: n, aberto: fim - tDe(b) <= FOLGA * DIA}));
     const fechados = l.filter((x) => !x.aberto), dias = fechados.map((x) => x.dias), longo = fechados.find((x) => x.dias === Math.max(...dias));
-    return {lista: l, fatos: dias.length < 2 ? {} : {encerrados: dias.length, menor: num(Math.min(...dias)), maior: num(Math.max(...dias)), maior_de: mesAno(longo.de), maior_ate: mesAno(longo.ate)},
+    return {lista: l, fatos: dias.length < 2 ? {} : {inicio, encerrados: dias.length, menor: num(Math.min(...dias)), maior: num(Math.max(...dias)), maior_de: mesAno(longo.de), maior_ate: mesAno(longo.ate)},
       tabela: l.length ? {titulo: `Períodos abaixo da linha (${l.length})`, colunas: ["De", "Até", "Dias"], linhas: l.map((x) => [dataBR(x.de), x.aberto ? (x.ate === fim ? "em curso" : `${dataBR(x.ate)}, em aberto`) : dataBR(x.ate), num(x.dias)]),
-        nota: `Conta feita dia a dia. Um período só se encerra depois de ${FOLGA} dias acima da linha; voltas mais curtas contam como o mesmo. São poucos casos, e eles não formam regra.`} : null};
+        nota: `Conta feita dia a dia, com os períodos que terminaram de ${inicio} em diante. Um período só se encerra depois de ${FOLGA} dias acima da linha; voltas mais curtas contam como o mesmo. São poucos casos, e eles não formam regra.`} : null};
   }
 
   function epocas(f, r, halvings) {
@@ -149,7 +150,7 @@
   }
 
   function ficha(t, base, d, id) {
-    const f = t.indicadores[id], r = d.indicadores[id], fim = tDe(d.ultimo_dia), per = periodos(f, r, fim), p = f.pesquisa, m = margem(d);
+    const f = t.indicadores[id], r = d.indicadores[id], fim = tDe(d.ultimo_dia), per = periodos(f, r, fim, ano(tDe(d.semanal.de))), p = f.pesquisa, m = margem(d);
     // só o custo médio e o preço têm segunda fonte: a ressalva vale para o indicador que sai dos dois
     const perto = ["mvrv", "nupl"].includes(id) && Math.abs(d.indicadores.mvrv.valor - 1) * 100 < m;
     return {id, nome: f.nome, termo: f.termo, pergunta: f.pergunta, valor: formatar(f.formato, r.valor), quando: dataBR(fim), lugar: lugar(r) + ".", vez: vez(r),

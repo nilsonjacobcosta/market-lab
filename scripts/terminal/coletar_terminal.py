@@ -42,7 +42,7 @@ DIAS_RECENTES = 365
 CORTE = 0.70                   # correlação média para dois grupos virarem um
 OUTROS_CORTES = (0.60, 0.65, 0.75, 0.80)
 OUTROS_COMECOS = ("2018-01-01", "2020-01-01")
-QUARTO, MUITOS = 25, 12        # quarto mais baixo do histórico; "muitos" indicadores ao mesmo tempo
+QUARTO = 25                    # quarto mais baixo do histórico, em %
 
 
 def baixar(url: str, tentativas: int = 3, timeout: int = 60) -> str:
@@ -185,8 +185,9 @@ def correlacao(ordem: list[str], ind: dict[str, list]) -> tuple[dict, dict]:
             "outros_cortes": {f"{x:.2f}": len(c.grupos(m, x)) for x in OUTROS_CORTES},
             "outros_comecos": {x[:4]: len(c.grupos(c.spearman(amostra(x)[1]), CORTE)) for x in OUTROS_COMECOS},
             "independentes": round(c.independentes(auto), 2), "componentes_90": c.componentes(auto)}
-    raro = {"muitos": MUITOS, "semanas_pct": round(100 * sum(x >= MUITOS for x in quantos) / len(quantos), 1),
-            "acaso_pct": round(100 * c.ao_menos(len(ordem), MUITOS, QUARTO / 100), 3)}
+    muitos = len(ordem) // 2 + 1   # mais da metade dos indicadores ao mesmo tempo
+    raro = {"muitos": muitos, "semanas_pct": round(100 * sum(x >= muitos for x in quantos) / len(quantos), 1),
+            "acaso_pct": round(100 * c.ao_menos(len(ordem), muitos, QUARTO / 100), 3)}
     return corr, raro
 
 
@@ -230,7 +231,8 @@ def montar(cat: dict, brutas: dict[str, list], agora_utc: dt.datetime, mercados:
     corr, raro = correlacao(ordem, ind)
     topo = topos(s)
     todas = {"preco": s[cat["preco"]], **ind}
-    curto = lambda dias: {k: [None if v[i] is None else c.arredondar(v[i]) for i in dias] for k, v in todas.items()}  # noqa: E731
+    casas = lambda k: 7 if k == "preco" else 5  # noqa: E731  (algarismos: o preço aparece em dólares inteiros)
+    curto = lambda dias: {k: [None if v[i] is None else c.arredondar(v[i], casas(k)) for i in dias] for k, v in todas.items()}  # noqa: E731
     semanas, recentes = c.domingos(c.indice(DESDE_GRAFICO), fim), list(range(fim - DIAS_RECENTES, fim + 1))
     return {
         "gerado_utc": agora_utc.isoformat(timespec="minutes"),
@@ -238,9 +240,9 @@ def montar(cat: dict, brutas: dict[str, list], agora_utc: dt.datetime, mercados:
         "ultimo_dia": c.dia(fim),
         "fonte": cat["fonte"],
         "halvings": halvings,
-        "preco": c.arredondar(s[cat["preco"]][-1]),
-        "niveis": {"drawdown": {"valor": c.arredondar(topo[-1]), "em": c.dia(next(i for i, x in enumerate(topo) if x and x >= topo[-1] * 0.9999))},
-                   **{k: {"valor": c.arredondar(s[v][-1])} for k, v in cat["niveis"].items()}},
+        "preco": c.arredondar(s[cat["preco"]][-1], 7),
+        "niveis": {"drawdown": {"valor": c.arredondar(topo[-1], 7), "em": c.dia(next(i for i, x in enumerate(topo) if x and x >= topo[-1] * 0.9999))},
+                   **{k: {"valor": c.arredondar(s[v][-1], 7)} for k, v in cat["niveis"].items()}},
         "indicadores": resumos,
         "no_quarto_mais_baixo": {"hoje": sum(r["posicao"] <= QUARTO for r in resumos.values()), "total": len(resumos), **raro},
         "correlacao": corr,

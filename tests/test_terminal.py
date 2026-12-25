@@ -82,7 +82,7 @@ class FichasTests(unittest.TestCase):
         self.assertTrue(6 <= sum(certas) <= 14, "a resposta certa não fica sempre no mesmo lugar")
 
     def test_lacunas_dos_textos_sao_preenchidas_pela_conta(self):
-        conhecidas = {"encerrados", "menor", "maior", "maior_de", "maior_ate"}
+        conhecidas = {"inicio", "encerrados", "menor", "maior", "maior_de", "maior_ate"}
         for k, f in FICHAS.items():
             usadas = set(re.findall(r"{(\w+)}", " ".join(f["nao_diz"])))
             self.assertLessEqual(usadas, conhecidas, k)

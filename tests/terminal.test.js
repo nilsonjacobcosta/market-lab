@@ -60,7 +60,9 @@ test("mapa: na ordem das famílias, simétrico, com os números que saem dos dad
   m.matriz.forEach((l, i) => l.forEach((x, j) => { assert.equal(x, m.matriz[j][i]); assert.equal(x, c.matriz[c.ordem.indexOf(IDS[i])][c.ordem.indexOf(IDS[j])]); }));
   assert.deepEqual(m.blocos, [{de: 0, n: 11}, {de: 11, n: 5}]);
   assert.equal(m.titulo, "20 indicadores não são 20 informações");
-  assert.ok(m.quarto.texto.includes(`ver ${DADOS.no_quarto_mais_baixo.muitos} ou mais ali`));
+  assert.ok(m.quarto.texto.includes(`ver mais da metade deles ali (${DADOS.no_quarto_mais_baixo.muitos} ou mais)`));
+  const g = m.matriz.slice(0, 11).flatMap((l, i) => l.slice(0, i).map(Math.abs)), media = g.reduce((s, x) => s + x, 0) / g.length / 100;
+  assert.ok(m.texto.includes(`é de ${media.toFixed(2).replace(".", ",")}.`), m.texto);
   assert.equal(m.tabela.linhas.length, 20); assert.equal(m.tabela.linhas[0].length, 21);
   assert.deepEqual([0, 29, 30, -49, 50, 69, 70, -90, 100].map(T.faixa), [0, 0, 1, 1, 2, 2, 3, 4, 4]);
   assert.equal(T.par(m, 0, 1), "MVRV e NUPL: correlação de 1,00, quase a mesma história.");
@@ -123,13 +125,23 @@ test("períodos: contagem dos encerrados, o aberto e o em curso", () => {
   d.indicadores.mvrv.periodos = [["2011-08-06", "2012-04-28", 267], ["2014-10-04", "2015-10-22", 384], ["2020-03-12", "2020-03-18", 7], ["2026-12-04", "2026-12-21", 18]];
   d.indicadores.p200w.periodos = [["2015-01-14", "2015-01-14", 1], ["2022-06-14", "2023-10-15", 489], ["2026-06-05", "2026-12-24", 203]];
   const f = T.ficha(TEXTOS, BASE, d, "mvrv"), g = T.ficha(TEXTOS, BASE, d, "p200w");
-  assert.match(f.naoDiz, /Os 3 períodos já encerrados abaixo do custo duraram de 7 a 384 dias\.$/);
+  assert.match(f.naoDiz, /Desde 2012, os 3 períodos já encerrados abaixo do custo duraram de 7 a 384 dias\.$/);
   assert.deepEqual(f.tabelas[0].linhas.at(-1), ["04/12/2026", "21/12/2026, em aberto", "18"]);
   assert.match(g.naoDiz, /de jun\/2022 a out\/2023, durou 489 dias/);
+  assert.deepEqual(f.tabelas[1].linhas.map((l) => l[0]), ["nov/2012 a jul/2016", "jul/2016 a mai/2020", "mai/2020 a abr/2024", "desde abr/2024"]);
   assert.deepEqual(g.tabelas[0].linhas.at(-1), ["05/06/2026", "em curso", "203"]);
   assert.deepEqual(f.grafico.faixas.map((x) => x.rotulo), ["267 dias", "384 dias", undefined, undefined], "só os longos levam rótulo");
   d.indicadores.mvrv.periodos = [["2026-12-04", "2026-12-21", 18]];
   assert.equal(T.ficha(TEXTOS, BASE, d, "mvrv").naoDiz, "Que a queda acabou.");
+});
+
+test("parentes: os três mais próximos, com sinal, e o aviso de quem não tem nenhum", () => {
+  const d = copia(), o = d.correlacao.ordem, i = o.indexOf("puell"), por = (id, r) => { d.correlacao.matriz[i][o.indexOf(id)] = d.correlacao.matriz[o.indexOf(id)][i] = r; };
+  o.forEach((id) => id !== "puell" && por(id, 10)); por("sopr", -79); por("mvrv", 60); por("thermo", 40);
+  const p = () => T.ficha(TEXTOS, BASE, d, "puell").parentes;
+  assert.deepEqual(p().lista.map((x) => [x.id, x.r]), [["sopr", "−0,79"], ["mvrv", "0,60"], ["thermo", "0,40"]]);
+  assert.match(p().texto, /^Nenhum chega a 0,80/);
+  por("sopr", -80); assert.match(p().texto, /^Quanto mais perto de 1/);
 });
 
 test("perto demais do empate: a ficha não diz de que lado o preço está", () => {
@@ -155,8 +167,8 @@ test("nível de evidência sempre com o significado, na ficha e na lista", () =>
 /* ---------- busca ---------- */
 test("busca: palavras comuns, sem acento, sinônimos e termo técnico", () => {
   const primeiro = (q) => R.achar(q)[0];
-  assert.deepEqual(["custo", "mineração", "MINERACAO", "caro", "barato", "moedas antigas", "quem comprou há pouco", "MVRV", "halving", "liveliness"].map(primeiro),
-    ["mvrv", "puell", "puell", "mvrv", "mvrv", "liveliness", "sth_mvrv", "mvrv", "puell", "liveliness"]);
+  assert.deepEqual(["custo", "mineração", "MINERACAO", "caro", "barato", "moedas antigas", "quem comprou há pouco", "MVRV", "halving", "liveliness", "lucro", "dinheiro"].map(primeiro),
+    ["mvrv", "puell", "puell", "mvrv", "mvrv", "liveliness", "sth_mvrv", "mvrv", "puell", "liveliness", "nupl", "rhodl"]);
   assert.deepEqual(new Set(R.achar("200")), new Set(["p200w", "p200d"]));
   assert.deepEqual(R.achar("xyz"), []); assert.deepEqual(R.achar("que é a"), []);
   assert.ok(R.achar("lucro").length <= 6);

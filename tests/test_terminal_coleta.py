@@ -75,8 +75,8 @@ class ContasTests(unittest.TestCase):
         v = [5.0] * 200
         v[-1], v[-50], v[-91], v[3] = 1, 1, 1, 1
         self.assertEqual(c.ultima_vez(v, True), 200 - 91)
-        v[-91] = 5
-        self.assertEqual(c.ultima_vez(v, True), 3)
+        v[-91], v[-90] = 5, 1
+        self.assertEqual(c.ultima_vez(v, True), 3, "89 dias atrás ainda é recente")
         self.assertIsNone(c.ultima_vez([9, 9] + [5.0] * 100 + [1], True))
         self.assertEqual(c.ultima_vez([9, 2] + [5.0] * 100 + [8], False), 0)
 
@@ -101,6 +101,7 @@ class ContasTests(unittest.TestCase):
         m = [[1, 0.9, 0.6, 0.1], [0.9, 1, 0.7, 0.1], [0.6, 0.7, 1, -0.95], [0.1, 0.1, -0.95, 1]]
         self.assertEqual(c.grupos(m, 0.8), [[0, 1], [2, 3]])
         self.assertEqual(c.grupos(m, 0.96), [[0], [1], [2], [3]])
+        self.assertEqual(c.grupos([[1, 0.7], [0.7, 1]], 0.7), [[0, 1]], "a média igual ao corte junta")
         self.assertEqual(c.grupos([[1, 0.85, 0.8], [0.85, 1, 0.5], [0.8, 0.5, 1]], 0.7), [[0, 1], [2]], "vale a média do grupo, não o par mais parecido")
 
     def test_autovalores_e_informacao_somada(self):
@@ -111,6 +112,7 @@ class ContasTests(unittest.TestCase):
         self.assertAlmostEqual(math.prod(auto), 1 + 2 * 0.5 * 0.2 * 0.3 - 0.25 - 0.04 - 0.09)
         self.assertAlmostEqual(c.independentes([1, 1, 1, 1]), 4)
         self.assertAlmostEqual(c.independentes([4, 0, 0, 0]), 1)
+        self.assertAlmostEqual(c.independentes([3, 1]), 1.6)
         self.assertEqual([c.componentes([6, 3, 0.5, 0.5], x) for x in (0.5, 0.9, 0.95)], [1, 2, 3])
 
     def test_chance_de_muitos_ao_mesmo_tempo(self):
@@ -123,6 +125,7 @@ class ContasTests(unittest.TestCase):
     def test_comparacao_com_outra_fonte(self):
         r = c.comparar([("2020-01-05", 101, 100), ("2020-01-12", 98, 100), ("2020-01-19", 100, 100)])
         self.assertEqual((r["semanas"], r["mediana"], r["em_95"], r["maior"], r["maior_em"]), (3, 1, 2, 2, "2020-01-12"))
+        self.assertEqual(c.comparar([(c.dia(i), 100 + i / 100, 100) for i in range(1, 101)])["em_95"], 0.95)
         with self.assertRaises(ValueError):
             c.comparar([])
 
@@ -130,6 +133,7 @@ class ContasTests(unittest.TestCase):
         dom = [c.dia(i) for i in c.domingos(c.indice("2020-01-05"), c.indice("2021-12-26"))]
         abaixo = {1, 2, 3, 10, 60, len(dom) - 1}
         self.assertEqual(c.duracoes_em_semanas([(d, 1 if i in abaixo else 3, 2) for i, d in enumerate(dom)]), [10, 1])
+        self.assertEqual(c.duracoes_em_semanas([(d, 1 if i == 1 else 2, 2) for i, d in enumerate(dom)]), [1], "preço igual ao custo não é abaixo")
 
 
 class LeituraTests(unittest.TestCase):
@@ -198,6 +202,24 @@ class MontagemTests(unittest.TestCase):
             self.assertAlmostEqual(r["posicao_30d"], 100 * sum(x <= conta[-31] for x in hist) / len(hist), places=2)
         self.assertEqual(AMOSTRA["indicadores"]["p200w"]["desde"], "2014-06-15")
 
+    def test_resumo_de_um_valor_alto_e_dos_periodos_na_borda_do_grafico(self):
+        item, n, de = {"linha": 1, "periodos": True}, c.indice("2026-12-24") + 1, c.indice(t.DESDE_GRAFICO)
+        v = [2.0] * n
+        v[de - 400:de - 390] = [0.5] * 10          # terminou antes do gráfico: fica fora
+        v[de - 5:de + 5] = [0.5] * 10              # começou antes e terminou depois: entra inteiro
+        v[-3000], v[-1] = 5.0, 4.0
+        r = t.resumo(item, v, ["2012-11-28"])
+        self.assertEqual(r["periodos"], [["2011-12-27", "2012-01-05", 10]])
+        self.assertEqual((r["ultima_vez"], r["extremo"]), (c.dia(n - 3000), None), "no lado alto, vale a última vez tão alta")
+        self.assertGreater(r["posicao"], 99)
+        v[-3000] = 2.0
+        self.assertEqual((t.resumo(item, v, ["2012-11-28"])["extremo"], t.resumo(item, v, ["2012-11-28"])["posicao"]), ("maior", 100))
+        self.assertEqual(t.resumo(item, [-x for x in v], ["2012-11-28"])["extremo"], "menor")
+
+    def test_data_do_maior_preco(self):
+        s = t.dias_completos(BRUTAS, HOJE)["price_drawdown"]
+        self.assertEqual(AMOSTRA["niveis"]["drawdown"]["em"], c.dia(max(i for i, x in enumerate(s) if x is not None and x > -0.01)))
+
     def test_epocas_entre_halvings(self):
         h = ["2012-11-28", "2016-07-09", "2020-05-11", "2024-04-20"]
         self.assertEqual(AMOSTRA["halvings"], h, "as datas vêm de scripts/mercados/eventos.json")
@@ -210,6 +232,8 @@ class MontagemTests(unittest.TestCase):
     def test_series_do_grafico_terminam_no_mesmo_valor_da_ficha(self):
         for k, r in AMOSTRA["indicadores"].items():
             self.assertEqual(AMOSTRA["diario"]["valores"][k][-1], r["valor"], k)
+        self.assertEqual(AMOSTRA["diario"]["valores"]["preco"][-1], AMOSTRA["preco"])
+        self.assertLess(abs(AMOSTRA["preco"] - t.dias_completos(BRUTAS, HOJE)["price_close"][-1]), 0.5, "exato em dólares inteiros")
         n = len(AMOSTRA["semanal"]["valores"]["mvrv"])
         ultimo = dt.date.fromisoformat(t.DESDE_GRAFICO) + dt.timedelta(days=7 * (n - 1))
         self.assertEqual((ultimo.isoformat(), ultimo.weekday()), ("2026-12-20", 6))
@@ -231,11 +255,19 @@ class MontagemTests(unittest.TestCase):
         self.assertEqual(corr["matriz"][ids.index("mvrv")][ids.index("nupl")], 100, "são a mesma conta")
         self.assertEqual(set(corr["outros_cortes"]), {"0.60", "0.65", "0.75", "0.80"})
 
+    def test_mais_da_metade_no_quarto_mais_baixo(self):
+        q = AMOSTRA["no_quarto_mais_baixo"]
+        self.assertEqual((q["total"], q["muitos"], q["acaso_pct"]), (20, 11, 0.394))
+        self.assertEqual(q["hoje"], sum(r["posicao"] <= 25 for r in AMOSTRA["indicadores"].values()))
+        self.assertTrue(0 <= q["semanas_pct"] <= 100)
+
     def test_segunda_fonte_compara_domingos_ja_fechados(self):
         s = t.dias_completos(BRUTAS, HOJE)
         m = gerar_amostra.mercados(BRUTAS)
         for sid in ("btc_usd", "btc_realizado"):   # a semana em andamento vem com a data do dia e fica fora
             m["series"][sid]["pontos"].append(["2026-12-24", 1.0])
+        m["series"]["btc_usd"]["pontos"].append(["2026-12-21", 1.0])       # a semana que fecha no domingo 27, depois do último dia
+        m["series"]["btc_realizado"]["pontos"].append(["2026-12-27", 1.0])
         r = t.segunda_fonte(CAT, s, m)
         self.assertEqual({r[k]["ate"] for k in ("preco", "custo")}, {"2026-12-20"})
         self.assertLess(r["preco"]["maior"], 3)
@@ -267,6 +299,8 @@ class AceiteTests(unittest.TestCase):
         self.reprova(d, "semanal, sopr: ponto 300 sem número")
         d = publicavel(); d["diario"]["valores"]["supply"][-1] = 0.54
         self.reprova(d, "diario, supply: valor 0.54")
+        d = publicavel(); d["diario"]["valores"]["supply"][-1] = 5400
+        self.reprova(d, "diario, supply: valor 5400")
         d = publicavel(); del d["diario"]["valores"]["puell"]
         self.reprova(d, "diario: séries diferentes")
         d = publicavel(); d["semanal"]["valores"]["mvrv"].pop()
