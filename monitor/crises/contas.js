@@ -70,14 +70,15 @@
   }
 
   function montar(t, base, mercados) {
-    const todas = t.regioes.flatMap((r) => r.bolsas.map(([id, nome, de]) => ({id, nome, de, regiao: r.nome}))), dados = K.abrirDados(mercados);
-    const bolsas = todas.flatMap((b) => { const pontos = K.tentar(() => dados.semanal(b.id), () => null); return pontos ? [{...b, pontos}] : []; }), semDado = todas.filter((b) => !bolsas.some((x) => x.id === b.id));
-    if (bolsas.length < todas.length / 2) return {falta: "mais da metade das bolsas está sem dado"};
+    const todas = t.regioes.flatMap((r) => r.bolsas.map(([id, nome, de]) => ({id, nome, de, regiao: r.nome}))), dados = K.abrirDados(mercados), comeco = mes(tDe(t.periodos[0].meses[0] + "-01"));
+    // Só entra a bolsa que tem dado desde o primeiro período: com histórico cortado, a queda sairia menor do que foi.
+    const bolsas = todas.flatMap((b) => { const pontos = K.tentar(() => dados.semanal(b.id), () => null); return pontos && mes(pontos[0][0]) <= comeco ? [{...b, pontos}] : []; }), semDado = todas.filter((b) => !bolsas.some((x) => x.id === b.id));
+    if (bolsas.length < todas.length / 2) return {falta: "mais da metade das bolsas está sem o histórico inteiro"};
     const hoje = Math.max(...bolsas.map((b) => ultimo(b.pontos)[0])), periodos = t.periodos.map((p) => periodo(p, bolsas, hoje)).filter(Boolean), antigas = bolsas.filter((b) => dados.atraso(b.id));
     const crise = periodos.find((p) => p.id === "financeira"), alta = crise && Math.floor(100 / (1 - crise.fatos.metade / 100) - 100 + 1e-9), datas = bolsas.map((b) => ultimo(b.pontos)[0]);
     const nomes = (l) => l.length > 5 ? `${l.length} bolsas` : lista(l.map((b) => b.nome));
     return {texto: t, periodos, regioes: t.regioes.map((r) => r.nome), n: bolsas.length,
-      avisos: [semDado.length && `Sem dado nesta coleta: ${nomes(semDado)}. As contas usam as outras ${bolsas.length}.`, antigas.length && `Com dado de uma coleta anterior: ${nomes(antigas)}.`].filter(Boolean),
+      avisos: [semDado.length && `Sem o histórico inteiro nesta coleta: ${nomes(semDado)}. As contas usam as outras ${bolsas.length}.`, antigas.length && `Com dado de uma coleta anterior: ${nomes(antigas)}.`].filter(Boolean),
       rapida: {...t.rapida, explica: crise ? preencher(t.rapida.explica, {metade: crise.fatos.metade, alta}) : ""}, pesquisa: {...t.pesquisa, nivel: `Nível ${t.pesquisa.nivel} (${base.niveis[t.pesquisa.nivel]})`},
       fontes: {quando: `último dado de ${dataBR(Math.min(...datas))} a ${dataBR(hoje)}`, series: bolsas.map((b) => { const s = dados.bloco(b.id); return {nome: s.nome, fonte: s.fonte, url: s.url_fonte}; })}};
   }

@@ -76,8 +76,8 @@ test("frases das crises: véspera do Lehman, fim de março de 2020 e as maiores 
   const r = montar(t), f = (id) => periodo(r, id).frase;
   assert.equal(f("internet"), "O pior momento não foi o mesmo para todas: ficou entre jan/2000 e mar/2003. A bolsa da Holanda foi a que mais demorou a voltar ao topo: 7,9 anos.");
   assert.match(f("financeira"), /\(15\/9\/2008\), 20 das outras 22 bolsas já estavam mais abaixo do topo do que a americana\.$/, "China não caiu, e a do Canadá caiu menos");
-  assert.match(f("pandemia"), /^No fim de março, 21 das 23 bolsas já tinham caído 20% ou mais\. A que menos caiu foi a da China: 11%\.$/);
-  assert.match(f("euro"), /da Espanha \(45%\) e da Itália \(44%\)\. A dos EUA caiu 17%\.$/);
+  assert.match(f("pandemia"), /^No fim de março, 21 das 23 bolsas já tinham caído 20% ou mais\. No ano todo, a que menos caiu foi a da China: 11%\.$/);
+  assert.match(f("euro"), /Entre estas 23, as maiores quedas foram as das bolsas da Espanha \(45%\) e da Itália \(44%\)\. A dos EUA caiu 17%\.$/);
   assert.equal(f("china"), "A bolsa da China chegou ao topo em jun/2015 e depois caiu 45%. A dos EUA caiu 0%.");
   assert.match(f("juros"), /23 das 23 bolsas não chegaram a cair 20%\.$/);
 });
@@ -99,8 +99,10 @@ test("últimos 12 meses: nenhuma e várias; quem caiu e já se recuperou não co
 
 test("bolsa sem dado sai das contas com aviso, e a frase que depende dela não aparece", () => {
   const r = montar({}, {sem: ["idx_sp500", "idx_taiex"], anteriores: ["idx_kospi"]}), p = periodo(r, "euro");
-  assert.deepEqual(r.avisos, ["Sem dado nesta coleta: EUA e Taiwan. As contas usam as outras 21.", "Com dado de uma coleta anterior: Coreia do Sul."]);
+  assert.deepEqual(r.avisos, ["Sem o histórico inteiro nesta coleta: EUA e Taiwan. As contas usam as outras 21.", "Com dado de uma coleta anterior: Coreia do Sul."]);
   assert.deepEqual([p.numeros[0][1], p.linhas.length, p.frase, r.fontes.series.length], ["0 de 21", 21, "", 21]);
+  const cortada = dados({idx_dax: [["2008-10-03", "2009-06-26", 50]]}); cortada.series.idx_dax.pontos = cortada.series.idx_dax.pontos.filter(([d]) => d >= "2009-01-01");
+  assert.match(P.montar(TEXTOS, BASE, cortada).avisos[0], /^Sem o histórico inteiro nesta coleta: Alemanha\./, "com o histórico cortado, a queda sairia menor do que foi");
   const parada = periodo(montar({}, {anteriores: ["idx_kospi"], param: {idx_kospi: "2026-10-30"}}), "agora");
   assert.deepEqual([parada.meses[11], linha(parada, "Coreia do Sul").meses.slice(-3)], ["dez/2026", [0, null, null]], "a janela segue a série mais nova, e o mês sem dado fica vazio");
   assert.match(montar({}, {sem: IDS.slice(0, 12)}).falta, /mais da metade/);

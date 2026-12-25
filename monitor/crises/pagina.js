@@ -16,7 +16,7 @@
       <p class="licao"><b>O que levar daqui</b>${esc(r.texto.licao)}</p>
       <div class="txt"><p><b>O que esta página não diz</b>${esc(r.texto.nao_diz)}</p></div>
       <div class="abrir"><details><summary>Ver os números</summary><div class="rol" tabindex="0" role="region" aria-label="Números de cada bolsa"></div></details>
-        <details><summary>Comparar os períodos</summary>${tabela(["Período", "Caíram 20% ou mais", "Metade caiu ao menos", "Metade voltou em até"], r.periodos.map((p) => p.resumo))}</details>
+        <details><summary>Comparar os períodos</summary>${tabela(["Período", "Caíram 20% ou mais", "Metade caiu ao menos", "Metade voltou em até"], r.periodos.map((p) => p.resumo))}<p>${esc(r.texto.duracoes)}</p></details>
         <details class="rapida"><summary><b>Pergunta rápida.</b> ${esc(r.rapida.pergunta)}</summary>${perguntas.respostas(r.rapida)}</details>
         <details><summary>Regra, pesquisa e fontes</summary><p><b>Regra.</b> ${esc(r.texto.regra)}</p><p><b>Países e datas.</b> ${esc(r.texto.escolhas)}</p>${pesquisa(r.pesquisa)}
           <p><b>Fontes.</b> Yahoo Finance, fechamento semanal, ${esc(r.fontes.quando)}: ${r.fontes.series.map((s) => `<a href="${esc(s.url)}" rel="noopener">${esc(s.nome)}</a>`).join(", ")}.</p></details></div>

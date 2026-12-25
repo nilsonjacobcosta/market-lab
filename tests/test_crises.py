@@ -63,6 +63,8 @@ class TextosTests(unittest.TestCase):
         for palavra in ("moeda", "inflação", "não é comparação de ganho"):
             self.assertIn(palavra, CFG["nota"])
         self.assertIn("dividendos", CFG["nao_diz"])
+        self.assertIn("durações diferentes", CFG["duracoes"])
+        self.assertIn("e não o mundo inteiro", CFG["escolhas"])
         for f in CFG["periodos"][-1]["frases"].values():
             self.assertTrue(f.endswith("Isso descreve o momento e não diz o que vem depois."), f)
 

@@ -4,7 +4,7 @@
 
 ## Para que existe
 
-Mostrar que uma crise não atinge todos os países do mesmo jeito, nem pelo mesmo tempo. A página responde a uma pergunta, **quem caiu, quanto e quando voltou?**, com as mesmas 23 bolsas e a mesma régua em sete períodos: seis crises desde 2000 e os últimos 12 meses.
+Mostrar que uma crise não atinge todos os países do mesmo jeito, nem pelo mesmo tempo. A página responde a uma pergunta, **quem caiu, quanto e quando voltou?**, com as mesmas 23 bolsas e a mesma regra em sete períodos: seis crises desde 2000 e os últimos 12 meses.
 
 Cada bolsa é uma linha, cada mês é uma coluna, e a cor diz quanto a bolsa estava abaixo do topo no pior momento do mês. As linhas podem ficar por região ou da maior queda à menor. Não há ranking de "quem caiu primeiro": em teste de 25/12/2026, a ordem mudava muito com o corte escolhido (na crise de 2008, os EUA eram a 19ª bolsa a cair 20%, mas a 8ª a cair 15%).
 
@@ -27,15 +27,16 @@ Os níveis de evidência vêm de `../por-mercado/paineis.json`. Carga, perguntas
 - **Metade.** O valor da bolsa do meio, com todas em ordem. Com 23 bolsas, é a 12ª.
 - **Últimos 12 meses.** Do mês do dado mais recente para trás. A janela anda com o tempo, e as crises têm datas fixas.
 - **Frases.** Os números entre chaves de `textos.json` são calculados. Se faltar a série de que uma frase depende, a frase não aparece.
-- **Série ausente ou atrasada.** A bolsa sem dado sai das contas, e a página diz qual é. A que vem de uma coleta anterior continua, com aviso. Se faltar mais da metade, a página não mostra números.
+- **Série ausente, cortada ou atrasada.** A bolsa sem dado, ou com histórico que não chega a janeiro de 2000, sai das contas, e a página diz qual é. A que vem de uma coleta anterior continua, com aviso. Se faltar mais da metade, a página não mostra números.
 
 ## Limites
 
 - Cada bolsa está na própria moeda e sem descontar a inflação. Na Turquia e no Brasil isso pesa: a bolsa pode voltar ao topo e o dinheiro ainda comprar menos.
 - Alguns índices incluem dividendos (Ibovespa e DAX), e outros, não. Quem inclui volta ao topo mais cedo do que voltaria sem eles.
-- Os períodos foram escolhidos pelo calendário, de janeiro a dezembro. Com outras datas, os números mudam.
+- Os períodos foram escolhidos pelo calendário, de janeiro a dezembro. Com outras datas, os números mudam. Eles têm durações diferentes, de 12 a 48 meses, e em menos tempo a queda tende a ser menor.
+- São 23 bolsas, e não o mundo inteiro. A crise do euro aparece sem Grécia e Portugal.
 - Com fechamentos semanais, quedas que começaram e acabaram na mesma semana não aparecem.
-- Emirados Árabes, Arábia Saudita e Argentina ficaram fora: em 25/12/2026, o Yahoo só devolveu a cotação do dia dos índices deles. Áustria e Grécia têm histórico e ficaram fora por serem bolsas pequenas.
+- Emirados Árabes, Arábia Saudita e Argentina ficaram fora: em 25/12/2026, o Yahoo só devolveu a cotação do dia dos índices deles. Áustria e Grécia têm histórico e ficaram fora por serem bolsas pequenas. O de Portugal só começa em 2013 nessa fonte.
 - A página descreve o que aconteceu. Não diz por que cada bolsa caiu nem o que vem depois.
 - Os estudos citados foram lidos no resumo, em 25/12/2026; o de Rose e Spiegel, na versão do NBER.
 
