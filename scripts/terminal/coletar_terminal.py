@@ -1,0 +1,263 @@
+"""Coleta as séries do Terminal de estudo do Bitcoin no Bitview e grava terminal.json.
+
+Uso: TERMINAL_SAIDA=caminho/terminal.json python3 scripts/terminal/coletar_terminal.py
+     TERMINAL_MERCADOS (opcional): mercados.json da branch dados-mercados, para a conferência com a segunda fonte.
+Sem dependências externas (biblioteca padrão).
+
+Regras:
+- As contas ficam em contas.py; de que séries sai cada indicador, em catalogo.json.
+- Só entram dias completos, em UTC: o dia em andamento, que a fonte também publica, é cortado.
+- A coleta é tudo ou nada. Os 20 indicadores são comparados entre si, e uma mistura de dias diferentes daria correlações
+  erradas. Se uma série falhar, nada é gravado, o código de saída é 1 e a página segue com a coleta anterior e a data dela.
+- As identidades são conferidas na própria coleta: MVRV = preço ÷ custo, NUPL = 1 − 1 ÷ MVRV e maior preço que nunca cai.
+  Elas pegam uma troca de unidade ou de definição na fonte.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import sys
+import time
+import urllib.request
+from zoneinfo import ZoneInfo
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import contas as c  # noqa: E402
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+RAIZ = os.path.dirname(os.path.dirname(AQUI))
+CATALOGO = os.path.join(AQUI, "catalogo.json")
+SAIDA = os.environ.get("TERMINAL_SAIDA") or os.path.join(RAIZ, "monitor", "terminal-bitcoin", "data", "terminal.json")
+MERCADOS = os.environ.get("TERMINAL_MERCADOS")
+BRT = ZoneInfo("America/Sao_Paulo")
+UA = "market-lab/1.0 (+https://github.com/nilsonjacobcosta/market-lab)"
+URL = "https://bitview.space/api/series/bulk?index=day1&series="
+LOTE = 2                       # a resposta do Bitview tem teto de 320 mil bytes: duas séries inteiras cabem com folga
+DESDE_GRAFICO = "2012-01-01"   # um domingo; antes disso o mercado era pequeno demais para o gráfico ajudar
+DESDE_POSICAO = "2014-01-01"
+DESDE_CORRELACAO = "2014-06-15"  # primeiro dia com a média de 200 semanas, também um domingo
+DIAS_RECENTES = 365
+CORTE = 0.70                   # correlação média para dois grupos virarem um
+OUTROS_CORTES = (0.60, 0.65, 0.75, 0.80)
+OUTROS_COMECOS = ("2018-01-01", "2020-01-01")
+QUARTO, MUITOS = 25, 12        # quarto mais baixo do histórico; "muitos" indicadores ao mesmo tempo
+
+
+def baixar(url: str, tentativas: int = 3, timeout: int = 60) -> str:
+    """Baixa o texto de um endereço; repete duas vezes, com pausa, em caso de falha."""
+    for i in range(tentativas):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read().decode("utf-8")
+        except Exception:  # noqa: BLE001 - qualquer falha de rede vale nova tentativa
+            if i + 1 == tentativas:
+                raise
+            time.sleep(5 * (i + 1))
+    raise AssertionError("inalcançável")
+
+
+def series_do_catalogo(cat: dict) -> list[str]:
+    """Todas as séries do Bitview de que o catálogo precisa, sem repetir."""
+    nomes = [cat["preco"], cat["custo"], *cat["niveis"].values()]
+    for i in cat["indicadores"]:
+        nomes += i["series"] + ([i["confere_com"]] if "confere_com" in i else [])
+    return list(dict.fromkeys(nomes))
+
+
+def ler_lote(nomes: list[str], texto: str) -> dict[str, list]:
+    """Resposta de /api/series/bulk: uma lista de blocos {index, start, end, data}, na ordem pedida."""
+    blocos = json.loads(texto)
+    if not isinstance(blocos, list) or len(blocos) != len(nomes):
+        raise ValueError(f"Bitview: esperava {len(nomes)} séries na resposta de {', '.join(nomes)}")
+    out = {}
+    for nome, b in zip(nomes, blocos):
+        if b.get("index") != "day1" or b.get("start") != 0 or b.get("end") != len(b.get("data") or []):
+            raise ValueError(f"Bitview: {nome} veio com outro índice, outro começo ou incompleta")
+        if any(v is not None and (isinstance(v, bool) or not isinstance(v, (int, float))) for v in b["data"]):
+            raise ValueError(f"Bitview: {nome} tem valor que não é número")
+        out[nome] = b["data"]
+    return out
+
+
+def coletar(cat: dict, buscar=baixar) -> dict[str, list]:
+    nomes, out = series_do_catalogo(cat), {}
+    for i in range(0, len(nomes), LOTE):
+        lote = nomes[i:i + LOTE]
+        out.update(ler_lote(lote, buscar(URL + ",".join(lote))))
+    return out
+
+
+def dias_completos(series: dict[str, list], hoje: dt.date) -> dict[str, list]:
+    """Corta o dia em andamento. Todas as séries têm de terminar no mesmo dia."""
+    fins = {len(v) for v in series.values()}
+    if len(fins) != 1:
+        raise ValueError(f"Bitview: séries com fins diferentes ({sorted(fins)})")
+    n = min(fins.pop(), c.indice(hoje.isoformat()))
+    cortadas = {k: v[:n] for k, v in series.items()}
+    vazias = [k for k, v in cortadas.items() if not v or v[-1] is None]
+    if vazias:
+        raise ValueError(f"Bitview: sem valor no último dia em {', '.join(vazias)}")
+    return cortadas
+
+
+def calcular(item: dict, s: dict[str, list]) -> list:
+    """Série diária de um indicador, pela conta do catálogo."""
+    a = s[item["series"][0]]
+    if item["conta"] == "serie":
+        return a
+    if item["conta"] == "razao":
+        return c.razao(a, s[item["series"][1]], item.get("fator", 1))
+    if item["conta"] == "lucro":
+        return c.lucro(a)
+    if item["conta"] == "media7":
+        return c.media7(a)
+    raise ValueError(f"conta desconhecida: {item['conta']}")
+
+
+def topos(s: dict[str, list]) -> list:
+    """Maior preço já visto até cada dia, pela distância que a fonte publica."""
+    return [None if p is None or d is None else p / (1 + d / 100) for p, d in zip(s["price_close"], s["price_drawdown"])]
+
+
+def conferir_identidades(cat: dict, s: dict[str, list], ind: dict[str, list]) -> None:
+    """Levanta erro se uma conta que tem de fechar não fechar, em qualquer dia desde 2012."""
+    de = c.indice(DESDE_GRAFICO)
+    for i in range(de, len(s[cat["preco"]])):
+        preco, custo, mvrv = s[cat["preco"]][i], s[cat["custo"]][i], s["mvrv"][i]
+        if abs(preco / custo / mvrv - 1) > 0.005:
+            raise ValueError(f"MVRV não bate com preço ÷ custo em {c.dia(i)}")
+    for item in cat["indicadores"]:
+        if "confere_com" in item:
+            deles = s[item["confere_com"]]
+            for i in range(de, len(deles)):
+                if abs(ind[item["id"]][i] - deles[i]) > 0.002:
+                    raise ValueError(f"{item['id']} não bate com a série da fonte em {c.dia(i)}")
+    t = topos(s)
+    for i in range(de + 1, len(t)):
+        if t[i] < t[i - 1] * 0.999:
+            raise ValueError(f"o maior preço já visto caiu em {c.dia(i)}: a distância do maior preço mudou de unidade?")
+
+
+def resumo(item: dict, v: list) -> dict:
+    """O que a ficha mostra de um indicador: valor, posição no histórico, última vez neste nível e períodos."""
+    hist = v[c.indice(DESDE_POSICAO):]
+    primeiro = next(i for i, x in enumerate(hist) if x is not None)
+    pos = c.posicao(hist, v[-1])
+    antes = c.ultima_vez(v, pos <= 50)
+    out = {"valor": c.arredondar(v[-1]), "posicao": round(pos, 2), "posicao_30d": round(c.posicao(hist, v[-31]), 2),
+           "desde": c.dia(c.indice(DESDE_POSICAO) + primeiro), "ultima_vez": None if antes is None else c.dia(antes)}
+    if item.get("periodos"):
+        de = c.indice(DESDE_GRAFICO)
+        out["periodos"] = [[c.dia(a), c.dia(b), b - a + 1] for a, b in c.periodos_abaixo(v, item["linha"]) if b >= de]
+    return out
+
+
+def correlacao(ordem: list[str], ind: dict[str, list]) -> tuple[dict, dict]:
+    """Correlação de postos nos domingos e o que sai dela: grupos, informação somada e o quarto mais baixo."""
+    n = len(ind[ordem[0]])
+
+    def amostra(de: str) -> tuple[list[int], list[list[float]]]:
+        dias = c.domingos(c.indice(de), n - 1)
+        return dias, [[ind[k][i] for i in dias] for k in ordem]
+
+    dias, linhas = amostra(DESDE_CORRELACAO)
+    m = c.spearman(linhas)
+    auto = c.autovalores(m)
+    quantos = c.quantos_no_quarto(linhas)
+    corr = {"ordem": ordem, "matriz": [[round(100 * x) for x in linha] for linha in m], "de": c.dia(dias[0]), "ate": c.dia(dias[-1]),
+            "semanas": len(dias), "corte": CORTE, "grupos": [[ordem[i] for i in g] for g in c.grupos(m, CORTE)],
+            "outros_cortes": {f"{x:.2f}": len(c.grupos(m, x)) for x in OUTROS_CORTES},
+            "outros_comecos": {x[:4]: len(c.grupos(c.spearman(amostra(x)[1]), CORTE)) for x in OUTROS_COMECOS},
+            "independentes": round(c.independentes(auto), 2), "componentes_90": c.componentes(auto)}
+    raro = {"muitos": MUITOS, "semanas_pct": round(100 * sum(x >= MUITOS for x in quantos) / len(quantos), 1),
+            "acaso_pct": round(100 * c.ao_menos(len(ordem), MUITOS, QUARTO / 100), 3)}
+    return corr, raro
+
+
+def segunda_fonte(cat: dict, s: dict[str, list], mercados: dict | None) -> dict | None:
+    """Preço contra o Yahoo e custo contra a Coin Metrics, com as séries semanais já publicadas em mercados.json. None se
+    elas não vierem. O Yahoo data a barra da semana na segunda-feira; aqui vale o domingo em que ela fecha."""
+    series = (mercados or {}).get("series") or {}
+    fim = len(s[cat["preco"]]) - 1
+
+    def pontos(sid: str, soma: int, dia_da_semana: int) -> dict[int, float]:
+        out = {}
+        for d, v in (series.get(sid) or {}).get("pontos") or []:
+            data = dt.date.fromisoformat(d)
+            i = c.indice(d) + soma
+            if data.weekday() == dia_da_semana and i <= fim:
+                out[i] = v
+        return out
+
+    yahoo, metrics = pontos("btc_usd", 6, 0), pontos("btc_realizado", 0, 6)
+    if len(yahoo) < 100 or len(metrics) < 100:
+        return None
+    preco = [(c.dia(i), s[cat["preco"]][i], yahoo[i]) for i in sorted(yahoo)]
+    custo = [(c.dia(i), s[cat["custo"]][i], metrics[i]) for i in sorted(metrics)]
+    juntas = sorted(set(yahoo) & set(metrics))
+    return {"preco": {"fonte": "Yahoo Finance", **c.comparar(preco), "ultima": round(abs(preco[-1][1] / preco[-1][2] - 1) * 100, 2)},
+            "custo": {"fonte": "Coin Metrics", **c.comparar(custo), "ultima": round(abs(custo[-1][1] / custo[-1][2] - 1) * 100, 2)},
+            "semanas_abaixo": {"bitview": c.duracoes_em_semanas([(c.dia(i), s[cat["preco"]][i], s[cat["custo"]][i]) for i in juntas]),
+                               "outras": c.duracoes_em_semanas([(c.dia(i), yahoo[i], metrics[i]) for i in juntas]),
+                               "de": c.dia(juntas[0])}}
+
+
+def montar(cat: dict, brutas: dict[str, list], agora_utc: dt.datetime, mercados: dict | None = None) -> dict:
+    """Monta o conteúdo de terminal.json a partir das séries baixadas."""
+    s = dias_completos(brutas, agora_utc.date())
+    ind = {i["id"]: calcular(i, s) for i in cat["indicadores"]}
+    conferir_identidades(cat, s, ind)
+    fim = len(s[cat["preco"]]) - 1
+    ordem = [i["id"] for i in cat["indicadores"]]
+    resumos = {i["id"]: resumo(i, ind[i["id"]]) for i in cat["indicadores"]}
+    corr, raro = correlacao(ordem, ind)
+    topo = topos(s)
+    todas = {"preco": s[cat["preco"]], **ind}
+    curto = lambda dias: {k: [None if v[i] is None else c.arredondar(v[i]) for i in dias] for k, v in todas.items()}  # noqa: E731
+    semanas, recentes = c.domingos(c.indice(DESDE_GRAFICO), fim), list(range(fim - DIAS_RECENTES, fim + 1))
+    return {
+        "gerado_utc": agora_utc.isoformat(timespec="minutes"),
+        "gerado_brt": agora_utc.astimezone(BRT).strftime("%d/%m/%Y %H:%M"),
+        "ultimo_dia": c.dia(fim),
+        "fonte": cat["fonte"],
+        "preco": c.arredondar(s[cat["preco"]][-1]),
+        "niveis": {"drawdown": {"valor": c.arredondar(topo[-1]), "em": c.dia(next(i for i, x in enumerate(topo) if x and x >= topo[-1] * 0.9999))},
+                   **{k: {"valor": c.arredondar(s[v][-1])} for k, v in cat["niveis"].items()}},
+        "indicadores": resumos,
+        "no_quarto_mais_baixo": {"hoje": sum(r["posicao"] <= QUARTO for r in resumos.values()), "total": len(resumos), **raro},
+        "correlacao": corr,
+        "conferencia": segunda_fonte(cat, s, mercados),
+        "semanal": {"de": DESDE_GRAFICO, "passo": 7, "valores": curto(semanas)},
+        "diario": {"de": c.dia(recentes[0]), "passo": 1, "valores": curto(recentes)},
+    }
+
+
+def ler_json(caminho: str | None) -> dict | None:
+    try:
+        with open(caminho or "", encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def main() -> int:
+    cat = ler_json(CATALOGO)
+    mercados = ler_json(MERCADOS)
+    if MERCADOS and mercados is None:
+        print(f"[aviso] segunda fonte ilegível: {MERCADOS}", file=sys.stderr)
+    try:
+        dados = montar(cat, coletar(cat), dt.datetime.now(dt.timezone.utc), mercados)
+    except Exception as e:  # noqa: BLE001 - tudo ou nada: o arquivo publicado antes continua valendo
+        print(f"NÃO GRAVADO: {type(e).__name__}: {e}", file=sys.stderr)
+        return 1
+    os.makedirs(os.path.dirname(os.path.abspath(SAIDA)), exist_ok=True)
+    with open(SAIDA, "w", encoding="utf-8") as f:
+        json.dump(dados, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"gravado {SAIDA}: {len(dados['indicadores'])} indicadores até {dados['ultimo_dia']}, {os.path.getsize(SAIDA)} bytes")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

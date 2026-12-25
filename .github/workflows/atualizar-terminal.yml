@@ -1,0 +1,73 @@
+name: Atualizar Terminal do Bitcoin (indicadores da rede)
+
+on:
+  schedule:
+    # Todo dia, 1h37 depois da virada do dia em UTC: o último dia já está completo na fonte. A segunda execução recupera uma
+    # execução perdida, porque o GitHub pode atrasar ou descartar as agendadas.
+    - cron: "37 1 * * *"
+    - cron: "37 12 * * *"
+  workflow_dispatch:
+    inputs:
+      aceitar_revisao:
+        description: "Publicar mesmo se a fonte tiver recalculado o passado (conferir o motivo antes)"
+        type: boolean
+        default: false
+  push:                       # temporário: prova da coleta neste ramo
+    branches: [terminal-bitcoin]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: terminal
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Testes da coleta (bloqueiam a atualização se falharem)
+        run: python3 -m unittest tests/test_terminal_coleta.py
+      - name: Preparar branch de dados (dados-terminal) e a segunda fonte (dados-mercados)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$URL" dados-terminal >/dev/null 2>&1; then
+            git clone --quiet --depth 1 --branch dados-terminal "$URL" _dados
+          else
+            mkdir _dados
+            git -C _dados init -q -b dados-terminal
+            git -C _dados remote add origin "$URL"
+          fi
+          mkdir -p _novo
+          git clone --quiet --depth 1 --branch dados-mercados "$URL" _mercados || echo "::warning::sem a segunda fonte nesta coleta"
+      - name: Coletar e calcular
+        env:
+          # Grava em _novo; o arquivo publicado (_dados) só é trocado depois do aceite.
+          TERMINAL_SAIDA: ${{ github.workspace }}/_novo/terminal.json
+          TERMINAL_MERCADOS: ${{ github.workspace }}/_mercados/mercados.json
+        run: python3 scripts/terminal/coletar_terminal.py
+      - name: Aceite (trava da publicação)
+        run: python3 scripts/terminal/aceite.py _novo/terminal.json --anterior _dados/terminal.json ${{ inputs.aceitar_revisao && '--aceitar-revisao' || '' }}
+      - name: Publicar na branch dados-terminal se houve mudança
+        working-directory: _dados
+        run: |
+          # O carimbo de hora muda sempre: só publica quando muda o último dia ou algum número.
+          if [ -f terminal.json ] && python3 - <<'PY'
+          import json, sys
+          sem_hora = lambda c: {k: v for k, v in json.load(open(c, encoding="utf-8")).items() if not k.startswith("gerado_")}
+          sys.exit(0 if sem_hora("terminal.json") == sem_hora("../_novo/terminal.json") else 1)
+          PY
+          then echo "Sem mudanças"; exit 0; fi
+          cp ../_novo/terminal.json terminal.json
+          git config user.name "market-lab bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add terminal.json
+          git commit -m "Terminal do Bitcoin: atualização automática $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git push origin HEAD:dados-terminal

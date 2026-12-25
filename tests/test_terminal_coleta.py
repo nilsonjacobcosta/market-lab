@@ -1,0 +1,305 @@
+"""Testes da coleta do Terminal de estudo do Bitcoin (scripts/terminal/): contas, leitura da fonte e aceite. Sem rede.
+
+São os testes que travam a atualização diária. Os da página e dos textos ficam em tests/test_terminal.py, para um texto não
+segurar os dados. Rodar: python3 -m unittest tests/test_terminal_coleta.py
+"""
+import contextlib
+import copy
+import datetime as dt
+import io
+import json
+import math
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+RAIZ = Path(__file__).resolve().parents[1]
+PASTA = RAIZ / "scripts" / "terminal"
+
+
+def carregar():
+    """Importa os módulos da pasta sem deixar rastro: scripts/mercados também tem um aceite.py, e os testes rodam juntos."""
+    antes, nomes = sys.path[:], ("aceite", "contas", "coletar_terminal", "gerar_amostra")
+    guardados = {n: sys.modules.pop(n) for n in nomes if n in sys.modules}
+    sys.path.insert(0, str(PASTA))
+    try:
+        return [__import__(n) for n in nomes]
+    finally:
+        for n in nomes:
+            sys.modules.pop(n, None)
+        sys.modules.update(guardados)
+        sys.path[:] = antes
+
+
+aceite, c, t, gerar_amostra = carregar()
+CAT = json.loads((PASTA / "catalogo.json").read_text(encoding="utf-8"))
+AGORA = gerar_amostra.AGORA
+HOJE = AGORA.date()
+BRUTAS = gerar_amostra.brutas()
+AMOSTRA = gerar_amostra.gerar()
+
+
+def publicavel():
+    """A amostra como se fosse uma coleta de verdade."""
+    d = copy.deepcopy(AMOSTRA)
+    del d["amostra_sintetica"]
+    return d
+
+
+class ContasTests(unittest.TestCase):
+    def test_dias_e_domingos(self):
+        self.assertEqual((c.dia(0), c.indice("2026-12-24")), ("2009-01-01", 6566))
+        for inicio in (t.DESDE_GRAFICO, t.DESDE_CORRELACAO):
+            self.assertEqual(dt.date.fromisoformat(inicio).weekday(), 6, "a semana fecha no domingo")
+        self.assertEqual([c.dia(i) for i in c.domingos(c.indice("2026-12-13"), c.indice("2026-12-24"))], ["2026-12-13", "2026-12-20"])
+
+    def test_media_de_7_dias_pula_buraco_e_exige_quatro_valores(self):
+        self.assertEqual(c.media7([1, 2, 3, None, 4, 5, 6, 7])[-1], 27 / 6)
+        self.assertEqual(c.media7([1, 1, 1, 1]), [None, None, None, 1])
+        self.assertIsNone(c.media7([1, 1, 1, None, None, None, None])[-1])
+
+    def test_razao_e_lucro(self):
+        self.assertEqual(c.razao([10, None, 3], [4, 1, 0], 100), [250, None, None])
+        self.assertEqual(c.lucro([2, 1, 0.5, None]), [0.5, 0, -1, None])
+
+    def test_arredonda_por_algarismos(self):
+        self.assertEqual([c.arredondar(x) for x in (49033.21, 0.990844, 0.00078153575, 125651.43, 0)], [49033, 0.99084, 0.00078154, 125650, 0])
+
+    def test_posicao_conta_o_proprio_dia(self):
+        self.assertEqual(c.posicao([1, 2, 3, None, 4], 1), 25)
+        self.assertEqual(c.posicao([1, 2, 3, 4], 4), 100)
+
+    def test_ultima_vez_ignora_os_ultimos_90_dias(self):
+        v = [5.0] * 200
+        v[-1], v[-50], v[-91], v[3] = 1, 1, 1, 1
+        self.assertEqual(c.ultima_vez(v, True), 200 - 91)
+        v[-91] = 5
+        self.assertEqual(c.ultima_vez(v, True), 3)
+        self.assertIsNone(c.ultima_vez([9, 9] + [5.0] * 100 + [1], True))
+        self.assertEqual(c.ultima_vez([9, 2] + [5.0] * 100 + [8], False), 0)
+
+    def test_periodos_abaixo_juntam_voltas_curtas(self):
+        v = [2, 0.9, 0.9] + [2] * 91 + [0.9] + [2] * 92 + [0.9, None]
+        self.assertEqual(c.periodos_abaixo(v, 1), [(1, 2), (94, 94), (187, 187)])
+        self.assertEqual(c.periodos_abaixo([2, 0.9, 0.9] + [2] * 90 + [0.9], 1), [(1, 93)])
+        self.assertEqual(c.periodos_abaixo([1, 1.2], 1), [], "em cima da linha não é abaixo")
+
+    def test_postos_dividem_os_empates(self):
+        self.assertEqual(c.postos([10, 30, 20, 20]), [1, 4, 2.5, 2.5])
+
+    def test_correlacao_de_postos(self):
+        m = c.spearman([[1, 2, 3, 4, 5], [1, 4, 9, 16, 25], [5, 4, 3, 2, 1], [2, 1, 4, 3, 5]])
+        self.assertAlmostEqual(m[0][1], 1)
+        self.assertAlmostEqual(m[0][2], -1)
+        self.assertAlmostEqual(m[0][3], 0.8, places=9)   # 1 − 6·4 ÷ (5·24)
+        with self.assertRaises(ValueError):
+            c.spearman([[1, 1, 1], [1, 2, 3]])
+
+    def test_grupos_por_ligacao_media_sem_olhar_o_sinal(self):
+        m = [[1, 0.9, 0.6, 0.1], [0.9, 1, 0.7, 0.1], [0.6, 0.7, 1, -0.95], [0.1, 0.1, -0.95, 1]]
+        self.assertEqual(c.grupos(m, 0.8), [[0, 1], [2, 3]])
+        self.assertEqual(c.grupos(m, 0.96), [[0], [1], [2], [3]])
+        self.assertEqual(c.grupos([[1, 0.85, 0.8], [0.85, 1, 0.5], [0.8, 0.5, 1]], 0.7), [[0, 1], [2]], "vale a média do grupo, não o par mais parecido")
+
+    def test_autovalores_e_informacao_somada(self):
+        self.assertEqual([round(x, 9) for x in c.autovalores([[2, 1], [1, 2]])], [3, 1])
+        m = [[1, 0.5, 0.2], [0.5, 1, 0.3], [0.2, 0.3, 1]]
+        auto = c.autovalores(m)
+        self.assertAlmostEqual(sum(auto), 3)
+        self.assertAlmostEqual(math.prod(auto), 1 + 2 * 0.5 * 0.2 * 0.3 - 0.25 - 0.04 - 0.09)
+        self.assertAlmostEqual(c.independentes([1, 1, 1, 1]), 4)
+        self.assertAlmostEqual(c.independentes([4, 0, 0, 0]), 1)
+        self.assertEqual([c.componentes([6, 3, 0.5, 0.5], x) for x in (0.5, 0.9, 0.95)], [1, 2, 3])
+
+    def test_chance_de_muitos_ao_mesmo_tempo(self):
+        self.assertAlmostEqual(c.ao_menos(20, 12, 0.25), 0.000935, places=6)
+        self.assertAlmostEqual(c.ao_menos(3, 0, 0.25), 1)
+
+    def test_quarto_mais_baixo(self):
+        self.assertEqual(c.quantos_no_quarto([[1, 2, 3, 4], [4, 3, 2, 1]]), [1, 0, 0, 1])
+
+    def test_comparacao_com_outra_fonte(self):
+        r = c.comparar([("2020-01-05", 101, 100), ("2020-01-12", 98, 100), ("2020-01-19", 100, 100)])
+        self.assertEqual((r["semanas"], r["mediana"], r["em_95"], r["maior"], r["maior_em"]), (3, 1, 2, 2, "2020-01-12"))
+        with self.assertRaises(ValueError):
+            c.comparar([])
+
+    def test_duracoes_so_dos_periodos_encerrados(self):
+        dom = [c.dia(i) for i in c.domingos(c.indice("2020-01-05"), c.indice("2021-12-26"))]
+        abaixo = {1, 2, 3, 10, 60, len(dom) - 1}
+        self.assertEqual(c.duracoes_em_semanas([(d, 1 if i in abaixo else 3, 2) for i, d in enumerate(dom)]), [10, 1])
+
+
+class LeituraTests(unittest.TestCase):
+    def test_pede_cada_serie_uma_vez_em_lotes_de_duas(self):
+        pedidos = []
+
+        def buscar(url):
+            pedidos.append(url[len(t.URL):].split(","))
+            return json.dumps([{"index": "day1", "start": 0, "end": 1, "data": [1]} for _ in pedidos[-1]])
+
+        s = t.coletar(CAT, buscar)
+        self.assertEqual({len(p) for p in pedidos}, {2})
+        self.assertEqual(sorted(x for p in pedidos for x in p), sorted(s))
+        self.assertEqual(set(s), set(BRUTAS), "a amostra tem as mesmas séries que a coleta pede")
+
+    def test_recusa_resposta_fora_do_formato(self):
+        bom = {"index": "day1", "start": 0, "end": 2, "data": [None, 1.5]}
+        self.assertEqual(t.ler_lote(["a"], json.dumps([bom])), {"a": [None, 1.5]})
+        for ruim in ({"index": "week1"}, {"start": 5}, {"end": 3}, {"data": [None, "1.5"]}, {"data": [None, True]}):
+            with self.assertRaises(ValueError, msg=str(ruim)):
+                t.ler_lote(["a"], json.dumps([{**bom, **ruim}]))
+        with self.assertRaises(ValueError):
+            t.ler_lote(["a", "b"], json.dumps([bom]))
+
+    def test_corta_o_dia_em_andamento(self):
+        s = t.dias_completos(BRUTAS, HOJE)
+        self.assertEqual(len(BRUTAS["mvrv"]) - 1, len(s["mvrv"]))
+        self.assertEqual(c.dia(len(s["mvrv"]) - 1), "2026-12-24")
+        self.assertEqual(len(t.dias_completos({"a": [1, 2]}, HOJE)["a"]), 2, "fonte atrasada: fica o último dia que ela tem")
+
+    def test_series_que_nao_terminam_juntas_param_a_coleta(self):
+        with self.assertRaisesRegex(ValueError, "fins diferentes"):
+            t.dias_completos({"a": [1, 2], "b": [1]}, HOJE)
+        with self.assertRaisesRegex(ValueError, "sem valor no último dia em b"):
+            t.dias_completos({"a": [1, 2], "b": [1, None]}, HOJE)
+
+    def test_uma_falha_nao_grava_nada(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            saida = Path(pasta) / "terminal.json"
+            with mock.patch.object(t, "SAIDA", str(saida)), mock.patch.object(t, "coletar", side_effect=OSError("fora do ar")), contextlib.redirect_stderr(io.StringIO()) as erro:
+                self.assertEqual(t.main(), 1)
+            self.assertFalse(saida.exists())
+            self.assertIn("NÃO GRAVADO", erro.getvalue())
+
+
+class MontagemTests(unittest.TestCase):
+    def test_uma_mudanca_na_fonte_e_percebida(self):
+        def com(**mudancas):
+            return t.montar(CAT, {**BRUTAS, **mudancas}, AGORA)
+
+        divide = lambda k: [None if x is None else x / 100 for x in BRUTAS[k]]  # noqa: E731
+        with self.assertRaisesRegex(ValueError, "mudou de unidade"):
+            com(price_drawdown=divide("price_drawdown"))
+        with self.assertRaisesRegex(ValueError, "MVRV não bate"):
+            com(mvrv=[None if x is None else x * 1.01 for x in BRUTAS["mvrv"]], nupl=c.lucro([None if x is None else x * 1.01 for x in BRUTAS["mvrv"]]))
+        with self.assertRaisesRegex(ValueError, "sth_nupl não bate"):
+            com(sth_nupl=[None if x is None else x + 0.01 for x in BRUTAS["sth_nupl"]])
+
+    def test_numeros_da_ficha_saem_das_series(self):
+        s = t.dias_completos(BRUTAS, HOJE)
+        for k, conta in (("mvrv", s["mvrv"]), ("p200w", c.razao(s["price_close"], s["price_sma_200w"])), ("sopr", c.media7(s["sopr_24h"]))):
+            r = AMOSTRA["indicadores"][k]
+            hist = [x for x in conta[c.indice("2014-01-01"):] if x is not None]
+            self.assertEqual(r["valor"], c.arredondar(conta[-1]))
+            self.assertAlmostEqual(r["posicao"], 100 * sum(x <= conta[-1] for x in hist) / len(hist), places=2)
+            self.assertAlmostEqual(r["posicao_30d"], 100 * sum(x <= conta[-31] for x in hist) / len(hist), places=2)
+        self.assertEqual(AMOSTRA["indicadores"]["p200w"]["desde"], "2014-06-15")
+
+    def test_series_do_grafico_terminam_no_mesmo_valor_da_ficha(self):
+        for k, r in AMOSTRA["indicadores"].items():
+            self.assertEqual(AMOSTRA["diario"]["valores"][k][-1], r["valor"], k)
+        n = len(AMOSTRA["semanal"]["valores"]["mvrv"])
+        ultimo = dt.date.fromisoformat(t.DESDE_GRAFICO) + dt.timedelta(days=7 * (n - 1))
+        self.assertEqual((ultimo.isoformat(), ultimo.weekday()), ("2026-12-20", 6))
+        no_diario = (ultimo - dt.date.fromisoformat(AMOSTRA["diario"]["de"])).days
+        self.assertEqual(AMOSTRA["semanal"]["valores"]["mvrv"][-1], AMOSTRA["diario"]["valores"]["mvrv"][no_diario])
+
+    def test_niveis_em_dolares_batem_com_as_razoes(self):
+        for k in ("mvrv", "sth_mvrv", "lth_mvrv", "p200w", "p200d"):
+            self.assertAlmostEqual(AMOSTRA["preco"] / AMOSTRA["niveis"][k]["valor"] / AMOSTRA["indicadores"][k]["valor"], 1, places=3, msg=k)
+        topo = AMOSTRA["niveis"]["drawdown"]["valor"]
+        self.assertAlmostEqual((AMOSTRA["preco"] / topo - 1) * 100, AMOSTRA["indicadores"]["drawdown"]["valor"], places=1)
+
+    def test_correlacao_cobre_os_vinte(self):
+        corr, ids = AMOSTRA["correlacao"], [i["id"] for i in CAT["indicadores"]]
+        self.assertEqual(len(ids), 20)
+        self.assertEqual(corr["ordem"], ids)
+        self.assertEqual(sorted(x for g in corr["grupos"] for x in g), sorted(ids))
+        self.assertEqual({corr["matriz"][i][i] for i in range(20)}, {100})
+        self.assertEqual(corr["matriz"][ids.index("mvrv")][ids.index("nupl")], 100, "são a mesma conta")
+        self.assertEqual(set(corr["outros_cortes"]), {"0.60", "0.65", "0.75", "0.80"})
+
+    def test_segunda_fonte_compara_domingos_ja_fechados(self):
+        s = t.dias_completos(BRUTAS, HOJE)
+        m = gerar_amostra.mercados(BRUTAS)
+        for sid in ("btc_usd", "btc_realizado"):   # a semana em andamento vem com a data do dia e fica fora
+            m["series"][sid]["pontos"].append(["2026-12-24", 1.0])
+        r = t.segunda_fonte(CAT, s, m)
+        self.assertEqual({r[k]["ate"] for k in ("preco", "custo")}, {"2026-12-20"})
+        self.assertLess(r["preco"]["maior"], 3)
+        self.assertEqual(r["semanas_abaixo"]["bitview"], r["semanas_abaixo"]["outras"])
+        for sem in (None, {}, {"series": {"btc_usd": {"pontos": [["2026-12-14", 1.0]]}}}):
+            self.assertIsNone(t.segunda_fonte(CAT, s, sem))
+
+
+class AceiteTests(unittest.TestCase):
+    def reprova(self, d, trecho, hoje=HOJE, **k):
+        erros = aceite.validar(d, CAT, hoje, **k)
+        self.assertTrue(any(trecho in e for e in erros), f"esperava {trecho!r} em {erros}")
+
+    def test_coleta_boa_passa(self):
+        self.assertEqual(aceite.validar(publicavel(), CAT, HOJE), [])
+        self.assertEqual(aceite.validar(publicavel(), CAT, HOJE, anterior=publicavel()), [])
+        self.assertEqual(aceite.validar(AMOSTRA, CAT, HOJE, amostra=True), [])
+
+    def test_amostra_nao_vai_ao_ar(self):
+        self.reprova(AMOSTRA, "sintético")
+
+    def test_atraso(self):
+        self.assertEqual(aceite.validar(publicavel(), CAT, HOJE + dt.timedelta(days=2)), [])
+        self.reprova(publicavel(), "há 4 dia(s)", hoje=HOJE + dt.timedelta(days=3))
+        self.reprova(publicavel(), "há 0 dia(s)", hoje=HOJE - dt.timedelta(days=1))
+
+    def test_buraco_faixa_e_serie_a_menos(self):
+        d = publicavel(); d["semanal"]["valores"]["sopr"][300] = None
+        self.reprova(d, "semanal, sopr: ponto 300 sem número")
+        d = publicavel(); d["diario"]["valores"]["supply"][-1] = 0.54
+        self.reprova(d, "diario, supply: valor 0.54")
+        d = publicavel(); del d["diario"]["valores"]["puell"]
+        self.reprova(d, "diario: séries diferentes")
+        d = publicavel(); d["semanal"]["valores"]["mvrv"].pop()
+        self.reprova(d, "semanal, mvrv: 781 pontos, esperava 782")
+        d = publicavel(); d["semanal"]["valores"]["mvrv"][0] = None
+        self.reprova(d, "semanal, mvrv: sem dado no começo")
+        self.assertIsNone(publicavel()["semanal"]["valores"]["p200w"][0], "só a média de 200 semanas começa depois")
+
+    def test_segunda_fonte_longe_demais(self):
+        d = publicavel(); d["conferencia"]["preco"]["ultima"] = 11
+        self.reprova(d, "preco: 11% de diferença")
+        d = publicavel(); d["conferencia"]["custo"]["ultima"] = 5.1
+        self.reprova(d, "custo: 5.1% de diferença")
+        d = publicavel(); d["conferencia"] = None
+        self.assertEqual(aceite.validar(d, CAT, HOJE), [], "sem a segunda fonte, a coleta segue e a página avisa")
+
+    def test_passado_que_muda_pede_conferencia(self):
+        antes, d = publicavel(), publicavel()
+        v = d["semanal"]["valores"]["mvrv"]
+        v[100:110] = [x * 1.5 for x in v[100:110]]
+        self.assertEqual(aceite.validar(d, CAT, HOJE, anterior=antes), [], "poucas semanas corrigidas passam")
+        v[200:230] = [x * 1.05 for x in v[200:230]]
+        self.reprova(d, "mvrv: 40 de 782 semanas", anterior=antes)
+        self.assertEqual(aceite.validar(d, CAT, HOJE, anterior=antes, aceitar_revisao=True), [])
+        futuro = publicavel(); futuro["ultimo_dia"] = "2026-12-25"
+        self.reprova(publicavel(), "andou para trás", anterior=futuro)
+
+    def test_lucro_perto_de_zero_nao_acusa_mudanca_a_toa(self):
+        antes, d = publicavel(), publicavel()
+        d["semanal"]["valores"]["nupl"] = [x + 0.0005 for x in d["semanal"]["valores"]["nupl"]]
+        self.assertEqual(aceite.passado_mudou(d, antes), [])
+
+    def test_linha_de_comando(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            f = Path(pasta) / "a.json"
+            f.write_text(json.dumps(AMOSTRA), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()) as saida:
+                self.assertEqual(aceite.main([str(f), "--amostra"]), 0)
+                self.assertEqual(aceite.main([str(f)]), 1)
+                self.assertEqual(aceite.main([str(Path(pasta) / "nao_existe.json")]), 1)
+            self.assertIn("APROVADO: 20 indicadores", saida.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()
