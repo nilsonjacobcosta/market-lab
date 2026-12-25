@@ -3,11 +3,11 @@ const test = require("node:test"), assert = require("node:assert/strict"), fs = 
 const MONITOR = path.join(__dirname, "..", "monitor"), ler = (f) => JSON.parse(fs.readFileSync(path.join(MONITOR, f), "utf8"));
 const P = require(path.join(MONITOR, "alta-do-juro/passos.js")), K = require(path.join(MONITOR, "por-mercado/cartoes.js")), C = require(path.join(MONITOR, "por-mercado/calculos.js"));
 const TEXTOS = ler("alta-do-juro/textos.json"), BASE = ler("por-mercado/paineis.json"), DIA = 864e5, t = C.tDe, iso = (x) => new Date(x).toISOString().slice(0, 10);
-const PAISES = BASE.paineis.filter((p) => p.juro);
+const PAISES = BASE.paineis.filter((p) => p.juro), ESPERA = PAISES.map((p) => TEXTOS.expectativa[p.id].serie);
 
 /* ---------- dados inventados ----------
    Nos três mercados o juro cai em 2005, sobe em 2010, cai em 2012, sobe em 2020, cai em 2022 e volta a subir em 2026, sempre na
-   primeira sexta de março (de junho, em 2026). O juro de 2 anos anda 1 ponto nas 26 semanas antes de cada virada, na direção
+   primeira sexta de março (de junho, em 2026). A expectativa anda 1 ponto nas 26 semanas antes de cada virada, na direção
    dela; na Europa, antes do corte de 2012, anda na contrária. A inflação é de 3%, sobe 0,2 ponto por mês até o mês 9 de cada alta
    e depois cai 0,4 por mês até voltar a 2%. A bolsa e a moeda sobem 0,2% por semana, e caem 0,2% nas semanas de juro em alta. */
 const VIRADAS = [["2005-03-04", -1], ["2010-03-05", 1], ["2012-03-02", -1], ["2020-03-06", 1], ["2022-03-04", -1], ["2026-06-05", 1]].map(([d, s]) => ({t: t(d), s}));
@@ -15,7 +15,7 @@ const FIM = t("2026-12-18"), SEMANA = 7 * DIA;
 const sextas = (de) => { const l = []; for (let x = t(de); x <= FIM; x += SEMANA) l.push(x); return l; };
 const juroEm = (x) => 5 + VIRADAS.reduce((s, v) => s + (x < v.t ? 0 : v.s * 0.25 * Math.min(4, Math.floor((x - v.t) / (8 * SEMANA)) + 1)), 0);
 const subindo = (x) => VIRADAS.some((v) => v.s > 0 && x >= v.t && x <= v.t + 24 * SEMANA);   // da primeira à última das quatro altas
-const doisEm = (contraria) => (x) => 5 + VIRADAS.reduce((s, v) => s + (contraria && iso(v.t) === "2012-03-02" ? -v.s : v.s) * Math.min(1, Math.max(0, (x - (v.t - 27 * SEMANA)) / (26 * SEMANA))), 0);
+const esperaEm = (contraria) => (x) => 5 + VIRADAS.reduce((s, v) => s + (contraria && iso(v.t) === "2012-03-02" ? -v.s : v.s) * Math.min(1, Math.max(0, (x - (v.t - 27 * SEMANA)) / (26 * SEMANA))), 0);
 const mesDe = (x) => new Date(x).getUTCFullYear() * 12 + new Date(x).getUTCMonth();
 function inflacaoEm(m) {
   const v = [...VIRADAS].reverse().find((y) => y.s > 0 && mesDe(y.t) <= m), k = v ? m - mesDe(v.t) : null;
@@ -30,7 +30,7 @@ function dados({semMes, ate} = {}) {
   for (const p of PAISES) {
     series[p.juro.serie] = bloco(p.juro.nome, semanal("2000-01-07", juroEm)); series[p.bolsa.serie] = bloco(p.bolsa.nome, preco); series[p.moeda.serie] = bloco(p.moeda.nome, preco.filter((q) => q[0] >= "2006-03-24")); series[p.inflacao.serie] = bloco(p.inflacao.nome, mensal);
   }
-  series.juros_eua_2a = bloco("2 anos EUA", semanal("2003-01-03", doisEm(false))); series.juros_ea_2a = bloco("2 anos zona do euro", semanal("2003-01-03", doisEm(true)));
+  for (const id of ESPERA) series[id] = bloco(id, semanal("2003-01-03", esperaEm(id === "juros_ea_2a")));
   return {gerado_brt: "24/12/2026 00:12", gerado_utc: "2026-12-24T03:12+00:00", series};
 }
 const montar = (d) => P.montar(TEXTOS, BASE, d), R = montar(dados()), [ANTES, DURANTE, DEPOIS] = R.passos;
@@ -47,47 +47,61 @@ test("os três passos e o resumo são montados, e nenhum texto sai com valor que
 });
 
 /* ---------- antes ---------- */
-test("antes: conta as viradas em que o juro de 2 anos já ia na mesma direção, e diz as exceções", () => {
-  assert.equal(ANTES.resposta, "Em 11 das 12 viradas, ele já andava na mesma direção.");
-  assert.deepEqual(ANTES.detalhes.slice(0, 2), ["Nos EUA, 6 de 6; na zona do euro, 5 de 6.", "A exceção foi o corte de fev/2012 na zona do euro."], "o BCE decide uma semana antes de o juro novo valer");
+const doMercado = (passo, id) => passo.mercados.find((m) => m.id === id);
+test("antes: conta as viradas em que a expectativa já ia na mesma direção, e diz as exceções", () => {
+  assert.equal(ANTES.resposta, "Em 17 das 18 viradas, ela já andava na mesma direção.");
+  assert.equal(ANTES.detalhes[0], "No Brasil, 6 de 6; nos EUA, 6 de 6; na zona do euro, 5 de 6.");
+  assert.match(doMercado(ANTES, "europa").texto, / Essa linha não andava na direção da virada antes do corte de fev\/2012\.$/, "o BCE decide uma semana antes de o juro novo valer");
+  assert.equal(doMercado(ANTES, "eua").texto, TEXTOS.expectativa.eua.o_que_e);
   assert.equal(ANTES.palpite.opcoes[ANTES.palpite.certa], "Já andava na mesma direção");
   assert.equal(ANTES.viradas.filter((v) => v[3] === "não").length, 1);
 });
 
-// Sem movimento antes do primeiro passo do banco central nos dados. Na Europa, o juro de 2 anos sobe antes do corte de 2012; depois
+// Sem movimento antes do primeiro passo do banco central nos dados. Na Europa, a expectativa sobe antes do corte de 2012; depois
 // dele, essa subida fica contra o último passo, e a alta seguinte só vem em 2020.
 test("antes: movimento de meio ponto que não acaba em virada é contado e dito", () => {
-  assert.deepEqual(ANTES.mercados.map((m) => m.movimentos.map((x) => [new Date(x.ini).getUTCFullYear(), x.virou])),
-    [[[2009, true], [2011, true], [2019, true], [2021, true], [2026, true]], [[2009, true], [2012, false], [2019, true], [2021, true], [2026, true]]]);
-  assert.equal(ANTES.detalhes[2], "Mas nem todo movimento acaba em virada: em 1 das 10 vezes em que ele andou pelo menos meio ponto contra o último passo do banco central, ela não veio nos seis meses seguintes.");
+  const todos = [[2009, true], [2011, true], [2019, true], [2021, true], [2026, true]], comErro = [[2009, true], [2012, false], [2019, true], [2021, true], [2026, true]];
+  assert.deepEqual(ANTES.mercados.map((m) => m.movimentos.map((x) => [new Date(x.ini).getUTCFullYear(), x.virou])), [todos, todos, comErro]);
+  assert.equal(ANTES.detalhes[1], "Mas nem todo movimento acaba em virada: em 1 das 15 vezes em que a expectativa andou pelo menos meio ponto contra o último passo do banco central, a virada não veio nos seis meses seguintes.");
   const antes = montar(dados({ate: "2012-04-30"})).passos[0];
-  assert.equal(antes.mercados[1].movimentos.length, 1, "o movimento de 2012 ainda não completou seis meses, e não entra na conta");
+  assert.equal(doMercado(antes, "europa").movimentos.length, 1, "o movimento de 2012 ainda não completou seis meses, e não entra na conta");
   assert.equal(antes.detalhes.some((d) => d.includes("nem todo movimento")), false);
 });
 
 test("antes: a véspera é o último dado antes da semana da decisão", () => {
-  const de = (id) => ANTES.mercados.find((m) => m.id === id).viradas.find((v) => iso(v.ini).startsWith("2010")).janela.map(iso);
+  const de = (id) => doMercado(ANTES, id).viradas.find((v) => iso(v.ini).startsWith("2010")).janela.map(iso);
   assert.deepEqual(de("eua"), ["2009-08-28", "2010-02-26"]);
   assert.deepEqual(de("europa"), ["2009-08-21", "2010-02-19"]);
 });
 
 test("antes: virada sem meio ano de dados antes dela fica de fora", () => {
   const d = dados(); d.series.juros_eua_2a.pontos = d.series.juros_eua_2a.pontos.filter((p) => p[0] >= "2004-12-01");
-  assert.equal(montar(d).passos[0].mercados[0].viradas.length, 5);
+  assert.deepEqual(montar(d).passos[0].mercados.map((m) => m.viradas.length), [6, 5, 6]);
+});
+
+// A pesquisa inventada diz sempre meio ponto a mais do que a Selic de 52 semanas depois.
+test("antes: no Brasil, diz quanto a pesquisa errou em um ano e quanto teria errado quem supusesse juro parado", () => {
+  const d = dados(), ANO = 52 * SEMANA, sel = d.series.juros_br_focus;
+  sel.pontos = sextas("2003-01-03").map((x) => [iso(x), juroEm(x + ANO) + 0.5]);
+  const quem = sextas("2003-01-03").filter((x) => x + ANO + DIA <= FIM), parado = quem.reduce((s, x) => s + Math.abs(juroEm(x) - juroEm(x + ANO)), 0) / quem.length;
+  assert.deepEqual(montar(d).passos[0].mercados.map((m) => m.acertou),
+    [`E a pesquisa acertou? Um ano depois, a Selic estava, em média, a 0,5 pontos percentuais do esperado. Quem supusesse que ela não mudaria teria errado por ${K.num(parado, 1)}.`, "", ""]);
+  sel.pontos = sel.pontos.filter((p) => p[0] >= "2026-01-01");   // menos de um ano de pesquisa: ainda não há o que conferir
+  assert.equal(doMercado(montar(d).passos[0], "brasil").acertou, "");
 });
 
 test("antes: se o mercado não se antecipa, a resposta do palpite muda", () => {
-  const d = dados(); for (const k of ["juros_eua_2a", "juros_ea_2a"]) d.series[k].pontos = d.series[k].pontos.map(([x, v]) => [x, 10 - v]);
+  const d = dados(); for (const k of ESPERA) d.series[k].pontos = d.series[k].pontos.map(([x, v]) => [x, 10 - v]);
   const p = montar(d).passos[0];
   assert.equal(p.palpite.opcoes[p.palpite.certa], "Andava na direção contrária");
-  assert.match(p.detalhes[1], /^As exceções foram .*os cortes de mar\/2005, mar\/2012 e mar\/2022 nos EUA/);
+  assert.match(doMercado(p, "eua").texto, / Essa linha não andava na direção da virada antes das altas de mar\/2010, mar\/2020 e jun\/2026 nem dos cortes de mar\/2005, mar\/2012 e mar\/2022\.$/);
 });
 
 test("antes: mudança de menos de um décimo de ponto conta como quase parado", () => {
-  const d = dados(); for (const k of ["juros_eua_2a", "juros_ea_2a"]) d.series[k].pontos = d.series[k].pontos.map(([x, v]) => [x, 5 + (v - 5) * 0.09]);
+  const d = dados(); for (const k of ESPERA) d.series[k].pontos = d.series[k].pontos.map(([x, v]) => [x, 5 + (v - 5) * 0.09]);
   const p = montar(d).passos[0];
   assert.equal(p.palpite.opcoes[p.palpite.certa], "Quase não saía do lugar");
-  assert.equal(p.resposta, "Em 0 das 12 viradas, ele já andava na mesma direção.");
+  assert.equal(p.resposta, "Em 0 das 18 viradas, ela já andava na mesma direção.");
 });
 
 /* ---------- durante ---------- */
@@ -179,7 +193,8 @@ test("agora: diz a direção do juro e, na alta em andamento, onde as anteriores
 
 test("série que não veio: só o passo que depende dela vira aviso", () => {
   const sem = (k) => { const d = dados(); delete d.series[k]; return montar(d).passos.map((p) => p.falta); };
-  assert.deepEqual(sem("juros_ea_2a"), ["falta a série “juro de 2 anos”", undefined, undefined]);
+  assert.deepEqual(sem("juros_ea_2a"), ["falta a série “Juro de 2 anos”", undefined, undefined]);
+  assert.deepEqual(sem("juros_br_focus"), ["falta a série “Selic esperada para um ano depois”", undefined, undefined]);
   assert.deepEqual(sem("idx_sp500"), [undefined, "falta a série “S&P 500”", undefined]);
   assert.deepEqual(sem("infl_br_12m"), [undefined, undefined, "falta a série “IPCA”"]);
   assert.equal(P.montar(TEXTOS, BASE, {}).passos.every((p) => p.falta), true, "sem dado nenhum a página ainda abre");

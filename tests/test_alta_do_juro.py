@@ -27,9 +27,11 @@ class TextosTests(unittest.TestCase):
             self.assertIn(len(set(p["palpite"]["opcoes"])), (2, 3), nome)
             self.assertNotIn("certa", p["palpite"], f"{nome}: a resposta sai dos dados, e não do texto")
 
-    def test_series_do_juro_de_2_anos_existem_no_catalogo(self):
-        self.assertLessEqual({x["serie"] for x in CFG["dois_anos"].values()}, set(CATALOGO))
-        self.assertLessEqual(set(CFG["dois_anos"]), {p["id"] for p in BASE["paineis"]})
+    def test_todo_mercado_com_juro_tem_expectativa_coletada_e_explicada(self):
+        self.assertEqual(list(CFG["expectativa"]), [p["id"] for p in BASE["paineis"] if p.get("juro")])
+        for nome, x in CFG["expectativa"].items():
+            self.assertIn(x["serie"], CATALOGO, nome)
+            self.assertTrue(x["nome"] and x["o_que_e"].startswith("A linha verde é "), nome)
 
     def test_sem_palavras_vetadas(self):
         for onde, t in textos(CFG):
@@ -43,7 +45,8 @@ class TextosTests(unittest.TestCase):
 
     def test_nenhum_valor_atual_escrito_a_mao(self):
         permitido = [r"\bde 2 anos|\bpor 2 anos", r"\b12 meses", r"\b26 semanas", r"^[123]\. ", r"\b20(21|22)\b"]
-        for onde, t in textos({k: {c: v for c, v in p.items() if c != "pesquisa"} for k, p in {**PASSOS, "agora": CFG["agora"]}.items()}):
+        blocos = {**PASSOS, "agora": CFG["agora"], **CFG["expectativa"]}
+        for onde, t in textos({k: {c: v for c, v in p.items() if c not in ("pesquisa", "serie")} for k, p in blocos.items()}):
             for r in permitido:
                 t = re.sub(r, "", t)
             self.assertIsNone(re.search(r"\d", t), f"{onde}: {t}")
