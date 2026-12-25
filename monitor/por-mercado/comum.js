@@ -38,9 +38,10 @@
   }
 
   // Busca os arquivos de texto e os dados, nessa ordem, e entrega todos a `mostrar`. Se algo falhar, `principal` recebe o aviso.
+  // `dados` é o endereço do arquivo de dados; o padrão são as séries de Mercados e ciclos.
   const buscar = (url) => fetch(url + "?v=" + Date.now(), {cache: "no-store"}).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  function carregar(textos, principal, mostrar) {
-    Promise.all([...textos, DADOS_URL].map((u) => buscar(u))).then((r) => { mostrarColeta(r[r.length - 1]); mostrar(...r); }).catch((e) => {
+  function carregar(textos, principal, mostrar, dados = DADOS_URL) {
+    Promise.all([...textos, dados].map((u) => buscar(u))).then((r) => { mostrarColeta(r[r.length - 1]); mostrar(...r); }).catch((e) => {
       console.error(e);
       $("status").classList.add("alerta");
       $("status").textContent = "Não foi possível carregar os dados coletados. Recarregue a página; se continuar assim, a coleta automática pode estar com problema.";

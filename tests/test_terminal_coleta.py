@@ -198,6 +198,15 @@ class MontagemTests(unittest.TestCase):
             self.assertAlmostEqual(r["posicao_30d"], 100 * sum(x <= conta[-31] for x in hist) / len(hist), places=2)
         self.assertEqual(AMOSTRA["indicadores"]["p200w"]["desde"], "2014-06-15")
 
+    def test_epocas_entre_halvings(self):
+        h = ["2012-11-28", "2016-07-09", "2020-05-11", "2024-04-20"]
+        self.assertEqual(AMOSTRA["halvings"], h, "as datas vêm de scripts/mercados/eventos.json")
+        v = [None] * c.indice("2014-06-15") + [3, 1, 2] + [None] * (c.indice(h[1]) - c.indice("2014-06-18")) + [9]
+        self.assertEqual(t.epocas(v, h[:2]), [["2014-06-15", 1, 3], ["2016-07-09", 9, 9]])
+        for k, r in AMOSTRA["indicadores"].items():
+            self.assertEqual([e[0] for e in r["epocas"]], (["2014-06-15"] if k == "p200w" else h[:1]) + h[1:], k)
+            self.assertTrue(r["epocas"][-1][1] <= r["valor"] <= r["epocas"][-1][2], k)
+
     def test_series_do_grafico_terminam_no_mesmo_valor_da_ficha(self):
         for k, r in AMOSTRA["indicadores"].items():
             self.assertEqual(AMOSTRA["diario"]["valores"][k][-1], r["valor"], k)

@@ -28,6 +28,7 @@ import contas as c  # noqa: E402
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(os.path.dirname(AQUI))
 CATALOGO = os.path.join(AQUI, "catalogo.json")
+EVENTOS = os.path.join(RAIZ, "scripts", "mercados", "eventos.json")   # datas dos halvings, as mesmas das outras páginas
 SAIDA = os.environ.get("TERMINAL_SAIDA") or os.path.join(RAIZ, "monitor", "terminal-bitcoin", "data", "terminal.json")
 MERCADOS = os.environ.get("TERMINAL_MERCADOS")
 BRT = ZoneInfo("America/Sao_Paulo")
@@ -140,14 +141,27 @@ def conferir_identidades(cat: dict, s: dict[str, list], ind: dict[str, list]) ->
             raise ValueError(f"o maior preço já visto caiu em {c.dia(i)}: a distância do maior preço mudou de unidade?")
 
 
-def resumo(item: dict, v: list) -> dict:
-    """O que a ficha mostra de um indicador: valor, posição no histórico, última vez neste nível e períodos."""
+def epocas(v: list, halvings: list[str]) -> list[list]:
+    """Menor e maior valor de cada época entre halvings: [[primeiro dia com dado, menor, maior], ...]. Mostra que os extremos
+    encolheram com o tempo, coisa que a posição no histórico inteiro esconde."""
+    cortes, out = [c.indice(h) for h in halvings] + [len(v)], []
+    for a, b in zip(cortes, cortes[1:]):
+        x = [(i, y) for i, y in enumerate(v[a:b], a) if y is not None]
+        if x:
+            out.append([c.dia(x[0][0]), c.arredondar(min(y for _, y in x)), c.arredondar(max(y for _, y in x))])
+    return out
+
+
+def resumo(item: dict, v: list, halvings: list[str]) -> dict:
+    """O que a ficha mostra de um indicador: valor, posição no histórico, última vez neste nível, épocas e períodos."""
     hist = v[c.indice(DESDE_POSICAO):]
     primeiro = next(i for i, x in enumerate(hist) if x is not None)
     pos = c.posicao(hist, v[-1])
     antes = c.ultima_vez(v, pos <= 50)
     out = {"valor": c.arredondar(v[-1]), "posicao": round(pos, 2), "posicao_30d": round(c.posicao(hist, v[-31]), 2),
-           "desde": c.dia(c.indice(DESDE_POSICAO) + primeiro), "ultima_vez": None if antes is None else c.dia(antes)}
+           "desde": c.dia(c.indice(DESDE_POSICAO) + primeiro), "ultima_vez": None if antes is None else c.dia(antes),
+           "extremo": "maior" if pos == 100 else "menor" if not any(x < v[-1] for x in hist if x is not None) else None,
+           "epocas": epocas(v, halvings)}
     if item.get("periodos"):
         de = c.indice(DESDE_GRAFICO)
         out["periodos"] = [[c.dia(a), c.dia(b), b - a + 1] for a, b in c.periodos_abaixo(v, item["linha"]) if b >= de]
@@ -207,11 +221,12 @@ def segunda_fonte(cat: dict, s: dict[str, list], mercados: dict | None) -> dict 
 def montar(cat: dict, brutas: dict[str, list], agora_utc: dt.datetime, mercados: dict | None = None) -> dict:
     """Monta o conteúdo de terminal.json a partir das séries baixadas."""
     s = dias_completos(brutas, agora_utc.date())
+    halvings = [h["data"] for h in ler_json(EVENTOS)["halvings"]]
     ind = {i["id"]: calcular(i, s) for i in cat["indicadores"]}
     conferir_identidades(cat, s, ind)
     fim = len(s[cat["preco"]]) - 1
     ordem = [i["id"] for i in cat["indicadores"]]
-    resumos = {i["id"]: resumo(i, ind[i["id"]]) for i in cat["indicadores"]}
+    resumos = {i["id"]: resumo(i, ind[i["id"]], halvings) for i in cat["indicadores"]}
     corr, raro = correlacao(ordem, ind)
     topo = topos(s)
     todas = {"preco": s[cat["preco"]], **ind}
@@ -222,6 +237,7 @@ def montar(cat: dict, brutas: dict[str, list], agora_utc: dt.datetime, mercados:
         "gerado_brt": agora_utc.astimezone(BRT).strftime("%d/%m/%Y %H:%M"),
         "ultimo_dia": c.dia(fim),
         "fonte": cat["fonte"],
+        "halvings": halvings,
         "preco": c.arredondar(s[cat["preco"]][-1]),
         "niveis": {"drawdown": {"valor": c.arredondar(topo[-1]), "em": c.dia(next(i for i, x in enumerate(topo) if x and x >= topo[-1] * 0.9999))},
                    **{k: {"valor": c.arredondar(s[v][-1])} for k, v in cat["niveis"].items()}},

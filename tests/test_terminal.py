@@ -1,0 +1,229 @@
+"""Testes do Terminal de estudo do Bitcoin (monitor/terminal-bitcoin/): fichas, textos, fontes, cores e regras do site. Sem rede.
+
+As contas da página ficam em tests/terminal.test.js, e a coleta, em tests/test_terminal_coleta.py.
+Rodar: python3 -m unittest tests/test_terminal.py
+"""
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_por_mercado import CFG as BASE, RAIZ, VETADAS, textos, visivel  # noqa: E402
+
+PASTA = RAIZ / "monitor" / "terminal-bitcoin"
+HTML = (PASTA / "index.html").read_text(encoding="utf-8")
+CSS = (PASTA / "estilo.css").read_text(encoding="utf-8")
+CSS_BASE = (RAIZ / "monitor" / "por-mercado" / "estilo.css").read_text(encoding="utf-8")
+LEIA = (PASTA / "README.md").read_text(encoding="utf-8")
+T = json.loads((PASTA / "textos.json").read_text(encoding="utf-8"))
+SCRIPTS = {p.name: p.read_text(encoding="utf-8") for p in PASTA.glob("*.js")}
+CATALOGO = json.loads((RAIZ / "scripts" / "terminal" / "catalogo.json").read_text(encoding="utf-8"))
+ITENS = {i["id"]: i for i in CATALOGO["indicadores"]}
+FICHAS = T["indicadores"]
+WORKFLOW = (RAIZ / ".github" / "workflows" / "atualizar-terminal.yml").read_text(encoding="utf-8")
+
+
+def temas(css):
+    """Variáveis de cor do tema claro e do escuro."""
+    return [dict(re.findall(r"--([a-z0-9-]+):([^;}]+)", bloco)) for bloco in re.findall(r":root\{([^}]*)\}", css)]
+
+
+def luz(cor):
+    c = [int(cor[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def contraste(a, b):
+    a, b = sorted((luz(a), luz(b)), reverse=True)
+    return (a + 0.05) / (b + 0.05)
+
+
+class FichasTests(unittest.TestCase):
+    def test_as_familias_cobrem_o_catalogo_sem_repetir(self):
+        nas_familias = [i for f in T["familias"] for i in f["indicadores"]]
+        self.assertEqual(len(nas_familias), len(set(nas_familias)))
+        self.assertEqual(set(nas_familias), set(ITENS))
+        self.assertEqual(set(FICHAS), set(ITENS), "indicador sem ficha não entra, e ficha sem dado também não")
+        self.assertEqual(set(T["niveis"]["nomes"]), set(CATALOGO["niveis"]) | {"drawdown"})
+        for f in T["familias"]:
+            self.assertTrue(f["pergunta"].endswith("?"))
+
+    def test_toda_ficha_esta_completa(self):
+        for k, f in FICHAS.items():
+            for campo in ("nome", "termo", "curto", "busca", "pergunta", "como_ler", "nao_diz", "regra", "formato", "escala", "pesquisa", "rapida"):
+                self.assertTrue(f.get(campo), f"{k}: {campo}")
+            self.assertTrue(f["pergunta"].endswith("?"), k)
+            for texto in (f["como_ler"], f["regra"], *f["nao_diz"]):
+                self.assertTrue(texto.endswith("."), f"{k}: {texto}")
+            self.assertLessEqual(len(f["curto"]), 14, "tem de caber ao lado do mapa no celular")
+            self.assertIn(f["formato"], ("0", "1", "2", "3", "5", "%", "%2"), k)
+            self.assertIn(f["escala"], ("log", "linear"), k)
+
+    def test_a_linha_do_grafico_e_a_mesma_da_conta(self):
+        for k, f in FICHAS.items():
+            self.assertEqual((f.get("linha") or [None])[0], ITENS[k].get("linha"), k)
+            self.assertEqual("faixa" in f, ITENS[k].get("periodos", False), f"{k}: o fundo colorido marca os períodos da coleta")
+            if f["escala"] == "log":
+                self.assertGreater(ITENS[k]["faixa"][0], 0, k)
+
+    def test_pergunta_rapida(self):
+        certas = []
+        for k, f in FICHAS.items():
+            q = f["rapida"]
+            self.assertEqual(set(q), {"pergunta", "opcoes", "certa", "explica"}, k)
+            self.assertRegex(q["pergunta"], r"[?:]$", k)
+            self.assertEqual(len(set(q["opcoes"])), 2, k)
+            self.assertIn(q["certa"], (0, 1), k)
+            self.assertTrue(q["explica"].endswith("."), k)
+            certas.append(q["certa"])
+        self.assertTrue(6 <= sum(certas) <= 14, "a resposta certa não fica sempre no mesmo lugar")
+
+    def test_lacunas_dos_textos_sao_preenchidas_pela_conta(self):
+        conhecidas = {"encerrados", "menor", "maior", "maior_de", "maior_ate"}
+        for k, f in FICHAS.items():
+            usadas = set(re.findall(r"{(\w+)}", " ".join(f["nao_diz"])))
+            self.assertLessEqual(usadas, conhecidas, k)
+            self.assertTrue(not usadas or ITENS[k].get("periodos"), k)
+        for onde, t in textos({k: v for k, v in FICHAS.items()}):
+            if "nao_diz" not in onde:
+                self.assertNotIn("{", t, onde)
+
+
+class PesquisaTests(unittest.TestCase):
+    def test_nivel_sempre_com_o_significado_e_com_o_que_o_estudo_achou(self):
+        for k, f in FICHAS.items():
+            p = f["pesquisa"]
+            if p["nivel"] is None:
+                self.assertTrue(p["texto"] and p["achado"] and not p.get("refs"), k)
+                continue
+            self.assertIn(p["nivel"], BASE["niveis"], k)
+            if p["nivel"] == "C":
+                self.assertNotIn("achado", p, f"{k}: sem estudo, não há o que o estudo achou")
+                self.assertTrue("texto" in p or not p.get("refs"), k)
+            else:
+                self.assertTrue(p["texto"] and p["achado"] and p["refs"], k)
+        # as frases são montadas em um lugar só, sempre com o parêntese depois da letra
+        self.assertIn("`Nível ${p.nivel} (${base.niveis[p.nivel]})`", SCRIPTS["contas.js"])
+        curtos = dict(re.findall(r'(\w+): "(Nível [^"]+)"', SCRIPTS["contas.js"]))
+        self.assertLessEqual(set(BASE["niveis"]), set(curtos))
+        for n in BASE["niveis"]:
+            self.assertRegex(curtos[n], rf"^Nível {n} \(.+\)$")
+        self.assertRegex(T["sem_estudo"], r"Em busca de \d\d/\d\d/\d{4}, não localizamos estudo revisado por pares")
+
+    def test_referencias(self):
+        citadas = {r for f in FICHAS.values() for r in f["pesquisa"].get("refs", [])}
+        self.assertEqual(citadas, set(T["refs"]))
+        for k, r in T["refs"].items():
+            self.assertRegex(r["texto"], r"\((19|20)\d{2}\), \S", k)
+            self.assertRegex(r.get("doi") or r["url"], r"^10\.\d{4,9}/\S+$|^https://\S+$", k)
+            self.assertEqual("doi" in r, "preprint" not in r["texto"], f"{k}: preprint não passa por estudo publicado")
+
+
+class RedacaoTests(unittest.TestCase):
+    def test_sem_palavras_vetadas(self):
+        for onde, t in textos({**T, "indicadores": {k: {c: v for c, v in f.items() if c != "busca"} for k, f in FICHAS.items()}}):
+            self.assertIsNone(VETADAS.search(t), f"{onde}: {t}")
+        pagina = re.sub(r"[Nn]ão é recomendação de investimento|Não prevê nem recomenda", "", visivel(HTML))
+        self.assertIsNone(VETADAS.search(pagina), VETADAS.search(pagina))
+        leia = re.sub(r"[Nn]ão é recomendação de investimento|https?://\S+", "", LEIA)
+        self.assertIsNone(VETADAS.search(leia), VETADAS.search(leia))
+        na_tela = " ".join(re.findall(r'"[^"\n]*"|`[^`]*`', SCRIPTS["pagina.js"]))
+        self.assertIsNone(VETADAS.search(re.sub(r"<[^>]*>|\$\{[^{}]*\}", " ", na_tela)))
+
+    def test_nenhum_valor_de_hoje_escrito_a_mao(self):
+        # ficam as constantes das regras, os exemplos de leitura, os períodos já fechados e os números de cada estudo
+        livres = {"como_ler": r"150 dias|1\.400 dias|200 dias|\b1 dia e 1 semana|\b1 e 2 anos|\b[Ee]m 1\b|[Aa]baixo de 1|[Pp]erto de 1\b|Em (0,[567]|2|10)\b|Em −?0?50%|\b0%|30%|40%|−0,10|10%",
+                  "nao_diz": r"NUPL = 1 − 1 ÷ MVRV|50 mil|50%|100%|1%", "regra": r"150 dias|1\.400|\b200\b|7 dias|365 dias|1 dia a 1 semana|1 a 2 anos|1 − 1 ÷|− 1\b|2009"}
+        for k, f in FICHAS.items():
+            for campo, r in livres.items():
+                for t in [f[campo]] if isinstance(f[campo], str) else f[campo]:
+                    self.assertIsNone(re.search(r"\d", re.sub(r, "", t)), f"{k}, {campo}: {t}")
+        for parte in ("mapa", "conferencia", "niveis"):
+            for onde, t in textos(T[parte]):
+                self.assertIsNone(re.search(r"\d", re.sub(r"\b(7 dias|90%|200 (dias|semanas)|em 2018|em 2020)", "", t)), f"{parte}{onde}: {t}")
+
+    def test_o_que_a_pagina_nao_diz(self):
+        self.assertIn("O que o preço fará", HTML)
+        self.assertIn("Nenhuma delas segura nem empurra o preço", T["niveis"]["nota"])
+        self.assertIn("não são uma lei da rede", T["mapa"]["grupos"])
+        self.assertIn("inclusive os dados que ainda não existiam em cada data", T["mapa"]["limite"])
+
+
+class PaginaTests(unittest.TestCase):
+    def test_blocos_comuns_e_creditos(self):
+        for trecho in ("../../comum/tema.js", "../../comum/coleta.js", "../../comum/selo.js", 'data-rotina="atualizar-terminal.yml"', 'id="selo-dados" data-painel="terminal"', 'class="pq"', "Para que serve:",
+                       '<a href="../../">market-lab</a>', "Não é recomendação de investimento", "Rentabilidade passada não garante resultado futuro",
+                       '<a href="https://bitview.space" rel="noopener">Bitview (bitview.space)</a>, sob <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>', "são contas do market-lab sobre esses dados", "CC BY-NC 4.0"):
+            self.assertIn(trecho, HTML)
+        self.assertIn('"terminal": {fonte:', (RAIZ / "comum" / "selo.js").read_text(encoding="utf-8"))
+
+    def test_cores_so_nas_variaveis_com_par_no_escuro(self):
+        fora = re.sub(r":root\{[^}]*\}|/\*.*?\*/", "", CSS, flags=re.S)
+        self.assertEqual(re.findall(r"#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)", fora), [])
+        for nome, t in {"index.html": HTML, **SCRIPTS}.items():
+            self.assertEqual(re.findall(r"""["':]#[0-9a-fA-F]{3,8}\b|rgba?\(""", t), [], nome)
+        claro, escuro = temas(CSS)
+        self.assertEqual(set(claro), set(escuro))
+        definidas = {f"--{v}" for v in set(claro) | set(temas(CSS_BASE)[0])}
+        usadas = set(re.findall(r"var\((--[a-z0-9-]+)\)", CSS + HTML + " ".join(SCRIPTS.values()))) | set(re.findall(r'"(--[a-z0-9-]+)"', SCRIPTS["contas.js"]))
+        self.assertLessEqual({v for v in usadas if v != "--q"}, definidas)
+
+    def test_laranja_do_bitcoin_com_contraste(self):
+        for nome, t in zip(("claro", "escuro"), temas(CSS)):
+            self.assertEqual(t["btc"], "#f7931a")
+            for fundo in ("bg", "card", "card-2"):
+                for tinta in ("txt", "txt-2", "mut", "acc"):
+                    self.assertGreaterEqual(contraste(t[tinta], t[fundo]), 4.5, f"{nome}: {tinta} sobre {fundo}")
+            for tinta in ("tinta", "tinta-2"):
+                self.assertGreaterEqual(contraste(t[tinta], t["btc"]), 4.5, f"{nome}: {tinta} na faixa laranja")
+            self.assertGreaterEqual(contraste(t["na-caixa"], t["caixa"]), 7, nome)
+            for marca in ("marca", "eixo", "txt-2"):
+                self.assertGreaterEqual(contraste(t[marca], t["card"]), 3, f"{nome}: {marca} no gráfico")
+            tons = [luz(t[f"q{i}"]) for i in range(5)]
+            self.assertEqual(tons, sorted(tons, reverse=nome == "claro"), "do que não tem nada em comum à mesma história, um tom só")
+
+    def test_arquivos_e_ligacoes_existem(self):
+        for src in re.findall(r'<script src="([^"]+)"', HTML) + re.findall(r'<link rel="stylesheet" href="([^"]+)"', HTML) + re.findall(r'<a href="(\.\./[^"?]+|README\.md)', HTML):
+            self.assertTrue((PASTA / src).resolve().exists(), src)
+
+    def test_so_le_dados_do_projeto_e_nada_fica_no_aparelho(self):
+        js = " ".join(SCRIPTS.values())
+        self.assertEqual(set(re.findall(r"https?://[^\s\"'`<$]+", js)), {"https://raw.githubusercontent.com/nilsonjacobcosta/market-lab/dados-terminal/terminal.json", "https://doi.org/"})
+        self.assertNotRegex(js, r"localStorage|sessionStorage|document\.cookie|eval\(")
+        for proibido in ("document.", "window.", "fetch(", "Date.now", "Math.random"):
+            self.assertNotIn(proibido, SCRIPTS["contas.js"])
+
+    def test_o_site_leva_ao_terminal(self):
+        self.assertIn('<a class="card" href="monitor/terminal-bitcoin/">', (RAIZ / "index.html").read_text(encoding="utf-8"))
+        bitcoin = next(p for p in BASE["paineis"] if p["id"] == "bitcoin")
+        self.assertIn("monitor/terminal-bitcoin/", [x[1] for x in bitcoin["aprofundar"]])
+        raiz = (RAIZ / "README.md").read_text(encoding="utf-8")
+        self.assertRegex(raiz, r"(?m)^\| Terminal de estudo do Bitcoin \| \[`monitor/terminal-bitcoin`\]\(monitor/terminal-bitcoin/\) \|[^|\\]+\|[^|\\]+\|$")
+        self.assertIn("Bitview", raiz[raiz.index("## Licença dos dados"):])
+
+
+class RotinaTests(unittest.TestCase):
+    def test_a_coleta_so_publica_depois_dos_testes_e_do_aceite(self):
+        passos = [WORKFLOW.index(x) for x in ("tests/test_terminal_coleta.py", "scripts/terminal/coletar_terminal.py", "scripts/terminal/aceite.py", "git push origin HEAD:dados-terminal")]
+        self.assertEqual(passos, sorted(passos))
+        self.assertNotIn("continue-on-error", WORKFLOW)
+        self.assertNotIn("tests/test_terminal.py", WORKFLOW, "um texto da página não pode segurar os dados")
+        self.assertNotIn("branches: [terminal-bitcoin]", WORKFLOW, "o gatilho da prova sai antes do merge")
+
+    def test_os_testes_rodam_nos_pedidos(self):
+        w = (RAIZ / ".github" / "workflows" / "testes-terminal.yml").read_text(encoding="utf-8")
+        for trecho in ("pull_request:", '"monitor/terminal-bitcoin/**"', '"scripts/terminal/**"', '"monitor/por-mercado/**"', "tests/test_terminal_coleta.py", "tests/test_terminal.py", "tests/terminal.test.js"):
+            self.assertIn(trecho, w)
+
+    def test_a_manutencao_sabe_o_que_fazer(self):
+        rb = "runbooks/14-terminal-bitcoin.md"
+        self.assertTrue((RAIZ / "manutencao" / rb).is_file())
+        self.assertIn(rb, (RAIZ / "manutencao" / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("RB 14", (RAIZ / "manutencao" / "calendario.md").read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

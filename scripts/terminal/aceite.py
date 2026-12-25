@@ -26,7 +26,7 @@ CATALOGO = os.path.join(AQUI, "catalogo.json")
 ATRASO_MAXIMO = 3
 LIMITE_PRECO, LIMITE_CUSTO = 10, 5      # % de diferença na última semana em comum com a segunda fonte
 MUDOU, PARTE_QUE_MUDOU = 0.02, 0.02
-CAMPOS = ("gerado_utc", "gerado_brt", "ultimo_dia", "fonte", "preco", "niveis", "indicadores", "no_quarto_mais_baixo",
+CAMPOS = ("gerado_utc", "gerado_brt", "ultimo_dia", "fonte", "halvings", "preco", "niveis", "indicadores", "no_quarto_mais_baixo",
           "correlacao", "conferencia", "semanal", "diario")
 
 
@@ -71,6 +71,8 @@ def validar(d: dict, cat: dict, hoje: dt.date, anterior: dict | None = None, amo
             erros.append(f"{k}: valor {r.get('valor')} fora da faixa [{minimo}, {maximo}]")
         if not all(_numero(r.get(x)) and 0 <= r[x] <= 100 for x in ("posicao", "posicao_30d")):
             erros.append(f"{k}: posição fora de 0 a 100")
+        if not r.get("epocas") or any(not minimo <= a <= b <= maximo for _, a, b in r["epocas"]):
+            erros.append(f"{k}: menor e maior por época ausentes ou fora da faixa")
     faixas = {k: tuple(i["faixa"]) for k, i in itens.items()} | {"preco": (0.01, 1e8)}
     for parte, tamanho in (("semanal", (fim - dt.date.fromisoformat(d["semanal"]["de"])).days // 7 + 1),
                            ("diario", (fim - dt.date.fromisoformat(d["diario"]["de"])).days + 1)):

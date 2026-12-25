@@ -1,0 +1,266 @@
+{
+ "familias": [
+  {"pergunta": "O preço está alto ou baixo para o próprio histórico?", "indicadores": ["mvrv", "nupl", "lth_mvrv", "lth_nupl", "supply", "p200w", "drawdown", "reserve", "rhodl", "sth_share", "lth_sopr"]},
+  {"pergunta": "Quem comprou há pouco está no lucro?", "indicadores": ["sth_mvrv", "sth_nupl", "p200d", "sopr", "sth_sopr"]},
+  {"pergunta": "Os mineradores recebem mais ou menos que no último ano?", "indicadores": ["puell"]},
+  {"pergunta": "Quanto o mercado vale para cada dólar pago aos mineradores?", "indicadores": ["thermo"]},
+  {"pergunta": "As moedas antigas estão se mexendo?", "indicadores": ["liveliness"]},
+  {"pergunta": "Os ganhos e as perdas realizados estão grandes?", "indicadores": ["sellside"]}
+ ],
+ "indicadores": {
+  "mvrv": {
+   "nome": "Preço contra o custo médio", "termo": "MVRV", "curto": "MVRV",
+   "busca": "custo caro lucro prejuizo preco realizado empate valor",
+   "pergunta": "Na média, quem tem bitcoin está no lucro ou no prejuízo?",
+   "como_ler": "É o preço dividido pelo custo médio, que usa o preço do dia em que cada moeda se moveu pela última vez. Em 1, empate. Acima, lucro médio; abaixo, prejuízo médio.",
+   "nao_diz": ["Que a queda acabou.", "Os {encerrados} períodos já encerrados abaixo do custo duraram de {menor} a {maior} dias."],
+   "regra": "Preço ÷ preço realizado (o custo médio). Uma transferência entre carteiras do mesmo dono também muda o custo registrado.",
+   "formato": "2", "escala": "log", "linha": [1, "empate"], "faixa": "Preço abaixo do custo médio",
+   "pesquisa": {"nivel": "B", "achado": "a favor, com só três operações por regra", "texto": "regras com uma versão do MVRV (Z-score) renderam mais, para o risco corrido, do que manter o bitcoin o tempo todo entre 2013 e 2025. São três operações por regra, sem teste fora da amostra, e os autores avisam que os níveis de saída podem ter sido escolhidos já sabendo o que aconteceu. Em outro estudo, a correlação do MVRV com o preço foi de 0,95; é o esperado, porque o preço entra na conta.", "refs": ["grobys", "baroiu"]},
+   "rapida": {"pergunta": "O MVRV está em 0,9. O que isso diz?", "opcoes": ["Que o preço parou de cair", "Que, na média, quem tem bitcoin está no prejuízo"], "certa": 1, "explica": "O número compara preço e custo na mesma data. Ele não traz informação sobre o dia seguinte."}
+  },
+  "nupl": {
+   "nome": "Lucro médio no papel", "termo": "NUPL", "curto": "NUPL",
+   "busca": "lucro nao realizado papel",
+   "pergunta": "Que parte do valor do bitcoin é lucro ainda não realizado?",
+   "como_ler": "Em 0,5, metade do valor de mercado é lucro no papel. Abaixo de zero, a média está no prejuízo.",
+   "nao_diz": ["Nada além do MVRV.", "É a mesma conta escrita de outro jeito: NUPL = 1 − 1 ÷ MVRV."],
+   "regra": "(Valor de mercado − valor realizado) ÷ valor de mercado.",
+   "formato": "2", "escala": "linear", "linha": [0, "empate"], "faixa": "Prejuízo médio no papel",
+   "pesquisa": {"nivel": "B", "achado": "a favor, com só três operações por regra", "texto": "regras que entravam com o NUPL abaixo de zero renderam mais, para o risco corrido, do que manter o bitcoin o tempo todo entre 2013 e 2025. São três operações por regra, sem teste fora da amostra, e a última ainda estava aberta no fim do estudo.", "refs": ["grobys"]},
+   "rapida": {"pergunta": "MVRV e NUPL apontam para o mesmo lado. São duas confirmações?", "opcoes": ["São duas confirmações", "É a mesma informação contada duas vezes"], "certa": 1, "explica": "Um se calcula a partir do outro. Contar os dois dobra o peso de uma medida só."}
+  },
+  "lth_mvrv": {
+   "nome": "Preço contra o custo de quem guarda há mais tempo", "termo": "LTH MVRV", "curto": "LTH MVRV",
+   "busca": "longo prazo paciente custo antigo holder",
+   "pergunta": "Quem não move as moedas há 150 dias ou mais está no lucro?",
+   "como_ler": "É a conta do MVRV só com moedas paradas há 150 dias ou mais. Perto de 1, até os mais pacientes estão no empate.",
+   "nao_diz": ["Quem são essas pessoas.", "A rede só mostra moedas paradas, e as perdidas entram na conta como guardadas."],
+   "regra": "Preço ÷ custo médio das moedas paradas há 150 dias ou mais.",
+   "formato": "2", "escala": "log", "linha": [1, "empate"], "faixa": "Preço abaixo do custo deles",
+   "pesquisa": {"nivel": "C"},
+   "rapida": {"pergunta": "Uma moeda perdida em 2012 entra em qual grupo?", "opcoes": ["No de quem guarda há mais tempo", "Em nenhum"], "certa": 0, "explica": "A rede não distingue moeda guardada de moeda perdida. As duas aparecem paradas."}
+  },
+  "lth_nupl": {
+   "nome": "Lucro no papel de quem guarda há mais tempo", "termo": "LTH NUPL", "curto": "LTH NUPL",
+   "busca": "longo prazo lucro papel holder",
+   "pergunta": "Quanto do valor guardado por eles é lucro?",
+   "como_ler": "Perto de zero, quase não há lucro acumulado nesse grupo. Em 0,5, metade do valor é lucro.",
+   "nao_diz": ["Nada além do LTH MVRV, de que é outra forma de escrever."],
+   "regra": "1 − 1 ÷ LTH MVRV.",
+   "formato": "2", "escala": "linear", "linha": [0, "empate"], "faixa": "Prejuízo no papel",
+   "pesquisa": {"nivel": "C"},
+   "rapida": {"pergunta": "Qual destes pares traz duas informações diferentes?", "opcoes": ["LTH MVRV e LTH NUPL", "LTH MVRV e Puell Multiple"], "certa": 1, "explica": "O Puell olha a receita dos mineradores. LTH MVRV e LTH NUPL são a mesma conta."}
+  },
+  "supply": {
+   "nome": "Moedas que estão no lucro", "termo": "Supply in profit", "curto": "No lucro",
+   "busca": "lucro oferta quantas moedas porcentagem",
+   "pergunta": "De cada 100 moedas, quantas valem hoje o que custaram ou mais?",
+   "como_ler": "Em 50%, metade das moedas se moveu pela última vez a um preço menor ou igual ao atual.",
+   "nao_diz": ["O tamanho do lucro.", "Uma moeda com ganho de um dólar conta igual a outra com ganho de 50 mil."],
+   "regra": "Moedas com custo menor ou igual ao preço ÷ total de moedas.",
+   "formato": "%", "escala": "linear", "linha": [50, "metade"], "faixa": "Menos da metade no lucro",
+   "pesquisa": {"nivel": "C"},
+   "rapida": {"pergunta": "Metade das moedas está no lucro. A média também está?", "opcoes": ["Sim, sempre", "Não necessariamente"], "certa": 1, "explica": "Depende do tamanho dos ganhos e das perdas. Muitos ganhos pequenos podem conviver com poucas perdas grandes."}
+  },
+  "p200w": {
+   "nome": "Preço contra a média de 200 semanas", "termo": "200W MA", "curto": "200 semanas",
+   "busca": "caro media movel quatro anos wma 200w",
+   "pergunta": "O preço está acima ou abaixo da média de quase quatro anos?",
+   "como_ler": "Em 1, o preço está na média dos últimos 1.400 dias. Em 0,7, está 30% abaixo dela.",
+   "nao_diz": ["Que a média segura o preço.", "O período mais longo abaixo dela, de {maior_de} a {maior_ate}, durou {maior} dias, contando voltas curtas."],
+   "regra": "Preço ÷ média simples dos últimos 1.400 fechamentos diários.",
+   "formato": "2", "escala": "log", "linha": [1, "na média"], "faixa": "Preço abaixo da média",
+   "pesquisa": {"nivel": "B", "achado": "contra, não antecipou o mês seguinte", "texto": "um estudo testou esta mesma razão com dados mensais de 2014 a 2024. Sozinha, ela não teve relação com o retorno do mês seguinte e, fora da amostra, errou mais do que uma conta ingênua.", "refs": ["shelton"]},
+   "rapida": {"pergunta": "Quando os preços que entram na conta são menores que os que saem, a média:", "opcoes": ["cai", "sobe"], "certa": 0, "explica": "A média troca um preço antigo por um novo a cada dia. Se o novo é menor que o que saiu, ela cai."}
+  },
+  "drawdown": {
+   "nome": "Distância do maior preço", "termo": "Drawdown", "curto": "Do maior preço",
+   "busca": "queda maximo recorde ath topo",
+   "pergunta": "Quanto o preço está abaixo do maior valor já visto?",
+   "como_ler": "Em 0%, o preço está no maior valor da história. Em −50%, vale metade dele.",
+   "nao_diz": ["Quanto falta para voltar.", "Depois de cair 50%, é preciso subir 100% para empatar."],
+   "regra": "Preço ÷ maior preço já visto até a data − 1.",
+   "formato": "%", "escala": "linear",
+   "pesquisa": {"nivel": null, "achado": "conta direta, sem hipótese a testar", "texto": "É conta direta sobre o preço, sem hipótese a testar."},
+   "rapida": {"pergunta": "Depois de uma queda de 60%, quanto o preço precisa subir para empatar?", "opcoes": ["60%", "150%"], "certa": 1, "explica": "Quem vale 40 precisa chegar a 100. São 60 sobre 40, ou 150%."}
+  },
+  "reserve": {
+   "nome": "Preço contra a espera acumulada", "termo": "Reserve Risk", "curto": "Reserve Risk",
+   "busca": "caro paciencia espera hodl risco",
+   "pergunta": "O preço está alto ou baixo perto do tempo que as moedas passaram paradas?",
+   "como_ler": "Quanto menor, mais espera acumulada para cada dólar do preço.",
+   "nao_diz": ["Que há pouco risco de perda: o nome engana.", "Além disso, a espera só se acumula com os anos, o que empurra o número para baixo de uma época para outra."],
+   "regra": "Preço ÷ “HODL bank”, a soma do que os donos deixaram de receber por não mover as moedas.",
+   "formato": "5", "escala": "log",
+   "pesquisa": {"nivel": "C"},
+   "rapida": {"pergunta": "Reserve Risk baixo quer dizer pouco risco?", "opcoes": ["Sim", "Não"], "certa": 1, "explica": "Quer dizer preço baixo para a espera acumulada. Quem comprou perto do maior preço continua no prejuízo."}
+  },
+  "rhodl": {
+   "nome": "Dinheiro novo contra dinheiro antigo", "termo": "RHODL Ratio", "curto": "RHODL",
+   "busca": "dinheiro novo antigo idade",
+   "pergunta": "O dinheiro desta semana pesa mais que o de um a dois anos atrás?",
+   "como_ler": "Compara o custo total das moedas movidas entre 1 dia e 1 semana com o das movidas entre 1 e 2 anos. Alto quer dizer muito dinheiro recente.",
+   "nao_diz": ["Que o dinheiro é de gente nova.", "Quem já tinha moedas e as moveu entra como dinheiro recente."],
+   "regra": "Valor realizado das moedas de 1 dia a 1 semana ÷ valor realizado das de 1 a 2 anos, vezes a idade do mercado em dias.",
+   "formato": "0", "escala": "log",
+   "pesquisa": {"nivel": "C"},
+   "rapida": {"pergunta": "Alguém transfere moedas antigas para outra carteira própria. O que o indicador registra?", "opcoes": ["Dinheiro recente", "Nada muda"], "certa": 0, "explica": "A rede só vê que a moeda se moveu. Para a conta, ela ficou nova."}
+  },
+  "sth_share": {
+   "nome": "Fatia do dinheiro de quem comprou há pouco", "termo": "STH realized cap share", "curto": "Fatia recente",
+   "busca": "curto prazo fatia recente capital",
+   "pergunta": "Quanto do custo total está em moedas movidas nos últimos 150 dias?",
+   "como_ler": "Alto quer dizer que boa parte do dinheiro entrou há pouco. Baixo, que a maior parte está parada há mais tempo.",
+   "nao_diz": ["Se quem comprou há pouco pretende ficar.", "Idade da moeda não é intenção."],
+   "regra": "Valor realizado das moedas com menos de 150 dias ÷ valor realizado total.",
+   "formato": "%", "escala": "linear",
+   "pesquisa": {"nivel": "C"},
+   "rapida": {"pergunta": "Se ninguém movesse moedas por seis meses, essa fatia:", "opcoes": ["cairia quase a zero", "ficaria igual"], "certa": 0, "explica": "As moedas passariam de 150 dias paradas e sairiam do grupo recente. Sobrariam só as recém-criadas."}
+  },
+  "lth_sopr": {
+   "nome": "Lucro de quem guardava e moveu", "termo": "LTH SOPR", "curto": "LTH SOPR",
+   "busca": "longo prazo realizou lucro gastou",
+   "pergunta": "Quem guardava há meses e moveu moedas nesta semana estava no lucro?",
+   "como_ler": "Em 1, moveram no empate. Em 2, as moedas valiam o dobro do custo.",
+   "nao_diz": ["Quantas moedas foram.", "Em dias de pouco movimento, uma transferência grande muda bastante o número."],
+   "regra": "Valor, no dia do movimento, das moedas que estavam paradas há 150 dias ou mais ÷ custo delas. Média de 7 dias.",
+   "formato": "2", "escala": "log", "linha": [1, "empate"],
+   "pesquisa": {"nivel": "C"},
+   "rapida": {"pergunta": "LTH SOPR em 3 quer dizer que:", "opcoes": ["as moedas movidas valiam o triplo do custo", "três vezes mais moedas se moveram"], "certa": 0, "explica": "É uma razão entre valor e custo, não uma contagem de moedas."}
+  },
+  "sth_mvrv": {
+   "nome": "Preço contra o custo de quem comprou há pouco", "termo": "STH MVRV", "curto": "STH MVRV",
+   "busca": "curto prazo recente custo novo comprador",
+   "pergunta": "Quem moveu moedas nos últimos 150 dias está no lucro?",
+   "como_ler": "Em 1, empate. Abaixo de 1, o comprador recente médio está no prejuízo.",
+   "nao_diz": ["Se eles desistem ou aguentam.", "O número mostra a posição, não a decisão."],
+   "regra": "Preço ÷ custo médio das moedas com menos de 150 dias.",
+   "formato": "2", "escala": "log", "linha": [1, "empate"], "faixa": "Preço abaixo do custo deles",
+   "pesquisa": {"nivel": "C"},
+   "rapida": {"pergunta": "O preço cai 10%. Qual custo médio muda mais depressa nas semanas seguintes?", "opcoes": ["O de quem comprou há pouco", "O de quem guarda há mais tempo"], "certa": 0, "explica": "O grupo recente se renova a cada 150 dias, então o custo dele acompanha o preço mais de perto."}
+  },
+  "sth_nupl": {
+   "nome": "Lucro no papel de quem comprou há pouco", "termo": "STH NUPL", "curto": "STH NUPL",
+   "busca": "curto prazo papel recente",
+   "pergunta": "Quanto do valor desse grupo é lucro ou prejuízo no papel?",
+   "como_ler": "Abaixo de zero, prejuízo no papel. Em −0,10, a perda equivale a 10% do valor de mercado dessas moedas.",
+   "nao_diz": ["Nada além do STH MVRV: é a mesma conta."],
+   "regra": "1 − 1 ÷ STH MVRV.",
+   "formato": "2", "escala": "linear", "linha": [0, "empate"], "faixa": "Prejuízo no papel",
+   "pesquisa": {"nivel": "C"},
+   "rapida": {"pergunta": "O que acrescenta mais informação ao STH MVRV?", "opcoes": ["STH NUPL", "Puell Multiple"], "certa": 1, "explica": "O STH NUPL repete a conta. O Puell olha para outro lugar, a receita dos mineradores."}
+  },
+  "p200d": {
+   "nome": "Preço contra a média de 200 dias", "termo": "200D MA", "curto": "200 dias",
+   "busca": "caro media movel mayer multiple 200d",
+   "pergunta": "O preço está acima ou abaixo da média dos últimos 200 dias?",
+   "como_ler": "Em 1, está na média. Esta razão também é chamada de Mayer Multiple.",
+   "nao_diz": ["Que cruzar a média muda alguma coisa.", "Os {encerrados} períodos já encerrados abaixo dela duraram de {menor} a {maior} dias."],
+   "regra": "Preço ÷ média simples dos últimos 200 fechamentos diários.",
+   "formato": "2", "escala": "log", "linha": [1, "na média"], "faixa": "Preço abaixo da média",
+   "pesquisa": {"nivel": "controverso", "achado": "cada estudo aponta para um lado", "texto": "um estudo relata que a razão entre o preço e médias mais curtas ajudou a antecipar o retorno do dia seguinte. Outro, corrigindo para o número de regras testadas, só confirmou isso para a média de uma semana. O que testou a de 200 dias, com dados mensais, não achou relação depois de uma correção parecida.", "refs": ["detzel", "wei", "shelton"]},
+   "rapida": {"pergunta": "Preço abaixo da média de 200 dias quer dizer que:", "opcoes": ["o preço está menor que a média recente", "a queda continua"], "certa": 0, "explica": "É uma comparação com o passado. O que vem depois não está na conta."}
+  },
+  "sopr": {
+   "nome": "Lucro das moedas movidas", "termo": "SOPR", "curto": "SOPR",
+   "busca": "realizou gastou moveu lucro semana",
+   "pergunta": "As moedas movidas na semana estavam no lucro ou no prejuízo?",
+   "como_ler": "Em 1, empate. Abaixo, na média foram movidas com perda.",
+   "nao_diz": ["Que houve negócio.", "A conta trata toda moeda movida como vendida, mesmo quando o dono só trocou de carteira."],
+   "regra": "Valor das moedas no dia em que se moveram ÷ custo delas. Média de 7 dias.",
+   "formato": "3", "escala": "linear", "linha": [1, "empate"],
+   "pesquisa": {"nivel": "B", "achado": "só mediu a correlação com o preço", "texto": "em um ano de dados, a correlação do SOPR com o preço foi de 0,51, menor que a do MVRV (0,95). O estudo não testa se o SOPR, sozinho, antecipa o preço.", "refs": ["baroiu"]},
+   "rapida": {"pergunta": "Alguém passa moedas de uma carteira sua para outra. Como o SOPR trata isso?", "opcoes": ["Conta como moeda movida", "Ignora, porque não houve negócio"], "certa": 0, "explica": "A rede não sabe se houve negócio. Toda movimentação entra na conta."}
+  },
+  "sth_sopr": {
+   "nome": "Lucro das moedas recentes movidas", "termo": "STH SOPR", "curto": "STH SOPR",
+   "busca": "curto prazo realizou recente moveu",
+   "pergunta": "Quem comprou há pouco e moveu nesta semana saiu no lucro?",
+   "como_ler": "É a conta do SOPR só com moedas de menos de 150 dias. Costuma ficar bem perto de 1.",
+   "nao_diz": ["O tamanho do movimento.", "Uma perda de 1% na média pode vir de poucas ou de muitas moedas."],
+   "regra": "Valor, no dia do movimento, das moedas com menos de 150 dias ÷ custo delas. Média de 7 dias.",
+   "formato": "3", "escala": "linear", "linha": [1, "empate"],
+   "pesquisa": {"nivel": "C"},
+   "rapida": {"pergunta": "Por que o STH SOPR varia menos que o LTH SOPR?", "opcoes": ["O custo das moedas recentes está mais perto do preço", "Há menos moedas recentes"], "certa": 0, "explica": "Quem comprou ontem tem custo quase igual ao preço de hoje. Quem comprou há anos pode ter custo muito menor."}
+  },
+  "puell": {
+   "nome": "Receita dos mineradores", "termo": "Puell Multiple", "curto": "Puell",
+   "busca": "mineracao minerador receita halving emissao",
+   "pergunta": "Os mineradores recebem hoje mais ou menos que na média do último ano?",
+   "como_ler": "Em 1, a receita do dia em moedas novas é igual à média do ano. Em 0,6, é 40% menor.",
+   "nao_diz": ["Se eles têm prejuízo.", "A conta não inclui o custo de energia nem as taxas pagas nas transações."],
+   "regra": "Valor em dólares das moedas criadas no dia ÷ média dos últimos 365 dias.",
+   "formato": "2", "escala": "log", "linha": [1, "média do ano"],
+   "pesquisa": {"nivel": "C", "texto": "medida criada por analistas do setor. Em busca de 25/12/2026, não localizamos estudo revisado por pares que a teste. Um preprint de 2026, ainda sem essa revisão, relata que ela passou de 4 perto dos picos de 2013 e 2017 e não passou mais depois.", "refs": ["molnar"]},
+   "rapida": {"pergunta": "No dia de um halving, com o preço parado, o Puell:", "opcoes": ["cai perto da metade", "não muda"], "certa": 0, "explica": "A criação de moedas cai pela metade, e a média do ano ainda guarda os dias anteriores."}
+  },
+  "thermo": {
+   "nome": "Valor de mercado contra o que os mineradores já receberam", "termo": "Thermocap Multiple", "curto": "Thermocap",
+   "busca": "mineracao minerador valor mercado acumulado",
+   "pergunta": "Quanto o mercado vale para cada dólar já pago aos mineradores?",
+   "como_ler": "Em 10, o mercado vale dez vezes tudo o que já foi pago em moedas novas.",
+   "nao_diz": ["Quanto custou minerar.", "É o que eles receberam, não o que gastaram."],
+   "regra": "Valor de mercado ÷ soma das moedas criadas até a data, cada uma ao preço do dia em que surgiu.",
+   "formato": "1", "escala": "log",
+   "pesquisa": {"nivel": "B", "achado": "só mediu a correlação com o preço", "texto": "em um ano de dados, a correlação desta medida com o preço foi de 0,93; é o esperado, porque o preço entra na conta. O estudo não testa se ela, sozinha, antecipa o preço.", "refs": ["baroiu"]},
+   "rapida": {"pergunta": "O preço fica parado por um ano. O que acontece com este número?", "opcoes": ["Cai um pouco", "Fica igual"], "certa": 0, "explica": "O mercado vale quase o mesmo, e a soma paga aos mineradores continua crescendo."}
+  },
+  "liveliness": {
+   "nome": "Quanto da espera já foi gasto", "termo": "Liveliness", "curto": "Liveliness",
+   "busca": "moedas antigas paradas mexendo idade",
+   "pergunta": "As moedas antigas estão se mexendo ou continuam paradas?",
+   "como_ler": "Sobe quando moedas paradas há muito tempo se movem. Cai quando a maioria espera.",
+   "nao_diz": ["O motivo.", "Uma troca de carteira de corretora ou de fundo também move moedas antigas."],
+   "regra": "Tempo de espera já gasto pelas moedas movidas ÷ tempo de espera acumulado por todas, desde 2009.",
+   "formato": "3", "escala": "linear",
+   "pesquisa": {"nivel": "B", "achado": "só testou uma medida vizinha, sem efeito", "texto": "um estudo testou uma medida vizinha, os dias destruídos, e ela não antecipou o retorno do bitcoin de forma significativa. Em busca de 25/12/2026, não localizamos teste da Liveliness em si.", "refs": ["wei"]},
+   "rapida": {"pergunta": "A maioria para de mover moedas por um ano. O número:", "opcoes": ["cai", "sobe"], "certa": 0, "explica": "O tempo de espera acumulado cresce, e o que foi gasto quase não muda."}
+  },
+  "sellside": {
+   "nome": "Tamanho dos ganhos e das perdas realizados", "termo": "Sell-side risk ratio", "curto": "Sell-side risk",
+   "busca": "volume realizado ganhos perdas",
+   "pergunta": "Os ganhos e as perdas das moedas movidas estão grandes para o tamanho da rede?",
+   "como_ler": "Soma ganhos e perdas das moedas movidas e compara com o custo total da rede. Baixo quer dizer que pouca moeda se moveu longe do custo.",
+   "nao_diz": ["A direção.", "Uma semana de muito ganho e uma de muita perda podem dar o mesmo número."],
+   "regra": "(Ganhos + perdas realizados no dia) ÷ valor realizado total. Média de 7 dias.",
+   "formato": "%2", "escala": "log",
+   "pesquisa": {"nivel": "C"},
+   "rapida": {"pergunta": "Num dia houve 2 de ganho e 8 de perda; no outro, 8 de ganho e 2 de perda. O indicador:", "opcoes": ["é igual nos dois", "é maior no primeiro"], "certa": 0, "explica": "Ele soma os dois lados. Para saber qual pesou mais, é preciso olhar o SOPR."}
+  }
+ },
+ "sem_estudo_curto": "sem estudo localizado",
+ "sem_estudo": "medida criada por analistas do setor. Em busca de 25/12/2026, não localizamos estudo revisado por pares que a teste.",
+ "refs": {
+  "grobys": {"texto": "Grobys, Näsman e Sandretto (2026), Research in International Business and Finance, 89, 103486", "doi": "10.1016/j.ribaf.2026.103486"},
+  "baroiu": {"texto": "Baroiu, Diaconita e Oprea (2023), PeerJ Computer Science, 9, e1750", "doi": "10.7717/peerj-cs.1750"},
+  "shelton": {"texto": "Shelton (2024), Journal of Risk and Financial Management, 17(10), 443", "doi": "10.3390/jrfm17100443"},
+  "detzel": {"texto": "Detzel, Liu, Strauss, Zhou e Zhu (2021), Financial Management, 50(1), 107–137", "doi": "10.1111/fima.12310"},
+  "wei": {"texto": "Wei, Kyriakou, Sermpinis e Stasinakis (2024), International Journal of Finance & Economics, 29(4), 4073–4104", "doi": "10.1002/ijfe.2863"},
+  "molnar": {"texto": "Molnar (2026), arXiv 2607.26188, preprint sem revisão por pares", "url": "https://arxiv.org/html/2607.26188v1"}
+ },
+ "niveis": {
+  "titulo": "Onde o preço está, em dólares",
+  "nomes": {"drawdown": "Maior preço já visto", "p200w": "Média de 200 semanas", "p200d": "Média de 200 dias", "sth_mvrv": "Custo de quem comprou há pouco", "mvrv": "Custo médio de todos", "lth_mvrv": "Custo de quem guarda há mais tempo"},
+  "nota": "Referências são contas sobre o passado. Nenhuma delas segura nem empurra o preço."
+ },
+ "mapa": {
+  "titulo": "{n} indicadores não são {n} informações",
+  "texto": "Cada quadro compara dois indicadores, semana a semana, desde {de}. O bloco grande reúne {bloco} medidas que sobem e descem quase juntas: a correlação média entre elas é de {media}. MVRV e NUPL chegam a ser a mesma conta, escrita de dois jeitos.",
+  "quarto": "estão no quarto mais baixo do próprio histórico. Se os indicadores fossem independentes, ver {muitos} ou mais ali seria raro: {acaso}% das semanas. Aconteceu em {vezes}% delas, porque eles repetem uns aos outros.",
+  "soma": "Somados, os {n} variam como {independentes} indicadores independentes.",
+  "regra": "Correlação de postos (Spearman) nos {semanas} domingos de {de_dia} a {ate_dia}. As medidas que somam só um dia de movimento entram como média de 7 dias. Bastam {componentes} componentes para explicar 90% da variação.",
+  "grupos": "As seis famílias desta página organizam perguntas; não são uma lei da rede. Juntando os indicadores com correlação média de {corte} ou mais, a conta dá {grupos} grupos. Com outros cortes, de {corte_min} a {corte_max}, dá de {grupos_min} a {grupos_max}; começando em 2018 ou em 2020, dá {comecos}.",
+  "dividiu": "Na conta de hoje, o bloco grande se dividiu: parte dele já não anda junto com o resto.",
+  "limite": "O quarto mais baixo usa o histórico inteiro, inclusive os dados que ainda não existiam em cada data. E os extremos encolheram com o tempo: cada ficha traz o menor e o maior valor de cada época."
+ },
+ "conferencia": {
+  "titulo": "O que já foi conferido com uma segunda fonte",
+  "custo": "Contra a Coin Metrics, em {semanas} semanas, a diferença do meio foi de {mediana}%, e a maior, de {maior}%, em {quando}.",
+  "preco": "O Bitview estima o preço pela própria rede. Contra o Yahoo, em {semanas} semanas, a diferença do meio foi de {mediana}%, mas chegou a {maior}% em {quando}.",
+  "periodos_iguais": "As duas fontes dão os mesmos períodos já encerrados desde {de}, com {lista} semanas.",
+  "periodos_diferentes": "As fontes discordam. Pelo Bitview, os períodos já encerrados desde {de} duraram {lista} semanas; pelas outras, {outra}.",
+  "falta": "Só o custo médio e o preço têm segunda fonte. As outras séries vêm só do Bitview, que tem o código aberto.",
+  "sem": "Nesta coleta, a segunda fonte não veio. Preço e custo médio não foram conferidos hoje."
+ }
+}

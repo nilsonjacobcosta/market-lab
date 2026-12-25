@@ -19,6 +19,7 @@
     "ativos": {fonte: "Yahoo Finance e órgãos oficiais (no balão de cada item)", freq: "várias vezes ao dia, com atraso"},
     "tendencias": {fonte: "Yahoo Finance", freq: "dias úteis"},
     "mercados": {fonte: "indicada em cada gráfico", freq: "dias úteis; parte das séries é semanal ou mensal"},
+    "terminal": {fonte: "Bitview; preço e custo conferidos com Yahoo Finance e Coin Metrics", freq: "1 vez por dia, com o último dia completo em UTC"},
     "tempo-real": {texto: "Cotações direto dos " + TV + "; o atraso varia por ativo."},
     "estudo": {texto: "Estudo histórico com dados coletados em 02/11/2026; não se atualiza."},
   };

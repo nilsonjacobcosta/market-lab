@@ -46,6 +46,7 @@ Dados Abertos da CVM são atualizados **semanalmente**, por isso a conferência 
 | **Dia 1º de cada mês** | Workflow `testes-tempo-real.yml` confere vencimentos DI (> 90 dias) | RB 11 |
 | **Trimestral** | Reler os termos do TradingView e registrar a data | RB 11 |
 | **Trimestral** | Cotações do BESST: rodar `teste-simbolos.html` para papéis novos do universo e reler os termos do TradingView | RB 12 |
+| **Trimestral** | Terminal de estudo do Bitcoin: reler os termos do Bitview e confirmar a licença dos dados | RB 14 |
 | Abril (com a DFP) | Revisar faixas do semáforo da qualidade financeira (Selic/custo de capital) — decisão do dono, ver `docs/monitor-besst/fase2-fundamentos.md` §5 | RB 08 §5.6 |
 | Abril (com a DFP) | Revisão completa do universo (novas listagens nos 5 setores, deslistagens) | RB 03 |
 
@@ -56,6 +57,7 @@ Dados Abertos da CVM são atualizados **semanalmente**, por isso a conferência 
 | "NÃO PUBLICADO. Falhas no aceite" na rotina de qualidade | RB 07 |
 | `sem_mapeamento` não vazio no aceite ou `"erro": "sem CD_CVM"` em algum papel | RB 05 |
 | Alerta `lacuna_proventos` novo, ou status "Abaixo do teto · conferir dados" | RB 09 |
+| Execução vermelha em "Atualizar Terminal do Bitcoin" nas duas tentativas do dia, ou aviso de atraso na página | RB 14 |
 | Fato relevante de OPA, RJ, falência, incorporação, mudança de ticker | RB 02 + RB 03 (+ RB 01 se mudar o controle) |
 | Privatização, venda de controle, mudança de controlador | RB 01 |
 | Novo halving do Bitcoin (a cada 210 mil blocos; o próximo é o bloco 1050000) | Sem runbook: acrescentar a data, em UTC, em `scripts/mercados/eventos.json`, em `monitor/mercados/conjuntos.json` (`eventos`), em `monitor/por-mercado/paineis.json` (`halvings`) e na lista fixa de `test_eventos_halvings`, em `tests/test_mercados.py`, que trava a coleta. `tests/test_por_mercado.py` acusa se uma das listas ficar para trás |

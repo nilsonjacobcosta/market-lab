@@ -5,6 +5,7 @@
   "use strict";
   const {DIA, ano, ultimo, ate, desde, perto, marcasLineares, marcasLog} = raiz.ContasPorMercado;
   const JANELAS = [[5, "5 anos"], [10, "10 anos"], [0, "Tudo"]], ANO = 365.25 * DIA, TRACO_DA_REFERENCIA = [9, 3, 2, 3], TRACO_DO_NORMAL = [4, 3];
+  const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
   const redesenhos = [];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const cor = (variavel) => getComputedStyle(document.documentElement).getPropertyValue(variavel).trim();
@@ -19,15 +20,20 @@
     return `<ul class="legenda">${itens.map((x) => `<li>${x}</li>`).join("")}</ul>`;
   }
 
+  // na faixa de baixo cabem poucas marcas: quando são muitas, ficam só as potências de 10
+  const raras = (m) => m.length < 6 ? m : m.filter((v) => Math.abs(Math.log10(v) - Math.round(Math.log10(v))) < 1e-9);
+
   function extremos(series) {
     let min = Infinity, max = -Infinity;
     series.forEach((p) => p.forEach(([, v]) => { if (v < min) min = v; if (v > max) max = v; }));
     return [min, max];
   }
 
-  function criar(host, g) {
-    let anos = 0, cursor = null, geo = null;
-    host.innerHTML = `<div class="ferr">${legenda(g)}<div class="seg" role="group" aria-label="Janela de tempo">${JANELAS.map(([n, r]) => `<button type="button" data-anos="${n}" aria-pressed="${n === 0}">${r}</button>`).join("")}</div></div>
+  // `g.janelas`, se vier, troca as janelas padrão: [[anos, rótulo, outro g com os dados daquela janela], ...]; 0 é tudo.
+  function criar(host, inteiro) {
+    let g = inteiro, anos = 0, cursor = null, geo = null;
+    const janelas = inteiro.janelas || JANELAS;
+    host.innerHTML = `<div class="ferr">${legenda(g)}<div class="seg" role="group" aria-label="Janela de tempo">${janelas.map(([n, r]) => `<button type="button" data-anos="${n}" aria-pressed="${n === 0}">${r}</button>`).join("")}</div></div>
       <div class="plot" role="img" tabindex="0"><canvas aria-hidden="true"></canvas><div class="dica" aria-hidden="true" hidden></div></div><div class="sr" aria-live="polite"></div>`;
     const plot = host.querySelector(".plot"), canvas = host.querySelector("canvas"), ctx = canvas.getContext("2d"), dica = host.querySelector(".dica"), falado = host.querySelector(".sr");
     plot.setAttribute("aria-label", g.descricao + " Use as setas para ler ponto a ponto.");
@@ -48,8 +54,9 @@
       const [min, max] = extremos([principal, referencia, ...normais]), emLog = g.escala === "log", folga = emLog ? Math.pow(max / min, 0.05) : (max - min) * 0.06;
       const lo = emLog ? min / folga : min - folga, hi = emLog ? max * folga : max + folga, marcasY = emLog ? marcasLog(lo, hi, 6) : marcasLineares(lo, hi, 8);
       let [a, b] = g.sub.dominio || extremos([menor, [[0, g.sub.zero]]]);
-      if (!g.sub.dominio) { const f = (b - a) * 0.08; a -= f; b += f; }
-      const marcasS = g.sub.marcas || marcasLineares(a, b, 5), rotulosY = marcasY.map(g.rotulo), rotulosS = marcasS.map(g.sub.rotulo);
+      if (!g.sub.dominio && g.sub.log) { const f = Math.pow(b / a, 0.08); a /= f; b *= f; }
+      else if (!g.sub.dominio) { const f = (b - a) * 0.08; a -= f; b += f; }
+      const marcasS = g.sub.marcas || (g.sub.log ? raras(marcasLog(a, b, 4)) : marcasLineares(a, b, 5)), rotulosY = marcasY.map(g.rotulo), rotulosS = marcasS.map(g.sub.rotulo);
       const mE = Math.ceil(Math.max(...[...rotulosY, ...rotulosS].map((r) => ctx.measureText(r).width))) + 12, mD = 10, mB = 24, pw = W - mE - mD;
       const X = (t) => mE + (t - ini) / (fim - ini) * pw;
 
@@ -101,10 +108,19 @@
       ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillStyle = cTxt; ctx.fillText(g.sub.nome, mE, sT - 7, W - mE - 2);   // em tela muito estreita, o texto se aperta em vez de ser cortado
       const totalDeAnos = (fim - ini) / ANO, passo = [1, 2, 5, 10].find((p) => totalDeAnos / p <= pw / 56) || 10;
       ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = cEixo;
-      for (let y = Math.ceil((ano(ini) + 0.05) / passo) * passo; Date.UTC(y, 0, 1) <= fim; y += passo) {
+      const marcaX = (x, rotulo) => { ctx.strokeStyle = cGrade; ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, base + 4); ctx.stroke(); ctx.fillText(rotulo, x, base + 7); };
+      if (totalDeAnos < 2) {   // janela curta: meses, com o ano em janeiro e no primeiro
+        const de = new Date(ini), meses = totalDeAnos * 12, cada = [1, 2, 3, 6].find((n) => meses / n <= pw / 52) || 6;
+        for (let m = Math.ceil((de.getUTCMonth() + 1) / cada) * cada, primeiro = true; Date.UTC(de.getUTCFullYear(), m, 1) <= fim; m += cada) {
+          const d = new Date(Date.UTC(de.getUTCFullYear(), m, 1)), x = X(d.getTime());
+          if (x + 20 > W) continue;
+          marcaX(x, MESES[d.getUTCMonth()] + (primeiro || !d.getUTCMonth() ? `/${String(d.getUTCFullYear()).slice(2)}` : ""));
+          primeiro = false;
+        }
+      } else for (let y = Math.ceil((ano(ini) + 0.05) / passo) * passo; Date.UTC(y, 0, 1) <= fim; y += passo) {
         const x = X(Date.UTC(y, 0, 1));
         if (x < mE || x + 16 > W) continue;
-        ctx.strokeStyle = cGrade; ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, base + 4); ctx.stroke(); ctx.fillText(String(y), x, base + 7);
+        marcaX(x, String(y));
       }
 
       // marcos e linhas; numa janela curta, o degrau começa na borda com o valor que já vigorava
@@ -168,6 +184,7 @@
       const b = e.target.closest("[data-anos]");
       if (!b) return;
       anos = +b.dataset.anos;
+      g = janelas.find((j) => j[0] === anos)[2] || inteiro;
       host.querySelectorAll("[data-anos]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
       levarCursor(null);
     });

@@ -1,0 +1,42 @@
+name: Testes do Terminal de estudo do Bitcoin
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "README.md"
+      - "comum/**"
+      - "manutencao/**"
+      - "monitor/terminal-bitcoin/**"
+      - "monitor/por-mercado/**"
+      - "scripts/terminal/**"
+      - "scripts/mercados/eventos.json"
+      - "tests/test_terminal_coleta.py"
+      - "tests/test_terminal.py"
+      - "tests/terminal.test.js"
+      - ".github/workflows/atualizar-terminal.yml"
+      - ".github/workflows/testes-terminal.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # os mesmos testes que travam a coleta diária: aqui o erro aparece antes do merge
+      - name: Testes da coleta (sem rede)
+        run: python3 -m unittest tests/test_terminal_coleta.py -v
+      - name: Fichas, textos, cores e regras do site (sem rede)
+        run: python3 -m unittest tests/test_terminal.py -v
+      - name: Contas da página (sem rede)
+        run: node --test tests/terminal.test.js
