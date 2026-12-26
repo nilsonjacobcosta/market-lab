@@ -171,7 +171,7 @@ footer p{color:var(--mut);max-width:90ch}
 <dl>
 <dt>O que mostra</dt><dd>Um bloco por setor, com uma célula por empresa: código, nome, margem até o preço-teto robusto, DY médio de até 5 anos, anos com provento e letra do tipo de controle. Dados do Monitor BESST.</dd>
 <dt>Como ler</dt><dd>Use a célula-chave de exemplo para ver o que cada canto traz. Leia da esquerda para a direita, de cima para baixo: faixa de margem, depois maior liquidez. Toque na célula: abre a ficha.</dd>
-<dt>O que não mostra</dt><dd>As primeiras células não são indicação: só estão mais abaixo de uma conta feita com proventos passados. A cor mostra apenas o setor. O quadro não exibe a cotação. Não prevê nem recomenda.</dd>
+<dt>O que não mostra</dt><dd>As primeiras células não são indicação: só estão mais abaixo de uma conta feita com proventos passados. As cores mostram o setor e, na barrinha, quanto a cotação passa do teto. O quadro não exibe a cotação. Não prevê nem recomenda.</dd>
 </dl>
 </details>
 </section>
@@ -391,17 +391,18 @@ function abrirFicha(i, origem) {
   const dl = h("dl");
   const add = (...x) => dl.append(...item(...x));
   const sl = selosDe(c), S = L.selos, f = estado.fund[c.codigo] || {};
-  let faixaTxt = `${lugar}. ${tem(L.faixa_explica, c.lugar) ? L.faixa_explica[c.lugar] : ""}`;
-  const nc = Q.nivelCalor(p.margem_robusta);
+  let faixaTxt = `${lugar}. ${c.lugar === "sem_teto" ? L.sem_teto_motivos[Q.motivoSemTeto(p)] : tem(L.faixa_explica, c.lugar) ? L.faixa_explica[c.lugar] : ""}`;
+  /* Fora da grade o Monitor não aplica o teto: a ficha não mostra barrinha, teto nem margem, como a célula e o Monitor. */
+  const naGrade = !Q.BLOCOS.includes(c.lugar), nc = naGrade ? Q.nivelCalor(p.margem_robusta) : 0;
   if (nc) faixaTxt += ` Barrinha de calor: ${nc} de 5 (${NIVEIS_CALOR[nc]}).`;
-  if (comp && typeof p.preco_teto_robusto === "number" && typeof p.margem_robusta === "number")
+  if (comp && naGrade && typeof p.preco_teto_robusto === "number" && typeof p.margem_robusta === "number")
     faixaTxt += ` Preço-teto robusto: R$ ${fmtRs(p.preco_teto_robusto)}; margem robusta: ${fmtPct(p.margem_robusta)}% (positiva = cotação abaixo do teto).`;
   add("Distância até o preço-teto robusto", faixaTxt, h("p", {class: "mt4 vaz", text: L.teto_aviso}));
   add("DY médio (até 5 anos)", dyTexto(p) ? `${dyTexto(p)} ao ano: média dos proventos de cada ano completo sobre o preço médio daquele ano. Olha o passado.` : "Sem dado na fonte usada.");
   add("Critérios do Monitor (um por um, não somados)", h("ul", null, ["T", "A", "L", "Q"].map(k => {
     let t = `${SIMB[sl[k]]} ${S[k].longo}: ${(S[k].valores || S.valores)[sl[k]]}`;
     if (k === "L" && comp && typeof p.liquidez_mil === "number") t += ` (média 3 meses: R$ ${fmtInt(p.liquidez_mil)} mil por dia)`;
-    if (k === "Q" && Number.isInteger(f.nota)) t += ` (nota ${f.nota} de 3${sl.provisoria ? ", provisória" : ""}; beta)`;
+    if (k === "Q" && Number.isInteger(f.nota)) t += comp ? ` (nota ${f.nota} de 3${sl.provisoria ? ", provisória" : ""})` : sl.provisoria ? " (nota provisória)" : "";
     return h("li", {text: t});
   })), h("span", {class: "vaz", text: S.aviso}));
   const ctl = typeof p.controlador === "string" && p.controlador.trim() ? (/^\s*verificar/i.test(p.controlador) ? "a conferir" : p.controlador) : "";
@@ -470,7 +471,7 @@ function lerURL() { const p = new URLSearchParams(location.search); return {modo
 function vistaPadrao() { return "quadro"; }
 function gravarURL() {
   const p = new URLSearchParams(location.search); p.set("modo", estado.modo); p.set("vista", estado.vista);
-  history.replaceState(null, "", location.pathname + "?" + p.toString());
+  history.replaceState(null, "", location.pathname + "?" + p.toString() + location.hash);
   guardar("modo", estado.modo); guardar("vista", estado.vista);
 }
 document.addEventListener("click", (e) => {
@@ -480,6 +481,13 @@ document.addEventListener("click", (e) => {
   else if (v && VISTAS.includes(v.dataset.vista)) { estado.vista = v.dataset.vista; gravarURL(); desenhar(); }
   else if (el) abrirFicha(Number(el.dataset.i), el.dataset.i);
 });
+
+/* O navegador procura a âncora (#quadro, #g-faixa…) antes de a página estar montada: depois de desenhar, vai até ela. */
+function irParaAncora() {
+  let id = ""; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+  const alvo = id ? $(id) : null;
+  if (alvo && typeof alvo.scrollIntoView === "function") alvo.scrollIntoView();
+}
 
 /* ---------- textos fixos ---------- */
 function desenharTextos() {
@@ -530,7 +538,7 @@ Promise.allSettled([buscar(LEG_URL), buscar(PAINEL_URL), buscar(ESTATAIS_URL), b
     const u = lerURL();
     estado.modo = MODOS.includes(u.modo) ? u.modo : MODOS.includes(ler("modo")) ? ler("modo") : "iniciante";
     estado.vista = VISTAS.includes(u.vista) ? u.vista : VISTAS.includes(ler("vista")) ? ler("vista") : vistaPadrao();
-    gravarURL(); desenharTextos(); desenharStatus(); desenhar();
+    gravarURL(); desenharTextos(); desenharStatus(); desenhar(); irParaAncora();
   } catch (e) {
     console.error(e);
     falhar("Erro ao montar o quadro (detalhes no console do navegador).");

@@ -84,9 +84,9 @@ test("mutação: alerta, nota, DY, proventos, controle e situação especial nã
 });
 
 test("o código da posição não lê campos fora da lista permitida", () => {
-  /* Todo o arquivo, menos as funções de texto (selos e anosComProvento), que não entram na posição. */
+  /* Todo o arquivo, menos as funções de texto (critérios, anos, barrinha e motivo do teto), que não entram na posição. */
   let src = fs.readFileSync(path.join(R, "carteiras/besst-quadro/quadro.js"), "utf8");
-  for (const f of [Q.selos, Q.anosComProvento, Q.nivelCalor]) { assert.ok(src.includes(f.toString())); src = src.replace(f.toString(), ""); }
+  for (const f of [Q.selos, Q.anosComProvento, Q.nivelCalor, Q.motivoSemTeto]) { assert.ok(src.includes(f.toString())); src = src.replace(f.toString(), ""); }
   src = src.replace(/\/\*[\s\S]*?\*\//g, "");
   for (const proibido of ["nivel_alerta", "nota", "dy_", "anos_com_provento", "alertas", "situacao_especial", ".controle", "document", "window", "Date", "localeCompare", "Math.random"]) {
     assert.ok(!src.includes(proibido), proibido);
@@ -203,4 +203,23 @@ test("barrinha de calor: nível 1 a 5 só para margem negativa", () => {
   assert.equal(Q.nivelCalor(-0.1), 1); assert.equal(Q.nivelCalor(-9.99), 1); assert.equal(Q.nivelCalor(-10), 2); assert.equal(Q.nivelCalor(-29.9), 2);
   assert.equal(Q.nivelCalor(-30), 3); assert.equal(Q.nivelCalor(-60), 4); assert.equal(Q.nivelCalor(-99.9), 4); assert.equal(Q.nivelCalor(-100), 5); assert.equal(Q.nivelCalor(-601.6), 5);
   assert.deepEqual(Q.CORTES_CALOR, [10, 30, 60, 100]);
+});
+
+test("motivo do teto que não se aplica: mesma prioridade do Monitor, e todo motivo tem texto", () => {
+  const m = (status_robusto, alertas) => Q.motivoSemTeto({status_robusto, alertas});
+  assert.equal(m("nao_se_aplica", ["margem_extrema", "sem_negociacao", "situacao_especial"]), "situacao_especial");
+  assert.equal(m("nao_se_aplica", ["margem_extrema", "sem_negociacao"]), "sem_negociacao");
+  assert.equal(m("nao_se_aplica", ["extraordinario", "margem_extrema"]), "margem_extrema");
+  assert.equal(m("nao_se_aplica", ["extraordinario"]), "outro"); assert.equal(m("nao_se_aplica"), "outro");
+  assert.equal(m("sem_proventos", []), "sem_proventos"); assert.equal(m("historico_curto", []), "historico_curto");
+  assert.equal(m("abaixo_teto", ["historico_curto"]), "historico_curto", "sem teto robusto por falta de anos completos"); assert.equal(Q.motivoSemTeto(null), "outro");
+  const r = posicionar(papeis()), por = new Map(PAINEL.papeis.map(p => [p.ticker, p]));
+  for (const s of r.setores) for (const c of r.blocoAParte[s].sem_teto) {
+    const p = por.get(c.codigo), k = Q.motivoSemTeto(p);
+    assert.notEqual(k, "outro", c.codigo + ": motivo não identificado"); assert.ok(LEG.sem_teto_motivos[k], k);
+    /* O Monitor grava a frase dele em `motivo_sem_teto`: o motivo daqui tem de ser o mesmo. */
+    const marca = {situacao_especial: /situação especial/, sem_negociacao: /quase não é negociado/, margem_extrema: /implausivelmente/}[k];
+    if (p.motivo_sem_teto) assert.match(p.motivo_sem_teto, marca, c.codigo); else assert.equal(marca, undefined, c.codigo);
+  }
+  assert.ok(LEG.sem_teto_motivos.outro);
 });

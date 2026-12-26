@@ -18,7 +18,7 @@ const fund0 = JSON.parse(fs.readFileSync(path.join(R, "dados/besst/fundamentos.j
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const empresas = new Set(painel0.papeis.map(p => (p.empresa || p.ticker).trim())).size;
 
-async function abrir({painel = painel0, estatais = estatais0, fund = fund0, query = "?vista=quadro&modo=iniciante", agora, semModal = false, falhaEstatais = false, falhaFund = false} = {}) {
+async function abrir({painel = painel0, estatais = estatais0, fund = fund0, query = "?vista=quadro&modo=iniciante", agora, semModal = false, falhaEstatais = false, falhaFund = false, preparar} = {}) {
   const erros = [];
   const dom = new JSDOM(html, {url: "https://x.test/carteiras/besst-quadro/" + query, runScripts: "dangerously", pretendToBeVisual: true,
     beforeParse(w) {
@@ -28,6 +28,7 @@ async function abrir({painel = painel0, estatais = estatais0, fund = fund0, quer
         return Promise.resolve({ok: true, json: () => Promise.resolve(clone(corpo))});
       };
       w.matchMedia = () => ({matches: false});
+      if (preparar) preparar(w);
       const D = w.HTMLDialogElement && w.HTMLDialogElement.prototype;
       if (D && !semModal) {
         D.showModal = function () { this.setAttribute("open", ""); };
@@ -226,4 +227,57 @@ test("ordem de leitura em cada setor: faixas em ordem e, dentro da faixa, maior 
     assert.deepEqual(naTela, Array.from(Q.sequencia(r, s), c => c.codigo), s);
   });
   fechar();
+});
+
+/* Correções de 25/12/2026: a ficha não pode contradizer o Monitor nem a célula. */
+test("teto que não se aplica: a ficha diz o motivo e não mostra barrinha, teto nem margem (nos dois modos)", async () => {
+  for (const modo of ["iniciante", "completo"]) {
+    const {w, d, erros, fechar} = await abrir({query: "?vista=quadro&modo=" + modo});
+    const Q = w.QuadroBESST; let sem = 0, comBarra = 0;
+    for (const b of botoes(d)) {
+      const p = painel0.papeis.find(q => q.ticker === b.dataset.codigo), noBloco = b.closest(".periodica") !== d.querySelectorAll(".periodica")[0];
+      b.click(); const t = d.getElementById("ficha-corpo").querySelector("dd").textContent; d.getElementById("ficha-fechar").click();
+      if (noBloco) {
+        assert.doesNotMatch(t, /Barrinha de calor|Preço-teto robusto: R\$|margem robusta:/, `${modo} ${b.dataset.codigo}: ${t.slice(0, 160)}`);
+        assert.doesNotMatch(t, /não calcula/, `${b.dataset.codigo}: o Monitor calcula, mas não aplica`);
+        if (/Teto não se aplica/.test(t)) { sem++; assert.ok(t.includes(leg0.sem_teto_motivos[Q.motivoSemTeto(p)]), `${b.dataset.codigo}: falta o motivo`); }
+      } else {
+        const n = Q.nivelCalor(p.margem_robusta);
+        if (n) { comBarra++; assert.ok(t.includes(`Barrinha de calor: ${n} de 5`), `${b.dataset.codigo}: nível igual ao da célula`); }
+        else assert.doesNotMatch(t, /Barrinha de calor/, b.dataset.codigo);
+      }
+    }
+    assert.ok(sem > 0 && comBarra > 0, "o painel tem os dois casos"); assert.deepEqual(erros, []); fechar();
+  }
+});
+
+test("nota de qualidade em número só no Completo, como a página promete", async () => {
+  const conta = async (modo) => {
+    const {d, fechar} = await abrir({query: "?vista=quadro&modo=" + modo}); let n = 0;
+    for (const b of botoes(d)) { b.click(); if (/nota \d de 3/.test(d.getElementById("ficha-corpo").textContent)) n++; d.getElementById("ficha-fechar").click(); }
+    fechar(); return n;
+  };
+  assert.equal(await conta("iniciante"), 0); assert.ok(await conta("completo") > 0);
+});
+
+test("ficha sem as letras e os textos dos selos retirados da célula em 12/12/2026", async () => {
+  const {d, fechar} = await abrir();
+  for (const cod of ["BBAS3", "FIQE3"]) {
+    botoes(d).find(x => x.dataset.codigo === cod).click(); const c = d.getElementById("ficha-corpo");
+    for (const li of c.querySelectorAll("li")) assert.doesNotMatch(li.textContent, /^[✓·?] [TALQ], /, li.textContent);
+    assert.doesNotMatch(c.textContent, /\bselos?\b|\* = nota/i, cod); d.getElementById("ficha-fechar").click();
+  }
+  fechar();
+});
+
+test("link direto: #quadro continua no endereço e a página vai até o quadro depois de montada", async () => {
+  const vistos = [];
+  const preparar = (w) => { w.Element.prototype.scrollIntoView = function () { vistos.push([this.id, w.document.querySelectorAll("#area button.el").length]); }; };
+  const a = await abrir({query: "?vista=quadro&modo=iniciante#quadro", preparar});
+  assert.equal(a.w.location.hash, "#quadro"); assert.deepEqual(vistos, [["quadro", empresas]], "rola uma vez, com as células já desenhadas");
+  a.d.querySelector("[data-modo=completo]").click();
+  assert.equal(a.w.location.hash, "#quadro", "trocar o modo não apaga a âncora"); assert.match(a.w.location.search, /modo=completo/); assert.equal(vistos.length, 1, "trocar o modo não rola a página");
+  a.fechar(); vistos.length = 0;
+  const b = await abrir({preparar}); assert.deepEqual(vistos, [], "sem âncora a página não se mexe"); b.fechar();
+  const c = await abrir({query: "?vista=quadro#%E0%A4%A", preparar}); assert.deepEqual(c.erros, [], "âncora malformada não quebra a página"); assert.equal(botoes(c.d).length, empresas); c.fechar();
 });

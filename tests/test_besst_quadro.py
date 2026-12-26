@@ -106,6 +106,22 @@ class TestTextos(unittest.TestCase):
         self.assertLess(HTML.index('id="naodiz"'), HTML.index('id="quadro"'))
         self.assertLess(HTML.index('id="status"'), HTML.index('id="aviso"'))
 
+    def test_aviso_das_cores_diz_o_que_a_tela_mostra(self):
+        """A barrinha de calor também tem cor: os textos não podem dizer que a cor mostra só o setor."""
+        tudo = visivel(HTML) + json.dumps(LEG, ensure_ascii=False)
+        self.assertNotRegex(tudo, r"(?i)cor(es)? mostram? (só|apenas) o setor|nenhuma ação de cor diferente")
+        cores = [t for t in LEG["nao_diz"] if "cores" in t.lower()]
+        self.assertTrue(cores and all("setor" in t and "barrinha" in t for t in cores), cores)
+
+    def test_sem_restos_do_desenho_antigo(self):
+        """Selos T/A/L/Q e casas da grade saíram da página em 12/12/2026; os textos também."""
+        for caminho, t in textos(LEG):
+            self.assertNotRegex(t, r"(?i)\bselos?\b|\bcasas?\b|^[TALQ], |\* = nota", caminho)
+        home = (REPO / "index.html").read_text(encoding="utf-8")
+        cartao = re.search(r'<a href="carteiras/besst-quadro/">.*?</li>', home, flags=re.S).group(0)
+        self.assertNotRegex(cartao, r"coluna|linha é", "o cartão da página inicial descreve o desenho atual")
+        self.assertIn("setor", cartao)
+
     def test_sem_nomes_de_pessoas_nem_servicos(self):
         for nome in ("Barsi", "AGF", "Bazin", "YouTube", "Suno", "Empiricus"):
             self.assertNotIn(nome.lower(), (HTML + json.dumps(LEG, ensure_ascii=False) + README).lower(), nome)
@@ -214,6 +230,13 @@ class TestAparencia(unittest.TestCase):
                 for txt in ("txt", "txt-2"):
                     self.assertGreaterEqual(contraste(tema[txt], fundo), 4.5, f"{nome}: {txt} sobre {s_}")
 
+    def test_resumo_compartilhado_mostra_seta(self):
+        """comum/paraque.css: display:flex apaga a seta do navegador, então a folha desenha a dela, fechada e aberta."""
+        css = (REPO / "comum" / "paraque.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"section\.pq summary::after\{[^}]*content:")
+        self.assertRegex(css, r"section\.pq details\[open\]>summary::after\{[^}]*content:")
+        self.assertIn('href="../../comum/paraque.css"', HTML)
+
     def test_calor_em_alto_contraste(self):
         self.assertRegex(CSS, r"forced-colors: active\)\{\.calor i\.on\{forced-color-adjust:none;background:CanvasText")
 
@@ -233,7 +256,7 @@ class TestContrato(unittest.TestCase):
 
     def test_workflow_dispara_com_ordem_js(self):
         wf = (REPO / ".github" / "workflows" / "testes-besst-quadro.yml").read_text(encoding="utf-8")
-        for p in ("carteiras/besst-quadro/**", "carteiras/besst-cotacoes/ordem.js", "tests/quadro.test.js", "tests/quadro_pagina.test.js", "tests/test_besst_quadro.py"):
+        for p in ("carteiras/besst-quadro/**", "carteiras/besst-cotacoes/ordem.js", "comum/paraque.css", "tests/quadro.test.js", "tests/quadro_pagina.test.js", "tests/test_besst_quadro.py"):
             self.assertIn(p, wf)
         self.assertIn("CI: true", wf.replace('"', ""))
 

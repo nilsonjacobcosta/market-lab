@@ -29,7 +29,7 @@ Um mapa das empresas do Monitor BESST que pega emprestada da tabela periódica a
 **Bloco à parte**, como as duas linhas soltas da tabela periódica, com as células também encostadas: em cada setor, primeiro "teto não se aplica" (alerta grave, sem proventos ou histórico curto) e depois "sem cotação recente" (nenhuma classe cotada, ou última cotação mais de 5 pregões atrás da data predominante do painel; hoje, a Oi).
 
 **Ficha** (toque ou Enter na célula). Traz:
-- faixa, com a explicação do teto robusto;
+- faixa, com a explicação do teto robusto. No bloco à parte, o motivo de o teto não se aplicar (`motivoSemTeto`, com a mesma prioridade do Monitor), sem barrinha, teto nem margem: o Monitor calcula esses números, mas não os aplica;
 - DY médio (até 5 anos);
 - critérios do Monitor, um por um (abaixo do teto, alerta, liquidez, qualidade beta), sem somar;
 - controle e controlador, com a data da classificação. Quando o Monitor ainda marca o controlador como "verificar", a ficha mostra "a conferir". Quando o controlador é pessoa física, o nome aparece porque é dado público de controle, o mesmo do Monitor;
@@ -39,8 +39,8 @@ Um mapa das empresas do Monitor BESST que pega emprestada da tabela periódica a
 - links para o Monitor e para Cotações do BESST.
 
 Nos modos:
-- **Iniciante:** textos simples, sem valores em R$.
-- **Completo:** acrescenta preço-teto robusto, margem robusta, liquidez e data do preço de cada classe, nota de qualidade (com "provisória" quando for o caso) e o texto completo dos alertas do Monitor. Ficam fora só os textos de alerta que citam nome de método, juízo sobre o preço ou "preço mostrado" (`alertas_so_legenda`); nesses casos a ficha usa o texto simples da legenda.
+- **Iniciante:** textos simples, sem valores em R$ e sem o número da nota de qualidade (só se atende ao critério e se a nota é provisória).
+- **Completo:** acrescenta preço-teto robusto, margem robusta, liquidez e data do preço de cada classe, o número da nota de qualidade (com "provisória" quando for o caso) e o texto completo dos alertas do Monitor. Ficam fora só os textos de alerta que citam nome de método, juízo sobre o preço ou "preço mostrado" (`alertas_so_legenda`); nesses casos a ficha usa o texto simples da legenda.
 
 **Exibição:** "Quadro inteiro" (blocos encostados; padrão em qualquer largura, refeito ao girar ou redimensionar a tela) ou "Um setor por vez" (uma tabela por setor).
 
@@ -49,16 +49,17 @@ Nos modos:
 - **Sem marca que some critérios.** O fundo da célula é só a cor leve do setor; nenhuma cor é verde ou vermelha. Os critérios do Monitor aparecem só na ficha, um por um.
 - **Sem filtro nem ordenação escolhida pelo leitor.**
 - **Posição limitada.** A posição só lê `CAMPOS_POSICAO`: ticker, empresa, setor, preco, data, liquidez_mil, status_robusto, margem_robusta e preco_teto_robusto. Alerta, nota, DY, proventos e controle não mudam a posição; um teste de mutação confere isso.
-- **Aviso visível.** "O que este quadro não diz" fica acima da dobra a 360×640: as primeiras células de cada setor não são indicação, o teto olha o passado, margem e DY não são nota e as cores mostram só o setor.
+- **Aviso visível.** "O que este quadro não diz" fica acima da dobra a 360×640: as primeiras células de cada setor não são indicação, o teto olha o passado, margem e DY não são nota e as cores mostram o setor e, na barrinha, quanto a cotação passa do teto.
 
 ## Como funciona
 - `quadro.js` reúne funções puras, sem DOM e sem relógio:
-  - `posicionar(papeis, {atraso, limiteAtraso})`, `faixaDe(papel)`, `sequencia(r, setor)`, `sequenciaBloco(r, setor)`, `arranjo(contagens, largura)` e `selos(papel, fundamento, limiteLiquidez)` (critérios da ficha);
+  - `posicionar(papeis, {atraso, limiteAtraso})`, `faixaDe(papel)`, `sequencia(r, setor)`, `sequenciaBloco(r, setor)`, `arranjo(contagens, largura)`, `selos(papel, fundamento, limiteLiquidez)` (critérios da ficha) e `motivoSemTeto(papel)` (texto da ficha no bloco à parte);
   - `anosComProvento(papel, anoRef)` e `contarPregoes(data, ref, pregaoAnterior)`.
 - A página carrega `../besst-cotacoes/ordem.js`, que faz a validação do painel, calcula a data predominante, traz o calendário de pregões da B3 e gera o aviso de atraso. As faixas são as mesmas da função `faixa` de lá, e um teste confere isso. Mudança nesse arquivo dispara os testes desta página.
 - Textos, rótulos, glossário e a célula-chave fictícia (`XXXX3`) ficam em `legenda.json`.
 - Sem `innerHTML`: os dados entram na página só como texto.
 - O navegador guarda só o modo e a exibição, nas chaves `besst-quadro-modo` e `besst-quadro-vista`.
+- Link direto: `?modo=iniciante&vista=quadro#quadro` abre no quadro. Como a página é montada depois de carregar os dados, ela mesma rola até a âncora no fim (`irParaAncora`).
 - Sem coleta própria: a página acompanha a atualização diária do Monitor BESST.
 
 ## Contagens
@@ -86,6 +87,9 @@ Painel de 11/12/2026, com preços intradiários:
   - aviso de atraso;
   - ausência de R$ no Iniciante;
   - teto e margem no Completo;
+  - teto que não se aplica: motivo na ficha, sem barrinha, teto nem margem;
+  - número da nota de qualidade só no Completo;
+  - link direto com `#quadro`;
   - célula com letra de controle, margem e DY médio iguais ao painel, sem selos;
   - ordem de leitura de cada setor igual a `Q.sequencia`.
   
