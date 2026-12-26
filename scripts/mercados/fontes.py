@@ -1,7 +1,7 @@
 """Funções puras do painel Mercados e ciclos: leitura das respostas de cada fonte,
 limpeza, redução de frequência e séries derivadas. Nenhuma função aqui usa rede.
 
-Cada leitor recebe a resposta bruta (texto; zip em bytes no Federal Reserve Board) e devolve [(data_iso, valor)] em ordem
+Cada leitor recebe a resposta bruta (texto; zip em bytes no Federal Reserve Board e no BIS) e devolve [(data_iso, valor)] em ordem
 crescente de data. Sem dependências externas (biblioteca padrão).
 """
 from __future__ import annotations
@@ -334,6 +334,52 @@ def ler_bce(texto: str) -> list[tuple[str, float]]:
     return _ordenar(pontos)
 
 
+def ler_bis(conteudo: bytes, codigo: str, documentados: list | None = None) -> list[tuple[str, float]]:
+    """Zip com o CSV "flat" de um conjunto do BIS; lê a série `codigo`, escrita como FREQUÊNCIA.PAÍS ("D.JP").
+
+    O arquivo traz todos os países e passa de 400 MB descompactado: é lido em fluxo, e só as linhas que podem ser da
+    série são interpretadas. As colunas vêm como "FREQ:Frequency", e os valores delas como "D: Daily".
+
+    `documentados`: [[data, valor], ...] do catálogo, lidos em documento do banco central, para as épocas em que ele não fixou
+    um juro e o BIS não traz valor. Cada um entra como um ponto e vale até o próximo; data que o BIS já tem não é trocada."""
+    frequencia, pais = codigo.split(".")
+    marcas, pontos = (f",{frequencia}: ".encode(), f",{pais}: ".encode()), []
+    with zipfile.ZipFile(io.BytesIO(conteudo)) as z, z.open(z.namelist()[0]) as f:
+        cabecalho = [c.split(":")[0] for c in next(csv.reader([f.readline().decode("utf-8-sig")]), [])]
+        campos = ("FREQ", "REF_AREA", "TIME_PERIOD", "OBS_VALUE")
+        if any(c not in cabecalho for c in campos):
+            raise ValueError("BIS: cabeçalho inesperado")
+        i_freq, i_pais, i_data, i_valor = map(cabecalho.index, campos)
+        for bruta in f:
+            if marcas[0] not in bruta or marcas[1] not in bruta:
+                continue
+            lin = next(csv.reader([bruta.decode("utf-8")]))
+            v = _numero(lin[i_valor])
+            if v is not None and lin[i_freq].startswith(frequencia + ":") and lin[i_pais].startswith(pais + ":"):
+                pontos.append((data_do_periodo(lin[i_data]), v))
+    if not pontos:
+        raise ValueError(f"BIS: série {codigo} sem valores")
+    return _ordenar([(d, float(v)) for d, v in documentados or []] + pontos)
+
+
+def ler_estat(texto: str) -> list[tuple[str, float]]:
+    """JSON do Statistics Dashboard (Statistics Bureau of Japan): uma série mensal do país inteiro, sem ajuste sazonal.
+
+    O período vem como AAAAMM00; trimestre, ano, cidade e série ajustada ficam de fora mesmo que a resposta os traga."""
+    dados = json.loads(texto)["GET_STATS"]
+    if str(dados["RESULT"]["status"]) != "0":
+        raise ValueError(f"Statistics Dashboard: {dados['RESULT'].get('errorMsg')}")
+    pontos = []
+    for item in dados["STATISTICAL_DATA"]["DATA_INF"]["DATA_OBJ"]:
+        x = item["VALUE"]
+        v = _numero(x.get("$"))
+        if v is not None and (x["@cycle"], x["@regionCode"], x["@isSeasonal"]) == ("1", "00000", "1"):
+            pontos.append((data_do_periodo(f"{x['@time'][:4]}-{x['@time'][4:6]}"), v))
+    if not pontos:
+        raise ValueError("Statistics Dashboard: série sem valores")
+    return _ordenar(pontos)
+
+
 def ler_coinmetrics(texto: str) -> tuple[list[tuple[str, float, float]], str | None]:
     """Uma página de /v4/timeseries/asset-metrics (PriceUSD e CapMVRVCur, diárias).
 
@@ -507,7 +553,7 @@ def ler_shiller(conteudo: bytes, codigo: str) -> list[tuple[str, float]]:
     return _ordenar(pontos)
 
 
-LEITORES = {"yahoo": ler_yahoo, "bcb": ler_bcb, "focus": ler_focus, "eurostat": ler_eurostat, "bce": ler_bce}
+LEITORES = {"yahoo": ler_yahoo, "bcb": ler_bcb, "focus": ler_focus, "eurostat": ler_eurostat, "bce": ler_bce, "estat": ler_estat}
 
 # ---------------------------------------------------------------- limpeza e redução
 

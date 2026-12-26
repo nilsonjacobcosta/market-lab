@@ -742,6 +742,43 @@
       "observacao": "Taxa que o BCE paga aos bancos pelo dinheiro que deixam com ele de um dia para o outro. Série diária reduzida ao último dia de cada semana e de cada mês; por isso a mudança técnica de dois dias em 08 e 09/10/2008 não aparece."
     },
     {
+      "id": "juros_jp_boj",
+      "nome": "Juro básico do Japão (Banco do Japão)",
+      "fonte": "bis",
+      "codigo": "D.JP",
+      "conjunto": "WS_CBPOL",
+      "origem": "Banco do Japão",
+      "url_fonte": "https://data.bis.org/topics/CBPOL/BIS,WS_CBPOL,1.0/D.JP",
+      "periodicidade": "semanal",
+      "unidade": "% a.a.",
+      "ajuste_sazonal": false,
+      "verificado": "Chamada real em 25/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): o arquivo do BIS trouxe 24.953 dias do Japão, de 01/01/1946 a 21/12/2026 (último valor 1,50), que, com os 3 pontos documentados, viram 1.093 pontos desde 2000. Cada uma das 16 mudanças desde 2000 aparece, em até três dias úteis, no juro de um dia medido pelo próprio Banco do Japão (série STRDCLUCON, 6.609 dias); em cada época, a média dele fica a no máximo 0,06 ponto do valor usado aqui.",
+      "defasagem_max_dias": 21,
+      "inicio": "2000-01-01",
+      "faixa": [
+        -1,
+        10
+      ],
+      "min_pontos": 900,
+      "reduzir_semanal": true,
+      "manter_fim_de_mes": true,
+      "pontos_documentados": [
+        [
+          "2000-01-01",
+          0
+        ],
+        [
+          "2001-03-19",
+          0
+        ],
+        [
+          "2016-02-16",
+          -0.1
+        ]
+      ],
+      "observacao": "Juro de um dia que o Banco do Japão define. Série diária reduzida ao último dia de cada semana e de cada mês; quando o banco define uma faixa de 0 a 0,1%, o BIS usa o meio dela. Em três épocas o Banco do Japão não fixou um juro, o BIS não traz valor e a série fica sem pontos. Nelas vale o último ponto: 0 até 10/08/2000 e de 19/03/2001 a 08/03/2006, quando o banco levou o juro para perto de zero; 0,05 desde 04/04/2013; e −0,1 de 16/02/2016 a 20/09/2016, a taxa negativa que ele passou a aplicar a parte dos depósitos dos bancos. Os pontos que marcam essas datas estão em pontos_documentados."
+    },
+    {
       "id": "risco_hy",
       "nome": "Prêmio de risco de crédito de alto rendimento (EUA)",
       "fonte": "ice",
@@ -914,6 +951,21 @@
       "inicio": "2000-01-01",
       "observacao": "O último mês pode ser estimativa preliminar do Eurostat. O conjunto prc_hicp_minr traz para Portugal apenas desde 2025-06 (17 meses na consulta de 16/11/2026); por isso o aceite exige no mínimo 12 pontos nesta série, e o gráfico de inflação mostra uma janela curta para Portugal.",
       "min_pontos": 12
+    },
+    {
+      "id": "infl_jp_12m",
+      "nome": "Inflação em 12 meses no Japão (CPI)",
+      "fonte": "estat",
+      "codigo": "0703010601010030000",
+      "url_fonte": "https://dashboard.e-stat.go.jp/en/timeSeriesResult?indicatorCode=0703010601010030000",
+      "periodicidade": "mensal",
+      "unidade": "% em 12 meses",
+      "ajuste_sazonal": false,
+      "verificado": "Chamada real em 25/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): 323 meses, de 01/2000 a 11/2026 (último valor 2,5). Os valores de 11/2025 (2,9) e de 11/2026 coincidem com o comunicado oficial de 18/12/2026.",
+      "defasagem_max_dias": 100,
+      "inicio": "2000-01-01",
+      "min_pontos": 300,
+      "observacao": "Índice geral, sem ajuste sazonal, na base de 2025: a variação sobre o mesmo mês do ano anterior já vem calculada pelo órgão de estatística do Japão. O código muda quando muda a base, o que acontece a cada cinco anos."
     },
     {
       "id": "liq_ea_m3",

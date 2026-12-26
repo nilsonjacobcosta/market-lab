@@ -49,6 +49,28 @@ def frb_zip(series, rel="h41"):
     return saida.getvalue()
 
 
+# Cabeçalho e linhas no formato do arquivo real, lido em 25/12/2026 (as notas, longas, foram resumidas).
+BIS_CABECALHO = ("STRUCTURE,STRUCTURE_ID,ACTION,FREQ:Frequency,REF_AREA:Reference area,TIME_PERIOD:Time period or range,OBS_VALUE:Observation Value,"
+                 "UNIT_MEASURE:Unit of measure,UNIT_MULT:Unit Multiplier,TIME_FORMAT:Time Format,COMPILATION:Compilation,DECIMALS:Decimals")
+
+
+def bis_zip(*linhas, cabecalho=BIS_CABECALHO, nota="From 21 Dec 2026: 1.50 percent"):
+    """linhas: (frequência, país, período, valor), como "D: Daily" e "JP: Japan"."""
+    saida = io.BytesIO()
+    with zipfile.ZipFile(saida, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("WS_CBPOL_csv_flat.csv", "\n".join([cabecalho] + [
+            f'dataflow,BIS:WS_CBPOL(1.0): Central bank policy rates,I,{f},{p},{d},{v},368: Per cent per year,0: Units,,"{nota}",4: Four' for f, p, d, v in linhas]) + "\n")
+    return saida.getvalue()
+
+
+def estat_json(*itens, status="0", mensagem="Success."):
+    """itens: (período AAAAMMDD, valor, campos que mudam), no formato do Statistics Dashboard do Japão, lido em 25/12/2026."""
+    comum = {"@indicator": "0703010601010030000", "@unit": "001", "@stat": "00200573", "@regionCode": "00000", "@cycle": "1", "@regionRank": "2",
+             "@isSeasonal": "1", "@isProvisional": "0"}
+    dados = {"STATISTICAL_DATA": {"DATA_INF": {"DATA_OBJ": [{"VALUE": {**comum, "@time": t, "$": v, **(x[0] if x else {})}} for t, v, *x in itens]}}} if itens else {}
+    return json.dumps({"GET_STATS": {"RESULT": {"status": status, "errorMsg": mensagem}, **dados}})
+
+
 BCB_M2 = ('[{"data":"01/08/2001","valor":null},{"data":"01/09/2026","valor":"7870395191"},'
           '{"data":"01/07/2026","valor":"7737572166"},{"data":"01/08/2026","valor":"7804873388"}]')
 BCB_SELIC = ('[{"data":"12/11/2026","valor":"13.75"},{"data":"13/11/2026","valor":"13.75"},'
@@ -254,6 +276,39 @@ class LeitoresTests(unittest.TestCase):
                   "YC.B,B,2026-12-18,2.513,A\r\nYC.B,B,2026-12-21,2.5,A\r\n")
         self.assertEqual(fontes.ler_bce(csv_yc), [("2026-12-18", 2.513), ("2026-12-21", 2.5)])
 
+    def test_bis_le_so_o_pais_e_a_frequencia_pedidos(self):
+        jp, d = "JP: Japan", "D: Daily"
+        z = bis_zip((d, jp, "2026-12-21", "1.5"), (d, jp, "2026-12-18", "1.25"), ("M: Monthly", jp, "2026-12", "9"), (d, "US: United States", "2026-12-18", "4.25"),
+                    (d, jp, "2026-12-22", ""), (d, jp, "2026-12-23", "NaN"))
+        self.assertEqual(fontes.ler_bis(z, "D.JP"), [("2026-12-18", 1.25), ("2026-12-21", 1.5)])
+        self.assertEqual(fontes.ler_bis(z, "M.JP"), [("2026-12-01", 9.0)])
+        citado = bis_zip((d, jp, "2026-12-18", "1.25"), (d, "US: United States", "2026-12-21", "4.25"), ("M: Monthly", jp, "2026-11", "9"),
+                         nota="see also ,D: Daily,JP: Japan,")   # a nota de outra série cita esta
+        self.assertEqual(fontes.ler_bis(citado, "D.JP"), [("2026-12-18", 1.25)])
+        trocadas = BIS_CABECALHO.replace("FREQ:Frequency,REF_AREA:Reference area", "REF_AREA:Reference area,FREQ:Frequency")   # vale o nome da coluna, e não a posição
+        self.assertEqual(fontes.ler_bis(bis_zip((jp, d, "2026-12-18", "1.25"), cabecalho=trocadas), "D.JP"), [("2026-12-18", 1.25)])
+
+    def test_bis_completa_as_epocas_sem_juro_fixado_sem_trocar_o_que_a_fonte_tem(self):
+        z = bis_zip(*(("D: Daily", "JP: Japan", d, v) for d, v in (("2001-03-16", "0.15"), ("2006-03-09", "0"), ("2026-12-18", "1.25"))))
+        self.assertEqual(fontes.ler_bis(z, "D.JP", [["2001-03-19", 0], ["2026-12-18", 9]]),
+                         [("2001-03-16", 0.15), ("2001-03-19", 0.0), ("2006-03-09", 0.0), ("2026-12-18", 1.25)])
+
+    def test_bis_sem_a_serie_ou_sem_as_colunas_falha(self):
+        with self.assertRaisesRegex(ValueError, "série D.JP sem valores"):   # os pontos documentados, sozinhos, não valem como resposta
+            fontes.ler_bis(bis_zip(("D: Daily", "US: United States", "2026-12-18", "4.25")), "D.JP", [["2001-03-19", 0]])
+        for cabecalho in ("A,B", BIS_CABECALHO.replace("OBS_VALUE", "VALUE")):
+            with self.assertRaisesRegex(ValueError, "cabeçalho inesperado"):
+                fontes.ler_bis(bis_zip(("D: Daily", "JP: Japan", "2026-12-18", "1.25"), cabecalho=cabecalho), "D.JP")
+
+    def test_statistics_dashboard_so_o_mes_do_pais_inteiro_sem_ajuste(self):
+        texto = estat_json(("20261100", "2.5"), ("20261000", "2.3"), ("20263Q00", "2.0", {"@cycle": "2"}), ("2025CY00", "3.2", {"@cycle": "3"}),
+                           ("20261100", "9", {"@regionCode": "13100"}), ("20261100", "8", {"@isSeasonal": "2"}), ("20260900", "-"))
+        self.assertEqual(fontes.ler_estat(texto), [("2026-10-01", 2.3), ("2026-11-01", 2.5)])
+        with self.assertRaisesRegex(ValueError, "data did not exist"):       # resposta real para um código que não existe
+            fontes.ler_estat(estat_json(status="1", mensagem="It ended normally but data did not exist."))
+        with self.assertRaisesRegex(ValueError, "sem valores"):
+            fontes.ler_estat(estat_json(("20261100", "8", {"@isSeasonal": "2"})))
+
     def test_diferenca_pp_so_nas_datas_comuns(self):
         a = [("2026-01-02", 3.0), ("2026-01-09", 3.2), ("2026-01-16", 3.1)]
         b = [("2026-01-02", 2.5), ("2026-01-16", 2.4)]
@@ -409,7 +464,7 @@ class CatalogoTests(unittest.TestCase):
         for s in CATALOGO:
             for c in self.OBRIGATORIOS:
                 self.assertIn(c, s, f"{s.get('id')}: falta {c}")
-            self.assertIn(s["fonte"], ("yahoo", "tesouro", "bls", "frb", "nyfed", "bea", "ice", "bcb", "focus", "eurostat", "bce", "derivada", "composta",
+            self.assertIn(s["fonte"], ("yahoo", "tesouro", "bls", "frb", "nyfed", "bea", "ice", "bcb", "focus", "eurostat", "bce", "bis", "estat", "derivada", "composta",
                                        "shiller", "coinmetrics", "coinpaprika"), s["id"])
             self.assertIn(s["periodicidade"], ("diária", "semanal", "mensal"), s["id"])
             self.assertIn(s["ajuste_sazonal"], (True, False, None), s["id"])
@@ -461,6 +516,10 @@ class CatalogoTests(unittest.TestCase):
                          "https://data-api.ecb.europa.eu/service/data/BSI/M.U2.Y.V.M30.X.1.U2.2300.Z01.E?format=csvdata")
         self.assertEqual(col.enderecos(por_id["juros_ea_bce"], HOJE),
                          ["https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.DFR.LEV?format=csvdata"])
+        self.assertEqual(col.enderecos(por_id["juros_jp_boj"], HOJE), ["https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip"])
+        self.assertEqual(col.enderecos(por_id["infl_jp_12m"], HOJE),
+                         ["https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=EN&IndicatorCode=0703010601010030000&RegionCode=00000"
+                          "&Cycle=1&IsSeasonalAdjustment=1&TimeFrom=20000100"])
         self.assertEqual(col.enderecos(por_id["juros_eua_fed"], HOJE),
                          ["https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json"
                           "?startDate=2000-07-03&endDate=2026-11-16"])
@@ -755,10 +814,23 @@ def busca_falsa(falhar=()):
             else:
                 lin = [f"BSI.M,M,{a}-{m:02d},{v},A" for a, m, v in meses(40, 17000000.0, (2026, 8), 1000.0)]
             return "KEY,FREQ,TIME_PERIOD,OBS_VALUE,OBS_STATUS\r\n" + "\r\n".join(lin) + "\r\n"
+        if "data.bis.org" in url:
+            return juro_do_japao()
+        if "e-stat.go.jp" in url:
+            return estat_json(*((f"{a}{m:02d}00", str(v)) for a, m, v in meses(322, -0.9, passo=0.01)))
         raise AssertionError(f"endereço inesperado: {url}")
 
     buscar.chamadas = chamadas
     return buscar
+
+
+@functools.lru_cache
+def juro_do_japao():
+    """Dias úteis, com as épocas em que o BIS não traz valor, como no arquivo real."""
+    nivel = lambda d: (0.25 if d < dt.date(2001, 3, 19) else None if d < dt.date(2006, 3, 9) else 0.05 if d < dt.date(2013, 4, 4) else None if d < dt.date(2016, 9, 21)
+                       else -0.1 if d < dt.date(2024, 3, 21) else 1.5)
+    dias = [(d, nivel(d)) for d in dias_uteis_desde(dt.date(2000, 8, 11))]
+    return bis_zip(*(("D: Daily", "JP: Japan", d.isoformat(), v) for d, v in dias if v is not None))
 
 
 INICIO_CM = dt.date(2014, 9, 15)
@@ -828,6 +900,13 @@ class ColetaTests(unittest.TestCase):
         self.assertEqual(set(bce.values()), {3.25})  # a mudança técnica de 08/10/2008 some na redução semanal
         self.assertEqual(s["juros_eua_fed"]["fonte"], "Federal Reserve Bank of New York (EFFR.targetRateTo)")
 
+    def test_juro_do_japao_tem_um_ponto_no_comeco_de_cada_epoca_sem_juro_fixado(self):
+        b = self.completa["series"]["juros_jp_boj"]
+        self.assertEqual((b["status"], b["fonte"], b["ultimo_dado"]), ("ok", "BIS (WS_CBPOL, D.JP), com dado do Banco do Japão", "2026-11-13"))
+        antes = [(p, q) for p, q in zip(b["pontos"], b["pontos"][1:]) if (dt.date.fromisoformat(q[0]) - dt.date.fromisoformat(p[0])).days > 10]
+        self.assertEqual(antes, [(["2000-01-01", 0], ["2000-08-11", 0.25]), (["2001-03-19", 0], ["2006-03-10", 0.05]),
+                                 (["2013-04-03", 0.05], ["2016-02-16", -0.1]), (["2016-02-16", -0.1], ["2016-09-23", -0.1])])
+
     def test_selic_esperada_e_sempre_a_de_um_ano_depois(self):
         b = self.completa["series"]["juros_br_focus"]
         self.assertEqual((b["status"], b["pontos"][0][0], b["ultimo_dado"]), ("ok", "2000-08-11", "2026-11-13"))
@@ -864,7 +943,7 @@ class ColetaTests(unittest.TestCase):
     def test_resposta_com_defeito_nao_impede_a_publicacao_das_outras_series(self):
         """Uma série de cada fonte responde cortada, parada ou com um valor absurdo, em duas coletas seguidas."""
         por_fonte = {s["fonte"]: s for s in CATALOGO if s["fonte"] != "derivada" and s.get("coletar") is not False and not s.get("opcional")}
-        self.assertEqual(set(por_fonte), {"yahoo", "tesouro", "bls", "frb", "nyfed", "bcb", "focus", "eurostat", "bce", "shiller", "composta"})
+        self.assertEqual(set(por_fonte), {"yahoo", "tesouro", "bls", "frb", "nyfed", "bcb", "focus", "eurostat", "bce", "bis", "estat", "shiller", "composta"})
         limite = (HOJE - dt.timedelta(days=420)).isoformat()
         estragos = {"encolheu": lambda p: p[len(p) // 8:], "último dado há": lambda p: [x for x in p if x[0] <= limite],
                     "fora da faixa": lambda p: [(d, -9e14) if 0 <= i - len(p) // 2 < 7 else (d, v) for i, (d, v) in enumerate(p)]}

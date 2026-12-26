@@ -83,6 +83,11 @@ URL_FOCUS = ("https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/od
 URL_EUROSTAT = ("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr"
                 "?format=JSON&geo={}&unit=RCH_A&coicop18=TOTAL&sinceTimePeriod=2000-01")
 URL_BCE = "https://data-api.ecb.europa.eu/service/data/{}?format=csvdata"
+# Arquivo inteiro do conjunto: a API de séries do BIS respondeu "503" nas conferências de 25/12/2026.
+URL_BIS = "https://data.bis.org/static/bulk/{}_csv_flat.zip"
+# Cycle=1: mensal. IsSeasonalAdjustment=1: sem ajuste. RegionCode=00000: o Japão inteiro.
+URL_ESTAT = ("https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=EN&IndicatorCode={}&RegionCode=00000"
+             "&Cycle=1&IsSeasonalAdjustment=1&TimeFrom={}00")
 BASE_COINMETRICS = "https://community-api.coinmetrics.io/"
 URL_COINMETRICS = (BASE_COINMETRICS + "v4/timeseries/asset-metrics?assets=btc&metrics=PriceUSD,CapMVRVCur"
                    "&frequency=1d&start_time={}&page_size=10000&paging_from=start")
@@ -99,6 +104,8 @@ NOME_FONTE = {
     "focus": "Cálculo do market-lab com a pesquisa Focus, do Banco Central do Brasil",
     "eurostat": "Eurostat (prc_hicp_minr, geo={geo})",
     "bce": "Banco Central Europeu ({codigo})",
+    "bis": "BIS ({conjunto}, {codigo}), com dado do {origem}",
+    "estat": "Statistics Bureau of Japan (Statistics Dashboard, {codigo})",
     "tesouro": "U.S. Department of the Treasury (par yield curve, {codigo})",
     "bls": "U.S. Bureau of Labor Statistics ({codigo})",
     "frb": "Federal Reserve Board ({publicacao}, {codigo})",
@@ -187,6 +194,10 @@ def enderecos(serie: dict, hoje: dt.date) -> list[str]:
         return [URL_EUROSTAT.format(serie["geo"])]
     if fonte == "bce":
         return [URL_BCE.format(serie["caminho"])]
+    if fonte == "bis":
+        return [URL_BIS.format(serie["conjunto"])]
+    if fonte == "estat":
+        return [URL_ESTAT.format(codigo, serie["inicio"][:7].replace("-", ""))]
     if fonte == "coinmetrics":  # só a primeira página; as seguintes vêm na resposta
         return [URL_COINMETRICS.format(serie["inicio"])]
     if fonte == "coinpaprika":
@@ -227,6 +238,8 @@ def ler(serie: dict, conteudo: str | bytes) -> list[tuple[str, float]]:
         return fontes.ler_bea(conteudo, codigo)
     if fonte == "shiller":
         return fontes.ler_shiller(conteudo, codigo)
+    if fonte == "bis":
+        return fontes.ler_bis(conteudo, codigo, serie.get("pontos_documentados"))
     return fontes.LEITORES[fonte](conteudo)
 
 

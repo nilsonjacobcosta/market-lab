@@ -23,7 +23,7 @@ Manter o `mercados.json` da branch `dados-mercados` atualizado, ou deixar a pág
 ## 4. Fontes, em ordem de confiança
 | Ordem | Fonte | Observação |
 |---|---|---|
-| 1 | BCB (SGS), Eurostat, BCE, Tesouro dos EUA, BLS, Federal Reserve Board, New York Fed, BEA | oficiais; ver a tabela de verificação em `monitor/mercados/README.md` |
+| 1 | BCB (SGS), Eurostat, BCE, Tesouro dos EUA, BLS, Federal Reserve Board, New York Fed, BEA, BIS, Statistics Bureau of Japan | oficiais; ver a tabela de verificação em `monitor/mercados/README.md` |
 | 2 | Yahoo Finance (endpoint chart) | não é oficial; pode bloquear o IP do Actions ou mudar sem aviso |
 
 ## 5. Passo a passo
@@ -34,6 +34,7 @@ Manter o `mercados.json` da branch `dados-mercados` atualizado, ou deixar a pág
 4. Yahoo bloqueando o Actions (429 ou 403 nas 43 séries do Yahoo): aguardar e rodar de novo pelo botão "Run workflow"; se persistir, registrar e avaliar outra fonte (não contornar bloqueio).
 5. Se uma série foi descontinuada ou mudou de código: corrigir o catálogo, atualizar o campo `verificado` com a data e a evidência, e rodar os testes.
 6. Séries compostas de liquidez bancária (`liq_reservas_pib`, `liq_sofr_iorb`): o campo `motivo` do bloco no `mercados.json` diz qual componente falhou (ex.: "componente A191RC: ..."). Uma falha de qualquer componente mantém a série inteira como "anterior"; não há mistura de componente novo com antigo. "componente A191RC: ... último ponto há N dias, máximo 300" indica atraso de divulgação do PIB: confira o calendário do BEA antes de mudar `idade_maxima_dias`. O spread só ganha o dia na coleta das 23h10 UTC (o SOFR sai por volta das 8h de Nova York).
+7. Séries do Japão. `infl_jp_12m` parada por mais de três meses: provável troca da base do índice (a cada cinco anos), que muda o código; procure o novo no [Statistics Dashboard](https://dashboard.e-stat.go.jp/en/). `juros_jp_boj` sem pontos novos: o BIS publica uma vez por semana, e o prazo é de 21 dias. Quando uma decisão do Banco do Japão só passar a valer na semana seguinte, acrescente a data dela em `monitor/por-mercado/paineis.json` (`decisao_de`), como explica o README de lá.
 
 ## 6. Como validar
 ```bash
