@@ -6,8 +6,8 @@
   ],
   "status": 200,
   "tipo": "application/json",
-  "bytes": 96596,
-  "s": 0.19
+  "bytes": 96614,
+  "s": 0.26
  },
  {
   "lote": [
@@ -16,8 +16,8 @@
   ],
   "status": 200,
   "tipo": "application/json",
-  "bytes": 95731,
-  "s": 0.16
+  "bytes": 95749,
+  "s": 0.22
  },
  {
   "lote": [
@@ -26,8 +26,8 @@
   ],
   "status": 200,
   "tipo": "application/json",
-  "bytes": 95360,
-  "s": 0.15
+  "bytes": 95378,
+  "s": 0.23
  },
  {
   "lote": [
@@ -36,8 +36,8 @@
   ],
   "status": 200,
   "tipo": "application/json",
-  "bytes": 125231,
-  "s": 0.18
+  "bytes": 125253,
+  "s": 0.24
  },
  {
   "lote": [
@@ -46,8 +46,8 @@
   ],
   "status": 200,
   "tipo": "application/json",
-  "bytes": 118032,
-  "s": 0.16
+  "bytes": 118052,
+  "s": 0.22
  },
  {
   "lote": [
@@ -56,8 +56,8 @@
   ],
   "status": 200,
   "tipo": "application/json",
-  "bytes": 114581,
-  "s": 0.17
+  "bytes": 114600,
+  "s": 0.22
  },
  {
   "lote": [
@@ -66,8 +66,8 @@
   ],
   "status": 200,
   "tipo": "application/json",
-  "bytes": 111367,
-  "s": 0.17
+  "bytes": 111390,
+  "s": 0.31
  },
  {
   "lote": [
@@ -76,8 +76,8 @@
   ],
   "status": 200,
   "tipo": "application/json",
-  "bytes": 137231,
-  "s": 0.17
+  "bytes": 137253,
+  "s": 0.24
  },
  {
   "lote": [
@@ -86,8 +86,8 @@
   ],
   "status": 200,
   "tipo": "application/json",
-  "bytes": 178792,
-  "s": 0.17
+  "bytes": 178824,
+  "s": 0.24
  },
  {
   "lote": [
@@ -96,8 +96,8 @@
   ],
   "status": 200,
   "tipo": "application/json",
-  "bytes": 177555,
-  "s": 0.23
+  "bytes": 177586,
+  "s": 0.22
  },
  {
   "lote": [
@@ -106,8 +106,8 @@
   ],
   "status": 200,
   "tipo": "application/json",
-  "bytes": 131133,
-  "s": 0.14
+  "bytes": 131150,
+  "s": 0.23
  },
  {
   "lote": [
@@ -116,8 +116,8 @@
   ],
   "status": 200,
   "tipo": "application/json",
-  "bytes": 126215,
-  "s": 0.18
+  "bytes": 126233,
+  "s": 0.22
  },
  {
   "lote": [
@@ -126,7 +126,27 @@
   ],
   "status": 200,
   "tipo": "application/json",
-  "bytes": 117674,
-  "s": 0.15
+  "bytes": 117695,
+  "s": 0.22
+ },
+ {
+  "lote": [
+   "sopr_1w",
+   "sth_sopr_1w"
+  ],
+  "status": 200,
+  "tipo": "application/json",
+  "bytes": 126124,
+  "s": 0.22
+ },
+ {
+  "lote": [
+   "lth_sopr_1w",
+   "sell_side_risk_ratio_1w"
+  ],
+  "status": 200,
+  "tipo": "application/json",
+  "bytes": 117776,
+  "s": 0.23
  }
 ]

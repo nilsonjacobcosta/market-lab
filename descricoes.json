@@ -2,7 +2,7 @@
  "price_close": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:13 GMT",
+   "Date": "Sat, 26 Dec 2026 00:31:58 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1128",
    "Connection": "close",
@@ -11,22 +11,21 @@
    "Cache-Control": "public, max-age=1, must-revalidate",
    "cdn-cache-control": "public, max-age=31536000, immutable",
    "etag": "W/\"5c3b33ddc0cfcc20-info-b702f9c0b4c941e9\"",
-   "x-response-time": "6us",
+   "x-response-time": "12us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
-   "Age": "1115",
    "cf-cache-status": "HIT",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb860aab681b59-IAD",
+   "CF-RAY": "a6fbfc568cd7deec-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"Closing price: the price at the end of each period.\\n\\nSeparate open, high, low, and close views of Bitview's block-level BTC/USD price series for each supported time period. Heights before 340,000 use baked historical exchange prices; later heights use an on-chain oracle that estimates price from round-USD transaction-output patterns. Null before the first exchange price (block 74,641, August 2010). Closing price for each supported period. A populated period uses its final block-level price; an empty period carries the previous close.\\n\\nThis is the price bitcoin ended the day at.\\n\\nBy month or year, it is the one it ended those at.\\n\\nA day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\"],\"type\":\"Dollars\",\"unit\":\"A price in US dollars per bitcoin.\",\"accumulation\":\"level\"}",
-  "s": 0.06
+  "s": 0.2
  },
  "realized_price": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:13 GMT",
+   "Date": "Sat, 26 Dec 2026 00:31:58 GMT",
    "Content-Type": "application/json",
    "Content-Length": "925",
    "Connection": "close",
@@ -35,22 +34,21 @@
    "Cache-Control": "public, max-age=1, must-revalidate",
    "cdn-cache-control": "public, max-age=31536000, immutable",
    "etag": "W/\"5c3b33ddc0cfcc20-info-b702f9c0b4c941e9\"",
-   "x-response-time": "56us",
+   "x-response-time": "84us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
-   "Age": "520",
    "cf-cache-status": "HIT",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb860afd1670a2-IAD",
+   "CF-RAY": "a6fbfc57cb77b9af-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"Realized price: the average price holders paid for their bitcoin, coin by coin. While the price is above it, holders are ahead overall; below, behind.\\n\\nUses all UTXOs. Creation prices (spot when each output was created) of the cohort's unspent outputs, weighted by satoshis. The price is undefined (null) while the cohort holds no supply. This is bitcoin's average cost basis: the price people paid for a coin, on average. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Dollars\",\"unit\":\"A price in US dollars per bitcoin.\",\"accumulation\":\"level\"}",
-  "s": 0.03
+  "s": 0.3
  },
  "sth_realized_price": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:13 GMT",
+   "Date": "Sat, 26 Dec 2026 00:31:59 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1081",
    "Connection": "close",
@@ -59,21 +57,21 @@
    "Cache-Control": "public, max-age=1, must-revalidate",
    "cdn-cache-control": "public, max-age=31536000, immutable",
    "etag": "W/\"5c3b33ddc0cfcc20-info-b702f9c0b4c941e9\"",
-   "x-response-time": "103us",
+   "x-response-time": "85us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
-   "cf-cache-status": "MISS",
+   "cf-cache-status": "HIT",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb860b39bbf331-IAD",
+   "CF-RAY": "a6fbfc59aa68f972-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"Realized price: the average price holders paid for their bitcoin, coin by coin. While the price is above it, holders are ahead overall; below, behind. Short-term holders (STH): coins that moved within the last 150 days.\\n\\nUses short-term-holder UTXOs younger than 150 days. Creation prices (spot when each output was created) of the cohort's unspent outputs, weighted by satoshis. The price is undefined (null) while the cohort holds no supply. This is what short-term holders paid on average: the cost basis of new, recent buyers. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Dollars\",\"unit\":\"A price in US dollars per bitcoin.\",\"accumulation\":\"level\",\"aliases\":[\"utxos_under_5m_old_realized_price\"]}",
-  "s": 0.14
+  "s": 0.19
  },
  "lth_realized_price": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:13 GMT",
+   "Date": "Sat, 26 Dec 2026 00:31:59 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1050",
    "Connection": "close",
@@ -82,21 +80,21 @@
    "Cache-Control": "public, max-age=1, must-revalidate",
    "cdn-cache-control": "public, max-age=31536000, immutable",
    "etag": "W/\"5c3b33ddc0cfcc20-info-b702f9c0b4c941e9\"",
-   "x-response-time": "11us",
+   "x-response-time": "57us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
-   "cf-cache-status": "HIT",
+   "cf-cache-status": "MISS",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb860c0bee05a3-IAD",
+   "CF-RAY": "a6fbfc5ada91f01b-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"Realized price: the average price holders paid for their bitcoin, coin by coin. While the price is above it, holders are ahead overall; below, behind. Long-term holders (LTH): coins unmoved for 150 days or more.\\n\\nUses long-term-holder UTXOs at least 150 days old. Creation prices (spot when each output was created) of the cohort's unspent outputs, weighted by satoshis. The price is undefined (null) while the cohort holds no supply. This is what long-term holders paid on average: their cost basis. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Dollars\",\"unit\":\"A price in US dollars per bitcoin.\",\"accumulation\":\"level\",\"aliases\":[\"utxos_over_5m_old_realized_price\"]}",
-  "s": 0.13
+  "s": 0.22
  },
  "price_sma_200w": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:13 GMT",
+   "Date": "Sat, 26 Dec 2026 00:31:59 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1202",
    "Connection": "close",
@@ -105,21 +103,21 @@
    "Cache-Control": "public, max-age=1, must-revalidate",
    "cdn-cache-control": "public, max-age=31536000, immutable",
    "etag": "W/\"5c3b33ddc0cfcc20-info-b702f9c0b4c941e9\"",
-   "x-response-time": "110us",
+   "x-response-time": "114us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
    "cf-cache-status": "MISS",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb860cdad33934-IAD",
+   "CF-RAY": "a6fbfc5c2e997598-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"Average price: the plain average of the price's daily closes over the period, also called a simple moving average (SMA).\\n\\nSimple moving average of Bitcoin's daily closes (UTC days, each closing at its last block's price; a day without a block carries the previous close). At a block, the block's own price stands in for its day's close: the average of the previous days' closes and the block's price. Null until every day of the window closes at or after the first exchange price (block 74,641). Uses a trailing 1,400-day span. This is the 200-week moving average, or 200 WMA. The 200-week moving average heatmap colors the price by how fast it rises. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Dollars\",\"unit\":\"A price in US dollars per bitcoin. The average of the daily closes over 1400 days.\",\"accumulation\":\"level\"}",
-  "s": 0.14
+  "s": 0.23
  },
  "price_sma_200d": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:13 GMT",
+   "Date": "Sat, 26 Dec 2026 00:31:59 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1123",
    "Connection": "close",
@@ -128,21 +126,21 @@
    "Cache-Control": "public, max-age=1, must-revalidate",
    "cdn-cache-control": "public, max-age=31536000, immutable",
    "etag": "W/\"5c3b33ddc0cfcc20-info-b702f9c0b4c941e9\"",
-   "x-response-time": "41us",
+   "x-response-time": "104us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
    "cf-cache-status": "MISS",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb860da904f331-IAD",
+   "CF-RAY": "a6fbfc5d9d2b752f-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"Average price: the plain average of the price's daily closes over the period, also called a simple moving average (SMA).\\n\\nSimple moving average of Bitcoin's daily closes (UTC days, each closing at its last block's price; a day without a block carries the previous close). At a block, the block's own price stands in for its day's close: the average of the previous days' closes and the block's price. Null until every day of the window closes at or after the first exchange price (block 74,641). Uses a trailing 200-day span. This is the 200-day moving average, or 200 DMA. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Dollars\",\"unit\":\"A price in US dollars per bitcoin. The average of the daily closes over 200 days.\",\"accumulation\":\"level\"}",
-  "s": 0.16
+  "s": 0.22
  },
  "mvrv": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:13 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:00 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1349",
    "Connection": "close",
@@ -154,19 +152,18 @@
    "x-response-time": "60us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
-   "Age": "520",
    "cf-cache-status": "HIT",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb860ebe7b8981-IAD",
+   "CF-RAY": "a6fbfc5ef92502e4-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"MVRV: the price divided by what holders paid on average (the ratio of market value to realized value). Above 1, holders are ahead overall; below 1, behind. Realized price: the average price holders paid for their bitcoin, coin by coin. While the price is above it, holders are ahead overall; below, behind.\\n\\nUses all UTXOs. Creation prices (spot when each output was created) of the cohort's unspent outputs, weighted by satoshis. The price is undefined (null) while the cohort holds no supply. MVRV (market value to realized value) divides the cohort's market cap by its realized cap. It is undefined (null) while realized cap is zero. Also called the MVRV ratio. People use it to judge whether bitcoin is overvalued or undervalued, expensive or cheap, against what holders paid. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Multiple\",\"unit\":\"A multiple: one value over another of its kind, 1 at parity (MVRV, SOPR, a price over its average).\",\"accumulation\":\"level\"}",
-  "s": 0.05
+  "s": 0.21
  },
  "sth_mvrv": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:13 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:00 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1348",
    "Connection": "close",
@@ -178,18 +175,18 @@
    "x-response-time": "27us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
-   "cf-cache-status": "MISS",
+   "cf-cache-status": "HIT",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb860ef97c0cf8-IAD",
+   "CF-RAY": "a6fbfc6048e3e809-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"MVRV: the price divided by what holders paid on average (the ratio of market value to realized value). Above 1, holders are ahead overall; below 1, behind. Realized price: the average price holders paid for their bitcoin, coin by coin. While the price is above it, holders are ahead overall; below, behind. Short-term holders (STH): coins that moved within the last 150 days.\\n\\nUses short-term-holder UTXOs younger than 150 days. Creation prices (spot when each output was created) of the cohort's unspent outputs, weighted by satoshis. The price is undefined (null) while the cohort holds no supply. MVRV (market value to realized value) divides the cohort's market cap by its realized cap. It is undefined (null) while realized cap is zero. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Multiple\",\"unit\":\"A multiple: one value over another of its kind, 1 at parity (MVRV, SOPR, a price over its average).\",\"accumulation\":\"level\",\"aliases\":[\"utxos_under_5m_old_mvrv\"]}",
-  "s": 0.13
+  "s": 0.18
  },
  "lth_mvrv": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:13 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:00 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1338",
    "Connection": "close",
@@ -203,16 +200,16 @@
    "Accept-Ranges": "bytes",
    "cf-cache-status": "HIT",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb860fc86a1555-IAD",
+   "CF-RAY": "a6fbfc617925d462-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"MVRV: the price divided by what holders paid on average (the ratio of market value to realized value). Above 1, holders are ahead overall; below 1, behind. Realized price: the average price holders paid for their bitcoin, coin by coin. While the price is above it, holders are ahead overall; below, behind. Long-term holders (LTH): coins unmoved for 150 days or more.\\n\\nUses long-term-holder UTXOs at least 150 days old. Creation prices (spot when each output was created) of the cohort's unspent outputs, weighted by satoshis. The price is undefined (null) while the cohort holds no supply. MVRV (market value to realized value) divides the cohort's market cap by its realized cap. It is undefined (null) while realized cap is zero. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Multiple\",\"unit\":\"A multiple: one value over another of its kind, 1 at parity (MVRV, SOPR, a price over its average).\",\"accumulation\":\"level\",\"aliases\":[\"utxos_over_5m_old_mvrv\"]}",
-  "s": 0.12
+  "s": 0.2
  },
  "nupl": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:14 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:00 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1158",
    "Connection": "close",
@@ -221,21 +218,21 @@
    "Cache-Control": "public, max-age=1, must-revalidate",
    "cdn-cache-control": "public, max-age=31536000, immutable",
    "etag": "W/\"5c3b33ddc0cfcc20-info-b702f9c0b4c941e9\"",
-   "x-response-time": "73us",
+   "x-response-time": "27us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
-   "cf-cache-status": "MISS",
+   "cf-cache-status": "HIT",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb8610997be5c1-IAD",
+   "CF-RAY": "a6fbfc62add7d86b-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"NUPL: holders' gains minus losses on paper (net unrealized profit and loss), as a share of what their bitcoin is worth. At 0.5, half of its worth is gain; below 0, holders are behind overall.\\n\\nUses all UTXOs. Net unrealized profit/loss (NUPL): net unrealized profit and loss divided by the cohort's market cap: at most 1, with no lower bound (1 - 1/MVRV in exact arithmetic, though the two round and are undefined apart); undefined (null) when that market cap is zero. As a ratio.\\n\\nMany read it as the market's mood, or sentiment, from fear to greed.\\n\\nThe Fear and Greed index is another figure, made from other data.\\n\\nA day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Ratio\",\"unit\":\"A dimensionless ratio: a quotient or share, read as a plain number.\",\"accumulation\":\"level\"}",
-  "s": 0.2
+  "s": 0.21
  },
  "sth_nupl": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:14 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:00 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1200",
    "Connection": "close",
@@ -247,18 +244,18 @@
    "x-response-time": "79us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
-   "cf-cache-status": "MISS",
+   "cf-cache-status": "HIT",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb8611cbcf0867-IAD",
+   "CF-RAY": "a6fbfc63fd96e00c-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"NUPL: holders' gains minus losses on paper (net unrealized profit and loss), as a share of what their bitcoin is worth. At 0.5, half of its worth is gain; below 0, holders are behind overall. Short-term holders (STH): coins that moved within the last 150 days.\\n\\nUses short-term-holder UTXOs younger than 150 days. Net unrealized profit/loss (NUPL): net unrealized profit and loss divided by the cohort's market cap: at most 1, with no lower bound (1 - 1/MVRV in exact arithmetic, though the two round and are undefined apart); undefined (null) when that market cap is zero. As a ratio. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Ratio\",\"unit\":\"A dimensionless ratio: a quotient or share, read as a plain number.\",\"accumulation\":\"level\",\"aliases\":[\"sth_net_unrealized_pnl_to_own_mcap_ratio\",\"utxos_under_5m_old_nupl\"]}",
-  "s": 0.14
+  "s": 0.21
  },
  "lth_nupl": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:14 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:01 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1190",
    "Connection": "close",
@@ -270,18 +267,18 @@
    "x-response-time": "105us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
-   "cf-cache-status": "MISS",
+   "cf-cache-status": "HIT",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb8612a8f2d6c7-IAD",
+   "CF-RAY": "a6fbfc654a0fc568-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"NUPL: holders' gains minus losses on paper (net unrealized profit and loss), as a share of what their bitcoin is worth. At 0.5, half of its worth is gain; below 0, holders are behind overall. Long-term holders (LTH): coins unmoved for 150 days or more.\\n\\nUses long-term-holder UTXOs at least 150 days old. Net unrealized profit/loss (NUPL): net unrealized profit and loss divided by the cohort's market cap: at most 1, with no lower bound (1 - 1/MVRV in exact arithmetic, though the two round and are undefined apart); undefined (null) when that market cap is zero. As a ratio. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Ratio\",\"unit\":\"A dimensionless ratio: a quotient or share, read as a plain number.\",\"accumulation\":\"level\",\"aliases\":[\"lth_net_unrealized_pnl_to_own_mcap_ratio\",\"utxos_over_5m_old_nupl\"]}",
-  "s": 0.12
+  "s": 0.2
  },
  "supply_in_profit_share": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:14 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:01 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1196",
    "Connection": "close",
@@ -290,22 +287,21 @@
    "Cache-Control": "public, max-age=1, must-revalidate",
    "cdn-cache-control": "public, max-age=31536000, immutable",
    "etag": "W/\"5c3b33ddc0cfcc20-info-b702f9c0b4c941e9\"",
-   "x-response-time": "114us",
+   "x-response-time": "72us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
-   "Age": "521",
-   "cf-cache-status": "HIT",
+   "cf-cache-status": "MISS",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb86137fcf185d-IAD",
+   "CF-RAY": "a6fbfc668836be44-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"Share in profit or in loss: the part of a group's bitcoin, or of what was paid for it, that is in profit or in loss, in percent. Supply in profit: the bitcoin in coins held that are worth at least what was paid for them.\\n\\nUses all UTXOs. Supply in profit: creation price at or below the spot price. This is about coins, not addresses: Bitview doesn't count the addresses in profit. Share of the cohort's total (for capital, of the in-profit and in-loss sides together, which keeps each within 100%); undefined (null) when that total is zero. As a percentage. This is the percent supply in profit: the percentage of all bitcoin, or of coins, that is making money for its holders, or in the green. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Percent\",\"unit\":\"A percentage: a ratio times 100.\",\"accumulation\":\"level\"}",
-  "s": 0.06
+  "s": 0.21
  },
  "price_drawdown": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:14 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:01 GMT",
    "Content-Type": "application/json",
    "Content-Length": "993",
    "Connection": "close",
@@ -319,16 +315,16 @@
    "Accept-Ranges": "bytes",
    "cf-cache-status": "HIT",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb8613ddf2a14d-IAD",
+   "CF-RAY": "a6fbfc67cfa4c96d-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"Below the high: how far the price is below its all-time high, in percent, also called the drawdown. At 0%, the price is at a record.\\n\\nBitcoin spot price divided by its running all-time high, minus one. Zero marks an all-time high; negative values measure the drawdown below it. Null while the all-time high is zero. As a percentage. It shows how far bitcoin has gone down from its top, or high, in a small dip, a correction, a crash or a long bear market, and how much it has left to recover. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Percent\",\"unit\":\"A percentage: a ratio times 100.\",\"accumulation\":\"level\"}",
-  "s": 0.12
+  "s": 0.21
  },
  "reserve_risk": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:14 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:01 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1238",
    "Connection": "close",
@@ -337,21 +333,21 @@
    "Cache-Control": "public, max-age=1, must-revalidate",
    "cdn-cache-control": "public, max-age=31536000, immutable",
    "etag": "W/\"5c3b33ddc0cfcc20-info-b702f9c0b4c941e9\"",
-   "x-response-time": "40us",
+   "x-response-time": "89us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
    "cf-cache-status": "MISS",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb8614985b277b-IAD",
+   "CF-RAY": "a6fbfc691ab030a0-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"Reserve Risk: the price divided by what holders have passed up by not selling, as a model counts it. Low when the price is low for how long coins have been kept.\\n\\nReserve Risk compares spot price with the cumulative opportunity cost of holders not spending older coins; lower values mean price is low relative to that accumulated holder reserve. Reserve Risk: spot price in USD divided by the HODL bank. Lower positive values mean spot is cheaper relative to the accumulated holder reserve; higher values mean it is more expensive. Undefined (null) when the HODL bank is zero. It weighs long-term holders' confidence against the price: low when confidence is high and the price is low, which some read as a good time to buy. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Float\",\"unit\":\"A floating-point value without a specific unit.\",\"accumulation\":\"level\"}",
-  "s": 0.14
+  "s": 0.2
  },
  "rhodl_ratio": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:14 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:01 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1172",
    "Connection": "close",
@@ -360,21 +356,21 @@
    "Cache-Control": "public, max-age=1, must-revalidate",
    "cdn-cache-control": "public, max-age=31536000, immutable",
    "etag": "W/\"5c3b33ddc0cfcc20-info-b702f9c0b4c941e9\"",
-   "x-response-time": "50us",
+   "x-response-time": "93us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
    "cf-cache-status": "MISS",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb861569ce925d-IAD",
+   "CF-RAY": "a6fbfc6a5d4b2b03-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"RHODL ratio: young coins' realized value against older coins', weighted by the market's age.\\n\\nRealized HODL (RHODL) ratio: realized cap of the 1d–1w band divided by realized cap of the 1y–2y band (1y–18m plus 18m–2y), weighted by market age in fractional days since 2009-01-03 UTC. The young band's weight is elapsed market days and the older band's weight is 1; no band-width weighting. Coin ages use monotonic block time, and 1y–2y means 365–730 days. Null when the older band's realized cap is zero. High when much of the money is in coins bought within the week, which past cycle tops had in common; low near past bottoms. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Ratio\",\"unit\":\"A dimensionless ratio: a quotient or share, read as a plain number.\",\"accumulation\":\"level\"}",
-  "s": 0.14
+  "s": 0.2
  },
  "realized_cap": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:15 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:02 GMT",
    "Content-Type": "application/json",
    "Content-Length": "958",
    "Connection": "close",
@@ -383,21 +379,21 @@
    "Cache-Control": "public, max-age=1, must-revalidate",
    "cdn-cache-control": "public, max-age=31536000, immutable",
    "etag": "W/\"5c3b33ddc0cfcc20-info-b702f9c0b4c941e9\"",
-   "x-response-time": "85us",
+   "x-response-time": "78us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
    "cf-cache-status": "HIT",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb86164bc9b268-IAD",
+   "CF-RAY": "a6fbfc6bab0ce2da-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"Realized cap, or capital: what was paid for all the bitcoin held, added up, each coin at the price when it last moved. While the bitcoin is worth more than this, holders are ahead overall; less, behind.\\n\\nUses all UTXOs. Realized cap: the sum of each unspent output's BTC value times the spot price when it was created. Reported in US dollars. People read it as how much money has been put into bitcoin, or invested in it: what everyone paid for the coins they hold. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Dollars\",\"unit\":\"An amount in US dollars.\",\"accumulation\":\"level\"}",
-  "s": 0.13
+  "s": 0.21
  },
  "sth_realized_cap": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:15 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:02 GMT",
    "Content-Type": "application/json",
    "Content-Length": "986",
    "Connection": "close",
@@ -406,21 +402,21 @@
    "Cache-Control": "public, max-age=1, must-revalidate",
    "cdn-cache-control": "public, max-age=31536000, immutable",
    "etag": "W/\"5c3b33ddc0cfcc20-info-b702f9c0b4c941e9\"",
-   "x-response-time": "25us",
+   "x-response-time": "74us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
    "cf-cache-status": "MISS",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb86172c5bc9b5-IAD",
+   "CF-RAY": "a6fbfc6cfde6b1c7-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"Realized cap, or capital: what was paid for all the bitcoin held, added up, each coin at the price when it last moved. While the bitcoin is worth more than this, holders are ahead overall; less, behind. Short-term holders (STH): coins that moved within the last 150 days.\\n\\nUses short-term-holder UTXOs younger than 150 days. Realized cap: the sum of each unspent output's BTC value times the spot price when it was created. Reported in US dollars. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Dollars\",\"unit\":\"An amount in US dollars.\",\"accumulation\":\"level\",\"aliases\":[\"utxos_under_5m_old_realized_cap\"]}",
-  "s": 0.14
+  "s": 0.24
  },
  "market_cap": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:15 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:02 GMT",
    "Content-Type": "application/json",
    "Content-Length": "949",
    "Connection": "close",
@@ -432,18 +428,18 @@
    "x-response-time": "65us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
-   "cf-cache-status": "MISS",
+   "cf-cache-status": "HIT",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb8617ff0ed67b-IAD",
+   "CF-RAY": "a6fbfc6e7a591fa1-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"Market cap: the bitcoin held, valued at the price of the day. Supply: how much bitcoin a group of holders has.\\n\\nUses all UTXOs. Total unspent supply. Reported in US dollars: the amount at the spot price as its market cap, the same values as its USD series, null before the first exchange price (block 74,641, August 2010). This is bitcoin's total value, or market capitalization: what all the bitcoin in the world is worth together, and how big bitcoin is. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Dollars\",\"unit\":\"An amount in US dollars.\",\"accumulation\":\"level\"}",
-  "s": 0.14
+  "s": 0.21
  },
  "thermo_cap": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:15 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:02 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1439",
    "Connection": "close",
@@ -455,18 +451,18 @@
    "x-response-time": "69us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
-   "cf-cache-status": "MISS",
+   "cf-cache-status": "HIT",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb8618dc30bafe-IAD",
+   "CF-RAY": "a6fbfc6fb9dceb63-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"Thermo cap: all the new bitcoin miners were ever paid, each coin valued at the price when mined.\\n\\nCointime capitalizations split Bitcoin's capitalization by economic activity: market capitalization into active and vaulted, and realized capitalization (each unspent output's BTC value at Bitcoin's spot price when it was created) into investor and thermo. The Cointime capitalization values the supply from cumulative destroyed value. Thermo capitalization: cumulative USD value, at each issuance block's spot price, of the derived subsidy component equal to coinbase output value minus transaction fees, floored at zero. It estimates the historical value assigned to miners through issuance, rather than valuing subsidies at current spot. Reported in US dollars. Also written thermocap, it is the money miners have been paid in new coins since the start. The market cap to thermocap ratio divides the market cap by it. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Dollars\",\"unit\":\"An amount in US dollars. Since the first price.\",\"accumulation\":\"cumulative\"}",
-  "s": 0.14
+  "s": 0.19
  },
  "liveliness": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:15 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:02 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1228",
    "Connection": "close",
@@ -478,18 +474,18 @@
    "x-response-time": "94us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
-   "cf-cache-status": "MISS",
+   "cf-cache-status": "HIT",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb8619ba842678-IAD",
+   "CF-RAY": "a6fbfc70f9519617-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"Liveliness: how much of all coins' holding time has been spent, rising when old coins move.\\n\\nCointime measures how long bitcoin remains unspent. One coinblock is one BTC held for one block interval; spending destroys the coinblocks that the spent outputs accumulated. Liveliness: cumulative coinblocks destroyed divided by cumulative coinblocks created. A value nearer one means more of the holding time accumulated by the supply has been consumed by spending; a value nearer zero means more remains stored in unspent outputs. Undefined (null) while cumulative coinblocks created is zero (block 0). As a ratio. It falls while people hold, or HODL, and rises when they spend coins kept for long. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Ratio\",\"unit\":\"A dimensionless ratio: a quotient or share, read as a plain number.\",\"accumulation\":\"level\"}",
-  "s": 0.14
+  "s": 0.2
  },
  "puell_multiple": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:15 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:03 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1273",
    "Connection": "close",
@@ -498,22 +494,21 @@
    "Cache-Control": "public, max-age=1, must-revalidate",
    "cdn-cache-control": "public, max-age=31536000, immutable",
    "etag": "W/\"5c3b33ddc0cfcc20-info-b702f9c0b4c941e9\"",
-   "x-response-time": "72us",
+   "x-response-time": "29us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
-   "Age": "522",
-   "cf-cache-status": "HIT",
+   "cf-cache-status": "MISS",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb861a9ea29a8e-IAD",
+   "CF-RAY": "a6fbfc723ffbc274-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"Puell Multiple: the dollar value of the day's new bitcoin, divided by the average over the past year.\\n\\nPuell Multiple: 365 times trailing-24h claimed subsidy in USD divided by trailing-365-day claimed subsidy in USD, valued at each block's spot price. At an exact UTC day boundary these windows are that day's issuance and the sum of 365 daily issuances, so this is daily issuance / its 365-day moving average; a period's last block can precede that boundary. Windows use monotonic block time; null until the whole year has exchange prices, or when its issuance value is zero. It shows whether miners earn a lot or a little against their usual year: high near past tops, low when miners are under stress. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Multiple\",\"unit\":\"A multiple: one value over another of its kind, 1 at parity (MVRV, SOPR, a price over its average).\",\"accumulation\":\"level\"}",
-  "s": 0.04
+  "s": 0.2
  },
  "sopr_24h": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:15 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:03 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1226",
    "Connection": "close",
@@ -525,18 +520,18 @@
    "x-response-time": "109us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
-   "cf-cache-status": "MISS",
+   "cf-cache-status": "HIT",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb861adfc0b754-IAD",
+   "CF-RAY": "a6fbfc737a848450-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"SOPR: what spent coins were worth when spent, divided by what was paid for them (spent output profit ratio). Above 1, coins were spent at a gain overall; below 1, at a loss.\\n\\nUses all UTXOs. Spent output profit ratio (SOPR): spend-time value in US dollars of the outputs spent over the window divided by their creation-time value (value destroyed); undefined (null) when that value is zero, or while the window reaches before the first exchange price (block 74,641, August 2010). Over the last 24 hours: by month, the 24 hours up to the month's end. It tells whether people sell at a profit or at a loss, taking every coin that moves as sold. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Multiple\",\"unit\":\"A multiple: one value over another of its kind, 1 at parity (MVRV, SOPR, a price over its average). Over 24 hours.\",\"accumulation\":\"level\"}",
-  "s": 0.14
+  "s": 0.18
  },
  "sth_sopr_24h": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:15 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:03 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1280",
    "Connection": "close",
@@ -548,18 +543,18 @@
    "x-response-time": "27us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
-   "cf-cache-status": "MISS",
+   "cf-cache-status": "HIT",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb861baf3ec580-IAD",
+   "CF-RAY": "a6fbfc7499c475ee-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"SOPR: what spent coins were worth when spent, divided by what was paid for them (spent output profit ratio). Above 1, coins were spent at a gain overall; below 1, at a loss. Short-term holders (STH): coins that moved within the last 150 days.\\n\\nUses short-term-holder UTXOs younger than 150 days. Spent output profit ratio (SOPR): spend-time value in US dollars of the outputs spent over the window divided by their creation-time value (value destroyed); undefined (null) when that value is zero, or while the window reaches before the first exchange price (block 74,641, August 2010). Over the last 24 hours: by month, the 24 hours up to the month's end. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Multiple\",\"unit\":\"A multiple: one value over another of its kind, 1 at parity (MVRV, SOPR, a price over its average). Over 24 hours.\",\"accumulation\":\"level\",\"aliases\":[\"utxos_under_5m_old_sopr_24h\"]}",
-  "s": 0.14
+  "s": 0.21
  },
  "lth_sopr_24h": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:16 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:03 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1270",
    "Connection": "close",
@@ -568,21 +563,21 @@
    "Cache-Control": "public, max-age=1, must-revalidate",
    "cdn-cache-control": "public, max-age=31536000, immutable",
    "etag": "W/\"5c3b33ddc0cfcc20-info-b702f9c0b4c941e9\"",
-   "x-response-time": "80us",
+   "x-response-time": "86us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
    "cf-cache-status": "MISS",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb861c9f9f898c-IAD",
+   "CF-RAY": "a6fbfc75e9b82817-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"SOPR: what spent coins were worth when spent, divided by what was paid for them (spent output profit ratio). Above 1, coins were spent at a gain overall; below 1, at a loss. Long-term holders (LTH): coins unmoved for 150 days or more.\\n\\nUses long-term-holder UTXOs at least 150 days old. Spent output profit ratio (SOPR): spend-time value in US dollars of the outputs spent over the window divided by their creation-time value (value destroyed); undefined (null) when that value is zero, or while the window reaches before the first exchange price (block 74,641, August 2010). Over the last 24 hours: by month, the 24 hours up to the month's end. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Multiple\",\"unit\":\"A multiple: one value over another of its kind, 1 at parity (MVRV, SOPR, a price over its average). Over 24 hours.\",\"accumulation\":\"level\",\"aliases\":[\"utxos_over_5m_old_sopr_24h\"]}",
-  "s": 0.13
+  "s": 0.22
  },
  "sell_side_risk_ratio_24h": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:16 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:03 GMT",
    "Content-Type": "application/json",
    "Content-Length": "1176",
    "Connection": "close",
@@ -594,68 +589,191 @@
    "x-response-time": "15us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
-   "cf-cache-status": "MISS",
+   "cf-cache-status": "HIT",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb861d696720d2-IAD",
+   "CF-RAY": "a6fbfc774fce0ece-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "{\"description\":\"Sell-side risk: the gains plus the losses on spent coins, divided by what all coins held cost. Low when coins are spent near the price paid for them.\\n\\nUses all UTXOs. Gross realized profit and loss over the window divided by the realized cap; undefined (null) when the realized cap is zero or the window reaches before the first exchange price (block 74,641). Over the last 24 hours: by month, the 24 hours up to the month's end. As a ratio. It tells how much holders gain or lose by selling: when it is low, most who wanted to sell at this price have, and a big move often follows. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Ratio\",\"unit\":\"A dimensionless ratio: a quotient or share, read as a plain number. Over 24 hours.\",\"accumulation\":\"level\",\"aliases\":[\"sell_side_risk_ratio_24h_ratio\"]}",
-  "s": 0.14
+  "s": 0.17
+ },
+ "sopr_1w": {
+  "status": 200,
+  "cabecalhos": {
+   "Date": "Sat, 26 Dec 2026 00:32:04 GMT",
+   "Content-Type": "application/json",
+   "Content-Length": "1127",
+   "Connection": "close",
+   "access-control-allow-origin": "*",
+   "access-control-expose-headers": "*",
+   "Cache-Control": "public, max-age=1, must-revalidate",
+   "cdn-cache-control": "public, max-age=31536000, immutable",
+   "etag": "W/\"5c3b33ddc0cfcc20-info-b702f9c0b4c941e9\"",
+   "x-response-time": "27us",
+   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+   "Accept-Ranges": "bytes",
+   "cf-cache-status": "MISS",
+   "Server": "cloudflare",
+   "CF-RAY": "a6fbfc7869986e7d-SEA",
+   "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "corpo": "{\"description\":\"SOPR: what spent coins were worth when spent, divided by what was paid for them (spent output profit ratio). Above 1, coins were spent at a gain overall; below 1, at a loss.\\n\\nUses all UTXOs. Spent output profit ratio (SOPR): spend-time value in US dollars of the outputs spent over the window divided by their creation-time value (value destroyed); undefined (null) when that value is zero, or while the window reaches before the first exchange price (block 74,641, August 2010). Over the last 7 days: by month, the 7 days up to the month's end. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Multiple\",\"unit\":\"A multiple: one value over another of its kind, 1 at parity (MVRV, SOPR, a price over its average). Over 7 days.\",\"accumulation\":\"level\"}",
+  "s": 0.22
+ },
+ "sth_sopr_1w": {
+  "status": 200,
+  "cabecalhos": {
+   "Date": "Sat, 26 Dec 2026 00:32:04 GMT",
+   "Content-Type": "application/json",
+   "Content-Length": "1232",
+   "Connection": "close",
+   "access-control-allow-origin": "*",
+   "access-control-expose-headers": "*",
+   "Cache-Control": "public, max-age=1, must-revalidate",
+   "cdn-cache-control": "public, max-age=31536000, immutable",
+   "etag": "W/\"5c3b33ddc0cfcc20-info-b702f9c0b4c941e9\"",
+   "x-response-time": "104us",
+   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+   "Accept-Ranges": "bytes",
+   "cf-cache-status": "HIT",
+   "Server": "cloudflare",
+   "CF-RAY": "a6fbfc79bc8099c2-SEA",
+   "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "corpo": "{\"description\":\"SOPR: what spent coins were worth when spent, divided by what was paid for them (spent output profit ratio). Above 1, coins were spent at a gain overall; below 1, at a loss. Short-term holders (STH): coins that moved within the last 150 days.\\n\\nUses short-term-holder UTXOs younger than 150 days. Spent output profit ratio (SOPR): spend-time value in US dollars of the outputs spent over the window divided by their creation-time value (value destroyed); undefined (null) when that value is zero, or while the window reaches before the first exchange price (block 74,641, August 2010). Over the last 7 days: by month, the 7 days up to the month's end. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Multiple\",\"unit\":\"A multiple: one value over another of its kind, 1 at parity (MVRV, SOPR, a price over its average). Over 7 days.\",\"accumulation\":\"level\"}",
+  "s": 0.2
+ },
+ "lth_sopr_1w": {
+  "status": 200,
+  "cabecalhos": {
+   "Date": "Sat, 26 Dec 2026 00:32:04 GMT",
+   "Content-Type": "application/json",
+   "Content-Length": "1223",
+   "Connection": "close",
+   "access-control-allow-origin": "*",
+   "access-control-expose-headers": "*",
+   "Cache-Control": "public, max-age=1, must-revalidate",
+   "cdn-cache-control": "public, max-age=31536000, immutable",
+   "etag": "W/\"5c3b33ddc0cfcc20-info-b702f9c0b4c941e9\"",
+   "x-response-time": "57us",
+   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+   "Accept-Ranges": "bytes",
+   "cf-cache-status": "HIT",
+   "Server": "cloudflare",
+   "CF-RAY": "a6fbfc7afe6ed86b-SEA",
+   "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "corpo": "{\"description\":\"SOPR: what spent coins were worth when spent, divided by what was paid for them (spent output profit ratio). Above 1, coins were spent at a gain overall; below 1, at a loss. Long-term holders (LTH): coins unmoved for 150 days or more.\\n\\nUses long-term-holder UTXOs at least 150 days old. Spent output profit ratio (SOPR): spend-time value in US dollars of the outputs spent over the window divided by their creation-time value (value destroyed); undefined (null) when that value is zero, or while the window reaches before the first exchange price (block 74,641, August 2010). Over the last 7 days: by month, the 7 days up to the month's end. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Multiple\",\"unit\":\"A multiple: one value over another of its kind, 1 at parity (MVRV, SOPR, a price over its average). Over 7 days.\",\"accumulation\":\"level\"}",
+  "s": 0.19
+ },
+ "sell_side_risk_ratio_1w": {
+  "status": 200,
+  "cabecalhos": {
+   "Date": "Sat, 26 Dec 2026 00:32:04 GMT",
+   "Content-Type": "application/json",
+   "Content-Length": "1028",
+   "Connection": "close",
+   "access-control-allow-origin": "*",
+   "access-control-expose-headers": "*",
+   "Cache-Control": "public, max-age=1, must-revalidate",
+   "cdn-cache-control": "public, max-age=31536000, immutable",
+   "etag": "W/\"5c3b33ddc0cfcc20-info-b702f9c0b4c941e9\"",
+   "x-response-time": "111us",
+   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+   "Accept-Ranges": "bytes",
+   "cf-cache-status": "MISS",
+   "Server": "cloudflare",
+   "CF-RAY": "a6fbfc7c2fc46ac2-SEA",
+   "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "corpo": "{\"description\":\"Sell-side risk: the gains plus the losses on spent coins, divided by what all coins held cost. Low when coins are spent near the price paid for them.\\n\\nUses all UTXOs. Gross realized profit and loss over the window divided by the realized cap; undefined (null) when the realized cap is zero or the window reaches before the first exchange price (block 74,641). Over the last 7 days: by month, the 7 days up to the month's end. As a ratio. A day, a week or any other period has the value at its end.\",\"indexes\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"nullable\":[\"minute10\",\"minute30\",\"hour1\",\"hour4\",\"hour12\",\"day1\",\"day3\",\"week1\",\"month1\",\"month3\",\"month6\",\"year1\",\"year10\",\"halving_epoch\",\"difficulty_epoch\",\"height\"],\"type\":\"Ratio\",\"unit\":\"A dimensionless ratio: a quotient or share, read as a plain number. Over 7 days.\",\"accumulation\":\"level\",\"aliases\":[\"sell_side_risk_ratio_1w_ratio\"]}",
+  "s": 0.21
  },
  "_um": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:16 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:04 GMT",
    "Content-Type": "application/json",
-   "Content-Length": "117",
+   "Content-Length": "118",
    "Connection": "close",
    "access-control-allow-origin": "*",
    "access-control-expose-headers": "*",
-   "bitview-height": "981607",
+   "bitview-height": "981616",
    "bitview-origin": "https://m4-1.bitview.space",
-   "cache-control": "public, max-age=1, must-revalidate",
+   "Cache-Control": "public, max-age=1, must-revalidate",
    "cdn-cache-control": "public, max-age=1, must-revalidate",
-   "etag": "W/\"5c3b33ddc0cfcc20-s818362841-teb49345c746c26a\"",
-   "x-response-time": "162us",
+   "etag": "W/\"5c3b33ddc0cfcc20-s818362841-tf3b092a9ed83a1c9\"",
+   "x-response-time": "180us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
-   "cf-cache-status": "REVALIDATED",
+   "cf-cache-status": "EXPIRED",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb861e497b02dc-IAD",
+   "CF-RAY": "a6fbfc7d6ebaf4b4-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
-  "corpo": "{\"version\":2458894368,\"index\":\"day1\",\"type\":\"Multiple\",\"start\":6565,\"end\":6568,\"data\":[0.9467618,0.9908445,1.006259]}",
-  "s": 0.15
+  "corpo": "{\"version\":2458894368,\"index\":\"day1\",\"type\":\"Multiple\",\"start\":6566,\"end\":6569,\"data\":[0.9908445,1.0070602,1.0056255]}",
+  "s": 0.21
  },
  "_um_inteiro": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:16 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:05 GMT",
    "Content-Type": "application/json",
-   "Content-Length": "62068",
+   "Content-Length": "62079",
    "Connection": "close",
    "access-control-allow-origin": "*",
    "access-control-expose-headers": "*",
-   "bitview-height": "981607",
+   "bitview-height": "981616",
    "bitview-origin": "https://m4-2.bitview.space",
    "cache-control": "public, max-age=1, must-revalidate",
    "cdn-cache-control": "public, max-age=1, must-revalidate",
-   "etag": "W/\"5c3b33ddc0cfcc20-s818362841-teb49345c746c26a\"",
-   "x-response-time": "794us",
+   "etag": "W/\"5c3b33ddc0cfcc20-s818362841-tf3b092a9ed83a1c9\"",
+   "x-response-time": "355us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
    "cf-cache-status": "REVALIDATED",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb861f38ea2051-IAD",
+   "CF-RAY": "a6fbfc7ec8daea78-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
-  "corpo": "{\"version\":2458894368,\"index\":\"day1\",\"type\":\"Multiple\",\"start\":0,\"end\":6568,\"data\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,78.24171,53.274303,41.273228,36.11584,31.857988,27.671965,25.220278,20.01753,21.320646,17.196087,16.475697,17.983662,14.913617,14.447695,14.05688,12.823399,12.510222,12.167867,11.817307,11.482081,9.755466,9.451907,9.245293,9.071819,8.692869,8.54026,8.414878,8.226877,8.061944,7.891876,7.6599536,7.379788,6.928164,6.8005815,6.693381,6.5606327,6.4743934,6.383591,6.262682,6.163952,6.0399528,5.9633613,5.7448964,5.3140254,5.2440615,5.199712,4.993731,4.4149537,4.3901105,4.3556013,4.227648,4.19936,4.845786,6.032571,5.711401,5.9897056,5.840503,5.1899576,6.127978,5.504682,5.7782936,5.081948,5.0050654,4.9300947,4.8572774,4.7699533,5.057589,5.00886,4.9307094,5.166368,5.460708,6.027346,7.2188582,5.941153,6.474389,6.6258745,6.10601,6.3225026,5.8638444,5.7676334,5.892914,7.055808,9.275489,7.7341447,4.381803,3.9598958,4.141879,3.923414,4.7818727,4.8632965,4.7749567,4.4140553,3.7228067,3.8489666,4.280746,4.374766,4.323842,4.2923813,4.2624884,4.2307234,4.184902",
-  "s": 0.15
+  "corpo": "{\"version\":2458894368,\"index\":\"day1\",\"type\":\"Multiple\",\"start\":0,\"end\":6569,\"data\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,78.24171,53.274303,41.273228,36.11584,31.857988,27.671965,25.220278,20.01753,21.320646,17.196087,16.475697,17.983662,14.913617,14.447695,14.05688,12.823399,12.510222,12.167867,11.817307,11.482081,9.755466,9.451907,9.245293,9.071819,8.692869,8.54026,8.414878,8.226877,8.061944,7.891876,7.6599536,7.379788,6.928164,6.8005815,6.693381,6.5606327,6.4743934,6.383591,6.262682,6.163952,6.0399528,5.9633613,5.7448964,5.3140254,5.2440615,5.199712,4.993731,4.4149537,4.3901105,4.3556013,4.227648,4.19936,4.845786,6.032571,5.711401,5.9897056,5.840503,5.1899576,6.127978,5.504682,5.7782936,5.081948,5.0050654,4.9300947,4.8572774,4.7699533,5.057589,5.00886,4.9307094,5.166368,5.460708,6.027346,7.2188582,5.941153,6.474389,6.6258745,6.10601,6.3225026,5.8638444,5.7676334,5.892914,7.055808,9.275489,7.7341447,4.381803,3.9598958,4.141879,3.923414,4.7818727,4.8632965,4.7749567,4.4140553,3.7228067,3.8489666,4.280746,4.374766,4.323842,4.2923813,4.2624884,4.2307234,4.184902",
+  "s": 0.25
+ },
+ "_b1": {
+  "status": 200,
+  "cabecalhos": {
+   "Date": "Sat, 26 Dec 2026 00:32:05 GMT",
+   "Content-Type": "application/json",
+   "Content-Length": "58",
+   "Connection": "close",
+   "access-control-allow-origin": "*",
+   "access-control-expose-headers": "*",
+   "Cache-Control": "public, max-age=1, must-revalidate",
+   "cdn-cache-control": "public, max-age=31536000, immutable",
+   "etag": "W/\"5c3b33ddc0cfcc20-l316517e369129187\"",
+   "x-response-time": "153us",
+   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+   "Accept-Ranges": "bytes",
+   "cf-cache-status": "MISS",
+   "Server": "cloudflare",
+   "CF-RAY": "a6fbfc8048619e8e-SEA",
+   "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "corpo": "[\"lth_sopr_24h\",\"lth_sopr_1w\",\"lth_sopr_1m\",\"lth_sopr_1y\"]",
+  "s": 0.2
+ },
+ "_b2": {
+  "erro": "HTTPError: HTTP Error 400: Bad Request",
+  "s": 0.21
+ },
+ "_b3": {
+  "erro": "HTTPError: HTTP Error 404: Not Found",
+  "s": 0.21
  },
  "_versao": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:16 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:05 GMT",
    "Content-Type": "application/json",
    "Content-Length": "9",
    "Connection": "close",
@@ -665,37 +783,38 @@
    "cache-control": "public, max-age=1, must-revalidate",
    "cdn-cache-control": "public, max-age=1, must-revalidate",
    "etag": "W/\"5c3b33ddc0cfcc20-l22fb128283df8cc\"",
-   "x-response-time": "6us",
+   "x-response-time": "5us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
    "Accept-Ranges": "bytes",
    "cf-cache-status": "REVALIDATED",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb86202c02c5e9-IAD",
+   "CF-RAY": "a6fbfc843a0df01b-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
   "corpo": "\"c29552a\"",
-  "s": 0.13
+  "s": 0.2
  },
  "_saude": {
   "status": 200,
   "cabecalhos": {
-   "Date": "Fri, 25 Dec 2026 23:11:16 GMT",
+   "Date": "Sat, 26 Dec 2026 00:32:06 GMT",
    "Content-Type": "application/json",
    "Content-Length": "393",
    "Connection": "close",
    "access-control-allow-origin": "*",
    "access-control-expose-headers": "*",
-   "bitview-origin": "https://m4-1.bitview.space",
+   "bitview-origin": "https://m4-2.bitview.space",
    "Cache-Control": "no-store",
    "cdn-cache-control": "no-store",
-   "x-response-time": "10us",
+   "x-response-time": "9us",
    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+   "Accept-Ranges": "bytes",
    "cf-cache-status": "BYPASS",
    "Server": "cloudflare",
-   "CF-RAY": "a6fb8620fbefcec0-IAD",
+   "CF-RAY": "a6fbfc8578de6949-SEA",
    "alt-svc": "h3=\":443\"; ma=86400"
   },
-  "corpo": "{\"status\":\"healthy\",\"service\":\"bitview\",\"version\":\"c29552a\",\"timestamp\":\"2026-12-25T23:11:16.860048Z\",\"started_at\":\"2026-12-25T22:33:35.258958Z\",\"uptime_seconds\":2261,\"served\":{\"answers\":218341,\"failed\":0},\"indexed_height\":981607,\"computed_height\":981607,\"tip_height\":981607,\"blocks_behind\":0,\"node_silent_since\":null,\"last_indexed_at\":\"2026-12-25T22:32:57Z\",\"last_indexed_at_unix\":1798237977}",
-  "s": 0.28
+  "corpo": "{\"status\":\"healthy\",\"service\":\"bitview\",\"version\":\"c29552a\",\"timestamp\":\"2026-12-26T00:32:06.102725Z\",\"started_at\":\"2026-12-25T22:31:27.690685Z\",\"uptime_seconds\":7238,\"served\":{\"answers\":645050,\"failed\":0},\"indexed_height\":981616,\"computed_height\":981616,\"tip_height\":981616,\"blocks_behind\":0,\"node_silent_since\":null,\"last_indexed_at\":\"2026-12-26T00:24:29Z\",\"last_indexed_at_unix\":1798244669}",
+  "s": 0.2
  }
 }
