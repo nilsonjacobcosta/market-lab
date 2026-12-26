@@ -145,3 +145,10 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 - Conferência real em 25/12/2026, com o próprio coletor no GitHub Actions, só de leitura: as 16 saíram "ok" e o aceite não apontou erro. Comparadas com os fechamentos diários do próprio Yahoo, a maior diferença foi de 1,7% (Indonésia, semana de 26/04/2008).
 - O prazo para uma série ser dada como atrasada passa de 12 para 16 dias na China e no Japão, e nasce com 16 na Coreia do Sul, em Taiwan e na Indonésia: essas bolsas já ficaram uma semana inteira sem pregão por causa de feriado. Com 12, a China apareceria como atrasada todo ano, no Ano Novo Lunar e no feriado nacional de outubro.
 - O `mercados.json` passa de 1,5 MB para 1,9 MB (de 0,36 MB para 0,48 MB no download comprimido).
+
+## 25/12/2026 — Quadro do BESST: a ficha deixa de contradizer o Monitor
+- Achado: para 7 empresas no modo Iniciante e 19 no Completo, a ficha dizia que o teto não era calculado e, em seguida, mostrava a barrinha de calor ou o teto com a margem (o BRB aparecia com +66,7%). O Monitor calcula esses números, mas não os aplica quando há alerta grave. Agora a ficha diz o motivo, na mesma prioridade do Monitor, e não mostra os números. Nenhuma célula mudou de lugar.
+- O aviso do topo dizia que as cores mostram só o setor; a barrinha também tem cor, e o texto passou a dizer isso. O número da nota de qualidade aparecia no Iniciante em 58 fichas e agora só aparece no Completo. Saíram os restos do desenho antigo (letras T, A, L e Q, "selo", "casa" e o texto do cartão da página inicial).
+- O endereço com `#quadro` abre no quadro, e a âncora não some mais do endereço.
+- `comum/paraque.css`: o resumo "O que mostra, como ler e o que não mostra" não tinha seta nos 22 painéis que usam a folha. Agora tem, fechada e aberta. O workflow do Quadro passa a rodar quando a folha muda.
+- Testes que falhavam antes da correção: 4 da página, 2 da posição e 4 textuais. O runbook RB 13 foi atualizado.

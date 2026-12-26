@@ -5,6 +5,7 @@ on:
     paths:
       - "carteiras/besst-quadro/**"
       - "carteiras/besst-cotacoes/ordem.js"
+      - "comum/paraque.css"
       - "index.html"
       - "dados/besst/estatais.json"
       - "dados/besst/fundamentos.json"

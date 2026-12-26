@@ -2,7 +2,11 @@
 section.pq{margin:10px 0;border:1px solid var(--line,#8886);border-radius:8px;padding:10px 12px;font-size:.9rem;line-height:1.5;background:var(--surface,transparent);color:var(--ink-2,inherit)}
 section.pq>p{margin:0;max-width:none;font-size:inherit;color:inherit}
 section.pq b{color:var(--ink,inherit)}
-section.pq summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--ink,inherit)}
+section.pq summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:6px;list-style:none;color:var(--ink,inherit)}
+section.pq summary::-webkit-details-marker{display:none}
+/* display:flex apaga a seta do navegador: estas dizem que o bloco abre e fecha. O texto vazio depois da barra evita que o leitor de tela leia o desenho. */
+section.pq summary::after{content:"▾";content:"▾" / "";font-size:.9rem;line-height:1}
+section.pq details[open]>summary::after{content:"▴";content:"▴" / ""}
 section.pq dl{margin:0 0 4px;display:grid;grid-template-columns:max-content 1fr;gap:6px 12px}
 section.pq dt{font-weight:600;color:var(--ink,inherit)}
 section.pq dd{margin:0}
