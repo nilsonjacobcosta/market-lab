@@ -239,7 +239,7 @@ def ler(serie: dict, conteudo: str | bytes) -> list[tuple[str, float]]:
     if fonte == "shiller":
         return fontes.ler_shiller(conteudo, codigo)
     if fonte == "bis":
-        return fontes.ler_bis(conteudo, codigo, serie.get("sem_meta"))
+        return fontes.ler_bis(conteudo, codigo, serie.get("pontos_documentados"))
     return fontes.LEITORES[fonte](conteudo)
 
 

@@ -334,14 +334,14 @@ def ler_bce(texto: str) -> list[tuple[str, float]]:
     return _ordenar(pontos)
 
 
-def ler_bis(conteudo: bytes, codigo: str, sem_meta: list | None = None) -> list[tuple[str, float]]:
+def ler_bis(conteudo: bytes, codigo: str, documentados: list | None = None) -> list[tuple[str, float]]:
     """Zip com o CSV "flat" de um conjunto do BIS; lê a série `codigo`, escrita como FREQUÊNCIA.PAÍS ("D.JP").
 
     O arquivo traz todos os países e passa de 400 MB descompactado: é lido em fluxo, e só as linhas que podem ser da
     série são interpretadas. As colunas vêm como "FREQ:Frequency", e os valores delas como "D: Daily".
 
-    `sem_meta`: [[data, valor], ...] do catálogo, para as épocas em que o banco central não fixou um juro e a fonte não traz
-    valor. Cada um entra como um ponto e vale até o próximo; data que a fonte já tem não é trocada."""
+    `documentados`: [[data, valor], ...] do catálogo, lidos em documento do banco central, para as épocas em que ele não fixou
+    um juro e o BIS não traz valor. Cada um entra como um ponto e vale até o próximo; data que o BIS já tem não é trocada."""
     frequencia, pais = codigo.split(".")
     marcas, pontos = (f",{frequencia}: ".encode(), f",{pais}: ".encode()), []
     with zipfile.ZipFile(io.BytesIO(conteudo)) as z, z.open(z.namelist()[0]) as f:
@@ -359,7 +359,7 @@ def ler_bis(conteudo: bytes, codigo: str, sem_meta: list | None = None) -> list[
                 pontos.append((data_do_periodo(lin[i_data]), v))
     if not pontos:
         raise ValueError(f"BIS: série {codigo} sem valores")
-    return _ordenar([(d, float(v)) for d, v in sem_meta or []] + pontos)
+    return _ordenar([(d, float(v)) for d, v in documentados or []] + pontos)
 
 
 def ler_estat(texto: str) -> list[tuple[str, float]]:

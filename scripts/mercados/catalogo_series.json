@@ -743,7 +743,7 @@
     },
     {
       "id": "juros_jp_boj",
-      "nome": "Juro básico do Japão (meta do Banco do Japão)",
+      "nome": "Juro básico do Japão (Banco do Japão)",
       "fonte": "bis",
       "codigo": "D.JP",
       "conjunto": "WS_CBPOL",
@@ -762,7 +762,7 @@
       "min_pontos": 900,
       "reduzir_semanal": true,
       "manter_fim_de_mes": true,
-      "sem_meta": [
+      "pontos_documentados": [
         [
           "2000-01-01",
           0
