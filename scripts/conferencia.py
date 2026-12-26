@@ -1,55 +1,54 @@
-"""Conferência temporária (só leitura): fontes para o juro básico e a inflação do Japão. Não vai para o main."""
-import csv, io, json, re, time, urllib.parse, urllib.request, zipfile, datetime as dt
-UA = {"User-Agent": "market-lab (github.com/nilsonjacobcosta/market-lab)", "Accept-Encoding": "identity"}
-def pegar(u, h={}, t=90):
+"""Conferência temporária (só leitura): inflação oficial do Japão, lacunas do juro no BIS e juro efetivo do Banco do Japão. Não vai para o main."""
+import csv, io, json, time, urllib.parse, urllib.request, zipfile, datetime as dt, statistics as st
+UA = {"User-Agent": "market-lab (github.com/nilsonjacobcosta/market-lab)"}; D = dt.date.fromisoformat
+def pegar(u, t=90):
     a = time.time()
+    with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=t) as r: b = r.read()
+    print(f"OK {len(b)} bytes {time.time()-a:.1f}s | {u[:200]}"); return b
+B = "https://dashboard.e-stat.go.jp/api/1.0/Json/"
+j = json.loads(pegar(B + "getIndicatorInfo?Lang=EN&SearchIndicatorWord=" + urllib.parse.quote("Consumer Price Index")))
+cs = j["GET_META_INDICATOR_INF"]["METADATA_INF"]["CLASS_INF"]["CLASS_OBJ"]; anos = []
+for c in cs:
+    n = c["@name"]
+    if "previous year" in n and "(All items)" in n:
+        print("IND", c["@code"], n, json.dumps(c["CLASS"], ensure_ascii=False)[:900]); anos.append(c["@code"])
+    if "2025 base" in n: print("  2025:", c["@code"], n)
+serie = {}
+for cod in anos:
     try:
-        with urllib.request.urlopen(urllib.request.Request(u, headers={**UA, **h}), timeout=t) as r:
-            b = r.read(); print(f"OK {r.status} {len(b)} bytes {time.time()-a:.1f}s {r.headers.get('Content-Type')} mod={r.headers.get('Last-Modified')} | {u[:170]}"); return b
-    except Exception as e:
-        c = e.read()[:300] if hasattr(e, "read") else b""; print(f"ERRO {e!r} {c!r} {time.time()-a:.1f}s | {u[:170]}"); return None
-def bis(nome, filtro):
-    b = pegar(f"https://data.bis.org/static/bulk/{nome}_csv_flat.zip")
-    if not b: return []
-    z = zipfile.ZipFile(io.BytesIO(b)); n = z.namelist()[0]; print("  dentro:", n, z.getinfo(n).file_size)
-    L = csv.DictReader(io.TextIOWrapper(z.open(n), encoding="utf-8")); print("  colunas:", L.fieldnames); return [l for l in L if filtro(l)]
-r = bis("WS_CBPOL", lambda l: any(str(v).startswith("JP") for k, v in l.items() if k.startswith("REF_AREA")))
-if r:
-    f = next(k for k in r[0] if k.startswith("FREQ")); tp = next(k for k in r[0] if k.startswith("TIME_PERIOD")); ov = next(k for k in r[0] if k.startswith("OBS_VALUE"))
-    print("  meta:", {k: v[:500] for k, v in r[0].items() if v and k not in (tp, ov)})
-    for fr in ("D", "M"):
-        s = sorted((l[tp], l[ov]) for l in r if l[f].startswith(fr)); print("  freq", fr, len(s), s[0], s[-1])
-        ant = None; tr = []
-        for d, v in s:
-            if d < "1998-01": continue
-            if v != ant: tr.append((d, v))
-            ant = v
-        print("   mudanças desde 1998:", len(tr)); print("   ", tr[:140])
-    print("  status diferentes:", {l.get(next((k for k in l if k.startswith("OBS_STATUS")), ""), "") for l in r})
-c = bis("WS_LONG_CPI", lambda l: any(str(v).startswith("JP") for k, v in l.items() if k.startswith("REF_AREA")))
-if c:
-    f = next(k for k in c[0] if k.startswith("FREQ")); un = next(k for k in c[0] if k.startswith("UNIT_MEASURE")); tp = next(k for k in c[0] if k.startswith("TIME_PERIOD")); ov = next(k for k in c[0] if k.startswith("OBS_VALUE"))
-    print("  meta:", {k: v[:400] for k, v in c[0].items() if v})
-    for fr in ("M", "A"):
-        for u in sorted({l[un] for l in c}):
-            s = sorted((l[tp], l[ov]) for l in c if l[f].startswith(fr) and l[un] == u); print("  ", fr, u, len(s), s[0] if s else "", s[-6:])
-for u in ("https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/D.JP?startPeriod=1999-01-01&format=csv", "https://stats.bis.org/api/v1/data/WS_CBPOL/D.JP/all?startPeriod=1999-01-01&detail=dataonly&format=csv", "https://stats.bis.org/api/v1/data/WS_LONG_CPI/M.JP.771/all?startPeriod=2000-01&format=csv", "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_LONG_CPI/1.0/M.JP.771?startPeriod=2000-01&format=csv"):
-    b = pegar(u, {"Accept": "application/vnd.sdmx.data+csv;version=1.0.0"}); print("   ", (b or b"")[:260], (b or b"")[-160:]); time.sleep(1)
-D = "https://dashboard.e-stat.go.jp/api/1.0/Json/"
-b = pegar(D + "getIndicatorInfo?Lang=EN&SearchIndicatorWord=" + urllib.parse.quote("Consumer Price Index"))
-if b:
-    j = json.loads(b); print("  chaves:", list(j), str(j)[:700])
-    def anda(x, out):
-        if isinstance(x, dict):
-            if any(k.lower().endswith("indicatorcode") or k == "@code" for k in x): out.append(x)
-            for v in x.values(): anda(v, out)
-        elif isinstance(x, list):
-            for v in x: anda(v, out)
-        return out
-    vistos = set()
-    for x in anda(j, []):
-        t = json.dumps(x, ensure_ascii=False)
-        if re.search(r"all items|Consumer Price Index", t, re.I) and t[:200] not in vistos: vistos.add(t[:200]); print("   IND", t[:420])
-        if len(vistos) > 40: break
-for u in ("https://www.stat-search.boj.or.jp/api/v1/getMetadata?format=json&lang=en&db=FM01", "https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=en&db=FM01&code=STRDCLUCON&startDate=202601&endDate=202612"):
-    b = pegar(u); print("   ", (b or b"")[:900], "...", (b or b"")[-500:])
+        b = pegar(f"{B}getData?Lang=EN&IndicatorCode={cod}&RegionCode=00000"); x = json.loads(b); print("  ", b[:1100].decode("utf-8", "replace"))
+        obs = []
+        def anda(o):
+            if isinstance(o, dict):
+                if "@time" in o and "$" in o: obs.append(o)
+                for v in o.values(): anda(v)
+            elif isinstance(o, list):
+                for v in o: anda(v)
+        anda(x); ex = [k for k in (obs[0] if obs else {})]; print("   obs", len(obs), ex, obs[:1], obs[-1:])
+        s = {o["@time"]: o["$"] for o in obs if o["@time"][4:6].isdigit() and o["@time"][6:] == "00"}; serie[cod] = s; k = sorted(s); print("   meses", len(k), k[:1], k[-1:], [(q, s[q]) for q in k[-14:]])
+    except Exception as e: print("ERRO", cod, repr(e))
+# compara as bases nos meses em comum
+ks = list(serie)
+for a, b in zip(ks, ks[1:]):
+    c = [m for m in serie[a] if m in serie[b] and m >= "20000100"]; d = [(m, serie[a][m], serie[b][m]) for m in c if serie[a][m] != serie[b][m]]; print("BASES", a, b, "comuns", len(c), "diferentes", len(d), d[:6], d[-4:])
+# BIS: leitura em fluxo por linha, com tempo
+t0 = time.time(); z = zipfile.ZipFile(io.BytesIO(pegar("https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip"))); l = []
+with z.open(z.namelist()[0]) as f:
+    cab = next(f)
+    for lin in f:
+        if b",D: Daily,JP: Japan," in lin: l.append(lin)
+L = list(csv.DictReader(io.StringIO((cab + b"".join(l)).decode("utf-8")))); s = sorted((x["TIME_PERIOD:Time period or range"], x["OBS_VALUE:Observation Value"]) for x in L); print("BIS em fluxo:", len(s), f"{time.time()-t0:.1f}s")
+ant = None
+for d, v in s:
+    if d >= "1998-12-20":
+        if ant and (D(d) - D(ant)).days > 5: print("  LACUNA de", ant, "a", d, "valores", dict(s)[ant], v)
+        ant = d
+print("  2026-09:", [(d, D(d).strftime("%a"), v) for d, v in s if "2026-09-14" <= d <= "2026-09-28"]); print("  2015?:", [x for x in s if x[0].startswith("2015-0")][:3], " fim de semana desde 2020:", sum(D(d).weekday() > 4 for d, _ in s if d >= "2020"))
+nan = [x for x in s if x[1].strip().lower() in ("", "nan")]; print("  vazios:", len(nan), nan[:2], nan[-2:])
+# Banco do Japão: juro efetivo de um dia
+v = []
+for a in range(1998, 2027, 3):
+    x = json.loads(pegar(f"https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=en&db=FM01&code=STRDCLUCON&startDate={a}01&endDate={min(a+2,2026)}12")); r = x["RESULTSET"][0]["VALUES"]; v += [(str(d), q) for d, q in zip(r["SURVEY_DATES"], r["VALUES"]) if q is not None]; time.sleep(.5)
+print("CALL", len(v), v[:2], v[-2:])
+for a, b in (("19990212", "20000810"), ("20000811", "20010227"), ("20010228", "20010318"), ("20010319", "20060308"), ("20060309", "20060713"), ("20060714", "20070220"), ("20070221", "20081030"), ("20081031", "20081218"), ("20081219", "20101004"), ("20101005", "20130403"), ("20130404", "20160215"), ("20160216", "20160920"), ("20160921", "20240320"), ("20240321", "20240731"), ("20240801", "20250126"), ("20250127", "20251221"), ("20251222", "20260616"), ("20260617", "20260923"), ("20260924", "20261220"), ("20261221", "20261231")):
+    q = [y for d, y in v if a <= d <= b]; print("  ", a, b, len(q), "média", round(st.mean(q), 3), "mediana", round(st.median(q), 3), "faixa", min(q), max(q))
