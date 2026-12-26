@@ -27,7 +27,7 @@ SAIDA_PADRAO = os.path.join(col.RAIZ, "monitor", "mercados", "_amostra", "mercad
 AGORA = dt.datetime(2026, 11, 16, 23, 10, tzinfo=dt.timezone.utc)
 SEMENTE = 20261116
 SERIE_ANTERIOR, SERIE_SEM_DADOS = "idx_psi", "risco_hy"
-JUROS_BASICOS = ("juros_br_selic", "juros_eua_fed", "juros_ea_bce")
+JUROS_BASICOS = ("juros_br_selic", "juros_eua_fed", "juros_ea_bce", "juros_jp_boj")
 
 # id -> (valor final aproximado, volatilidade por passo, tipo). "nivel": passeio multiplicativo
 # com tendência; "taxa": passeio aditivo com retorno à média, dentro de [mín, máx].
@@ -39,6 +39,14 @@ PERFIS = {
     "idx_ibovespa": (172000, 0.033, "nivel"), "idx_psi": (8800, 0.025, "nivel"),
     "idx_nikkei": (60000, 0.027, "nivel"), "idx_hangseng": (24500, 0.03, "nivel"),
     "idx_xangai": (3650, 0.03, "nivel"), "idx_emergentes": (55, 0.03, "nivel"),
+    "idx_tsx": (35000, 0.02, "nivel"), "idx_bmv": (70000, 0.025, "nivel"),
+    "idx_cac40": (8400, 0.026, "nivel"), "idx_ibex35": (19000, 0.027, "nivel"),
+    "idx_ftsemib": (51000, 0.028, "nivel"), "idx_smi": (15000, 0.021, "nivel"),
+    "idx_aex": (1100, 0.025, "nivel"), "idx_sensex": (82000, 0.027, "nivel"),
+    "idx_kospi": (5200, 0.029, "nivel"), "idx_taiex": (38000, 0.028, "nivel"),
+    "idx_sti": (4800, 0.022, "nivel"), "idx_jakarta": (5200, 0.026, "nivel"),
+    "idx_klci": (1550, 0.018, "nivel"), "idx_asx200": (9000, 0.02, "nivel"),
+    "idx_ta125": (4100, 0.023, "nivel"), "idx_bist100": (11000, 0.045, "nivel"),
     "fx_dxy": (101, 0.009, "nivel"), "fx_eurusd": (1.12, 0.011, "nivel"),
     "fx_usdbrl": (5.55, 0.02, "nivel"), "fx_eurbrl": (6.2, 0.021, "nivel"),
     "fx_usdjpy": (158, 0.012, "nivel"), "fx_gbpusd": (1.34, 0.011, "nivel"),
@@ -54,6 +62,7 @@ PERFIS = {
     "juros_eua_3m": (4.3, 0.08, "taxa", 0, 6.2), "juros_eua_6m": (4.4, 0.08, "taxa", 0, 6.3),  # valores inventados
     "juros_ea_2a": (2.4, 0.06, "taxa", -0.9, 5), "juros_ea_10a": (3.0, 0.06, "taxa", -0.7, 5),  # valores inventados
     "juros_eua_fed": (4.25, 0.06, "taxa", 0.25, 6.5), "juros_ea_bce": (2.75, 0.05, "taxa", -0.5, 4),  # valores inventados
+    "juros_jp_boj": (1.5, 0.05, "taxa", 0, 3), "infl_jp_12m": (2.5, 0.2, "taxa", -2, 4),  # valores inventados
     "acoes_eua_dy": (1.07, 0.04, "taxa", 0.9, 14),  # valores inventados
     "risco_hy": (3.2, 0.15, "taxa", 2.5, 20), "infl_br_12m": (4.6, 0.35, "taxa", 1.8, 17),
     "juros_br_selic": (13.75, 0.12, "taxa", 2, 26.5), "juros_br_focus": (12.8, 0.1, "taxa", 2, 22), "infl_ea_12m": (4.0, 0.2, "taxa", -0.6, 10.6),
@@ -69,7 +78,7 @@ INICIO_PROPRIO = {"btc_usd": "2014-09-15", "eth_btc": "2017-11-06", "idx_psi": "
                   "cripto_dominancia_btc": "2026-02-01", "cripto_valor_total": "2026-02-01"}
 ULTIMO_MENSAL = {"acoes_eua_dy": "2026-09-01", "cpi_eua": "2026-10-01", "liq_eua_m2": "2026-09-01", "infl_br_12m": "2026-10-01",
                  "liq_br_base": "2026-09-01", "liq_br_m2": "2026-09-01", "infl_ea_12m": "2026-10-01",
-                 "infl_pt_12m": "2026-10-01", "liq_ea_m3": "2026-08-01"}
+                 "infl_pt_12m": "2026-10-01", "infl_jp_12m": "2026-10-01", "liq_ea_m3": "2026-08-01"}
 
 
 def datas_da_serie(serie: dict, hoje: dt.date) -> list[dt.date]:

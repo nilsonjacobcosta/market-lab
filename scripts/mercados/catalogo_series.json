@@ -124,9 +124,9 @@
       "unidade": "pontos",
       "ajuste_sazonal": null,
       "verificado": "Resposta da API do Yahoo conferida em 16/11/2026 (navegador do dono): HTTP 200, granularidade 1wk com period1/period2; meta.longName = 'Nikkei 225', meta.shortName = 'Nikkei 225'; tipo INDEX; moeda JPY; fuso Asia/Tokyo; 1404 barras desde 1999-12-31. Valores não comparados com a bolsa de origem.",
-      "defasagem_max_dias": 12,
+      "defasagem_max_dias": 16,
       "inicio": "2000-01-01",
-      "observacao": "Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
+      "observacao": "Prazo de 16 dias, e não de 12, porque a bolsa fecha por uma semana inteira em alguns feriados: 1 vez desde 2010, na semana de 27/04/2019. Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
     },
     {
       "id": "idx_hangseng",
@@ -152,9 +152,9 @@
       "unidade": "pontos",
       "ajuste_sazonal": null,
       "verificado": "Resposta da API do Yahoo conferida em 16/11/2026 (navegador do dono): HTTP 200, granularidade 1wk com period1/period2; meta.longName = 'SSE Composite Index', meta.shortName = 'SSE Composite Index'; tipo INDEX; moeda CNY; fuso Asia/Shanghai; 1404 barras desde 1999-12-31. Valores não comparados com a bolsa de origem.",
-      "defasagem_max_dias": 12,
+      "defasagem_max_dias": 16,
       "inicio": "2000-01-01",
-      "observacao": "Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
+      "observacao": "Prazo de 16 dias, e não de 12, porque a bolsa fecha por uma semana inteira em alguns feriados: 17 vezes desde 2010; a última, na semana de 14/02/2026. Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
     },
     {
       "id": "idx_emergentes",
@@ -179,7 +179,7 @@
       "periodicidade": "semanal",
       "unidade": "pontos",
       "ajuste_sazonal": null,
-      "verificado": "PENDENTE",
+      "verificado": "Chamada real em 25/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): granularidade 1wk com period1/period2; meta.longName = 'S&P/TSX Composite index', meta.shortName = 'S&P/TSX Composite index'; tipo INDEX; moeda CAD; fuso America/Toronto; status ok, 1.409 barras desde 2000-01-01. Comparada com os fechamentos diários do próprio Yahoo: 1.408 semanas completas, nenhuma com diferença acima de 0,1%. Valores não comparados com a bolsa de origem.",
       "defasagem_max_dias": 12,
       "inicio": "2000-01-01",
       "observacao": "Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
@@ -193,7 +193,7 @@
       "periodicidade": "semanal",
       "unidade": "pontos",
       "ajuste_sazonal": null,
-      "verificado": "PENDENTE",
+      "verificado": "Chamada real em 25/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): granularidade 1wk com period1/period2; meta.longName = 'IPC MEXICO', meta.shortName = 'S&P/BMV IPC'; tipo INDEX; moeda MXN; fuso America/Mexico_City; status ok, 1.409 barras desde 2000-01-01. Comparada com os fechamentos diários do próprio Yahoo: 1.408 semanas completas, 4 com diferença acima de 0,1% (a maior, de 0,8%, na semana de 25/12/2010). Valores não comparados com a bolsa de origem.",
       "defasagem_max_dias": 12,
       "inicio": "2000-01-01",
       "observacao": "Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
@@ -207,7 +207,7 @@
       "periodicidade": "semanal",
       "unidade": "pontos",
       "ajuste_sazonal": null,
-      "verificado": "PENDENTE",
+      "verificado": "Chamada real em 25/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): granularidade 1wk com period1/period2; meta.longName = 'CAC 40', meta.shortName = 'CAC 40'; tipo INDEX; moeda EUR; fuso Europe/Paris; status ok, 1.409 barras desde 2000-01-01. Comparada com os fechamentos diários do próprio Yahoo: 1.408 semanas completas, 3 com diferença acima de 0,1% (a maior, de 1,2%, na semana de 25/12/2010). Valores não comparados com a bolsa de origem.",
       "defasagem_max_dias": 12,
       "inicio": "2000-01-01",
       "observacao": "Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
@@ -221,7 +221,7 @@
       "periodicidade": "semanal",
       "unidade": "pontos",
       "ajuste_sazonal": null,
-      "verificado": "PENDENTE",
+      "verificado": "Chamada real em 25/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): granularidade 1wk com period1/period2; meta.longName = 'IBEX 35', meta.shortName = 'IBEX 35'; tipo INDEX; moeda EUR; fuso Europe/Madrid; status ok, 1.409 barras desde 2000-01-01. Comparada com os fechamentos diários do próprio Yahoo: 1.408 semanas completas, nenhuma com diferença acima de 0,1%. Valores não comparados com a bolsa de origem.",
       "defasagem_max_dias": 12,
       "inicio": "2000-01-01",
       "observacao": "Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
@@ -235,7 +235,7 @@
       "periodicidade": "semanal",
       "unidade": "pontos",
       "ajuste_sazonal": null,
-      "verificado": "PENDENTE",
+      "verificado": "Chamada real em 25/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): granularidade 1wk com period1/period2; meta.longName = 'FTSE MIB Index', meta.shortName = 'FTSE MIB Index'; tipo INDEX; moeda EUR; fuso Europe/Rome; status ok, 1.409 barras desde 2000-01-01. Comparada com os fechamentos diários do próprio Yahoo: 1.408 semanas completas, nenhuma com diferença acima de 0,1%. Valores não comparados com a bolsa de origem.",
       "defasagem_max_dias": 12,
       "inicio": "2000-01-01",
       "observacao": "Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
@@ -249,7 +249,7 @@
       "periodicidade": "semanal",
       "unidade": "pontos",
       "ajuste_sazonal": null,
-      "verificado": "PENDENTE",
+      "verificado": "Chamada real em 25/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): granularidade 1wk com period1/period2; meta.shortName = 'SMI PR' (não traz longName); tipo INDEX; moeda CHF; fuso Europe/Zurich; status ok, 1.409 barras desde 2000-01-01. Comparada com os fechamentos diários do próprio Yahoo: 1.408 semanas completas, nenhuma com diferença acima de 0,1%. Valores não comparados com a bolsa de origem.",
       "defasagem_max_dias": 12,
       "inicio": "2000-01-01",
       "observacao": "Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
@@ -263,7 +263,7 @@
       "periodicidade": "semanal",
       "unidade": "pontos",
       "ajuste_sazonal": null,
-      "verificado": "PENDENTE",
+      "verificado": "Chamada real em 25/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): granularidade 1wk com period1/period2; meta.longName = 'AEX-Index', meta.shortName = 'AEX-Index'; tipo INDEX; moeda EUR; fuso Europe/Amsterdam; status ok, 1.409 barras desde 2000-01-01. Comparada com os fechamentos diários do próprio Yahoo: 1.408 semanas completas, 2 com diferença acima de 0,1% (a maior, de 1,0%, na semana de 26/12/2015). Valores não comparados com a bolsa de origem.",
       "defasagem_max_dias": 12,
       "inicio": "2000-01-01",
       "observacao": "Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
@@ -277,7 +277,7 @@
       "periodicidade": "semanal",
       "unidade": "pontos",
       "ajuste_sazonal": null,
-      "verificado": "PENDENTE",
+      "verificado": "Chamada real em 25/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): granularidade 1wk com period1/period2; meta.longName = 'S&P BSE SENSEX', meta.shortName = 'S&P BSE SENSEX'; tipo INDEX; moeda INR; fuso Asia/Kolkata; status ok, 1.408 barras desde 2000-01-01. Comparada com os fechamentos diários do próprio Yahoo: 1.407 semanas completas, 5 com diferença acima de 0,1% (a maior, de 0,8%, na semana de 03/11/2007). Valores não comparados com a bolsa de origem.",
       "defasagem_max_dias": 12,
       "inicio": "2000-01-01",
       "observacao": "Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
@@ -291,10 +291,10 @@
       "periodicidade": "semanal",
       "unidade": "pontos",
       "ajuste_sazonal": null,
-      "verificado": "PENDENTE",
-      "defasagem_max_dias": 12,
+      "verificado": "Chamada real em 25/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): granularidade 1wk com period1/period2; meta.longName = 'KOSPI Composite Index', meta.shortName = 'KOSPI Composite Index'; tipo INDEX; moeda KRW; fuso Asia/Seoul; status ok, 1.407 barras desde 2000-01-01. Comparada com os fechamentos diários do próprio Yahoo: 1.406 semanas completas, 2 com diferença acima de 0,1% (a maior, de 0,7%, na semana de 16/09/2017). Valores não comparados com a bolsa de origem.",
+      "defasagem_max_dias": 16,
       "inicio": "2000-01-01",
-      "observacao": "Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
+      "observacao": "Prazo de 16 dias, e não de 12, porque a bolsa fecha por uma semana inteira em alguns feriados: 1 vez desde 2010, na semana de 30/09/2017. Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
     },
     {
       "id": "idx_taiex",
@@ -305,10 +305,10 @@
       "periodicidade": "semanal",
       "unidade": "pontos",
       "ajuste_sazonal": null,
-      "verificado": "PENDENTE",
+      "verificado": "Chamada real em 25/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): granularidade 1wk com period1/period2; meta.longName = 'TSEC CAPITALIZATION WEIGHTED ST', meta.shortName = 'TSEC CAPITALIZATION WEIGHTED ST'; tipo INDEX; moeda TWD; fuso Asia/Taipei; status ok, 1.389 barras desde 2000-01-01. Comparada com os fechamentos diários do próprio Yahoo: 1.388 semanas completas, nenhuma com diferença acima de 0,1%. Valores não comparados com a bolsa de origem.",
       "defasagem_max_dias": 16,
       "inicio": "2000-01-01",
-      "observacao": "A bolsa já ficou 13 dias sem pregão no Ano Novo Lunar (janeiro de 2023); por isso o prazo é de 16 dias. Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
+      "observacao": "Prazo de 16 dias, e não de 12, porque a bolsa fecha por uma semana inteira em alguns feriados: 12 vezes desde 2010; a última, na semana de 14/02/2026. Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
     },
     {
       "id": "idx_sti",
@@ -319,7 +319,7 @@
       "periodicidade": "semanal",
       "unidade": "pontos",
       "ajuste_sazonal": null,
-      "verificado": "PENDENTE",
+      "verificado": "Chamada real em 25/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): granularidade 1wk com period1/period2; meta.longName = 'STI Index', meta.shortName = 'STI Index'; tipo INDEX; moeda SGD; fuso Asia/Singapore; status ok, 1.408 barras desde 2000-01-01. Comparada com os fechamentos diários do próprio Yahoo: 1.407 semanas completas, 2 com diferença acima de 0,1% (a maior, de 0,6%, na semana de 26/12/2009). Valores não comparados com a bolsa de origem.",
       "defasagem_max_dias": 12,
       "inicio": "2000-01-01",
       "observacao": "Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
@@ -333,10 +333,10 @@
       "periodicidade": "semanal",
       "unidade": "pontos",
       "ajuste_sazonal": null,
-      "verificado": "PENDENTE",
+      "verificado": "Chamada real em 25/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): granularidade 1wk com period1/period2; meta.longName = 'IDX COMPOSITE', meta.shortName = 'IDX COMPOSITE'; tipo INDEX; moeda IDR; fuso Asia/Jakarta; status ok, 1.395 barras desde 2000-01-01. Comparada com os fechamentos diários do próprio Yahoo: 1.393 semanas completas, 2 com diferença acima de 0,1% (a maior, de 1,7%, na semana de 26/04/2008). Valores não comparados com a bolsa de origem.",
       "defasagem_max_dias": 16,
       "inicio": "2000-01-01",
-      "observacao": "A bolsa já ficou 12 dias sem pregão no feriado de Idul Fitri (março e abril de 2025); por isso o prazo é de 16 dias. Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
+      "observacao": "Prazo de 16 dias, e não de 12, porque a bolsa fecha por uma semana inteira em alguns feriados: 10 vezes desde 2010; a última, na semana de 29/03/2025. Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
     },
     {
       "id": "idx_klci",
@@ -347,7 +347,7 @@
       "periodicidade": "semanal",
       "unidade": "pontos",
       "ajuste_sazonal": null,
-      "verificado": "PENDENTE",
+      "verificado": "Chamada real em 25/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): granularidade 1wk com period1/period2; meta.longName = 'FTSE Bursa Malaysia KLCI', meta.shortName = 'FTSE Bursa Malaysia KLCI'; tipo INDEX; moeda MYR; fuso Asia/Kuala_Lumpur; status ok, 1.408 barras desde 2000-01-01. Comparada com os fechamentos diários do próprio Yahoo: 1.407 semanas completas, 1 com diferença acima de 0,1% (de 0,3%, na semana de 03/08/2013). Valores não comparados com a bolsa de origem.",
       "defasagem_max_dias": 12,
       "inicio": "2000-01-01",
       "observacao": "Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
@@ -361,7 +361,7 @@
       "periodicidade": "semanal",
       "unidade": "pontos",
       "ajuste_sazonal": null,
-      "verificado": "PENDENTE",
+      "verificado": "Chamada real em 25/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): granularidade 1wk com period1/period2; meta.longName = 'S&P/ASX 200 [XJO]', meta.shortName = 'S&P/ASX 200 [XJO]'; tipo INDEX; moeda AUD; fuso Australia/Sydney; status ok, 1.408 barras desde 2000-01-01. Comparada com os fechamentos diários do próprio Yahoo: 1.407 semanas completas, nenhuma com diferença acima de 0,1%. Valores não comparados com a bolsa de origem.",
       "defasagem_max_dias": 12,
       "inicio": "2000-01-01",
       "observacao": "Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
@@ -375,7 +375,7 @@
       "periodicidade": "semanal",
       "unidade": "pontos",
       "ajuste_sazonal": null,
-      "verificado": "PENDENTE",
+      "verificado": "Chamada real em 25/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): granularidade 1wk com period1/period2; meta.longName = 'TA-125', meta.shortName = 'TA-125'; tipo INDEX; moeda ILS; fuso Asia/Jerusalem; status ok, 1.409 barras desde 2000-01-01. Comparada com os fechamentos diários do próprio Yahoo: 1.408 semanas completas, 1 com diferença acima de 0,1% (de 0,6%, na semana de 19/12/2026). Valores não comparados com a bolsa de origem.",
       "defasagem_max_dias": 12,
       "inicio": "2000-01-01",
       "observacao": "Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
@@ -389,7 +389,7 @@
       "periodicidade": "semanal",
       "unidade": "pontos",
       "ajuste_sazonal": null,
-      "verificado": "PENDENTE",
+      "verificado": "Chamada real em 25/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): granularidade 1wk com period1/period2; meta.longName = 'BIST 100', meta.shortName = 'BIST 100'; tipo INDEX; moeda TRY; fuso Europe/Istanbul; status ok, 1.403 barras desde 2000-01-01. Comparada com os fechamentos diários do próprio Yahoo: 1.402 semanas completas, 1 com diferença acima de 0,1% (de 0,1%, na semana de 19/12/2026). Valores não comparados com a bolsa de origem.",
       "defasagem_max_dias": 12,
       "inicio": "2000-01-01",
       "observacao": "Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
@@ -742,6 +742,43 @@
       "observacao": "Taxa que o BCE paga aos bancos pelo dinheiro que deixam com ele de um dia para o outro. Série diária reduzida ao último dia de cada semana e de cada mês; por isso a mudança técnica de dois dias em 08 e 09/10/2008 não aparece."
     },
     {
+      "id": "juros_jp_boj",
+      "nome": "Juro básico do Japão (meta do Banco do Japão)",
+      "fonte": "bis",
+      "codigo": "D.JP",
+      "conjunto": "WS_CBPOL",
+      "origem": "Banco do Japão",
+      "url_fonte": "https://data.bis.org/topics/CBPOL/BIS,WS_CBPOL,1.0/D.JP",
+      "periodicidade": "semanal",
+      "unidade": "% a.a.",
+      "ajuste_sazonal": false,
+      "verificado": "PENDENTE",
+      "defasagem_max_dias": 21,
+      "inicio": "2000-01-01",
+      "faixa": [
+        -1,
+        10
+      ],
+      "min_pontos": 900,
+      "reduzir_semanal": true,
+      "manter_fim_de_mes": true,
+      "sem_meta": [
+        [
+          "2000-01-01",
+          0
+        ],
+        [
+          "2001-03-19",
+          0
+        ],
+        [
+          "2016-02-16",
+          -0.1
+        ]
+      ],
+      "observacao": "PENDENTE"
+    },
+    {
       "id": "risco_hy",
       "nome": "Prêmio de risco de crédito de alto rendimento (EUA)",
       "fonte": "ice",
@@ -914,6 +951,21 @@
       "inicio": "2000-01-01",
       "observacao": "O último mês pode ser estimativa preliminar do Eurostat. O conjunto prc_hicp_minr traz para Portugal apenas desde 2025-06 (17 meses na consulta de 16/11/2026); por isso o aceite exige no mínimo 12 pontos nesta série, e o gráfico de inflação mostra uma janela curta para Portugal.",
       "min_pontos": 12
+    },
+    {
+      "id": "infl_jp_12m",
+      "nome": "Inflação em 12 meses no Japão (CPI)",
+      "fonte": "estat",
+      "codigo": "0703010601010030000",
+      "url_fonte": "https://dashboard.e-stat.go.jp/en/timeSeriesResult?indicatorCode=0703010601010030000",
+      "periodicidade": "mensal",
+      "unidade": "% em 12 meses",
+      "ajuste_sazonal": false,
+      "verificado": "PENDENTE",
+      "defasagem_max_dias": 100,
+      "inicio": "2000-01-01",
+      "min_pontos": 300,
+      "observacao": "PENDENTE"
     },
     {
       "id": "liq_ea_m3",
