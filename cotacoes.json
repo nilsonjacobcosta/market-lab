@@ -1,6 +1,6 @@
 {
- "gerado_utc": "2026-12-26T19:44+00:00",
- "gerado_brt": "26/12/2026 16:44",
+ "gerado_utc": "2026-12-26T22:58+00:00",
+ "gerado_brt": "26/12/2026 19:58",
  "fonte": "Yahoo Finance (endpoint chart), atraso variável; juros em fechamento diário de fontes oficiais; captura de 10/11/2026 onde a coleta nunca funcionou",
  "cotacoes_ok": 85,
  "destaques": [
@@ -17,8 +17,8 @@
    "nome": "Índice DX (dólar)",
    "ticker": "DX-Y.NYB",
    "detalhe": "EUA · índice do dólar contra uma cesta de 6 moedas (euro, iene, libra, dólar canadense, coroa sueca, franco suíço). Sobe quando o dólar se valoriza.",
-   "valor": 106.064,
-   "var": 0.0,
+   "valor": 106.124,
+   "var": 0.05656961834363816,
    "hora": "2026-12-24T23:04:34+00:00",
    "status": "ok"
   },
@@ -35,8 +35,8 @@
    "nome": "Petróleo WTI (US$)",
    "ticker": "CL=F",
    "detalhe": "EUA · petróleo West Texas Intermediate, referência americana. Unidade: US$ por barril.",
-   "valor": 80.93,
-   "var": 0.0,
+   "valor": 80.63,
+   "var": -0.37069072037564377,
    "hora": "2026-12-24T18:44:59+00:00",
    "status": "ok"
   },
@@ -60,9 +60,9 @@
    "nome": "Bitcoin",
    "ticker": "BTC-USD",
    "detalhe": "Criptomoeda descentralizada. Preço em dólares americanos por unidade.",
-   "valor": 49406.19,
-   "var": -0.9059610493289516,
-   "hora": "2026-12-26T19:44:44+00:00",
+   "valor": 49213.85,
+   "var": -1.2917375573287093,
+   "hora": "2026-12-26T22:58:45+00:00",
    "status": "ok"
   }
  ],
@@ -283,7 +283,7 @@
      "ticker": "^HSI",
      "detalhe": "Hong Kong · índice das maiores empresas da Bolsa de Hong Kong.",
      "valor": 22697.41,
-     "var": 0.45995550045609956,
+     "var": 0.45991103636000563,
      "hora": "2026-12-24T04:09:14+00:00",
      "status": "ok"
     },
@@ -291,8 +291,8 @@
      "nome": "BSE Sensex",
      "ticker": "^BSESN",
      "detalhe": "Índia · índice de 30 empresas da Bolsa de Bombaim (BSE).",
-     "valor": 82141.19,
-     "var": -0.9933546940631754,
+     "valor": 82179.2,
+     "var": -0.9475045591349707,
      "hora": "2026-12-24T10:12:25+00:00",
      "status": "ok"
     },
@@ -301,7 +301,7 @@
      "ticker": "^N225",
      "detalhe": "Japão · índice de 225 empresas da Bolsa de Tóquio.",
      "valor": 60245.04,
-     "var": -0.6109834482628917,
+     "var": -0.6109998449238985,
      "hora": "2026-12-25T06:45:03+00:00",
      "status": "ok"
     },
@@ -323,8 +323,8 @@
      "nome": "DX",
      "ticker": "DX-Y.NYB",
      "detalhe": "EUA · índice do dólar contra uma cesta de 6 moedas. Sobe quando o dólar se valoriza.",
-     "valor": 106.064,
-     "var": 0.0,
+     "valor": 106.124,
+     "var": 0.05656961834363816,
      "hora": "2026-12-24T23:04:34+00:00",
      "status": "ok"
     },
@@ -352,7 +352,7 @@
      "detalhe": "Reino Unido · quantas libras valem 1 dólar americano.",
      "valor": 0.7814942169427945,
      "var": 0.03125976867770497,
-     "hora": "2026-12-25T22:29:44+00:00",
+     "hora": "2026-12-26T22:15:42+00:00",
      "status": "ok"
     },
     {
@@ -418,8 +418,8 @@
      "nome": "Petróleo Brent",
      "ticker": "BZ=F",
      "detalhe": "Referência internacional de petróleo, do Mar do Norte. Unidade: US$ por barril.",
-     "valor": 88.22,
-     "var": 0.0,
+     "valor": 87.94,
+     "var": -0.3173883473135408,
      "hora": "2026-12-24T18:43:37+00:00",
      "status": "ok"
     },
@@ -427,8 +427,8 @@
      "nome": "Petróleo WTI",
      "ticker": "CL=F",
      "detalhe": "Referência americana de petróleo. Unidade: US$ por barril.",
-     "valor": 80.93,
-     "var": 0.0,
+     "valor": 80.63,
+     "var": -0.37069072037564377,
      "hora": "2026-12-24T18:44:59+00:00",
      "status": "ok"
     }
@@ -539,9 +539,9 @@
      "nome": "Bitcoin",
      "ticker": "BTC-USD",
      "detalhe": "Criptomoeda descentralizada. Preço em dólares americanos por unidade.",
-     "valor": 49406.19,
-     "var": -0.9059610493289516,
-     "hora": "2026-12-26T19:44:44+00:00",
+     "valor": 49213.85,
+     "var": -1.2917375573287093,
+     "hora": "2026-12-26T22:58:45+00:00",
      "status": "ok"
     }
    ]
@@ -555,7 +555,7 @@
      "detalhe": "Nicarágua · córdoba nicaraguense (NIO). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 36.6243,
      "var": 0.0,
-     "hora": "2026-12-26T19:00:06+00:00",
+     "hora": "2026-12-26T22:00:06+00:00",
      "status": "ok"
     },
     {
@@ -758,7 +758,7 @@
      "detalhe": "China · yuan chinês (CNY). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 6.6713,
      "var": 0.02998815467889493,
-     "hora": "2026-12-26T16:04:21+00:00",
+     "hora": "2026-12-26T21:32:44+00:00",
      "status": "ok"
     },
     {
