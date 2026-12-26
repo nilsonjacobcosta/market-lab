@@ -1,34 +1,55 @@
-"""Conferência temporária (só leitura): as 16 bolsas novas pelo coletor de verdade, com barra semanal, comparadas com os fechamentos diários. Não vai para o main."""
-import base64, datetime as dt, json, os, sys, time, urllib.parse, zlib
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "mercados"))
-import aceite
-import coletar_mercados as col
-import fontes
-AGORA = dt.datetime.now(dt.timezone.utc); HOJE = AGORA.date(); D = dt.date.fromisoformat
-CAT = col.carregar_catalogo(); NOVAS = [s for s in CAT if s["verificado"] == "PENDENTE"]
-PUB = json.load(open("_dados/mercados.json", encoding="utf-8"))
-memo = {}
-def buscar(u):
-    memo[u] = memo[u] if u in memo else col.baixar(u); return memo[u]
-novo = col.coletar(CAT, buscar, PUB, AGORA, 0.4)
-print("ACEITE", aceite.isolar_opcionais(novo, CAT, HOJE), aceite.validar(novo, CAT, HOJE, PUB))
-print("STATUS", {i: b["status"] for i, b in novo["series"].items() if b["status"] != "ok"}, len(novo["series"]))
-saida = {}
-for s in NOVAS:
-    u = next(x for x in memo if urllib.parse.quote(s["codigo"], safe="") in x or urllib.parse.quote(s["codigo"]) in x or s["codigo"] in x)
-    meta = json.loads(memo[u])["chart"]["result"][0]["meta"]; b = novo["series"][s["id"]]
-    t = col.baixar(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(s['codigo'])}?period1=946684800&period2={int(time.time())}&interval=1d"); diario = sorted(fontes.ler_yahoo(t, "1d")); time.sleep(.4)
-    # fechamento da ultima sessao de cada semana (segunda a domingo) contra a barra semanal
-    semana = lambda x: (x - dt.timedelta(days=x.weekday())).isoformat(); porsem = {}
-    for d, v in diario: porsem[semana(D(d))] = v
-    sab = D(b["pontos"][0][0]).weekday() == 5; dif = []; comuns = 0
-    for d, v in b["pontos"][:-1]:
-        x = D(d); k = semana(x + dt.timedelta(days=2) if x.weekday() == 5 else x + dt.timedelta(days=1) if x.weekday() == 6 else x)
-        if k in porsem: comuns += 1; dif.append((round(100 * (v / porsem[k] - 1), 2), d)) if abs(v / porsem[k] - 1) > .0011 else None
-    sem_barra = [k for k in porsem if k not in {semana(D(d) + dt.timedelta(days=2) if D(d).weekday() == 5 else D(d) + dt.timedelta(days=1) if D(d).weekday() == 6 else D(d)) for d, _ in b["pontos"]}]
-    print("SERIE", json.dumps({"id": s["id"], "codigo": s["codigo"], "longName": meta.get("longName"), "shortName": meta.get("shortName"), "tipo": meta.get("instrumentType"), "moeda": meta.get("currency"), "fuso": meta.get("exchangeTimezoneName"), "gran": meta.get("dataGranularity"),
-        "barras": len(b["pontos"]), "ini": b["pontos"][0][0], "dia_ini": D(b["pontos"][0][0]).strftime("%a"), "ult": b["ultimo_dado"], "ultimo": b["pontos"][-1][1], "status": b["status"], "comuns": comuns, "diferentes": len(dif), "maiores": sorted(dif, key=lambda z: -abs(z[0]))[:4], "semanas_sem_barra": len(sem_barra), "ex": sem_barra[:4]}, ensure_ascii=False))
-    saida[s["id"]] = b
-b64 = base64.b64encode(zlib.compress(json.dumps(novo, ensure_ascii=False, separators=(",", ":")).encode(), 9)).decode()
-for i in range(0, len(b64), 3000): print("DADOS|" + b64[i:i + 3000])
-print("FIM", len(b64))
+"""Conferência temporária (só leitura): fontes para o juro básico e a inflação do Japão. Não vai para o main."""
+import csv, io, json, re, time, urllib.parse, urllib.request, zipfile, datetime as dt
+UA = {"User-Agent": "market-lab (github.com/nilsonjacobcosta/market-lab)", "Accept-Encoding": "identity"}
+def pegar(u, h={}, t=90):
+    a = time.time()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(u, headers={**UA, **h}), timeout=t) as r:
+            b = r.read(); print(f"OK {r.status} {len(b)} bytes {time.time()-a:.1f}s {r.headers.get('Content-Type')} mod={r.headers.get('Last-Modified')} | {u[:170]}"); return b
+    except Exception as e:
+        c = e.read()[:300] if hasattr(e, "read") else b""; print(f"ERRO {e!r} {c!r} {time.time()-a:.1f}s | {u[:170]}"); return None
+def bis(nome, filtro):
+    b = pegar(f"https://data.bis.org/static/bulk/{nome}_csv_flat.zip")
+    if not b: return []
+    z = zipfile.ZipFile(io.BytesIO(b)); n = z.namelist()[0]; print("  dentro:", n, z.getinfo(n).file_size)
+    L = csv.DictReader(io.TextIOWrapper(z.open(n), encoding="utf-8")); print("  colunas:", L.fieldnames); return [l for l in L if filtro(l)]
+r = bis("WS_CBPOL", lambda l: any(str(v).startswith("JP") for k, v in l.items() if k.startswith("REF_AREA")))
+if r:
+    f = next(k for k in r[0] if k.startswith("FREQ")); tp = next(k for k in r[0] if k.startswith("TIME_PERIOD")); ov = next(k for k in r[0] if k.startswith("OBS_VALUE"))
+    print("  meta:", {k: v[:500] for k, v in r[0].items() if v and k not in (tp, ov)})
+    for fr in ("D", "M"):
+        s = sorted((l[tp], l[ov]) for l in r if l[f].startswith(fr)); print("  freq", fr, len(s), s[0], s[-1])
+        ant = None; tr = []
+        for d, v in s:
+            if d < "1998-01": continue
+            if v != ant: tr.append((d, v))
+            ant = v
+        print("   mudanças desde 1998:", len(tr)); print("   ", tr[:140])
+    print("  status diferentes:", {l.get(next((k for k in l if k.startswith("OBS_STATUS")), ""), "") for l in r})
+c = bis("WS_LONG_CPI", lambda l: any(str(v).startswith("JP") for k, v in l.items() if k.startswith("REF_AREA")))
+if c:
+    f = next(k for k in c[0] if k.startswith("FREQ")); un = next(k for k in c[0] if k.startswith("UNIT_MEASURE")); tp = next(k for k in c[0] if k.startswith("TIME_PERIOD")); ov = next(k for k in c[0] if k.startswith("OBS_VALUE"))
+    print("  meta:", {k: v[:400] for k, v in c[0].items() if v})
+    for fr in ("M", "A"):
+        for u in sorted({l[un] for l in c}):
+            s = sorted((l[tp], l[ov]) for l in c if l[f].startswith(fr) and l[un] == u); print("  ", fr, u, len(s), s[0] if s else "", s[-6:])
+for u in ("https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/D.JP?startPeriod=1999-01-01&format=csv", "https://stats.bis.org/api/v1/data/WS_CBPOL/D.JP/all?startPeriod=1999-01-01&detail=dataonly&format=csv", "https://stats.bis.org/api/v1/data/WS_LONG_CPI/M.JP.771/all?startPeriod=2000-01&format=csv", "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_LONG_CPI/1.0/M.JP.771?startPeriod=2000-01&format=csv"):
+    b = pegar(u, {"Accept": "application/vnd.sdmx.data+csv;version=1.0.0"}); print("   ", (b or b"")[:260], (b or b"")[-160:]); time.sleep(1)
+D = "https://dashboard.e-stat.go.jp/api/1.0/Json/"
+b = pegar(D + "getIndicatorInfo?Lang=EN&SearchIndicatorWord=" + urllib.parse.quote("Consumer Price Index"))
+if b:
+    j = json.loads(b); print("  chaves:", list(j), str(j)[:700])
+    def anda(x, out):
+        if isinstance(x, dict):
+            if any(k.lower().endswith("indicatorcode") or k == "@code" for k in x): out.append(x)
+            for v in x.values(): anda(v, out)
+        elif isinstance(x, list):
+            for v in x: anda(v, out)
+        return out
+    vistos = set()
+    for x in anda(j, []):
+        t = json.dumps(x, ensure_ascii=False)
+        if re.search(r"all items|Consumer Price Index", t, re.I) and t[:200] not in vistos: vistos.add(t[:200]); print("   IND", t[:420])
+        if len(vistos) > 40: break
+for u in ("https://www.stat-search.boj.or.jp/api/v1/getMetadata?format=json&lang=en&db=FM01", "https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=en&db=FM01&code=STRDCLUCON&startDate=202601&endDate=202612"):
+    b = pegar(u); print("   ", (b or b"")[:900], "...", (b or b"")[-500:])
