@@ -5,7 +5,7 @@ BASE = "https://bitview.space/api/series/bulk?index=day1&series="
 SERIES = """price_close realized_price sth_realized_price lth_realized_price price_sma_200w price_sma_200d
 mvrv sth_mvrv lth_mvrv nupl sth_nupl lth_nupl supply_in_profit_share price_drawdown reserve_risk rhodl_ratio
 realized_cap sth_realized_cap market_cap thermo_cap liveliness puell_multiple sopr_24h sth_sopr_24h lth_sopr_24h
-sell_side_risk_ratio_24h""".split()
+sell_side_risk_ratio_24h sopr_1w sth_sopr_1w lth_sopr_1w sell_side_risk_ratio_1w""".split()
 saida, medidas = {}, []
 for i in range(0, len(SERIES), 2):
     lote = SERIES[i:i + 2]
@@ -32,6 +32,7 @@ def ler(url):
 
 json.dump({n: ler(f"https://bitview.space/api/series/{n}") for n in SERIES} | {
     "_um": ler("https://bitview.space/api/series/mvrv/day1?start=-3"), "_um_inteiro": ler("https://bitview.space/api/series/mvrv/day1"),
+    "_b1": ler("https://bitview.space/api/series/search?q=lth_sopr"), "_b2": ler("https://bitview.space/api/series/search/lth_sopr"), "_b3": ler("https://bitview.space/api/series/lth_sopr_7d"),
     "_versao": ler("https://bitview.space/version"), "_saude": ler("https://bitview.space/health")}, open("descricoes.json", "w"), indent=1, ensure_ascii=False)
 json.dump({"credito": "Bitview (bitview.space), CC BY 4.0", "medidas": medidas, "series": saida}, open("bruto.json", "w"), separators=(",", ":"))
 json.dump(medidas, open("medidas.json", "w"), indent=1)
