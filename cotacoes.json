@@ -1,6 +1,6 @@
 {
- "gerado_utc": "2026-12-26T16:54+00:00",
- "gerado_brt": "26/12/2026 13:54",
+ "gerado_utc": "2026-12-26T19:22+00:00",
+ "gerado_brt": "26/12/2026 16:22",
  "fonte": "Yahoo Finance (endpoint chart), atraso variável; juros em fechamento diário de fontes oficiais; captura de 10/11/2026 onde a coleta nunca funcionou",
  "cotacoes_ok": 85,
  "destaques": [
@@ -60,9 +60,9 @@
    "nome": "Bitcoin",
    "ticker": "BTC-USD",
    "detalhe": "Criptomoeda descentralizada. Preço em dólares americanos por unidade.",
-   "valor": 49291.62,
-   "var": -1.1357541995916653,
-   "hora": "2026-12-26T16:54:35+00:00",
+   "valor": 49432.81,
+   "var": -0.8525692918008643,
+   "hora": "2026-12-26T19:22:18+00:00",
    "status": "ok"
   }
  ],
@@ -179,7 +179,7 @@
      "ticker": "FTSEMIB.MI",
      "detalhe": "Itália · índice das principais empresas da Bolsa de Milão.",
      "valor": 51192.94,
-     "var": 1.1011472810408929,
+     "var": 1.101087381555188,
      "hora": "2026-12-23T16:35:28+00:00",
      "status": "ok"
     },
@@ -197,7 +197,7 @@
      "ticker": "^FTSE",
      "detalhe": "Reino Unido · índice das 100 maiores empresas da Bolsa de Londres.",
      "valor": 10938.0,
-     "var": 0.2803596084133497,
+     "var": 0.28054348424007003,
      "hora": "2026-12-24T16:28:01+00:00",
      "status": "ok"
     },
@@ -216,7 +216,7 @@
      "detalhe": "Suíça · índice das maiores empresas da Bolsa de Zurique.",
      "valor": 15090.84,
      "var": 1.0668691909876626,
-     "hora": "2026-12-23T16:31:44+00:00",
+     "hora": "2026-12-23T16:31:45+00:00",
      "status": "ok"
     },
     {
@@ -334,7 +334,7 @@
      "detalhe": "Zona do euro · quantos euros valem 1 dólar americano.",
      "valor": 0.9342301943198804,
      "var": -0.037369207772797175,
-     "hora": "2026-12-25T22:29:10+00:00",
+     "hora": "2026-12-25T22:29:44+00:00",
      "status": "ok"
     },
     {
@@ -352,7 +352,7 @@
      "detalhe": "Reino Unido · quantas libras valem 1 dólar americano.",
      "valor": 0.7814942169427945,
      "var": 0.03125976867770497,
-     "hora": "2026-12-25T22:29:10+00:00",
+     "hora": "2026-12-25T22:29:44+00:00",
      "status": "ok"
     },
     {
@@ -377,9 +377,9 @@
      "nome": "USD/CHF",
      "ticker": "CHF=X",
      "detalhe": "Suíça · quantos francos suíços valem 1 dólar americano.",
-     "valor": 0.8611,
-     "var": -0.1275806077476238,
-     "hora": "2026-12-25T07:58:52+00:00",
+     "valor": 0.8625,
+     "var": 0.03479471120391153,
+     "hora": "2026-12-25T07:51:22+00:00",
      "status": "ok"
     }
    ]
@@ -539,9 +539,9 @@
      "nome": "Bitcoin",
      "ticker": "BTC-USD",
      "detalhe": "Criptomoeda descentralizada. Preço em dólares americanos por unidade.",
-     "valor": 49291.62,
-     "var": -1.1357541995916653,
-     "hora": "2026-12-26T16:54:35+00:00",
+     "valor": 49432.81,
+     "var": -0.8525692918008643,
+     "hora": "2026-12-26T19:22:18+00:00",
      "status": "ok"
     }
    ]
@@ -555,7 +555,7 @@
      "detalhe": "Nicarágua · córdoba nicaraguense (NIO). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 36.6243,
      "var": 0.0,
-     "hora": "2026-12-26T16:00:05+00:00",
+     "hora": "2026-12-26T19:00:06+00:00",
      "status": "ok"
     },
     {
@@ -708,7 +708,7 @@
      "detalhe": "Nova Zelândia · dólar neozelandês (NZD). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 1.8522,
      "var": -0.15632580453883715,
-     "hora": "2026-12-26T05:50:07+00:00",
+     "hora": "2026-12-26T05:49:42+00:00",
      "status": "ok"
     }
    ]
@@ -731,7 +731,7 @@
      "detalhe": "Austrália · dólar australiano (AUD). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 1.5324,
      "var": -0.11732499022292231,
-     "hora": "2026-12-26T05:50:07+00:00",
+     "hora": "2026-12-26T05:49:42+00:00",
      "status": "ok"
     },
     {
@@ -758,7 +758,7 @@
      "detalhe": "China · yuan chinês (CNY). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 6.6713,
      "var": 0.02998815467889493,
-     "hora": "2026-12-26T16:04:47+00:00",
+     "hora": "2026-12-26T16:04:21+00:00",
      "status": "ok"
     },
     {
@@ -776,7 +776,7 @@
      "detalhe": "Índia · rúpia indiana (INR). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 92.93,
      "var": 0.1109590959526896,
-     "hora": "2026-12-26T03:30:17+00:00",
+     "hora": "2026-12-26T03:30:05+00:00",
      "status": "ok"
     },
     {
