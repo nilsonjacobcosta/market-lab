@@ -1,6 +1,6 @@
 {
- "gerado_utc": "2026-12-27T16:31+00:00",
- "gerado_brt": "27/12/2026 13:31",
+ "gerado_utc": "2026-12-27T17:06+00:00",
+ "gerado_brt": "27/12/2026 14:06",
  "fonte": "Yahoo Finance (endpoint chart), atraso variável; juros em fechamento diário de fontes oficiais; captura de 10/11/2026 onde a coleta nunca funcionou",
  "cotacoes_ok": 85,
  "destaques": [
@@ -60,9 +60,9 @@
    "nome": "Bitcoin",
    "ticker": "BTC-USD",
    "detalhe": "Criptomoeda descentralizada. Preço em dólares americanos por unidade.",
-   "valor": 49854.11,
-   "var": 1.1291554241176671,
-   "hora": "2026-12-27T16:31:53+00:00",
+   "valor": 49921.86,
+   "var": 1.2665864258943227,
+   "hora": "2026-12-27T17:06:41+00:00",
    "status": "ok"
   }
  ],
@@ -102,7 +102,7 @@
      "ticker": "^IXIC",
      "detalhe": "EUA · índice de quase todas as ações da Nasdaq, com peso forte em tecnologia.",
      "valor": 25187.15,
-     "var": 0.6320157970588047,
+     "var": 0.6318670342402966,
      "hora": "2026-12-24T19:15:59+00:00",
      "status": "ok"
     },
@@ -205,8 +205,8 @@
      "nome": "OMXS30",
      "ticker": "^OMXS30",
      "detalhe": "Suécia · índice das 30 empresas mais negociadas da Bolsa de Estocolmo.",
-     "valor": 3364.9077,
-     "var": 1.3695996010899103,
+     "valor": 3364.908,
+     "var": 1.3697491143084273,
      "hora": "2026-12-23T16:34:59+00:00",
      "status": "ok"
     },
@@ -539,9 +539,9 @@
      "nome": "Bitcoin",
      "ticker": "BTC-USD",
      "detalhe": "Criptomoeda descentralizada. Preço em dólares americanos por unidade.",
-     "valor": 49854.11,
-     "var": 1.1291554241176671,
-     "hora": "2026-12-27T16:31:53+00:00",
+     "valor": 49921.86,
+     "var": 1.2665864258943227,
+     "hora": "2026-12-27T17:06:41+00:00",
      "status": "ok"
     }
    ]
@@ -555,7 +555,7 @@
      "detalhe": "Nicarágua · córdoba nicaraguense (NIO). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 36.6243,
      "var": 0.0,
-     "hora": "2026-12-27T16:00:07+00:00",
+     "hora": "2026-12-27T17:00:07+00:00",
      "status": "ok"
     },
     {
@@ -618,7 +618,7 @@
      "detalhe": "República Tcheca · coroa tcheca (CZK). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 22.821,
      "var": 0.0,
-     "hora": "2026-12-27T16:12:10+00:00",
+     "hora": "2026-12-27T17:06:38+00:00",
      "status": "ok"
     },
     {
@@ -708,7 +708,7 @@
      "detalhe": "Nova Zelândia · dólar neozelandês (NZD). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 1.8522,
      "var": -0.15632580453883715,
-     "hora": "2026-12-27T16:31:45+00:00",
+     "hora": "2026-12-27T16:41:45+00:00",
      "status": "ok"
     }
    ]
