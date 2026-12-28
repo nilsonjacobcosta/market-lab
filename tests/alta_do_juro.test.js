@@ -3,7 +3,7 @@ const test = require("node:test"), assert = require("node:assert/strict"), fs = 
 const MONITOR = path.join(__dirname, "..", "monitor"), ler = (f) => JSON.parse(fs.readFileSync(path.join(MONITOR, f), "utf8"));
 const P = require(path.join(MONITOR, "alta-do-juro/passos.js")), K = require(path.join(MONITOR, "por-mercado/cartoes.js")), C = require(path.join(MONITOR, "por-mercado/calculos.js"));
 const TEXTOS = ler("alta-do-juro/textos.json"), BASE = ler("por-mercado/paineis.json"), DIA = 864e5, t = C.tDe, iso = (x) => new Date(x).toISOString().slice(0, 10);
-const PAISES = BASE.paineis.filter((p) => p.juro), ESPERA = PAISES.map((p) => TEXTOS.expectativa[p.id].serie);
+const PAISES = BASE.paineis.filter((p) => TEXTOS.expectativa[p.id]), ESPERA = PAISES.map((p) => TEXTOS.expectativa[p.id].serie);
 
 /* ---------- dados inventados ----------
    Nos três mercados o juro cai em 2005, sobe em 2010, cai em 2012, sobe em 2020, cai em 2022 e volta a subir em 2026, sempre na

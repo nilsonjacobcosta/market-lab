@@ -21,15 +21,15 @@
       <details class="rapida"><summary><b>Pergunta rápida.</b> ${esc(c.rapida.pergunta)}</summary>${perguntas.respostas(c.rapida)}</details>
       <details><summary>Regra, pesquisa e fontes</summary><p><b>Regra.</b> ${esc(c.regra)}</p>${c.pesquisa ? pesquisa(c.pesquisa) : ""}
         ${fontes(c.fontes)}
-        <p><b>Séries completas no market-lab.</b> ${c.completas.map(([t, u]) => ligacao(t, u)).join(" · ")}</p></details></div></article>`;
+        ${c.completas ? `<p><b>Séries completas no market-lab.</b> ${c.completas.map(([t, u]) => ligacao(t, u)).join(" · ")}</p>` : ""}</details></div></article>`;
   }
 
   const aprofundar = (itens) => `<section class="cartao fundo"><h2>Para aprofundar</h2><ul>${itens.map(([t, u, d]) => `<li>${ligacao(t, u)}${esc(d)}</li>`).join("")}</ul></section>`;
 
-  const tabela = (t) => !t ? '<section class="cartao"><p class="vazio">Sem dado nesta coleta: a comparação volta quando os três mercados tiverem todas as séries.</p></section>'
+  const tabela = (t) => !t ? '<section class="cartao"><p class="vazio">Sem dado nesta coleta: a comparação volta quando todos os mercados tiverem todas as séries.</p></section>'
     : `<section class="cartao"><div><h2>${esc(t.titulo)}</h2><p class="pergunta">${esc(t.pergunta)}</p>${atrasos(t.avisos)}</div>
       <table class="lado"><thead><tr><th scope="col">Pergunta</th>${t.colunas.map((c) => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead>
-      <tbody>${t.linhas.map((l) => `<tr><th scope="row">${esc(l.pergunta)}</th>${l.celulas.map(([v, d]) => `<td><b>${esc(v)}</b>${esc(d)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+      <tbody>${t.linhas.map((l) => `<tr><th scope="row">${esc(l.pergunta)}</th>${l.celulas.map(([v, d], i) => `<td><span class="qual">${esc(t.colunas[i])}</span><b>${esc(v)}</b>${esc(d)}</td>`).join("")}</tr>`).join("")}</tbody></table>
       <div class="txt"><p><b>O que se repete</b>${esc(t.repete)}</p><p><b>O que muda</b>${esc(t.muda)}</p><p><b>O que esta tabela não diz</b>${esc(t.naoDiz)}</p></div></section>`;
 
   /* ---------- abas e endereço ---------- */
