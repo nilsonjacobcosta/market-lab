@@ -1,7 +1,7 @@
 # Quadro do BESST — fase 2: aprender a ler e confiar no que lê (28/12/2026)
 
 ## Pedido
-Em 25/12/2026 o dono pediu times de especialistas para otimizar o painel inteiro, de modo que ele **facilite a aprendizagem** e **apresente dados e alertas de forma fidedigna**. A análise anterior já tinha apontado sete problemas. Seis foram corrigidos num pull request próprio (#124). O sétimo, o caminho longo até o quadro, entrou aqui porque muda o desenho aprovado.
+Em 25/12/2026 o dono pediu times de especialistas para otimizar o painel inteiro, de modo que ele **facilite a aprendizagem** e **apresente dados e alertas de forma fidedigna**. A análise anterior já tinha apontado sete problemas. Seis foram corrigidos num pull request próprio (#124), que esta fase também contém. O sétimo, o caminho longo até o quadro, entrou só aqui porque muda o desenho aprovado.
 
 ## Antes e depois
 Medido em 28/12/2026 no Chromium, com o mesmo script nas duas versões e os mesmos dados.
@@ -13,7 +13,7 @@ Medido em 28/12/2026 no Chromium, com o mesmo script nas duas versões e os mesm
 | Onde começa a primeira célula, computador de 1280×900 | 1.767 px | 723 px |
 | Palavras antes da primeira célula | 1.034 | 369 |
 | Fichas em que o título "Alertas" fica fora da primeira tela, celular de 390×844 | 82 de 82 | 0 de 82 |
-| Arquivos carregados, sem compressão | 337 KB | 380 KB |
+| Arquivos carregados, sem compressão | 337 KB | 384 KB |
 
 ## O que mudou
 **Alertas**
@@ -33,7 +33,7 @@ Medido em 28/12/2026 no Chromium, com o mesmo script nas duas versões e os mesm
 
 **Confiança**
 - "?" depois dos anos quando a fonte pode ter falhado.
-- O topo separa a data dos preços da data da pesquisa sobre quem controla cada empresa, e diz quantas falta confirmar (13).
+- O topo separa a data dos preços da data da pesquisa sobre quem controla cada empresa, e diz quantas falta confirmar (14).
 - Aviso e "O que este quadro não diz" estão no HTML: aparecem mesmo se os dados não carregarem.
 
 ## Decisões do dono tocadas por esta fase
@@ -76,12 +76,27 @@ Depois dos juízes, a leitura das 82 fichas ainda achou quatro erros, todos corr
 - "pagou 100% menos" para empresas sem nenhum provento no ano;
 - a ficha cortava metade do texto do Monitor sobre situação especial.
 
-<!-- conferência final -->
+## Conferência final
+Um revisor que não tinha visto a página tentou derrubar a versão pronta. Ele refez 10.255 comparações com os dados brutos e não achou número errado além de arredondamento. **Achou frases que os dados não sustentavam.** Conferi cada uma antes de mudar.
+
+| O que a ficha dizia | O que os dados mostram | Como ficou |
+|---|---|---|
+| "Os proventos são pequenos perto do preço" | Em 12 meses, FIQE3, CPLE3, PINE4 e BMEB4 pagaram de 6,7% a 9,1% da cotação. Pequena é a **média** usada na conta | A frase fala da média. Na CPLE3, diz também que a média conta 2025 como zero, possível falha da fonte |
+| Oi, Neoenergia e Serena abriam com um problema de cotação | A primeira faliu; as outras foram compradas em oferta pública e não negociam | A ficha abre com a situação especial |
+| "O preço tende a seguir a oferta" (FIQE3) e "passa a seguir a oferta" (DESK3) | É previsão. A cotação está 18,5% acima da oferta na FIQE3 e 6,7% acima do valor base na DESK3 | Fica só o fato registrado pelo Monitor |
+| "Isso, sozinho, não quer dizer que a empresa saiu da bolsa" (16 fichas) | O RB 03 já recomenda tirar 9 dessas empresas; 4 têm registro cancelado na CVM | "Pode ser falha da fonte, ou a ação pode ter saído da bolsa", e onde conferir |
+
+Outros doze pontos menores:
+- **Corrigidos:** comparação com "os outros anos", e não com "um ano típico"; pagamento alto que pode ser único ou mudança de valor; anos "de cotação"; Light com controlador a verificar, que não avisava da falta de documento; média que inclui ano fora do comum; ano zerado que entra na conta; lista de classes da Oi; palavras sem explicação (leilão, controladora, estatuto, desdobramento, mediana).
+- **Atendido de outro jeito:** o revisor sugeriu "sem negócios registrados" para volume zero. A fonte arredonda para milhares, então zero quer dizer menos de R$ 500 por dia. Ficou "menos de R$ 1 mil por dia".
+- **Não corrigido aqui:** "não é mais um papel negociável normalmente" (Neoenergia e Serena) é texto do Monitor.
+
+Ao testar com a letra do navegador dobrada de verdade, e não por simulação, apareceu mais um erro: em 14 fichas o botão Fechar saía da tela. Corrigido.
 
 ## Conferência
-- **Testes:** 71 em JavaScript e 26 em Python. Os números dos alertas são refeitos a partir de `dados/besst/brutos/ultimo.json`.
-- **Dados simulados:** as mesmas 97 verificações passam em oito cenários: dados de hoje, virada do ano (04/01/2027), depois dos balanços (15/03/2027), preços 80% maiores, preços 55% menores, fonte sem falhas, saída de nove empresas e controle todo confirmado.
-- **Navegador (Chromium):** 28 combinações de tela, tema e tamanho de letra sem sobreposição nem rolagem lateral. Também impressão, falha de rede, cores forçadas, teclado, giro da tela e espaçamento de texto da WCAG 1.4.12.
+- **Testes:** 74 em JavaScript e 26 em Python. Os números dos alertas são refeitos a partir de `dados/besst/brutos/ultimo.json`. Desfazer qualquer uma de 14 correções da conferência final derruba pelo menos um teste.
+- **Dados simulados:** os mesmos 100 testes passam em oito cenários: dados de hoje, virada do ano (04/01/2027), depois dos balanços (15/03/2027), preços 80% maiores, preços 55% menores, fonte sem falhas, saída de nove empresas e controle todo confirmado.
+- **Navegador (Chromium):** 28 combinações de tela, tema e tamanho de letra sem sobreposição nem rolagem lateral, e as 82 fichas com a letra do navegador em 200%, a 360 e 320 px. Também impressão, falha de rede, cores forçadas, teclado, giro da tela e espaçamento de texto da WCAG 1.4.12.
 - **axe 4.14.1:** sem violação nas fichas. No quadro, uma exceção registrada pelo J3 (`label-content-name-mismatch`): a regra compara todo o texto visível da célula, e o nome acessível diz os números por extenso. Ele começa pelo código e pelo nome, que são o que identifica a célula.
 
 **Não conferido:** celular real, leitor de tela, Safari, Firefox e pessoas de verdade.
@@ -117,7 +132,8 @@ Se uma de três pessoas errar a pergunta 1 ou a 2, o trecho precisa ser refeito.
 
 ## Limites que permanecem
 - **O painel não publica o preço médio de cada ano.** Por isso a ficha diz que um pagamento fora do comum "pode puxar" o DY médio, e não que puxou.
-- **Textos de situação especial vêm do Monitor** (`dados/besst/situacoes_especiais.json`). O J2 sugeriu rever "OPA a caminho" e "Banco em crise"; a mudança é no Monitor, não aqui.
+- **O Monitor continua com frases que esta página deixou de repetir.** São duas em `scripts/besst_painel.py` ("os proventos são pequenos perto do preço" e "os proventos recentes caíram") e cinco em `dados/besst/situacoes_especiais.json` (FIQE3, DESK3, BSLI3, NEOE3 e SRNA3). A mudança é lá, não aqui.
+- **"Leilão" foi definido pelo resumo de busca** do Regulamento de Negociação da B3: nele, as operações só saem ao término. O documento não foi aberto, porque a rede da sessão não alcança b3.com.br.
 - **Navegador sem `<dialog>`:** o Tab pode sair da ficha para a página coberta.
 - **Virada do ano:** com os preços e proventos de hoje, quatro empresas mudam de lugar na virada para 2027, porque a conta passa a usar 2022 a 2026. BBDC4 e BBSE3 sobem para "30% ou mais abaixo", TAEE11 desce para "10% a 30%" e CEBR5 sai do bloco à parte.
 - **A conclusão jurídica cabe a advogado.** Os juízes de linguagem só leram risco.

@@ -44,10 +44,10 @@ Manter correta a página `carteiras/besst-quadro/`. Toda empresa do Monitor BESS
 2. Rodar os testes (seção 6). A falha diz o que falta, por exemplo "alerta sem texto: X" ou "situação sem rótulo: Y".
 3. **Código de alerta novo:** acrescentar em `alertas` de `legenda.json`:
    - `iniciante` e `completo`, com o número e o ano da empresa entre chaves (os campos disponíveis estão em `camposDosAlertas`, em `leitura.js`), e `reserva`, sem número, para quando faltar dado;
-   - `fora`, se o texto citar o preço-teto: é a versão para quem está fora da grade, onde o teto não vale;
+   - `fora`, se o texto citar o preço-teto: é a versão para quem está fora da grade, onde o teto não vale. Se o alerta também pode vir da média simples, `simples`;
    - um teste em `tests/quadro_leitura.test.js` que refaça o número a partir de `dados/besst/brutos/ultimo.json`;
-   - só o que a regra sabe. Se ela não conhece a causa, o texto diz "pode". Palavras proibidas estão no teste em Python.
-4. **Tipo de situação especial novo:** acrescentar o rótulo em `situacoes`. O texto que aparece vem de `dados/besst/situacoes_especiais.json` (RB 02); a ficha tira só o que fala da cotação exibida ou repete que o teto não se aplica.
+   - só o que a regra sabe. Se ela não conhece a causa, o texto diz "pode". Antes de publicar, ler a frase ao lado dos números de **cada** empresa que tem o alerta: uma explicação certa para a maioria pode ser falsa para uma delas. Palavras proibidas estão no teste em Python.
+4. **Tipo de situação especial novo:** acrescentar o rótulo em `situacoes`. O texto que aparece vem de `dados/besst/situacoes_especiais.json` (RB 02); a ficha mostra só o fato, até o travessão. O que vem depois costuma prever o preço e não aparece. Termo que o leitor pode não conhecer ganha explicação em `situacoes_termos`.
 5. **Tipo de controle novo** (aparece como letra "?"):
    - primeiro decidir no RB 01 se é um dos cinco tipos existentes;
    - criar um tipo novo exige uma letra nova e distinta em `CONTROLES` de `quadro.js` e os rótulos em `controles_letra` e `controles_curto` (um teste confere que as letras são distintas).
@@ -67,7 +67,7 @@ Na página, conferir:
 - que o endereço com `#quadro` no fim abre no quadro;
 - que a ficha de uma empresa do bloco à parte diz o motivo e não mostra barrinha, teto nem margem;
 - que a ficha abre e fecha pelo toque e pelo teclado (Esc);
-- que o topo mostra "quem controla cada empresa: pesquisa de" com a data do RB 01 e quantas empresas falta confirmar;
+- que o topo mostra "quem controla cada empresa: pesquisa de" com a data do RB 01 e quantas empresas falta confirmar: as marcadas com PENDENTE e as que têm "verificar" no lugar do controlador;
 - que a ficha de uma empresa com alerta mostra o mesmo número do Monitor;
 - na primeira semana de janeiro, que as barras mudaram de janela (o ano que acabou deixa de ser "em curso").
 

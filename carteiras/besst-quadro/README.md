@@ -45,14 +45,14 @@ Um mapa das empresas do Monitor BESST que pega emprestada da tabela periódica a
 - **DY médio**, com o dos últimos 12 meses;
 - **critérios do Monitor**, um por um (abaixo do teto, alerta, liquidez, qualidade beta), sem somar;
 - **classes de ação**, quando há mais de uma;
-- **tipo de controle** e controlador, com a data da pesquisa. "Verificar" no Monitor vira "a conferir"; `PENDENTE` em `controle_nota` vira "Falta confirmar em documento oficial". Quando o controlador é pessoa física, o nome aparece porque é dado público de controle, o mesmo do Monitor;
+- **tipo de controle** e controlador, com a data da pesquisa. "Verificar" no Monitor vira "a conferir". Nesse caso, e quando `controle_nota` traz `PENDENTE`, a ficha diz "Falta confirmar em documento oficial". Quando o controlador é pessoa física, o nome aparece porque é dado público de controle, o mesmo do Monitor;
 - links para o Monitor e para Cotações do BESST.
 
 Nos modos, trocados dentro da própria ficha:
 - **Iniciante:** sem valores em R$ e sem o número da nota de qualidade.
 - **Completo:** acrescenta valores por ação, preço-teto robusto, margem robusta, liquidez, data do preço de cada classe e o número da nota de qualidade (com "provisória" quando for o caso).
 
-**Textos dos alertas:** cada código tem em `legenda.json` um texto para cada modo e uma `reserva`, usada quando falta número. `fora` é o texto para quem está fora da grade, onde o preço-teto não pode servir de medida; `zero`, para o ano sem nenhum provento. Os textos nunca citam nome de método nem juízo sobre o preço, mesmo quando o texto do Monitor cita.
+**Textos dos alertas:** cada código tem em `legenda.json` um texto para cada modo e uma `reserva`, usada quando falta número. `fora` é o texto para quem está fora da grade, onde o preço-teto não pode servir de medida; `zero`, para o ano sem nenhum provento; `simples`, para quando o alerta veio da média simples e a margem robusta está dentro do limite. Os textos nunca citam nome de método nem juízo sobre o preço, mesmo quando o texto do Monitor cita.
 
 **Exibição:** "Quadro inteiro" (blocos encostados; padrão em qualquer largura, refeito ao girar ou redimensionar a tela) ou "Um setor por vez" (uma lista por setor).
 
@@ -62,7 +62,8 @@ Nos modos, trocados dentro da própria ficha:
 - **Sem filtro nem ordenação escolhida pelo leitor.**
 - **Posição limitada.** A posição só lê `CAMPOS_POSICAO`: ticker, empresa, setor, preco, data, liquidez_mil, status_robusto, margem_robusta e preco_teto_robusto. Alerta, nota, DY, proventos e controle não mudam a posição; um teste de mutação confere isso.
 - **Aviso visível.** "O que este quadro não diz" fica acima da dobra a 360×640 (termina em 580 px): as primeiras células não são indicação; o teto é conta com proventos passados, a cotação pode cair mais ou subir, e dá para perder dinheiro; os números não são nota, e célula sem triângulo não é ação segura; as cores mostram o setor e, na barrinha, quanto a cotação passa do teto.
-- **O que a página não sabe, ela não afirma.** O painel não publica o preço médio de cada ano; por isso um pagamento fora do comum "pode puxar" o DY médio.
+- **O que a página não sabe, ela não afirma.** O painel não publica o preço médio de cada ano; por isso um pagamento fora do comum "pode puxar" o DY médio. Um pagamento alto "pode ter sido único ou uma mudança no valor". Sem cotação, "pode ser falha da fonte, ou a ação pode ter saído da bolsa".
+- **Sem previsão.** Do texto do Monitor sobre situação especial, a ficha mostra só o fato, antes do travessão. O que vem depois costuma prever o preço e não aparece.
 
 ## Como funciona
 - `quadro.js` reúne funções puras, sem DOM e sem relógio:
