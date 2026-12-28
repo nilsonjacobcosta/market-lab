@@ -10,8 +10,8 @@
    - classe exibida: a cotada e em dia com maior liquidez (nunca a de margem mais favorável);
    - bloco à parte: "teto não se aplica" (alerta grave, sem proventos, histórico curto ou sem teto) e "sem cotação recente"
      (nenhuma classe cotada, ou última cotação mais de `limiteAtraso` pregões atrás da data predominante).
-   A posição NÃO lê nível de alerta, nota de qualidade, DY nem anos com provento: esses viram selos de texto na célula
-   (função `selos`), um por critério, sem somar numa cor. Um teste confere isso por mutação. */
+   A posição NÃO lê nível de alerta, nota de qualidade, DY nem anos com provento: esses viram texto na célula e na ficha
+   (função `selos`: os critérios do Monitor, um por um, sem somar numa cor). Um teste confere isso por mutação. */
 (function (root) {
   "use strict";
   const SETORES = [
@@ -25,7 +25,7 @@
   const BLOCOS = ["sem_teto", "sem_cotacao"];
   const CONTROLES = {privada: "P", estatal_federal: "F", estatal_estadual: "E", estatal_estrangeira: "X", participacao_estatal_relevante: "R"};
   const LIMITE_ATRASO = 5;
-  /* Campos que a POSIÇÃO pode ler. Os demais só aparecem como texto (selos e ficha). */
+  /* Campos que a POSIÇÃO pode ler. Os demais só aparecem como texto (célula e ficha). */
   const CAMPOS_POSICAO = ["ticker", "empresa", "setor", "preco", "data", "liquidez_mil", "status_robusto", "margem_robusta", "preco_teto_robusto"];
 
   const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
@@ -137,7 +137,17 @@
     return n;
   }
 
-  /* Selos: um por critério, cada um "sim", "nao" ou "sem_dado". Não mudam a posição e não são somados.
+  /* Por que o teto robusto não se aplica (só texto da ficha: não entra na posição). O Monitor calcula o número, mas não o
+     aplica quando há alerta grave; a prioridade é a mesma de `nao_se_aplica` em scripts/besst_painel.py.
+     Devolve uma chave de `sem_teto_motivos` da legenda. */
+  function motivoSemTeto(p) {
+    const al = p && Array.isArray(p.alertas) ? p.alertas : [], s = p && p.status_robusto;
+    if (s === "nao_se_aplica") return ["situacao_especial", "sem_negociacao", "margem_extrema"].find(a => al.includes(a)) || "outro";
+    if (s === "sem_proventos") return "sem_proventos";
+    return s === "historico_curto" || al.includes("historico_curto") ? "historico_curto" : "outro";
+  }
+
+  /* Critérios do Monitor na ficha: um por um, cada um "sim", "nao" ou "sem_dado". Não mudam a posição e não são somados.
      T = abaixo do teto robusto (status do Monitor); A = nenhum alerta automático; L = liquidez média 3 meses >= limite
      do Monitor (liquidez_minima_mil); Q = nota de qualidade financeira (BETA) >= 2. */
   function selos(p, fundamento, limiteLiquidez) {
@@ -174,6 +184,6 @@
     return {n, t};
   }
 
-  const API = {SETORES, LINHAS, BLOCOS, CONTROLES, LIMITE_ATRASO, CAMPOS_POSICAO, posicionar, faixaDe, sequencia, sequenciaBloco, arranjo, nivelCalor, CORTES_CALOR, selos, contarPregoes, porLiquidez, anosComProvento};
+  const API = {SETORES, LINHAS, BLOCOS, CONTROLES, LIMITE_ATRASO, CAMPOS_POSICAO, posicionar, faixaDe, sequencia, sequenciaBloco, arranjo, nivelCalor, CORTES_CALOR, motivoSemTeto, selos, contarPregoes, porLiquidez, anosComProvento};
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.QuadroBESST = API;
 })(typeof self !== "undefined" ? self : this);
