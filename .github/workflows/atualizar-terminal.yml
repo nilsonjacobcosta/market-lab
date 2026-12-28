@@ -6,8 +6,6 @@ on:
     # execução perdida, porque o GitHub pode atrasar ou descartar as agendadas.
     - cron: "37 1 * * *"
     - cron: "37 12 * * *"
-  push:                       # temporário: prova da coleta neste ramo
-    branches: [terminal-bitcoin]
   workflow_dispatch:
     inputs:
       aceitar_revisao:
