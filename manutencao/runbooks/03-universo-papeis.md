@@ -95,14 +95,15 @@ pela rotina `diagnostico_mapa.py`). "Conferir" = sem evidência no diagnóstico:
 | ELPL4 | Eletropaulo (Enel SP) | Cadastro: ATIVO, **Categoria B** | **Remover** |
 | COMR3 | Comerc Energia | Cadastro: ATIVO, Categoria A; FCA 2024: ações ordinárias **sem código de negociação** | **Remover** (nunca negociou) |
 | IGSN3 | Iguá Saneamento | Cadastro: ATIVO, Categoria A; FCA 2024: código "023175" (não é ticker) | **Remover** (sem ações em bolsa) |
-| NEOE3 | Neoenergia | Situação especial `opa_concluida` (leilão 09/04/2026) | **Remover** do universo e do RB 02 depois de confirmar cancelamento/saída no FCA/cadastro |
-| SRNA3 | Serena Energia | Situação especial `opa_concluida` (resgate das remanescentes) | **Remover** (idem) |
+| NEOE3 | Neoenergia | Situação especial `opa_concluida` (leilão 09/04/2026). Cadastro em 28/12/2026: ATIVO, **Categoria B** desde 07/05/2026 | **Remover** do universo e do RB 02 (saída confirmada) |
+| SRNA3 | Serena Energia | Situação especial `opa_concluida` (resgate das remanescentes). Fato relevante de 13/11/2025: fim da negociação na B3; cadastro: **Categoria B** | **Remover** (idem) |
 | MEGA3, OMGE3 | Omega Energia / Omega Geração | `estatais.json` aponta o mesmo controlador da Serena (Actis e GIC). Hipótese: códigos antigos do grupo que virou Serena | Conferir (§5.1) e **remover** se confirmado |
 | AESO3 | AES Brasil | `estatais.json`: controlador "Auren Energia" (hipótese: incorporada pela Auren, AURE3 já no universo) | Conferir e **remover** se confirmado |
 | COCE6, CEEB6 | Coelce, Coelba (classe PNB) | As outras classes (COCE3/5, CEEB3/5) têm cotação | Conferir no FCA se a classe ainda existe; **remover só a classe** se não existir |
 | PINE11, RNEW11 | Pine, Renova (units) | PINE3/4 e RNEW3/4 têm cotação | Conferir `Composicao_BDR_Unit` no FCA; remover a unit se ela não existir mais |
 | EEEL3, EEEL4 | CEEE-GT | Registros "CEEE" do cadastro no diagnóstico: geração em Categoria B | Conferir (§5.1) e decidir |
-| UPKP3, RIOS3, APER3 | UPK, Rios, Alper | Sem evidência no diagnóstico (UPKP3 tem `confianca: baixa` e controlador "verificar" no `estatais.json`) | Conferir (§5.1); remover se não houver código ativo no FCA |
+| RIOS3 | Rio Alto (no universo, "Rios") | Cadastro em 28/12/2026: ATIVO, Categoria A, "em recuperação extrajudicial". FCA de 2025 e de 2026: código ativo no balcão organizado da B3 desde 04/11/2025 | **Manter** (o papel existe; a coleta é que não recebe cotação dele) e decidir o caso: RB 02 §5.4 |
+| UPKP3, APER3 | UPK, Alper | Sem evidência no diagnóstico (UPKP3 tem `confianca: baixa` e controlador "verificar" no `estatais.json`) | Conferir (§5.1); remover se não houver código ativo no FCA |
 
 Fora dos 35, mas pela mesma regra: **OIBR3, OIBR4** (Oi) ainda aparecem **com** cotação, porém parada em 22/09/2026,
 e a B3 cancelou a listagem de ofício (Ofício 337/2026-DRL, citado em `situacoes_especiais.json`). Decisão sugerida:
