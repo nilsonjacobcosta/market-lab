@@ -51,9 +51,11 @@
       juro: (id) => preparar("juro", id, C.mudancas),
       // As mesmas mudanças no dia da decisão, que é quando os preços reagem. Desde 2004 o BCE decide na quinta-feira, e o juro
       // novo só vale na quarta seguinte; no Fed e no Banco Central do Brasil ele vale no dia seguinte, na mesma semana.
+      // No Banco do Japão, desde 2024, ele vale no dia útil seguinte: o que passa a valer na segunda foi decidido na sexta.
       // `decisao_de` corrige as datas em que isso não basta: {mês em que a mudança aparece na série: dia da decisão}.
       decisoes(j) {
-        const avulsa = (t) => (j.decisao_de || {})[new Date(t).toISOString().slice(0, 7)], antes = (t) => j.decide_antes_desde && t >= C.tDe(j.decide_antes_desde) ? segunda(t) - 4 * DIA : t;
+        const avulsa = (t) => (j.decisao_de || {})[new Date(t).toISOString().slice(0, 7)], desde = (dia, t) => dia && t >= C.tDe(dia);
+        const antes = (t) => desde(j.decide_antes_desde, t) ? segunda(t) - 4 * DIA : desde(j.vale_no_dia_util_seguinte_desde, t) && t === segunda(t) ? t - 3 * DIA : t;
         return this.juro(j.serie).map(([t, v], i) => [!i ? t : avulsa(t) ? C.tDe(avulsa(t)) : antes(t), v]);
       },
       // Quando o último dado foi negociado: "em 23/12" ou, com a semana já encerrada, "na semana até 25/12".
@@ -86,13 +88,15 @@
     const alvo = painel[c.tema], juro = painel.juro, serie = dados.semanal(alvo.serie, alvo.desde), taxas = dados.juro(juro.serie), fim = ultimo(serie)[0];
     const leitura = (v) => (alvo.prefixo || "") + num(v, alvo.casas_leitura ?? alvo.casas ?? 0);
     const ciclos = C.ciclosDeJuro(dados.decisoes(juro)).map((x) => {
-      const p = C.pontasDoCiclo(serie, x), semanas = p && C.semanasEntre(p[0][0], p[1][0]);
-      return {...x, pontas: p, semanas, variacao: p && C.variacao(p), normal: p && c.normal ? C.normalDe(serie, semanas) : null};
+      // alta encerrada de uma decisão só não tem "enquanto o juro subia": aparece no gráfico, sem número e fora da conta
+      const umaSo = x.encerrado && x.ini === x.fim, p = umaSo ? null : C.pontasDoCiclo(serie, x), semanas = p && C.semanasEntre(p[0][0], p[1][0]);
+      return {...x, umaSo, pontas: p, semanas, variacao: p && C.variacao(p), normal: p && c.normal ? C.normalDe(serie, semanas) : null};
     });
     const atual = ultimo(ciclos), altas = ciclos.filter((x) => x.s > 0 && x.fim >= serie[0][0]).map((x) => ({...x, de0: segunda(x.ini), ate0: Math.min(fim, segunda(x.fim) + 4 * DIA)}));
     const encerradas = altas.filter((x) => x.variacao != null && x.encerrado), v = encerradas.map((x) => x.variacao), subiu = v.filter((x) => x > 0).length, caiu = v.length - subiu;
-    const conta = !caiu ? `subiu nas ${subiu}` : !subiu ? `caiu nas ${caiu}` : caiu >= subiu ? `caiu em ${caiu} e subiu em ${subiu}` : `subiu em ${subiu} e caiu em ${caiu}`;
-    const fora = altas.filter((x) => !encerradas.includes(x)).map((x) => x.encerrado ? `a de ${ano(x.ini)} a ${ano(x.fim)}, que começou antes dos dados` : `a iniciada em ${mesAno(x.ini)}, que só se encerra no primeiro corte`);
+    const uma = v.length === 1, semNumero = (x) => x.umaSo ? "uma decisão só" : "sem dado";
+    const conta = uma ? variou(v[0]) : !caiu ? `subiu nas ${subiu}` : !subiu ? `caiu nas ${caiu}` : caiu >= subiu ? `caiu em ${caiu} e subiu em ${subiu}` : `subiu em ${subiu} e caiu em ${caiu}`;
+    const fora = altas.filter((x) => !encerradas.includes(x)).map((x) => x.umaSo ? `a de ${mesAno(x.ini)}, que teve uma decisão só` : x.encerrado ? `a de ${ano(x.ini)} a ${ano(x.fim)}, que começou antes dos dados` : `a iniciada em ${mesAno(x.ini)}, que só se encerra no primeiro corte`);
     const abaixo = c.normal ? encerradas.filter((x) => x.variacao < x.normal).length : null, ult = ultimo(encerradas);
     // na alta em andamento, onde estavam com o mesmo número de semanas as anteriores que chegaram a durar isso
     const passadas = C.semanasEntre(C.pontasDoCiclo(serie, atual)[0][0], fim), longas = encerradas.filter((x) => x.semanas >= passadas), varias = longas.length > 1, algumas = longas.length < encerradas.length;
@@ -100,28 +104,28 @@
       : `Com o mesmo tempo, ${quantasSemanas(passadas)}, ${varias ? "as altas anteriores" : "a alta anterior"}${algumas ? ` que ${varias ? "duraram" : "durou"} ao menos isso` : ""} ${varias ? "estavam" : "estava"} em ${lista(longas.map((x) => variou(C.variacaoApos(serie, x, passadas))))}. `;
     return comTextos(cfg, c, cfg.comuns.ciclos, {
       quadro: [
-        [`${v.length} altas de juro encerradas, desde ${ano(encerradas[0].ini)}`, `${alvo.nome} ${conta}`,
-          [`Os extremos foram ${variou(Math.min(...v))} e ${variou(Math.max(...v))}.`, fora.length && `Fora da conta: ${fora.join("; ")}.`, c.nota_quadro].filter(Boolean).join(" ")],
-        ...(c.normal ? [["Comparado com períodos do mesmo tamanho", `${alvo.nome} ${contaDoNormal(abaixo, v.length)}`, `Normal é o resultado do meio de todos os períodos com a mesma duração. Na última alta, ${variou(ult.variacao)}; o normal, ${variou(ult.normal)}.`]] : []),
+        [uma ? `1 alta de juro encerrada, ${quandoFoi(ult.ini, ult.fim)}` : `${v.length} altas de juro encerradas, desde ${ano(encerradas[0].ini)}`, `${alvo.nome} ${conta}`,
+          [!uma && `Os extremos foram ${variou(Math.min(...v))} e ${variou(Math.max(...v))}.`, fora.length && `Fora da conta: ${fora.join("; ")}.`, c.nota_quadro].filter(Boolean).join(" ")],
+        ...(c.normal ? [["Comparado com períodos do mesmo tamanho", `${alvo.nome} ${contaDoNormal(abaixo, v.length)}`, `Normal é o resultado do meio de todos os períodos com a mesma duração. Na última alta encerrada, ${variou(ult.variacao)}; o normal, ${variou(ult.normal)}.`]] : []),
         [`Do começo da última ${atual.s > 0 ? "alta" : "queda"} do juro, em ${mesAno(atual.ini)}, até hoje`, `${alvo.nome} ${variou(C.variacaoDesdeOInicio(serie, atual))}`,
           mesmoTempo + `${juro.nome} de ${taxa(atual.de)} para ${taxa(atual.para)}, a última mudança em ${mesAno(atual.fim)}. Preço ${dados.quando(alvo.serie, true)}.`]],
       grafico: {
         nome: c.legenda, serie, escala: c.escala, rotulo: (x) => num(x, alvo.casas_eixo || 0), nomeFaixa: `${juro.nome} subindo`, corFaixa: "--f2", nomeNormal: c.normal && "Normal para um período igual",
-        faixas: altas.map((x) => ({de: x.de0, ate: x.ate0, rotulo: x.variacao == null ? "sem dado" : variou(x.variacao) + (x.normal == null ? "" : ` (normal ${variou(x.normal)})`), curto: x.variacao == null ? "—" : variou(x.variacao),
+        faixas: altas.map((x) => ({de: x.de0, ate: x.ate0, rotulo: x.variacao == null ? semNumero(x) : variou(x.variacao) + (x.normal == null ? "" : ` (normal ${variou(x.normal)})`), curto: x.variacao == null ? "—" : variou(x.variacao),
           normal: x.normal == null ? null : [x.pontas[0], [x.pontas[1][0], x.pontas[0][1] * (1 + x.normal / 100)]]})),
         sub: {nome: juro.eixo, serie: serie.map((q) => [q[0], C.vigente(taxas, q[0])]).filter((q) => q[1] != null), cor: "--s2", degrau: true, zero: 0, rotulo: (x) => soMenos(x, juro.casas_eixo)},
         descricao: `${alvo.nome} de ${dataBR(serie[0][0])} a ${dataBR(fim)}, com os períodos de alta do juro marcados: ${altas.map((x) => `${quandoFoi(x.ini, x.fim)}, ${x.variacao == null ? "sem número" : variou(x.variacao) + (x.normal == null ? "" : `, com normal de ${variou(x.normal)}`)}`).join("; ")}.`,
         leitura(t) {
           const q = C.perto(serie, t), j = C.vigente(taxas, q[0]), x = altas.find((a) => q[0] >= a.de0 && q[0] <= a.ate0);
           return {titulo: `Semana até ${dataBR(q[0])}`, linhas: [[alvo.nome, leitura(q[1])], [juro.nome, j == null ? "sem dado" : taxa(j)]],
-            nota: x ? `${juro.nome} subiu de ${taxa(x.de)} para ${taxa(x.para)}, ${quandoFoi(x.ini, x.fim)}. ${x.variacao == null ? "Começou antes destes dados." : `${alvo.nome} variou ${variou(x.variacao)}${x.normal == null ? "" : `; o normal para ${quantasSemanas(x.semanas)} é ${variou(x.normal)}`}.`}` : ""};
+            nota: x ? `${juro.nome} subiu de ${taxa(x.de)} para ${taxa(x.para)}, ${quandoFoi(x.ini, x.fim)}. ${x.variacao == null ? (x.umaSo ? "Teve uma decisão só e fica fora da conta." : "Começou antes destes dados.") : `${alvo.nome} variou ${variou(x.variacao)}${x.normal == null ? "" : `; o normal para ${quantasSemanas(x.semanas)} é ${variou(x.normal)}`}.`}` : ""};
         }},
       tabela: {titulo: `Ver ${altas.length > 1 ? `as ${altas.length} altas` : "a alta"} de juro`, colunas: ["Alta de juro", "Semanas", alvo.nome, ...(c.normal ? ["Normal"] : [])],
-        linhas: altas.map((x) => [intervalo(x.ini, x.fim) + (x.encerrado ? "" : " (aberta)"), x.semanas == null ? "—" : num(x.semanas), x.variacao == null ? "sem dado" : variou(x.variacao), ...(c.normal ? [x.normal == null ? "—" : variou(x.normal)] : [])])},
+        linhas: altas.map((x) => [intervalo(x.ini, x.fim) + (x.encerrado ? "" : " (aberta)"), x.semanas == null ? "—" : num(x.semanas), x.variacao == null ? semNumero(x) : variou(x.variacao), ...(c.normal ? [x.normal == null ? "—" : variou(x.normal)] : [])])},
       fontes: fontes(dados, [{id: alvo.serie, forma: "semanal"}, {id: juro.serie}]),
       resumo: {tema: c.tema, subiu, caiu, abaixo, n: v.length, desde: ano(encerradas[0].ini), atual, periodos: encerradas.map((x) => [x.ini, x.fim])}});
   }
-  const contaDoNormal = (abaixo, n) => !abaixo ? "nunca abaixo do normal" : abaixo === n ? `abaixo do normal nas ${n}` : `abaixo do normal em ${abaixo} de ${n}`;
+  const contaDoNormal = (abaixo, n) => n === 1 ? `${abaixo ? "abaixo" : "acima"} do normal` : !abaixo ? "nunca abaixo do normal" : abaixo === n ? `abaixo do normal nas ${n}` : `abaixo do normal em ${abaixo} de ${n}`;
 
   /* ---------- juro básico e inflação ---------- */
   function cartaoDeInflacao(cfg, painel, c, dados) {

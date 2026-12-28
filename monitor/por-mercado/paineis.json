@@ -15,7 +15,7 @@
  ],
  "comuns": {
   "ciclos": {
-   "regra": "Ciclo é uma sequência de mudanças do juro na mesma direção. A variação compara o último fechamento semanal antes da primeira decisão com o da semana da última. Uma alta só se encerra, e entra na contagem, quando vem o primeiro corte.",
+   "regra": "Ciclo é uma sequência de mudanças do juro na mesma direção. A variação compara o último fechamento semanal antes da primeira decisão com o da semana da última. Uma alta só se encerra, e entra na contagem, quando vem o primeiro corte. Alta encerrada de uma decisão só aparece no gráfico, mas fica fora da conta.",
    "nao_diz": {
     "bolsa": "Que o juro causou o movimento: outros fatores agiram ao mesmo tempo. São poucos ciclos, e os valores não descontam a inflação.",
     "moeda": "Que o juro comandou o câmbio: a moeda também responde aos outros países. São poucos ciclos."
@@ -31,8 +31,8 @@
   "comparar": {
    "titulo": "As mesmas perguntas, lado a lado",
    "pergunta": "O que se repete entre os mercados, e o que muda?",
-   "nao_diz": "Que um mercado seja melhor do que outro. São poucos ciclos, um do Japão teve uma decisão só, e vários correram ao mesmo tempo em mais de um mercado. O Ibovespa inclui dividendos; os outros índices, não. Quem está fora do país ainda ganha ou perde com o câmbio.",
-   "aprofundar": [["Antes e depois da alta do juro", "monitor/alta-do-juro/", "O que o juro de mercado, a bolsa e a inflação fizeram em cada alta. Em três passos, com o seu palpite antes da resposta."],
+   "nao_diz": "Que um mercado seja melhor do que outro. São poucos ciclos, e vários correram ao mesmo tempo em mais de um mercado. O Ibovespa inclui dividendos; os outros índices, não. Quem está fora do país ainda ganha ou perde com o câmbio.",
+   "aprofundar": [["Antes e depois da alta do juro", "monitor/alta-do-juro/", "O que o juro de mercado, a bolsa e a inflação fizeram em cada alta, no Brasil, nos EUA e na zona do euro. Em três passos, com o seu palpite antes da resposta."],
     ["Quanto rendeu de verdade?", "monitor/quanto-rendeu/", "O mesmo dinheiro no Ibovespa medido em reais, sem a inflação, em dólares e ao lado da Selic."],
     ["Crises no mundo", "monitor/crises/", "Quanto caíram as bolsas das Américas, da Europa, da Ásia e do Oriente Médio em seis crises e nos últimos 12 meses, e quando voltaram ao topo."]]
   }
@@ -598,8 +598,9 @@
     "rotulo": "Juro: Banco do Japão",
     "eixo": "Juro do Banco do Japão, % ao ano",
     "casas_eixo": 1,
-    "decisao_de": {"2025-01": "2025-01-24", "2025-12": "2025-12-19", "2026-09": "2026-09-18", "2026-12": "2026-12-18"},
-    "o_que_e": "O Banco do Japão é o banco central do país, e o juro dele é o dos empréstimos de um dia entre bancos."
+    "vale_no_dia_util_seguinte_desde": "2024-03-01",
+    "decisao_de": {"2026-09": "2026-09-18"},
+    "o_que_e": "O Banco do Japão é o banco central do país, e o juro dele é o dos empréstimos de um dia entre bancos. Em parte destes anos ele não fixou um juro, e a linha foi completada pelo market-lab: veja a regra."
    },
    "inflacao": {
     "serie": "infl_jp_12m",
@@ -619,7 +620,7 @@
      "id": "jp2",
      "tipo": "inflacao",
      "titulo": "Juro e inflação: Banco do Japão e CPI",
-     "regra": "De mar/2001 a mar/2006 e de abr/2013 a set/2016, o Banco do Japão não fixou um juro: controlava a quantidade de dinheiro. Na primeira época vale zero, perto de onde o juro ficou; na segunda, o último valor fixado e, desde fev/2016, a taxa negativa que ele passou a aplicar a parte dos depósitos dos bancos.",
+     "regra": "De mar/2001 a mar/2006 e de abr/2013 a set/2016, o Banco do Japão controlou a quantidade de dinheiro, e não o juro de um dia. O market-lab completou a linha: na primeira época, com zero, perto de onde esse juro ficou; na segunda, com o último valor fixado até fev/2016 e, daí em diante, com a taxa negativa que ele passou a aplicar a parte do dinheiro que os bancos deixam nele.",
      "rapida": {
       "pergunta": "O juro está em zero, e os preços caem. O dinheiro guardado a esse juro compra mais ou menos do que antes?",
       "opcoes": [
@@ -650,7 +651,6 @@
      "legenda": "Dólar em ienes",
      "escala": "linear",
      "como_ler": "A linha azul é quanto custa um dólar em ienes: quando ela sobe, o iene perde valor. O fundo colorido marca quando o juro do Banco do Japão estava subindo, e o número no alto é quanto o dólar variou nesse período. A faixa de baixo é o próprio juro.",
-     "nota_quadro": "A de 2000 teve uma decisão só, e a conta dela é de uma semana.",
      "regra": "Desde 2024, o juro novo só vale no dia útil seguinte ao da decisão; a conta usa a semana da decisão. Nas épocas em que o Banco do Japão não fixou um juro, a faixa de baixo segue a regra do primeiro cartão; até ago/2000, vale zero.",
      "rapida": {
       "pergunta": "O juro do Japão subiu, e a linha azul também. O iene ganhou ou perdeu valor?",
@@ -663,7 +663,7 @@
      },
      "pesquisa": {
       "nivel": "B",
-      "texto": "moedas de juro baixo, como o iene, são usadas para tomar dinheiro emprestado e aplicar onde o juro é maior. Quando muitos desfazem isso ao mesmo tempo, a moeda de juro baixo sobe de repente (dados de 1986 a 2006).",
+      "texto": "moedas de juro baixo, como o iene, são usadas para tomar dinheiro emprestado e aplicar onde o juro é maior. Quando muitos desfazem isso ao mesmo tempo, a moeda de juro baixo tende a subir de repente (dados de 1986 a 2006).",
       "refs": [
        {
         "texto": "Brunnermeier, Nagel e Pedersen (2008), NBER Macroeconomics Annual, 23(1), 313–348",
@@ -688,7 +688,6 @@
      "legenda": "Nikkei 225, em pontos (escala log)",
      "escala": "log",
      "como_ler": "Mesma leitura do cartão anterior, com o Nikkei 225, de 225 grandes empresas do Japão, na linha azul. A linha tracejada é o normal: quanto a bolsa costuma variar em um período do mesmo tamanho. A escala é logarítmica: a mesma altura vale a mesma variação em %.",
-     "nota_quadro": "A de 2000 teve uma decisão só, e a conta dela é de uma semana.",
      "regra": "O Nikkei 225 mostrado aqui não inclui dividendos. Desde 2024, o juro novo só vale no dia útil seguinte ao da decisão; a conta usa a semana da decisão. Nas épocas em que o Banco do Japão não fixou um juro, a faixa de baixo segue a regra do primeiro cartão; até ago/2000, vale zero.",
      "rapida": {
       "pergunta": "O juro do Japão ficou perto de zero por muitos anos. A bolsa subiu esse tempo todo?",
@@ -697,7 +696,7 @@
        "Não subiu esse tempo todo"
       ],
       "certa": 1,
-      "explica": "Do começo de 2000 ao fim de 2012, com o juro quase sempre perto de zero, o índice perdeu mais de um terço do valor. Juro baixo, sozinho, não garante alta da bolsa."
+      "explica": "Do começo de 2000 ao fim de 2012, com o juro quase sempre perto de zero, o índice perdeu mais de um terço do valor. Do fim de 2012 ao de 2024, também com o juro perto de zero, quase quadruplicou. Juro baixo, sozinho, não diz para onde a bolsa anda."
      },
      "pesquisa": {
       "nivel": "B",

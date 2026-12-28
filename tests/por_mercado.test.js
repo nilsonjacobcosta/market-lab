@@ -210,8 +210,8 @@ test("mesmo tempo: só entram as altas anteriores que chegaram a durar isso", ()
   assert.match(texto("2015-12-31"), /^A primeira alta foi há 46 semanas, mais do que durou qualquer alta anterior\. /);
   assert.match(texto("2022-06-30"), /^Com o mesmo tempo, \d+ semanas, as altas anteriores estavam em \+\d+% e −\d+%\. /);
   assert.doesNotMatch(cartao("us1").quadro[2][2], /mesmo tempo|primeira alta foi há/, "na queda do juro não há alta em andamento para comparar");
-  // a alta de 2010 com uma mudança só: em 30/06/2022, só a de 2015 tinha durado tanto
-  const curto = cortar(DADOS, "2022-06-30"), juro = curto.series.juros_eua_fed.pontos.map(([d, v]) => [d, d < "2010-02-19" || d >= "2012" ? v : d < "2011-02-18" ? 3.25 : 3]);
+  // a alta de 2010 com duas mudanças em um mês: em 30/06/2022, só a de 2015 tinha durado tanto
+  const curto = cortar(DADOS, "2022-06-30"), juro = curto.series.juros_eua_fed.pontos.map(([d, v]) => [d, d < "2010-02-19" || d >= "2012" ? v : d < "2010-03-19" ? 3.25 : d < "2011-02-18" ? 3.5 : 3]);
   const r = doId(K.montar(CFG, {...curto, series: {...curto.series, juros_eua_fed: {...curto.series.juros_eua_fed, pontos: juro}}}), "us1");
   assert.match(r.quadro[2][2], /^Com o mesmo tempo, \d+ semanas, a alta anterior que durou ao menos isso estava em −\d+%\. /);
 });
@@ -305,19 +305,38 @@ test("a leitura do cursor funciona em todos os pontos de todos os gráficos", ()
   }
 });
 
-test("Japão: a alta acaba na semana da decisão, e não na semana seguinte, quando o juro novo passa a valer", () => {
-  const j = CFG.paineis.find((p) => p.id === "japao").juro, muda = [["2024-03-15", -0.1], ["2024-03-22", 0.05], ["2025-01-31", 0.5], ["2026-06-19", 1], ["2026-12-21", 1.5]];   // pontos do fim de cada semana, como na coleta
-  const d = K.abrirDados({series: {[j.serie]: {pontos: muda}}});
-  assert.deepEqual(d.decisoes(j).map((q) => iso(q[0])), ["2024-03-15", "2024-03-22", "2025-01-24", "2026-06-19", "2026-12-18"]);
-  assert.deepEqual(d.juro(j.serie).map((q) => iso(q[0])).slice(-1), ["2026-12-21"], "o juro em vigor continua na data em que passou a valer");
+test("Japão: a data da decisão sai do dia em que o juro novo passou a valer", () => {
+  const j = CFG.paineis.find((p) => p.id === "japao").juro, muda = [["2001-02-28", 0.15], ["2001-03-19", 0], ["2024-03-21", 0.05], ["2024-08-01", 0.25], ["2025-01-27", 0.5], ["2026-06-17", 1], ["2026-09-24", 1.25], ["2026-12-21", 1.5]];
+  const d = K.abrirDados({series: {[j.serie]: {pontos: muda}}}), datas = d.decisoes(j).map((q) => iso(q[0]));
+  assert.equal(datas[1], "2001-03-19", "antes de 2024, o juro valia no próprio dia, mesmo na segunda");
+  assert.deepEqual([datas[4], datas[7]], ["2025-01-24", "2026-12-18"], "o que passa a valer na segunda foi decidido na sexta anterior");
+  assert.deepEqual([datas[2], datas[3], datas[5]], ["2024-03-21", "2024-08-01", "2026-06-17"], "no resto da semana, a decisão é da mesma semana");
+  assert.equal(datas[6], "2026-09-18", "com feriado no meio, vale a data escrita em decisao_de");
+  assert.equal(iso(d.juro(j.serie).at(-1)[0]), "2026-12-21", "o juro em vigor continua na data em que passou a valer");
 });
 
-test("alta de uma decisão só entra na conta com uma semana, e a variação menor que 1% sai com uma casa", () => {
-  const juro = DADOS.series.juros_jp_boj.pontos.map(([d]) => [d, d < "2010-02-19" ? 0 : d < "2011-02-18" ? 0.25 : 0]), quase = (s) => ({...s, pontos: s.pontos.map(([d, v]) => [d, d < "2010-02-15" ? 100 : 99.9])});
-  const c = doId(K.montar(CFG, {...DADOS, series: {...DADOS.series, juros_jp_boj: {...DADOS.series.juros_jp_boj, pontos: juro}, fx_usdjpy: quase(DADOS.series.fx_usdjpy)}}), "jp3");
-  assert.deepEqual(c.tabela.linhas, [["fev/2010", "1", "−0,1%"]]);
-  assert.equal(c.quadro[0][1], "Dólar caiu nas 1");
-  assert.equal(c.grafico.faixas[0].rotulo, "−0,1%");
+const comJuroNoJapao = (nivel, dolar) => K.montar(CFG, {...DADOS, series: {...DADOS.series, juros_jp_boj: {...DADOS.series.juros_jp_boj, pontos: DADOS.series.juros_jp_boj.pontos.map(([d]) => [d, nivel(d)])},
+  ...(dolar && {fx_usdjpy: {...DADOS.series.fx_usdjpy, pontos: DADOS.series.fx_usdjpy.pontos.map(([d]) => [d, dolar(d)])}})}});
+
+test("alta encerrada de uma decisão só: aparece no gráfico, sem número e fora da conta", () => {
+  const p = comJuroNoJapao((d) => d < "2010-02-19" ? 0 : d < "2011-02-18" ? 0.25 : d < "2014-02-21" ? 0 : d < "2014-05-23" ? 0.25 : d < "2015-02-20" ? 0.5 : 0.25), c = doId(p, "jp1"), f = c.grafico.faixas;
+  assert.deepEqual(c.tabela.linhas.map((l) => l.slice(0, 2)), [["fev/2010", "—"], ["fev/2014 a mai/2014", "14"]]);
+  assert.deepEqual(c.tabela.linhas[0].slice(2), ["uma decisão só", "—"]);
+  assert.deepEqual([f[0].rotulo, f[0].curto, f[0].normal], ["uma decisão só", "—", null]);
+  assert.match(c.grafico.leitura(t("2010-02-19")).nota, /Teve uma decisão só e fica fora da conta\.$/);
+  // com uma alta na conta, o resumo diz quando ela foi e quanto deu, sem "extremos"
+  assert.equal(c.quadro[0][0], "1 alta de juro encerrada, de fev/2014 a mai/2014");
+  assert.equal(c.quadro[0][1], `Nikkei 225 ${f[1].curto}`);
+  assert.equal(c.quadro[0][2], "Fora da conta: a de fev/2010, que teve uma decisão só.");
+  assert.match(c.quadro[1][1], /^Nikkei 225 (acima|abaixo) do normal$/);
+  assert.deepEqual([c.resumo.n, c.resumo.desde], [1, 2014]);
+  assert.match(p.comparar.linhas[4].celulas[3].join(" "), /^[01] de 1 desde 2014; (acima|abaixo) do normal/);
+});
+
+test("variação menor que 1% sai com uma casa, para não dizer que caiu 0%", () => {
+  const c = doId(comJuroNoJapao((d) => d < "2010-02-19" ? 0 : d < "2010-05-21" ? 0.25 : d < "2011-02-18" ? 0.5 : 0, (d) => d < "2010-05-17" ? 100 : 99.9), "jp3");
+  assert.deepEqual(c.tabela.linhas, [["fev/2010 a mai/2010", "14", "−0,1%"]]);
+  assert.equal(c.quadro[0][1], "Dólar −0,1%");
 });
 
 test("eixo do juro: casas próprias só onde o juro anda perto de zero", () => {
