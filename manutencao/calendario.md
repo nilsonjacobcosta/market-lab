@@ -18,13 +18,13 @@ Horários em Brasília (UTC−3). "RB" = runbook em `runbooks/`. Ao concluir, re
 | O quê | Runbook |
 |---|---|
 | Revisão completa de `situacoes_especiais.json` (encerrar casos, abrir novos) | RB 02 |
-| Conferência rápida do controle acionário contra o cadastro da CVM (`CONTROLE_ACIONARIO`). **Planejado:** uma rotina mensal fará isso e abrirá uma issue; enquanto não existir, rodar o script do RB 01 §5.2 à mão | RB 01 |
+| Conferência rápida do controle acionário contra os dados abertos da CVM (registro cancelado, espécie de controle declarada, formulário novo). **Planejado:** uma rotina mensal fará isso e abrirá uma issue; enquanto não existir, rodar o roteiro do RB 01 §5.2 à mão | RB 01 |
 | Conferir se algum papel com cotação passou a "sem cotação" (ou o contrário) | RB 03 |
 
 ## A cada 60 dias (no máximo)
 | O quê | Próxima data-limite | Runbook |
 |---|---|---|
-| Revisão manual completa do controle acionário (campo `atualizado` de `estatais.json`). **Planejado:** aviso na página quando a revisão passar de 60 dias | **01/01/2027** (última: 02/11/2026). Fazer até **15/12/2026** | RB 01 |
+| Revisão manual completa do controle acionário (campo `atualizado` de `estatais.json`). **Planejado:** aviso na página quando a revisão passar de 60 dias | **26/02/2027** (última: 28/12/2026). Fazer até **15/02/2027** | RB 01 |
 
 ## Trimestral — depois dos balanços (ITR/DFP)
 Prazos legais: ITR até 45 dias após o fim do trimestre; DFP até 3 meses após o fim do exercício. Os arquivos de

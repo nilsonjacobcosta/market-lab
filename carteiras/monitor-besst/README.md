@@ -29,7 +29,7 @@ A rotina `.github/workflows/monitor-besst.yml` roda uma vez por dia útil, depoi
 | Arquivo | Conteúdo |
 |---|---|
 | `dados/besst/universo.json` | Lista dos 141 papéis por setor |
-| `dados/besst/estatais.json` | Controle acionário pesquisado em 02/11/2026, com fontes |
+| `dados/besst/estatais.json` | Controle acionário de cada empresa, com o formulário da CVM que o comprova; a data da revisão está no campo `atualizado` |
 | `dados/besst/brutos/` | Preços e proventos agregados (Yahoo Finance) |
 | `dados/besst/painel.json` | Resultado consumido pelo painel |
 

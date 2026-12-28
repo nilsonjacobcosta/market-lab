@@ -78,11 +78,9 @@ localmente e faz commit do `painel.json`). Cada runbook diz qual dos dois caminh
 
 Não usar como fonte serviços privados de recomendação, relatórios pagos nem vídeos de terceiros: os dados do painel vêm só de fontes públicas e verificáveis.
 
-> Situação atual: **51 dos 85** registros de `estatais.json` usam como `fonte` a página genérica de empresas listadas
-> da B3 (não aponta para o documento que prova o controle; 38 deles marcados `alta`), os outros 34 usam imprensa ou
-> portais de investimento, e as 8 `fonte` de `situacoes_especiais.json` também são imprensa/portais. Ou seja: hoje
-> **nenhum** registro cita documento primário. Trocar essas fontes por documento
-> primário (Formulário de Referência, fato relevante, ofício da B3) é a primeira pendência de qualidade — ver RB 01 e RB 02.
+> Situação em 28/12/2026: os 84 registros de `estatais.json` citam o Formulário de Referência que a empresa entregou à CVM,
+> com versão e data (RB 01), e um teste impede a volta de página genérica, portal ou imprensa. Em `situacoes_especiais.json`,
+> parte das `fonte` ainda é imprensa (RB 02).
 
 ## Status das URLs principais (conferido em 03/11/2026)
 
@@ -90,14 +88,15 @@ Não usar como fonte serviços privados de recomendação, relatórios pagos nem
 |---|---|
 | `https://dados.cvm.gov.br/dataset/cia_aberta-cad` e `.../CAD/DADOS/cad_cia_aberta.csv` | **Verificada** (página do conjunto; atualização diária). Colunas confirmadas em `dados/besst/fase2_teste/diagnostico.json` |
 | `https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/META/meta_cad_cia_aberta.txt` | **Verificada** (dicionário: `SIT`, `SIT_EMISSOR`, `CONTROLE_ACIONARIO`, `CATEG_REG`, `DT_CANCEL`, `MOTIVO_CANCEL`) |
-| `https://dados.cvm.gov.br/dataset/cia_aberta-doc-fre` e `.../DOC/FRE/DADOS/fre_cia_aberta_AAAA.zip` | **Verificada** (semanal; contém `fre_cia_aberta_posicao_acionaria` e `..._posicao_acionaria_classe_acao`). Nomes de colunas **não** conferidos (estão em `.../DOC/FRE/META/meta_fre_cia_aberta.zip`) |
+| `https://dados.cvm.gov.br/dataset/cia_aberta-doc-fre` e `.../DOC/FRE/DADOS/fre_cia_aberta_AAAA.zip` | **Verificada** (semanal; contém `fre_cia_aberta_posicao_acionaria` e `..._posicao_acionaria_classe_acao`). Colunas conferidas em 28/12/2026 (RB 01 §5.2 e §5.3): os acionistas vêm só na versão mais nova de cada ano |
 | `https://dados.cvm.gov.br/dataset/cia_aberta-doc-ipe` e `.../DOC/IPE/DADOS/ipe_cia_aberta_AAAA.zip` | **Verificada** (semanal; colunas `Assunto, Categoria, CNPJ_Companhia, Codigo_CVM, Data_Entrega, Data_Referencia, Especie, Link_Download, Nome_Companhia, Protocolo_Entrega, Tipo, Tipo_Apresentacao, Versao`) |
 | DFP/ITR/FCA (`.../DOC/DFP/DADOS/dfp_cia_aberta_AAAA.zip`, `.../DOC/ITR/...`, `.../DOC/FCA/...`) | **Verificadas indiretamente**: usadas com sucesso pelas rotinas de 03/11/2026. Inventário da CVM: atualização **semanal** |
 | `https://query1.finance.yahoo.com/v8/finance/chart/{TICKER}.SA` | **Verificada indiretamente** (rotina de 03/11/2026 ok). Bloqueada no ambiente de IA (403) |
 | Ofícios da B3 sobre feriados 2026 (PDFs `OC 054-2025-VNC`, revogado, e `OC 041-2026-VNC ERRATA`, vigente) | **Verificados** (ver RB 04) |
 | Layout COTAHIST da B3 (`SeriesHistoricas_Layout.pdf`) | **Verificado** |
 | `https://docs.github.com/actions/using-workflows/manually-running-a-workflow` | **Verificada** |
-| Página de feriados da B3, página de cotações históricas, sistema "Empresas listadas" da B3, consulta externa do RAD (`rad.cvm.gov.br`), sites de RI (CPFL, ISA Energia etc.) | **Não verificadas** nesta sessão (acesso bloqueado). Os runbooks dizem como chegar a elas pela navegação |
+| `www.rad.cvm.gov.br` (documentos originais entregues à CVM) | **Verificada 28/12/2026**: abre, mas recusa muitos pedidos automáticos (403). Use o navegador |
+| Página de feriados da B3, página de cotações históricas, sistema "Empresas listadas" da B3, sites de RI (CPFL, ISA Energia etc.) | **Não verificadas** nesta sessão (acesso bloqueado). Os runbooks dizem como chegar a elas pela navegação |
 
 ## Pastas e arquivos de apoio que já existem no repositório
 
