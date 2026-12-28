@@ -255,7 +255,7 @@ class PaginaTests(unittest.TestCase):
 
     def test_comparar_no_celular_tem_o_nome_do_mercado_em_cada_resposta(self):
         self.assertIn('<td><span class="qual">${esc(t.colunas[i])}</span>', SCRIPTS["pagina.js"])
-        antes, celular = (PASTA / "estilo.css").read_text(encoding="utf-8").split("@media (max-width:640px){")
+        antes, celular = (PASTA / "estilo.css").read_text(encoding="utf-8").split("@media (max-width:899px){")
         self.assertIn(".lado .qual{display:none}", antes)
         self.assertIn(".lado thead{display:none}", celular)
         self.assertIn(".lado .qual{display:block", celular)
