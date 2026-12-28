@@ -221,9 +221,9 @@ footer{font-size:.85rem;color:var(--ink-2);border-top:1px solid var(--line);padd
   <ol>
     <li><b>Pense na empresa, não no código</b><p>Uma empresa pode ter vários códigos (ON final 3, PN final 4/5/6, unit final 11). No modo Iniciante mostramos uma linha por empresa, com o código mais negociado.</p></li>
     <li><b>Veja quanto ela pagou</b><p><b>DY 12m</b> é o que pagou nos últimos 12 meses sobre o preço de hoje. <b>DY médio</b> é a média de 5 anos sobre os preços da época. Números muito diferentes pedem atenção.</p></li>
-    <li><b>Compare preço e preço-teto</b><p>O preço-teto robusto é o preço em que os proventos típicos (sem anos fora da curva) renderiam 6% ao ano. Estar abaixo dele é um primeiro filtro, não um sinal de compra.</p></li>
+    <li><b>Compare preço e preço-teto</b><p>O preço-teto robusto é o preço em que os proventos típicos (sem o maior e o menor ano) renderiam 6% ao ano. Estar abaixo dele é um primeiro filtro, não um sinal de compra.</p></li>
     <li><b>Confira a saúde financeira <span class="beta">BETA</span></b><p>A coluna <b>Qualidade</b> resume, com dados do balanço entregue à CVM, se a empresa lucra o suficiente, sem dever demais, para sustentar o que paga. Um preço baixo com indicadores fracos pede investigação, e indicadores fortes não garantem bom investimento. Toque em “?” e abra a ficha para ver a data-base e as ressalvas.</p></li>
-    <li><b>Leia os alertas</b><p>“Grave” quer dizer que o teto não se aplica (empresa em crise, papel sem negócios ou dado implausível). “Atenção” aponta provento em queda, pouca negociação, ano fora da curva e outros pontos. Abra a ficha para ver os detalhes.</p></li>
+    <li><b>Leia os alertas</b><p>“Grave” quer dizer que o teto não se aplica (empresa em situação especial, papel quase sem negócios ou teto longe demais do preço). “Atenção” aponta provento abaixo da média, pouca negociação, ano fora da curva e outros pontos. Abra a ficha para ver os detalhes.</p></li>
   </ol>
 </details>
 
@@ -232,7 +232,7 @@ footer{font-size:.85rem;color:var(--ink-2);border-top:1px solid var(--line);padd
 <div class="legend" aria-label="Legenda">
   <span><span class="pill st-abaixo_teto">Abaixo do teto</span> preço menor que o preço-teto robusto (não é sinal de compra)</span>
   <span><span class="pill st-abaixo_teto_conferir">Abaixo do teto · conferir dados</span> o histórico de proventos tem anos zerados, provável falha da fonte; o teto pode estar errado</span>
-  <span><span class="pill al-grave">Grave: teto não se aplica</span> crise, papel sem negócios ou dado implausível</span>
+  <span><span class="pill al-grave">Grave: teto não se aplica</span> empresa em situação especial, papel quase sem negócios ou teto longe demais do preço</span>
   <span><span class="pill al-atencao">Atenção · n</span> n pontos a conferir na ficha</span>
   <span><span class="pill al-ok">Nenhum alerta automático</span> nenhuma regra disparou; não quer dizer que é seguro</span>
   <span><span class="pill q">Indicadores fortes<i>▮▮▮</i></span> <span class="beta">BETA</span> qualidade financeira pelo balanço entregue à CVM. Indicadores fortes, mesmo com preço abaixo do teto, não são sinal de compra</span>
@@ -277,7 +277,7 @@ footer{font-size:.85rem;color:var(--ink-2);border-top:1px solid var(--line);padd
 
 <section class="method" aria-label="Método">
   <div class="card"><span class="eyebrow">Como calculamos</span><h3>DPA, DY e preço-teto</h3><p><b>DPA médio</b>: média dos proventos por ação (dividendos e JCP, pela data-ex) dos 5 últimos anos completos. <b>Bazin clássico (média simples)</b>: DPA médio ÷ 6%. <b>Teto robusto</b>: o mesmo cálculo com a média sem o maior e o menor ano (mediana com 3 ou 4 anos), sem o ano de estreia na bolsa e sem anos com provento zerado por provável falha da fonte. A situação e a cor da linha usam o teto robusto.</p></div>
-  <div class="card"><span class="eyebrow">Regras de alerta</span><h3>Grave, Atenção ou nenhum alerta</h3><p>Os alertas vêm prontos do arquivo de dados, calculados por regras automáticas. <b>Grave</b> (teto não se aplica): situação especial (recuperação judicial, OPA, falência), papel quase sem negócios ou teto implausivelmente acima do preço. <b>Atenção</b>: provento extraordinário, provento caindo 25% ou mais, DY 12m abaixo da metade da média ou muito acima do normal, liquidez abaixo de R$ 500 mil/dia, histórico curto, anos sem provento, entre outros. As regras não captam tudo: “nenhum alerta automático” não quer dizer seguro.</p></div>
+  <div class="card"><span class="eyebrow">Regras de alerta</span><h3>Grave, Atenção ou nenhum alerta</h3><p>Os alertas vêm prontos do arquivo de dados, calculados por regras automáticas. <b>Grave</b> (teto não se aplica): situação especial (recuperação judicial, falência, liquidação ou OPA), papel quase sem negócios ou teto acima de 2,5 vezes o preço. <b>Atenção</b>: provento extraordinário, provento do último ano 25% ou mais abaixo da média, DY 12m abaixo da metade da média, proventos de 12 meses muito acima da média, liquidez abaixo de R$ 500 mil/dia, histórico curto, anos sem provento, entre outros. As regras não captam tudo: “nenhum alerta automático” não quer dizer seguro.</p></div>
   <div class="card"><span class="eyebrow">Qualidade financeira · BETA</span><h3>ROE, endividamento e payout</h3><p>Calculados com os balanços que as empresas entregam à CVM (Dados Abertos: DFP e ITR). <b>Lucro</b>: lucro contábil atribuído aos acionistas da empresa nos últimos 12 meses, no padrão em que o balanço foi entregue (IFRS consolidado; alguns bancos só têm o individual em Cosif). Pode diferir do lucro “recorrente” ou “ajustado” dos releases. <b>ROE</b>: lucro ÷ patrimônio médio da mesma janela. <b>Payout</b>: proventos declarados sobre o lucro do último exercício (DVA) ÷ lucro do mesmo exercício; o valor pago em caixa aparece na ficha. <b>Dívida líquida/EBITDA</b>: só para não financeiras. A nota (0 a 3) junta os indicadores do setor; as faixas são convenções do painel. A nota fica <b>provisória</b> (⚠) quando o lucro acumulado variou mais de 60% contra o mesmo período do ano anterior ou quando algum indicador está fora do intervalo usual. Sem dado confiável, mostramos “sem nota” com o motivo, nunca uma nota baixa.</p></div>
   <div class="card"><span class="eyebrow">Controle acionário</span><h3>Quem manda na empresa</h3><p>Classificação feita com os formulários que as empresas entregam à CVM, conferidos em 28/12/2026. Em geral, controla quem tem a maioria das ações com voto (ON); por isso um governo pode mandar com menos da metade do total. Estatais podem ter interferência política em tarifas e dividendos; privatizações recentes mudam o perfil. Abra a ficha para ver o controlador, a participação e a fonte.</p></div>
 </section>
@@ -307,7 +307,7 @@ const ST={abaixo_teto:"Abaixo do teto",abaixo_teto_conferir:"Abaixo do teto · c
 const DEF={
   ticker:["Papel","Código de negociação na B3. Final 3 = ordinária (ON, dá voto); 4, 5 ou 6 = preferencial (PN, prioridade nos dividendos); 11 = unit (pacote de ações). Vários códigos podem ser da mesma empresa."],
   controle:["Controle","Quem manda na empresa: governo federal, governo estadual, estatal de outro país, governo com fatia relevante sem controle, ou acionistas privados."],
-  preco:["Preço","Preço de fechamento do último pregão, atualizado uma vez por dia depois das 18h. Durante o pregão de hoje, o valor ainda é o do dia útil anterior."],
+  preco:["Preço","Preço de fechamento do último pregão, atualizado uma vez por dia depois das 18h. Durante o pregão de hoje, o valor ainda é o do dia útil anterior. Em papel sem negócios, a fonte pode repetir um preço antigo com data nova."],
   dpa_medio:["DPA médio","Dividendo por ação: quanto a empresa pagou, em média, por ação a cada ano (dividendos + JCP, brutos) nos últimos 5 anos completos."],
   dy_medio:["DY médio","Rendimento médio dos últimos 5 anos: proventos de cada ano ÷ preço médio daquele ano. Mostra o passado, não o que rende para quem compra hoje."],
   dy_12m:["DY 12m","Proventos pagos nos últimos 12 meses ÷ preço de hoje. Muda rápido e pode incluir pagamentos extraordinários que não se repetem."],
@@ -315,7 +315,7 @@ const DEF={
   margem_robusta:["Margem (robusta)","Quanto o preço está abaixo (+) ou acima (−) do preço-teto robusto, em % do teto. Margens enormes costumam indicar problema, não pechincha."],
   preco_teto:["Teto Bazin clássico","Bazin clássico (média simples): DPA médio ÷ 6%. Um único ano extraordinário pode inflar este valor; por isso a situação usa o teto robusto."],
   margem:["Margem clássica","Quanto o preço está abaixo (+) ou acima (−) do teto Bazin clássico (média simples), em % do teto."],
-  tendencia:["Tendência","Provento do último ano completo comparado com a média de 5 anos. Muito negativa (≤ −25%) indica que a empresa está pagando menos e o teto pode estar otimista."],
+  tendencia:["Tendência","Provento do último ano completo comparado com a média de 5 anos. Muito negativa (≤ −25%): os proventos que a fonte registra naquele ano ficaram bem abaixo da média, e o teto pode estar otimista."],
   liquidez_mil:["Liquidez/dia","Valor médio negociado por dia nos últimos 3 meses. Abaixo de R$ 500 mil/dia pode ser difícil comprar ou vender pelo preço da tela."],
   _nal:["Alertas","Resultado das regras automáticas do arquivo de dados. Grave: o teto não se aplica. Atenção · n: n pontos a conferir na ficha. Nenhum alerta automático: nenhuma regra disparou, o que não quer dizer que o papel é seguro."],
   _q:["Qualidade (beta)","Nota de 0 a 3 com ROE, endividamento e payout tirados do balanço entregue à CVM. 3 = indicadores fortes, 2 = mistos, 0–1 = fracos. ⚠ = provisória (lucro mudou muito, conferir). “Sem nota” traz o motivo na ficha. É uma convenção do painel, não uma recomendação."],
@@ -448,18 +448,26 @@ function mini(p){
   const rob=p.dpa_robusto!=null;
   if(rob){const y=H-B-p.dpa_robusto/mx*(H-B-T);s+=`<line x1="${L}" x2="${W-L}" y1="${y}" y2="${y}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 3"></line>`}
   if(p.dpa_medio&&(mode==="full"||!rob)){const y=H-B-p.dpa_medio/mx*(H-B-T);s+=`<line x1="${L}" x2="${W-L}" y1="${y}" y2="${y}" stroke="var(--ink-2)" stroke-dasharray="2 3"></line>`}
-  const leg=rob?(mode==="full"?"Linha laranja tracejada: DPA robusto (sem anos fora da curva). Linha pontilhada: DPA médio (Bazin clássico).":"Linha laranja tracejada: DPA robusto (proventos típicos, sem anos fora da curva)."):"Linha pontilhada: DPA médio.";
+  const leg=rob?(mode==="full"?`Linha laranja tracejada: DPA robusto (${semAnos(p)}). Linha pontilhada: DPA médio (Bazin clássico).`:`Linha laranja tracejada: DPA robusto (proventos típicos, ${semAnos(p)}).`):"Linha pontilhada: DPA médio.";
   return s+`</svg><p style="font-size:.8rem">Barras: proventos por ação em cada ano (R$, brutos). ${leg} * ano em curso, ainda incompleto.</p>`
 }
 
+/* anos que a média robusta deixa de fora: o de estreia, os quase zerados na fonte (se sobrarem 3), o maior e o menor (scripts/besst_painel.py) */
+function semAnos(p){
+  const lac=p.alertas_detalhe?.anos_lacuna||[], fora=[];
+  if(p.ano_parcial_excluido)fora.push(`${p.ano_parcial_excluido} (estreia na base)`);
+  if(lac.length&&p.anos_completos-lac.length>=3)fora.push(`${lac.join(" e ")} (${lac.length>1?"quase zerados":"quase zerado"} na fonte)`);
+  return esc(`sem ${[...fora,"o maior e o menor ano"].join(" e sem ")}${fora.length?" que restam":""}`);
+}
 function resumo(p){
   if(p.status==="sem_cotacao")return "Não encontramos cotação recente deste código na fonte de dados, então não há como calcular rendimento nem preço-teto.";
   if(NA(p))return `<b>${esc(p.motivo_sem_teto||"Preço-teto não se aplica: este papel tem um alerta grave e o cálculo pelo histórico de proventos não serve de referência.")}</b> Os números ficam no modo Completo só para consulta.`;
   if(p._st==="historico_curto")return `Este código tem menos de 3 anos de cotação na base (${p.anos_historico??0}), pouco para calcular uma média de proventos confiável.`;
-  if(p._st==="sem_proventos")return `${esc(p.empresa)} não pagou proventos neste código nos anos da base de cálculo. Para quem busca dividendos, não há o que medir.`;
+  if(p._st==="sem_proventos")return `A fonte não registra proventos de ${esc(p.empresa)} neste código nos anos da base de cálculo. Para quem busca dividendos, não há o que medir.`;
   const dr=p.dpa_robusto??p.dpa_medio, tr=p.preco_teto_robusto??p.preco_teto, mr=p.margem_robusta??p.margem;
   const yNow=dr/p.preco*100;
-  let t=`Nos últimos ${p.anos_historico} anos completos, ${esc(p.empresa)} pagou em média R$ ${fmt(p.dpa_medio,2)} por ação por ano (dividendos + JCP, valores brutos). Sem os anos fora da curva, a referência usada no painel é <b>R$ ${fmt(dr,2)} por ação por ano</b>, o que equivale a <b>${fmt(yNow,1)}% ao ano</b> ao preço de hoje (${brl(p.preco)}). Nos últimos 12 meses os pagamentos somaram ${fmt(p.dy_12m,1)}% do preço atual. O preço-teto robusto de ${brl(tr)} é o preço em que essa referência renderia ${DATA.metodo.taxa_bazin*100}% ao ano; hoje o preço está ${fmt(Math.abs(mr),0)}% ${mr>=0?"abaixo":"acima"} dele.`;
+  const ref=p.dpa_robusto!=null?`${semAnos(p).replace("s","S")}, a referência`:"A referência";
+  let t=`Nos últimos ${p.anos_historico} anos encerrados, a fonte registra para ${esc(p.empresa)} uma média de R$ ${fmt(p.dpa_medio,2)} por ação por ano (dividendos + JCP, valores brutos). ${ref} usada no painel é <b>R$ ${fmt(dr,2)} por ação por ano</b>, o que equivale a <b>${fmt(yNow,1)}% ao ano</b> ao preço de hoje (${brl(p.preco)}). Nos últimos 12 meses os pagamentos somaram ${fmt(p.dy_12m,1)}% do preço atual. O preço-teto robusto de ${brl(tr)} é o preço em que essa referência renderia ${DATA.metodo.taxa_bazin*100}% ao ano; hoje o preço está ${fmt(Math.abs(mr),0)}% ${mr>=0?"abaixo":"acima"} dele.`;
   if(mode==="full"&&p.preco_teto!=null)t+=` Pelo Bazin clássico (média simples), o teto seria ${brl(p.preco_teto)} (margem ${pct(p.margem)}).`;
   return t;
 }
@@ -538,7 +546,7 @@ function detail(p){
     ${qualBox(p)}
     ${estBox(p)}
     <p><b>Controle:</b> ${esc(p.controlador||"não classificado")}${p.controle_nota?". "+esc(p.controle_nota):""}${p.controle_fonte?` <a href="${esc(p.controle_fonte)}" target="_blank" rel="noopener">Fonte</a>`:""}</p>
-    <p><b>Histórico:</b> ${p.anos_historico??0} anos com cotação na base de cálculo, proventos em ${p.anos_com_provento??0}. Último pregão: ${dbr(p.data)}. Liquidez: ${liq(p.liquidez_mil)} por dia.</p>
+    <p><b>Histórico:</b> ${p.anos_historico??0} anos com cotação na base de cálculo, proventos em ${p.anos_com_provento??0}. Data da cotação na fonte: ${dbr(p.data)}. Liquidez: ${liq(p.liquidez_mil)} por dia.</p>
     ${sibBox(p)}
   </div></div></div>`;
 }

@@ -50,6 +50,12 @@ Dados Abertos da CVM são atualizados **semanalmente**, por isso a conferência 
 | Abril (com a DFP) | Revisar faixas do semáforo da qualidade financeira (Selic/custo de capital) — decisão do dono, ver `docs/monitor-besst/fase2-fundamentos.md` §5 | RB 08 §5.6 |
 | Abril (com a DFP) | Revisão completa do universo (novas listagens nos 5 setores, deslistagens) | RB 03 |
 
+## Com data marcada
+| Data | O quê | Runbook |
+|---|---|---|
+| **29/01/2027** | Santander (SANB3, SANB4, SANB11): o leilão da oferta de troca é na véspera, às 15h. Escrever o resultado, ou a nova data, no texto do caso | RB 02 §5.3 |
+| **02/03/2027** | Santander: o prazo dos demais acionistas acaba em 01/03. Remover o caso, se a empresa continuar listada | RB 02 §5.3 |
+
 ## Por evento (sem data)
 | Gatilho | Runbook |
 |---|---|
