@@ -9,8 +9,10 @@ on:
       - "index.html"
       - "dados/besst/estatais.json"
       - "dados/besst/fundamentos.json"
+      - "scripts/besst_painel.py"
       - "scripts/quadro/**"
       - "tests/quadro.test.js"
+      - "tests/quadro_leitura.test.js"
       - "tests/quadro_pagina.test.js"
       - "tests/test_besst_quadro.py"
       - ".github/workflows/testes-besst-quadro.yml"
@@ -41,6 +43,8 @@ jobs:
         run: python3 -m unittest tests/test_besst_quadro.py -v
       - name: Testes da posição (node)
         run: node --test tests/quadro.test.js
+      - name: Testes do que a ficha diz, contra os dados brutos do Monitor (node)
+        run: node --test tests/quadro_leitura.test.js
       - name: Teste da página em jsdom (executa o JS; sem jsdom no CI é erro)
         run: |
           npm install --no-save --no-audit --no-fund jsdom@26.1.0

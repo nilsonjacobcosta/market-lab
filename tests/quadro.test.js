@@ -161,19 +161,21 @@ test("anos com provento só nos anos completos (sem ano parcial nem ano corrente
   assert.equal(Q.anosComProvento({}, 2026), null); assert.equal(Q.anosComProvento(null, 2026), null);
 });
 
-test("legenda: toda linha, bloco, letra de controle, selo, motivo, alerta e situação do painel tem texto", () => {
+test("legenda: toda linha, bloco, letra de controle, critério, motivo, alerta e situação do painel tem texto", () => {
   for (const s of Q.SETORES) assert.ok(LEG.setores[s.id], s.id);
-  for (const l of Q.LINHAS) { assert.ok(LEG.linhas[l], l); assert.ok(LEG.faixa_explica[l], l); }
-  for (const b of Q.BLOCOS) { assert.ok(LEG.blocos[b], b); assert.ok(LEG.faixa_explica[b], b); }
+  for (const l of Q.LINHAS) assert.ok(LEG.linhas[l], l);
+  for (const b of Q.BLOCOS) assert.ok(LEG.blocos[b], b);
   for (const l of [...Object.values(Q.CONTROLES), "?"]) assert.ok(LEG.controles_letra[l], l);
   assert.equal(new Set(Object.values(Q.CONTROLES)).size, Object.keys(Q.CONTROLES).length, "letras de controle distintas");
-  for (const k of ["T", "A", "L", "Q"]) assert.ok(LEG.selos[k] && LEG.selos[k].curto && LEG.selos[k].longo, k);
-  for (const v of ["sim", "nao", "sem_dado"]) assert.ok(LEG.selos.valores[v], v);
-  for (const m of ["sem_cotacao", "cotacao_atrasada"]) assert.ok(LEG.bloco.motivos[m], m);
+  for (const k of ["T", "A", "L", "Q"]) assert.ok(LEG.criterios[k] && LEG.criterios[k].nome, k);
+  for (const k of ["T", "L"]) for (const v of ["sim", "nao", "sem_dado"]) assert.ok(LEG.criterios[k][v], k + " " + v);
+  for (const v of ["atencao", "grave", "ok", "sem_dado"]) { assert.ok(LEG.niveis_alerta[v], v); assert.ok(LEG.celula.alerta[v], v); }
+  for (const m of ["sem_cotacao", "cotacao_atrasada"]) { assert.ok(LEG.bloco.motivos[m], m); assert.ok(LEG.bloco.curto[m], m); }
+  for (const m of Object.keys(LEG.sem_teto_motivos)) assert.ok(LEG.bloco.curto[m], "motivo sem texto curto: " + m);
   for (const c of new Set(PAINEL.papeis.map(p => p.controle))) assert.ok(Object.hasOwn(Q.CONTROLES, c), "controle sem letra: " + c);
-  for (const a of new Set(PAINEL.papeis.flatMap(p => p.alertas || []))) assert.ok(Object.hasOwn(LEG.alertas_iniciante, a), "alerta sem texto: " + a);
+  for (const a of new Set(PAINEL.papeis.flatMap(p => p.alertas || []))) assert.ok(Object.hasOwn(LEG.alertas, a), "alerta sem texto: " + a);
   for (const t of new Set(PAINEL.papeis.filter(p => p.situacao_especial).map(p => p.situacao_especial.tipo))) assert.ok(Object.hasOwn(LEG.situacoes, t), "situação sem rótulo: " + t);
-  assert.ok(!PAINEL.papeis.some(p => p.ticker === LEG.elemento_chave.codigo), "o exemplo fictício coincide com um código real");
+  for (const x of [LEG.chave.celula, ...LEG.treino.celulas]) assert.ok(!PAINEL.papeis.some(p => p.ticker === x.codigo), "o exemplo fictício coincide com um código real: " + x.codigo);
 });
 
 test("sequência de leitura: faixas na ordem de LINHAS e, dentro da faixa, a ordem de posicionar", () => {
