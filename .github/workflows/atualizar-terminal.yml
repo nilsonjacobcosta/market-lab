@@ -6,8 +6,6 @@ on:
     # execução perdida, porque o GitHub pode atrasar ou descartar as agendadas.
     - cron: "37 1 * * *"
     - cron: "37 12 * * *"
-  push:                       # temporário: prova da coleta neste ramo
-    branches: [terminal-bitcoin]
   workflow_dispatch:
     inputs:
       aceitar_revisao:
@@ -54,7 +52,7 @@ jobs:
           TERMINAL_MERCADOS: ${{ github.workspace }}/_mercados/mercados.json
         run: python3 scripts/terminal/coletar_terminal.py
       - name: Aceite (trava da publicação)
-        run: python3 scripts/terminal/aceite.py _novo/terminal.json --anterior _dados/terminal.json ${{ (inputs.aceitar_revisao || github.event_name == 'push') && '--aceitar-revisao' || '' }}
+        run: python3 scripts/terminal/aceite.py _novo/terminal.json --anterior _dados/terminal.json ${{ inputs.aceitar_revisao && '--aceitar-revisao' || '' }}
       - name: Publicar na branch dados-terminal se houve mudança
         working-directory: _dados
         run: |
