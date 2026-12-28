@@ -1,6 +1,6 @@
 # RB 01 — Controle acionário (`dados/besst/estatais.json`)
 
-**Última revisão deste runbook:** 2026-11-03 · **Responsável:** Nilson (dono)
+**Última revisão deste runbook:** 2026-12-28 · **Responsável:** Nilson (dono)
 
 ## 1. Objetivo
 Manter correta, com fonte, a classificação de quem controla cada empresa do universo (estatal federal, estadual,
@@ -8,8 +8,8 @@ estrangeira, participação estatal relevante ou privada). Ela alimenta a coluna
 texto da ficha. Classificação errada engana o iniciante sobre risco político de dividendos.
 
 ## 2. Quando fazer (gatilhos)
-- **Revisão completa:** no máximo a cada **60 dias** (última: 02/11/2026 → limite **01/01/2027**; fazer até 15/12/2026).
-- **Conferência rápida:** todo mês (script do §5.2).
+- **Revisão completa:** no máximo a cada **60 dias** (última: 28/12/2026 → limite **26/02/2027**; fazer até 15/02/2027).
+- **Conferência rápida:** todo mês (roteiro do §5.2).
 - **Por evento:** privatização, venda de controle, OPA por alienação de controle, oferta secundária do governo,
   acordo de acionistas novo, incorporação, entrada de papel novo no universo (RB 03).
 - **Sinal de atraso:** `"atualizado"` de `estatais.json` com mais de 60 dias.
@@ -18,8 +18,9 @@ texto da ficha. Classificação errada engana o iniciante sobre risco político 
 ## 3. Arquivos afetados
 | Arquivo | Campos | Quem lê |
 |---|---|---|
-| `dados/besst/estatais.json` | raiz: `atualizado` (AAAA-MM-DD); em `empresas[]`: `tickers`, `nome`, `setor`, `categoria`, `controlador`, `nota`, `fonte`, `confianca` | `scripts/besst_painel.py` (função `calcular`) grava em `painel.json` os campos `controle`, `controlador`, `controle_nota`, `controle_fonte` |
-| `dados/besst/painel.json` | regenerado | página |
+| `dados/besst/estatais.json` | raiz: `atualizado` (AAAA-MM-DD); em `empresas[]`: `tickers`, `nome`, `setor`, `categoria`, `controlador`, `nota`, `fonte`, `confianca` | `scripts/besst_painel.py` (função `calcular`) grava em `painel.json` os campos `controle`, `controlador`, `controle_nota`, `controle_fonte`; o Quadro do BESST lê `atualizado` |
+| `carteiras/monitor-besst/index.html` | a data no cartão "Quem manda na empresa" | página |
+| `dados/besst/painel.json` | regenerado | páginas |
 
 Como o script casa ticker e empresa: primeiro pelo ticker exato em `tickers`; se não achar, pela **raiz de 4 letras**
 (ex.: `AXIA7` herda o registro de `AXIA3/AXIA6`). Logo, uma classe nova da mesma empresa herda a classificação sozinha;
@@ -31,28 +32,46 @@ Valores aceitos: `categoria` ∈ {`estatal_federal`, `estatal_estadual`, `estata
 ### Critérios de classificação (convenção do painel)
 | Categoria | Regra | Exemplos atuais |
 |---|---|---|
-| `estatal_federal` | União controla, direta ou indiretamente (BB, Caixa, BNDESPar) | BBAS3, BBSE3, CXSE3, BNBR3, BAZA3, TELB3/4 |
+| `estatal_federal` | União controla, direta ou indiretamente (BB, Caixa) | BBAS3, BBSE3, CXSE3, BNBR3, BAZA3, TELB3/4 |
 | `estatal_estadual` | Estado ou DF controla | BRSR, BSLI (DF), CEBR (DF), CMIG, SAPR, CASN, CLSC, BGIP, BPAR, BEES, GPAR |
-| `estatal_estrangeira` | Controlador final é Estado estrangeiro ou empresa controlada por ele | CPFE3 (State Grid), GEPA (CTG), ISAE (ISA/Ecopetrol), COCE/CBEE/ELPL (Enel/MEF), TIMS3 (TIM/Poste Italiane), ABCB4 |
-| `participacao_estatal_relevante` | Sem controle estatal, mas ente público com ≥ ~10% do capital ou ação de classe especial (golden share) | AXIA3/6, CPLE3, SBSP3, CSMG3, LIPR3 |
-| `privada` | Demais | ITUB, BBDC, SANB, EGIE … |
+| `estatal_estrangeira` | Controlador final é Estado estrangeiro ou empresa controlada por ele | CPFE3 e EEEL (State Grid), GEPA (China Three Gorges), ISAE (ISA/Ecopetrol), TIMS3 (Telecom Italia/Poste Italiane), ABCB4 (Banco Central da Líbia); COCE, CBEE e ELPL (Enel) por critério discutível (§10) |
+| `participacao_estatal_relevante` | Sem controle estatal, mas ente público brasileiro com 10% ou mais do capital ou com ação de classe especial (golden share) | AXIA3/6, CPLE3, SBSP3, CSMG3, IGSN3 |
+| `privada` | Demais, inclusive quando um Estado estrangeiro é sócio sem controlar (França na Engie, Espanha na Telefónica) | ITUB, BBDC, SANB, EGIE, VIVT … |
 
-`confianca`: **alta** = documento primário (Formulário de Referência, fato relevante, ofício B3) com menos de 12 meses;
-**media** = imprensa reconhecida, ou documento primário mais antigo; **baixa** = indício ou "verificar".
-(Os registros de 02/11/2026 **não** seguem esta régua: 38 dos 51 que citam a página genérica da B3 estão como `alta`,
-e nenhum dos 85 cita documento primário — ver §10.)
+Casos que a tabela não resolve:
+- **Controle compartilhado entre entes públicos:** use o controlador brasileiro e diga isso na `nota` (Taesa: Cemig e ISA).
+- **Quem conta como ente público:** BNDES, BNDESPar, Finep e Caixa contam como União. Fundo de previdência de servidores
+  ou de empregados de estatal (Previ, Fachesf) e fundo de pensão estrangeiro (CPP) não contam.
+- **Ninguém marcado como controlador:** escreva "Sem controlador" e diga quem são os maiores. Se alguém tem mais de 50%
+  sem a marca (Iguá), dê os nomes e diga que nenhum aparece como controlador.
+- **Registro cancelado na CVM:** mantenha a classificação do último formulário, diga na `nota` quando foi cancelado e
+  acione o RB 03 para tirar o papel do universo.
+
+`confianca`: **alta** = documento entregue à CVM há no máximo 12 meses; **media** = documento mais antigo, número que o
+próprio documento já não reflete (BRB: aumento de capital depois da data-base) ou categoria que depende de interpretação
+(Enel); **baixa** = o documento não prova o controle, e a `nota` diz o que falta.
+
+### Como escrever
+- `controlador`: o nome de quem manda, sem ponto final (a página acrescenta). "Fundadores" ou "acionistas privados" não serve.
+- `nota`: o que o documento mostra, com percentuais de duas casas, e no fim o documento: "Dados do Formulário de
+  Referência 2026 (versão 9), enviado à CVM em 18/11/2026." Ela aparece inteira na ficha: nada de sigla interna, caminho
+  de arquivo, número de runbook, nome de portal ou recado para quem mantém os dados.
+- `fonte`: o documento, e não uma página genérica:
+  `https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=<nº>&CodigoTipoInstituicao=1`.
 
 ## 4. Fontes, em ordem de confiança
 | Ordem | Fonte | URL | O que procurar |
 |---|---|---|---|
-| 1a | **CVM — Cadastro de companhias abertas** (diário) | https://dados.cvm.gov.br/dataset/cia_aberta-cad → `https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv` (dicionário: `.../CAD/META/meta_cad_cia_aberta.txt`) — **verificada 03/11/2026** | `CONTROLE_ACIONARIO` (tipo de controle declarado), `SIT`, `SIT_EMISSOR`, `DT_CANCEL`, `MOTIVO_CANCEL` |
-| 1b | **CVM — Formulário de Referência (FRE), posição acionária** (semanal) | https://dados.cvm.gov.br/dataset/cia_aberta-doc-fre → `https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FRE/DADOS/fre_cia_aberta_AAAA.zip`, CSV `fre_cia_aberta_posicao_acionaria_AAAA.csv` — **verificada 03/11/2026** (colunas não conferidas; ver `.../DOC/FRE/META/meta_fre_cia_aberta.zip`) | acionistas com ≥ 5%, quem é controlador, % ON e % total |
-| 1c | **CVM — RAD / Empresas.NET** (documento original) | consulta externa em `rad.cvm.gov.br` (o próprio FCA da CVM aponta links `http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?...`) — **não verificada nesta sessão** | FRE, item "Posição acionária" (6.1 no FRE da Res. CVM 80; 15.1 no antigo); fatos relevantes de venda de controle |
-| 1d | **CVM — IPE** (fatos relevantes, comunicados; semanal) | https://dados.cvm.gov.br/dataset/cia_aberta-doc-ipe — **verificada** | eventos de alienação de controle, privatização |
-| 1e | **B3** — página da empresa em "Empresas listadas" | https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm (**não verificada**; é a página genérica hoje citada em 51 registros) | aba de informações: composição acionária. **Citar o endereço da empresa, não a página genérica** |
-| 2 | **RI da empresa** | site de RI (endereço no FRE/FCA ou na página da B3) | "Composição acionária", "Estrutura societária" |
-| 3 | Imprensa reconhecida (reforço) | Valor, Estadão, Folha, Reuters, InfoMoney… | notícia de privatização/venda — só junto com 1 ou 2 |
-| 4 | Alternativa (contexto, rotulada) | Wikipedia, portais de investimento | só no campo `nota`, escrito "contexto:" |
+| 1a | **CVM — Formulário de Referência (FRE), posição acionária** (semanal) | https://dados.cvm.gov.br/dataset/cia_aberta-doc-fre → `https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FRE/DADOS/fre_cia_aberta_AAAA.zip`, CSV `fre_cia_aberta_posicao_acionaria_AAAA.csv` — **verificada 28/12/2026** | a cadeia inteira, até o controlador final: % das ON, % do total, marca de controlador, acordo de acionistas. Só a versão mais nova de cada ano traz os acionistas |
+| 1b | **CVM — Formulário Cadastral (FCA)** (semanal) | `https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FCA/DADOS/fca_cia_aberta_AAAA.zip`, CSV `fca_cia_aberta_geral_AAAA.csv` — **verificada 28/12/2026** | `Especie_Controle_Acionario` e a data em que mudou (Eletrobras: 17/06/2022) |
+| 1c | **CVM — Cadastro de companhias abertas** (diário) | https://dados.cvm.gov.br/dataset/cia_aberta-cad → `https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv` — **verificada 28/12/2026** | `SIT`, `SIT_EMISSOR`, `DT_CANCEL`, `MOTIVO_CANCEL`. O `CONTROLE_ACIONARIO` daqui fica velho: em 28/12/2026 ainda dizia "ESTATAL" para Axia, Sabesp, Copasa, EMAE e CEEE-D |
+| 1d | **CVM — IPE** (fatos relevantes, estatutos, acordos; semanal) | https://dados.cvm.gov.br/dataset/cia_aberta-doc-ipe — **verificada 28/12/2026** | venda de controle, privatização, golden share, limite de voto |
+| 1e | **CVM — Valores mobiliários negociados e detidos (VLMO)** (semanal) | `https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/VLMO/DADOS/vlmo_cia_aberta_AAAA.zip` — **verificada 28/12/2026** | posição mensal do controlador: mostra se algo mudou depois do formulário |
+| 1f | **CVM — RAD / Empresas.NET** (documento original) | `www.rad.cvm.gov.br` | o documento para ler e citar. Recusa muitos pedidos automáticos (403): abra no navegador |
+| 2 | **RI da empresa** | site de RI | composição acionária **com data**; reforço da CVM |
+| 3 | Imprensa reconhecida | Valor, Estadão, Folha, Reuters… | aviso de que algo mudou; a prova é o documento |
+
+Portal de investimento, Wikipedia e a página genérica de empresas listadas da B3 não provam controle e não entram como `fonte`.
 
 ## 5. Passo a passo
 
@@ -61,7 +80,7 @@ Rode na raiz do repositório (`python3 -I`), trocando o CNPJ:
 ```python
 import csv, io, re, urllib.request
 URL = "https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv"
-txt = urllib.request.urlopen(urllib.request.Request(URL, headers={"User-Agent": "market-lab manutencao"}), timeout=300).read().decode("latin-1")
+txt = urllib.request.urlopen(URL, timeout=300).read().decode("latin-1")
 ALVO = "00000000000191"  # CNPJ só com dígitos (exemplo: Banco do Brasil)
 for r in csv.DictReader(io.StringIO(txt), delimiter=";"):
     if re.sub(r"\D", "", r["CNPJ_CIA"]) == ALVO:
@@ -70,103 +89,130 @@ for r in csv.DictReader(io.StringIO(txt), delimiter=";"):
 ```
 Não sabe o CNPJ? Descubra pelo ticker no FCA (snippet do RB 03 §5.1) ou na página da empresa na B3.
 
-### 5.2 Conferência do universo inteiro contra o cadastro (mensal)
+### 5.2 Conferência do universo inteiro (mensal, e no começo da revisão completa)
 Salve como `/tmp/conferir_controle.py` (fora do repositório) e rode `python3 -I /tmp/conferir_controle.py` na raiz do repo.
-Baixa ~3 FCA (≈ poucos MB cada) e o cadastro. Só **lista** divergências; não altera nada.
+Leva segundos. Só **lista** o que pede atenção; não altera nada.
 ```python
-import csv, io, json, re, urllib.request, zipfile, collections
+import collections, csv, datetime, io, json, re, urllib.error, urllib.request, zipfile
 CVM = "https://dados.cvm.gov.br/dados/CIA_ABERTA"
-def baixar(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "market-lab manutencao"}), timeout=300) as r:
-        return r.read()
 dig = lambda s: re.sub(r"\D", "", s or "")
-est = json.load(open("dados/besst/estatais.json", encoding="utf-8"))["empresas"]
-raizes = {t[:4] for e in est for t in e["tickers"]}
-cnpj = {}                                    # raiz -> CNPJ, pelo FCA (valor_mobiliario) dos 3 últimos anos
-for ano in (2026, 2025, 2024):
-    z = zipfile.ZipFile(io.BytesIO(baixar(f"{CVM}/DOC/FCA/DADOS/fca_cia_aberta_{ano}.zip")))
-    with z.open(f"fca_cia_aberta_valor_mobiliario_{ano}.csv") as f:
-        for r in csv.DictReader(io.TextIOWrapper(f, encoding="latin-1"), delimiter=";"):
-            cod = (r["Codigo_Negociacao"] or "").strip().upper()
-            if cod[:4] in raizes:
-                cnpj.setdefault(cod[:4], dig(r["CNPJ_Companhia"]))
-por_cnpj, por_cd = {}, {}
-for r in csv.DictReader(io.StringIO(baixar(f"{CVM}/CAD/DADOS/cad_cia_aberta.csv").decode("latin-1")), delimiter=";"):
-    c = dig(r["CNPJ_CIA"])
-    if c not in por_cnpj or r["SIT"].upper().startswith("ATIVO"):
-        por_cnpj[c] = r
-    por_cd[r["CD_CVM"].lstrip("0")] = r
-for r in csv.DictReader(open("dados/besst/mapa_ticker_cvm.csv", encoding="utf-8"), delimiter=";"):
-    if r["raiz"] not in cnpj and r["cd_cvm"].lstrip("0") in por_cd:        # exceções manuais (BPAC, EQPA, BRIT)
-        cnpj[r["raiz"]] = dig(por_cd[r["cd_cvm"].lstrip("0")]["CNPJ_CIA"])
-print("valores de CONTROLE_ACIONARIO no cadastro:",
-      collections.Counter(r["CONTROLE_ACIONARIO"] for r in por_cnpj.values()).most_common())
-ESTATAIS = ("estatal_federal", "estatal_estadual")
-for e in est:
-    rz = e["tickers"][0][:4]
-    r = por_cnpj.get(cnpj.get(rz, ""), {})
-    cvm = (r.get("CONTROLE_ACIONARIO") or "?").upper()
-    diverg = (e["categoria"] in ESTATAIS) != ("ESTATAL" in cvm)
-    if not r or diverg or not r.get("SIT", "").upper().startswith("ATIVO"):
-        print(f'{rz}\t{e["categoria"]}\tCVM={cvm}\tSIT={r.get("SIT", "?")}\tSIT_EMISSOR={r.get("SIT_EMISSOR", "?")}\t{e["nome"]}')
+num = lambda s: round(float((s or "0").replace(",", ".")), 2)
+def linhas(dados):
+    return csv.DictReader(io.StringIO(dados.decode("latin-1")), delimiter=";")
+def baixar(caminho):
+    return urllib.request.urlopen(f"{CVM}/{caminho}", timeout=300).read()
+
+form, diretos, especie = {}, collections.defaultdict(dict), {}
+for ano in range(datetime.date.today().year, 2022, -1):      # 2023: o formulário mais antigo citado hoje
+    try:
+        fre = zipfile.ZipFile(io.BytesIO(baixar(f"DOC/FRE/DADOS/fre_cia_aberta_{ano}.zip")))
+        fca = zipfile.ZipFile(io.BytesIO(baixar(f"DOC/FCA/DADOS/fca_cia_aberta_{ano}.zip")))
+    except urllib.error.HTTPError:                           # em janeiro, o arquivo do ano pode não existir ainda
+        continue
+    for r in linhas(fre.read(f"fre_cia_aberta_{ano}.csv")):
+        form[r["ID_DOC"]] = (dig(r["CNPJ_CIA"]), (r["DT_REFER"], int(r["VERSAO"])), r["DT_RECEB"])
+    for r in linhas(fre.read(f"fre_cia_aberta_posicao_acionaria_{ano}.csv")):
+        if not r["ID_Acionista_Relacionado"]:                # vazio: acionista direto; preenchido: sócio de um acionista
+            diretos[r["ID_Documento"]][r["Acionista"].strip().upper()] = (num(r["Percentual_Acao_Ordinaria_Circulacao"]),
+                num(r["Percentual_Total_Acoes_Circulacao"]), r["Acionista_Controlador"])
+    declarado = {dig(r["CNPJ_Companhia"]): (r["Especie_Controle_Acionario"], r["Data_Especie_Controle_Acionario"])
+                 for r in sorted(linhas(fca.read(f"fca_cia_aberta_geral_{ano}.csv")), key=lambda r: int(r["Versao"]))}
+    especie = {**declarado, **especie}                       # vale o ano mais novo
+ultimo, cadastro = {}, {}
+for doc, (cnpj, versao, recebido) in form.items():
+    ultimo[cnpj] = max(ultimo.get(cnpj, (("", 0),)), (versao, doc, recebido))
+for r in linhas(baixar("CAD/DADOS/cad_cia_aberta.csv")):
+    if dig(r["CNPJ_CIA"]) not in cadastro or r["SIT"] == "ATIVO":
+        cadastro[dig(r["CNPJ_CIA"])] = r
+
+for e in json.load(open("dados/besst/estatais.json", encoding="utf-8"))["empresas"]:
+    citado, avisos = re.search(r"NumeroSequencialDocumento=(\d+)", e["fonte"])[1], []
+    cnpj = form[citado][0]
+    (referencia, versao), doc, recebido = ultimo[cnpj]
+    if cadastro[cnpj]["SIT"] != "ATIVO":
+        avisos.append(f'registro na CVM: {cadastro[cnpj]["SIT"]} {cadastro[cnpj]["DT_CANCEL"]}')
+    if especie[cnpj][0].startswith("Estatal") != (e["categoria"] in ("estatal_federal", "estatal_estadual")):
+        avisos.append(f"a empresa se declara: {especie[cnpj]}")
+    if doc != citado:
+        avisos.append(f"formulário novo: {referencia[:4]}, versão {versao}, recebido em {recebido}, documento {doc}")
+        avisos += [f"   {nome}: {on}% das ON, {total}% do total{', controlador' if marcado == 'S' else ''}"
+                   for nome, (on, total, marcado) in diretos[doc].items() if max(on, total) >= 5 or marcado == "S"]
+    if avisos:
+        print("\n   ".join([f'{e["tickers"][0]} | {e["nome"]} | {e["categoria"]}', *avisos]))
 ```
 Leitura do resultado:
-- `CVM=?` → raiz sem CNPJ no FCA (papel deslistado ou exceção): conferir à mão (RB 03/RB 05).
-- `SIT=CANCELADA` → registro cancelado: o papel provavelmente saiu da bolsa (RB 03 e RB 02).
-- divergência estatal × não estatal → abrir a posição acionária (§5.3) e decidir. O campo da CVM é **autodeclarado**
-  e não distingue "estatal estrangeira" (costuma vir como estrangeiro) nem "participação relevante" (costuma vir como privado):
-  ele é **indício**, não decisão.
+- **registro na CVM: CANCELADA ou SUSPENSO** → a `nota` diz desde quando? Cancelada: RB 03. Suspensa: RB 02.
+- **a empresa se declara** … → a espécie de controle do formulário cadastral não combina com a categoria. Em 28/12/2026
+  sobraram duas, com motivo: Taesa (controle compartilhado; ela se declara privada) e Copasa (o cadastral é de antes da
+  privatização de junho). Valores do campo: Estatal, Estatal Holding, Privado, Privado Holding, Estrangeiro, Estrangeiro
+  Holding. É **autodeclarado** e não separa estatal estrangeira nem participação relevante: serve de indício.
+- **formulário novo** → compare os percentuais com a `nota`. A lista traz só os acionistas diretos: para ver se mudou
+  alguém mais acima (foi assim com a TIM), rode o §5.3.
 
-### 5.3 Posição acionária no FRE (prova do controle)
+### 5.3 Cadeia de controle de uma empresa (prova do controle)
 ```python
-import csv, io, re, urllib.request, zipfile
-ALVO, ANO = "00000000000191", 2026         # CNPJ só dígitos; ano de entrega do FRE
+import collections, csv, io, re, urllib.request, zipfile
+ALVO, ANO = "02421421000111", 2026         # CNPJ só com dígitos (exemplo: TIM) e ano do formulário
 u = f"https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FRE/DADOS/fre_cia_aberta_{ANO}.zip"
-z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "market-lab"}), timeout=300).read()))
-nome = next(n for n in z.namelist() if re.search(r"posicao_acionaria_\d{4}\.csv$", n))
-with z.open(nome) as f:
-    rd = csv.DictReader(io.TextIOWrapper(f, encoding="latin-1"), delimiter=";")
-    print(rd.fieldnames)                     # 1º confira os nomes reais das colunas
-    col = next(c for c in rd.fieldnames if c.lower().startswith("cnpj_comp"))
-    linhas = [r for r in rd if re.sub(r"\D", "", r[col]) == ALVO]
-chave = lambda r: (r.get("Data_Referencia", ""), int(r.get("Versao") or 0))
-ult = max(map(chave, linhas))                # FRE mais recente e última versão
-for r in linhas:
-    if chave(r) == ult:
-        print({k: v for k, v in r.items() if v and re.search(r"acionista|controlador|percentual", k, re.I)})
+z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(u, timeout=300).read()))
+with z.open(f"fre_cia_aberta_posicao_acionaria_{ANO}.csv") as f:
+    todas = [r for r in csv.DictReader(io.TextIOWrapper(f, encoding="latin-1"), delimiter=";")
+             if re.sub(r"\D", "", r["CNPJ_Companhia"]) == ALVO]
+if not todas:
+    raise SystemExit(f"sem formulário em {ANO}: tente {ANO - 1}")
+versao = max(int(r["Versao"]) for r in todas)
+socios = collections.defaultdict(list)
+for r in todas:
+    if int(r["Versao"]) == versao:
+        socios[r["ID_Acionista_Relacionado"]].append(r)
+def mostra(de_quem, nivel, vistos):
+    for r in sorted(socios[de_quem], key=lambda r: -float(r["Percentual_Total_Acoes_Circulacao"] or 0)):
+        if max(float(r["Percentual_Acao_Ordinaria_Circulacao"] or 0), float(r["Percentual_Total_Acoes_Circulacao"] or 0)) < 5:
+            continue
+        print("    " * nivel + ("* " if r["Acionista_Controlador"] == "S" else "- ") + r["Acionista"],
+              "| ON", r["Percentual_Acao_Ordinaria_Circulacao"], "| total", r["Percentual_Total_Acoes_Circulacao"],
+              "| acordo", r["Participante_Acordo_Acionistas"], "|", r["Data_Ultima_Alteracao"])
+        if r["ID_Acionista"] not in vistos:
+            mostra(r["ID_Acionista"], nivel + 1, vistos | {r["ID_Acionista"]})
+print("versão", versao, "| documento", socios[""][0]["ID_Documento"])
+mostra("", 0, frozenset())
 ```
-Se `linhas` vier vazio, tente `ANO - 1` (o FRE é entregue uma vez por ano, até 31/05, e reapresentado em eventos).
-Abra também o documento no RAD (link na coluna de link, se houver) para guardar a URL do **documento** como `fonte`.
+`*` marca quem a empresa aponta como controlador. O formulário é entregue até 31/05 e reapresentado a cada mudança: sem o do
+ano, use o do ano anterior.
+
+Como ler:
+- **ON manda, total recebe.** O Estado de Minas controla a Cemig com 17% do total, porque tem 51% das ON.
+- **Some os sócios ligados por acordo** (Porto, Orizon, Brisanet) e diga quantos são.
+- **Confira a conta:** quantidade de ações ÷ total. Se o formulário se contradiz, não publique o número: no do BTG, a fatia
+  de André Esteves na mesma empresa aparece como 61,55% e como 51,20%.
+- **Depois da data do formulário**, procure fato relevante no IPE e compare com a posição mensal (VLMO).
 
 ### 5.4 Revisão completa (a cada 60 dias)
 1. `git pull`.
-2. Rode o §5.2 e anote as divergências.
-3. Para cada divergência, e para todo registro com `confianca` ≠ `alta` ou `fonte` = página genérica da B3,
-   priorizando os papéis **com cotação** e as estatais: abra o FRE (§5.3) ou o RI e decida a categoria pela tabela do §3.
-4. Edite o registro: `categoria`, `controlador` (quem e país/ente), `nota` (percentuais e data do documento, ex.:
-   "União 50,0% do capital (FRE 2026, data-base 31/12/2025)"), `fonte` (URL do documento primário), `confianca`.
-5. Atualize `"atualizado": "AAAA-MM-DD"` (só na revisão completa; numa correção pontual, registre em `registro.md`
-   e **não** mude a data — ela marca a última revisão do conjunto inteiro).
-6. Papel novo de raiz nova → acrescente um objeto novo em `empresas`.
+2. Rode o §5.2 e anote o que apareceu.
+3. Para cada aviso, e para todo registro com `confianca` ≠ `alta`, rode o §5.3 e decida a categoria pela tabela do §3,
+   priorizando os papéis **com cotação** e as estatais.
+4. Edite o registro: `categoria`, `controlador`, `nota`, `fonte`, `confianca` (§3, "Como escrever"). Mudança de `categoria`
+   muda filtro e texto do site: liste no PR com o documento, para o dono decidir.
+5. Atualize `"atualizado": "AAAA-MM-DD"` só quando o conjunto inteiro tiver sido revisto. Em revisão por etapas ou correção
+   pontual, diga em `registro.md` quais empresas foram vistas e **não** mude a data.
+6. Com a data nova, mude também o cartão "Quem manda na empresa" do Monitor, o §2 deste runbook e o `calendario.md`
+   (o teste do §6 confere os três).
+7. Papel novo de raiz nova → acrescente um objeto novo em `empresas`.
 
 ### 5.5 Correção por evento (ex.: privatização)
 Mesmo fluxo, só para a empresa afetada: documento do evento (fato relevante no IPE/RAD) + posição acionária
 atualizada. Se o evento for OPA/fechamento, faça também o RB 02.
 
 ## 6. Como validar
-```python
-import json
-u = json.load(open("dados/besst/universo.json", encoding="utf-8"))["papeis"]
-e = json.load(open("dados/besst/estatais.json", encoding="utf-8"))
-CATS = {"estatal_federal", "estatal_estadual", "estatal_estrangeira", "participacao_estatal_relevante", "privada"}
-ruins = [x["tickers"] for x in e["empresas"] if x["categoria"] not in CATS or x["confianca"] not in {"alta", "media", "baixa"}
-         or not x["fonte"].startswith("http")]
-tk = {t for x in e["empresas"] for t in x["tickers"]}
-sem = [p["ticker"] for p in u if p["ticker"] not in tk and p["ticker"][:4] not in {t[:4] for t in tk}]
-print("atualizado:", e["atualizado"], "| registros inválidos:", ruins, "| papéis sem controle:", sem)
+```bash
+python3 -m unittest tests/test_besst_controle.py -v
 ```
-Esperado: listas vazias. Depois da publicação, na página: filtro "Só estatais (qualquer esfera)" e a ficha do papel
-alterado mostram o controlador novo.
+O teste confere: todo papel do universo tem um registro só; `fonte` é documento da CVM; a `nota` termina com o documento e a
+data; `alta` só com documento de até 12 meses; nada de jargão; categoria e texto combinam; as datas da revisão são iguais em
+todo lugar. Ele não sabe se o número está certo: para isso, §5.2 e §5.3.
+
+Depois da publicação, na página: o filtro "Só estatais (qualquer esfera)" e a ficha do papel alterado mostram o controlador novo.
 
 ## 7. Como publicar (commit)
 Caminho simples (recomendado): commit só do `estatais.json`; a rotina diária recalcula o `painel.json` no fim do dia.
@@ -175,6 +221,8 @@ git add dados/besst/estatais.json manutencao/registro.md
 git commit -m "Manutenção: controle acionário — <empresa>: <de> → <para> (fonte: FRE/fato relevante <data>)"
 git pull --rebase && git push
 ```
+Numa revisão completa, a data nova aparece na hora, e os textos das fichas só mudam na coleta seguinte. Para não ficarem
+desencontrados, inicie à mão a rotina "Atualizar Monitor BESST" (Actions → Run workflow) logo depois de juntar.
 Caminho urgente (página atualizada já): depois de editar, rode `python3 scripts/besst_painel.py` (sem `--coletar`:
 não usa internet, recalcula a partir de `dados/besst/brutos/ultimo.json`) e inclua `dados/besst/painel.json` no commit.
 **Atenção:** o recálculo local regrava `gerado_em`, `coletado_em_utc` e `fase` com a hora atual, e o selo passa a
@@ -183,40 +231,44 @@ dizer "atualizado dd/mm às hh:mm" com os preços da última coleta. Use-o só d
 `git restore dados/besst/painel.json`.
 
 ## 8. Se a fonte mudar ou falhar
-- **Cadastro da CVM fora do ar/URL mudou:** procure o conjunto em https://dados.cvm.gov.br (busca "cia_aberta-cad").
-  Se mudar o nome de coluna, confira o dicionário `meta_cad_cia_aberta.txt` e ajuste o snippet.
-- **FRE sem a empresa:** use o ano anterior; depois o documento no RAD; depois o RI.
-- **Empresa sem FRE recente** (inadimplente, em crise): use fato relevante + RI e marque `confianca: "media"`.
-- **CVM bloqueada no seu ambiente** (ex.: proxy de IA retorna 403): rode o snippet num runner do GitHub (copie-o para
-  um passo do `fase2-teste.yml` numa branch) ou no computador do dono. Não troque por fonte não oficial.
-- Nunca use a página genérica de "Empresas listadas" como única prova numa revisão nova.
+- **Dados abertos da CVM fora do ar ou com outro endereço:** procure o conjunto em https://dados.cvm.gov.br (busca
+  "cia_aberta"). Se mudar o nome de coluna, confira o dicionário na pasta `META` do conjunto e ajuste os roteiros.
+- **RAD recusa o documento (403):** os números vêm dos dados abertos, com o mesmo número de documento. Para ler cláusula de
+  estatuto ou acordo, abra no navegador. Uma tentativa por documento: insistir ou disfarçar o acesso não é opção.
+- **Empresa sem formulário recente** (cancelada, inadimplente, em crise): use o último, diga a data e marque `media`.
+- **CVM bloqueada no seu ambiente** (ex.: proxy de IA retorna 403): libere `dados.cvm.gov.br` nas configurações do ambiente
+  ou rode os roteiros no computador do dono. Sem isso, não suba `confianca` nem mude `atualizado`.
 
 ## 9. Registro de execuções
 Em `manutencao/registro.md`.
 
 ## 10. Riscos e cuidados
-- **Fontes fracas herdadas (02/11/2026):** 51 dos 85 registros citam a página genérica da B3; outros citam portais
-  (acionista.com.br, investidor10, suno, moneytimes, italianismo, tipranks, wikipedia, lexlegal, euqueroinvestir,
-  bnamericas…). Prioridade de troca: ABCB4 (Wikipedia, `media`), UPKP3 (`baixa`, controlador "verificar"),
-  TAEE (controle compartilhado), COCE/CBEE/ELPL (Enel com MEF ~23,6% "controle de fato" — critério discutível; deixar
-  explícito na `nota`), TIMS3 (Poste Italiane, notícia de 09/2026), CPLE3/AXIA/SBSP (percentuais públicos mudam com ofertas).
-- `CONTROLE_ACIONARIO` é autodeclarado e pode estar desatualizado: nunca decida só por ele.
+**Classificações que dependem de critério** (o dono decide; hoje estão assim):
+| Empresa | O que o documento mostra | Classificação atual |
+|---|---|---|
+| Enel (COCE, CBEE, ELPL) | O Ministério da Economia da Itália tem 23,59% da Enel S.p.A. e **não** aparece como controlador | `estatal_estrangeira`, `media`, com o critério escrito na `nota` |
+| Taesa | Cemig e ISA mandam juntas; a empresa se declara privada | `estatal_estadual` |
+| Engie Brasil (EGIE) | A França tem 23,64% da Engie S.A. e não aparece como controladora | `privada` |
+| Telefônica (VIVT) | A estatal espanhola SEPI tem 10,00% da Telefónica | `privada` |
+| Iguá (IGSN) | A BNDESPar tem 10,93%, por acordo de acionistas | `participacao_estatal_relevante` desde 28/12/2026 |
+| Serena (SRNA, MEGA, OMGE) | O fundo NY, da Warrington (Singapura), tem 43,69%. A ligação da Warrington com o fundo soberano GIC só apareceu na imprensa | `privada` |
+
+**Cuidados:**
 - Holding × controlada: classifique pelo **controlador final** e diga na `nota` quem é o controlador direto.
+- Percentual público muda com oferta de ações: Copel, Axia, Sabesp e Copasa primeiro.
+- Estatuto muda sem mudar a composição: limite de voto e golden share se conferem no estatuto. O da Axia de setembro de 2026
+  ainda não foi lido (a CVM recusou); a `nota` cita o de abril.
 - A rotina mensal automática é **planejada**: quando existir, ela **só abre issue** com divergências; a classificação
   continua sendo decisão manual (nunca alterar `estatais.json` automaticamente).
 
-## Lições da 1ª execução (03/11/2026)
+## Lições
+**1ª execução (03/11/2026):** as nove lições daquela rodada já estão nas seções acima.
 
-Aceitas pelos juízes, exceto a nº 9 ("priorizar pelo acesso"), aceita só como tática, não como critério de prioridade. Lição adicional dos juízes: a `nota` aparece inteira na ficha da página, então não pode conter jargão interno, caminho de arquivo, número de runbook nem nome de portal. Até a próxima revisão do texto, estas lições prevalecem sobre as seções que citam.
-
-| # | Problema na 1ª execução real | Texto proposto |
-|---|---|---|
-| 1 | O §4 põe a CVM (1a–1d) como fonte principal, mas no ambiente de IA `dados.cvm.gov.br` e `rad.cvm.gov.br` retornam 403. O plano B do §8 ("rode num runner") não diz como entregar o resultado à revisão. Na prática, a revisão inteira caiu para RI + imprensa. | §8: "Sem acesso à CVM: (a) dispare `fase2-teste.yml` com o passo §5.2+§5.3 e salve a saída em `dados/besst/fase2_teste/controle_AAAAMMDD.json`; (b) só então revise registro a registro. Sem (a), registre `PENDENTE` e não suba `confianca` para `alta` com base só na CVM." |
-| 2 | O diagnóstico do FCA tem a coluna `Especie_Controle_Acionario` (+ `Data_Especie_Controle_Acionario`) em `fca_cia_aberta_geral_AAAA.csv`, que é mais útil que o cadastro. O runbook não a cita. Os snapshots `diagnostico*.json` só trazem 4 das 34 raízes, então não servem para conferir o universo. | §4, linha 1a: "Também: FCA, arquivo `fca_cia_aberta_geral_AAAA.csv`, coluna `Especie_Controle_Acionario` (com data). Os `diagnostico*.json` são amostra; não use como cadastro completo." |
-| 3 | A régua de `confianca` não diz o que fazer com o RI quando a página de "composição acionária" não tem data ou é só uma apresentação (casos ABC, BB, Copel). Também não trata a fonte de reforço sem o documento primário. | §3: "`alta` = documento primário **datado** (data-base explícita) ≤ 12 meses, incluindo página de composição acionária do RI com data de atualização. Página sem data → `media`. Imprensa sozinha → `media` se o fato for recente e específico; senão `baixa`." |
-| 4 | O §5.4.4 manda pôr "URL do documento primário" em `fonte`, mas muitos PDFs de RI são links opacos (`api.mziq.com/...`) que mudam. | §5.4.4: "Se a URL for opaca (mziq, cloudfront), escreva na `nota` o tipo e a data do documento (ex.: 'ITR 1T26, RI') para permitir reencontrá-lo." |
-| 5 | Não há regra para fonte proibida existente (suno, auvp, investidor10, acionista.com.br) nem para quando não há substituto: trocar por quê? | §8: "Fonte de serviço privado/portal sem substituto primário: remova-a, aponte `fonte` para a página do conjunto CVM (FRE) e marque `confianca: baixa` + `PENDENTE` na nota. Nunca mantenha serviço privado como `fonte`." |
-| 6 | O §5.4.5 manda mudar `atualizado` só na revisão completa, mas a tarefa (por etapas) pediu para mudar já na 1ª etapa. Mudar a data esconde do §2 ("sinal de atraso") que 51 registros não foram revistos. | §5.4: "Revisão em etapas: mude `atualizado` só na última etapa. Nas intermediárias, registre em `registro.md` quais raízes foram revistas." **Nesta etapa a data foi mudada a pedido; o dono deve decidir se reverte para 2026-11-02.** |
-| 7 | Os critérios do §3 não cobrem controle compartilhado entre dois entes públicos (Taesa: MG + Colômbia), ente público via empresa pública (Finep, BNDESPar), "sem controlador + golden share" depois do fim de acordo de acionistas (Copasa) nem papel com registro cancelado (LIPR3). | §3, nova linha: "Controle compartilhado: use o controlador brasileiro se houver, e escreva o critério na `nota`. Participação de empresa pública federal (BNDESPar, Finep) conta como União. Registro CVM cancelado → não reclassificar; acionar RB 03 para retirar do universo." |
-| 8 | O §5.2 decide "estatal" por `"ESTATAL" in CONTROLE_ACIONARIO`, mas o runbook não lista os valores possíveis do campo. Não consegui conferi-los porque a CVM estava bloqueada. Se existir um valor como "Estatal Holding", ele passa no teste, mas os casos de holding estrangeira ou privada ficam sem regra. | §5.2: "Antes de usar, liste os valores reais (o script já imprime o `Counter`) e copie-os aqui com a regra de cada um." |
-| 9 | O §10 aponta ABCB4 como "Wikipedia, media". A fonte primária (ITR do ABC + RI do Bank ABC) foi fácil de achar. Já os casos "fáceis" (BB, BBSE, CXSE, TELB) estavam bloqueados pelos sites. | §10: "Priorize pelo acesso, não pela suspeita: tente primeiro a página 'composição acionária' do RI; se bloquear, use o ITR/release mais recente (tabela de composição acionária) que costuma estar em CDN." |
+**2ª execução (28/12/2026):**
+- Um arquivo só, o de posição acionária do formulário, resolveu as 84 empresas. As 45 fontes genéricas que restavam eram
+  falta de acesso à CVM, não falta de documento.
+- "Controle privado" escondia mudança de dono: Alfa era do Banco Safra desde 2023, a Renova tinha outro controlador, e a
+  recuperação judicial dela, citada na nota, tinha acabado em fevereiro de 2025. Exija um nome.
+- Seis empresas do universo tinham registro cancelado na CVM, quatro delas desde 2024 (saíram da lista no mesmo dia, RB 03). O cadastro entra no roteiro mensal por isso.
+- Código velho não acha a empresa: MEGA3 é a Serena, OMGE3 é a Serena Geração, BRIT3 é a Brisanet Serviços. O número do
+  documento na `fonte` leva ao CNPJ certo.

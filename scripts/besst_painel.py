@@ -52,34 +52,53 @@ QUEDA_PRECO = 0.5             # preço atual < 50% do preço médio do último a
 DIVERG_CLASSES = (0.8, 1.25)  # razão da soma de proventos entre classes (ON/PN) fora desta faixa
 DIVERG_ANO = 1.3              # ou um ano específico com diferença > 30% entre classes
 
+# Cada frase diz só o que a regra mede. Se a regra não conhece a causa, a frase diz "pode"; nenhuma prevê preço ou provento.
+# Outras páginas leem pedaços destes textos: a data AAAA-MM-DD de ajuste_suspeito, os códigos entre parênteses de
+# divergencia_classes e, em situacao_especial, o fato que vem antes do travessão.
 TEXTOS = {
-    "extraordinario": "Houve provento extraordinário em {anos}; a média simples fica inflada — use o teto robusto.",
+    "extraordinario": ("Em {anos}, os proventos por ação passaram do dobro do que é comum nos outros anos. Isso pode puxar a "
+                       "média simples para cima; o teto robusto reduz esse efeito, mas nem sempre o elimina."),
     "lacuna_proventos": "Proventos quase zerados em {anos} entre anos pagadores: possível falha da fonte; confira no RI.",
-    "dy12m_atipico": "O DY dos últimos 12 meses está bem acima do normal da empresa e pode não se repetir.",
+    "dy12m_atipico": "Os proventos dos últimos 12 meses são {x} vezes a média usada no teto robusto e podem não se repetir.",
     "sem_negociacao": "Quase não há negócios: o preço mostrado pode ser antigo e pode ser difícil comprar ou vender.",
     "historico_curto": "Histórico curto ({n} anos completos): a média de proventos é pouco confiável.",
-    "proventos_esporadicos": "Pagou proventos em poucos anos ({n} de {t}); a média não indica um pagamento regular.",
+    "historico_sem_media": "Histórico curto ({n} anos completos): não dá para calcular a média de proventos nem o preço-teto.",
+    "proventos_esporadicos": "A fonte registra proventos em poucos anos ({n} de {t}); a média não indica um pagamento regular.",
     "situacao_especial": "Situação especial: {txt}",
     "divergencia_classes": "Proventos diferentes entre as classes da mesma empresa ({outros}); confira os dados.",
     "ajuste_suspeito": "Salto nos proventos perto de um desdobramento/grupamento em {data}; ajuste pode estar errado.",
-    "margem_extrema": "Margem de +{m}% sobre o teto, fora do razoável: normalmente indica erro ou evento atípico, não pechincha.",
-    "margem_negativa_extrema": "Preço muito acima do teto ({m}%): os proventos são pequenos perto do preço e o método Bazin diz pouco sobre este papel.",
-    "tendencia_queda": "Proventos do último ano caíram {t}% em relação à média: o passado pode não se repetir.",
-    "dy12m_baixo": "O DY dos últimos 12 meses ({d12}%) está abaixo da metade do DY médio ({dm}%): os proventos recentes caíram.",
+    "margem_extrema": ("A cotação está {m}% abaixo do teto {teto}, longe demais para a conta servir de referência. Pode ser queda "
+                       "forte da cotação, provento fora do comum ou erro na fonte; a regra não sabe qual."),
+    "margem_negativa_extrema": ("A cotação passa do dobro do teto {teto} (margem de {m}%): a média de proventos usada nessa conta é "
+                                "pequena perto da cotação, e o método Bazin diz pouco sobre este papel."),
+    "tendencia_queda": "Em {ano}, os proventos por ação ficaram {t}% abaixo da média de {n} anos: o passado pode não se repetir.",
+    "tendencia_zero": "Em {ano}, a fonte não registra nenhum provento: o passado pode não se repetir.",
+    "dy12m_baixo": ("O DY dos últimos 12 meses ({d12}%) está abaixo da metade do DY médio ({dm}%): os proventos diminuíram, a cotação "
+                    "subiu ou as duas coisas."),
     "baixa_liquidez": "Pouca negociação (menos de R$ 500 mil por dia): pode ser difícil comprar ou vender pelo preço mostrado.",
-    "preco_desabou": "O preço caiu mais da metade em relação ao ano passado: o mercado vê um problema.",
-    "sem_proventos_12m": "Nenhum provento com data-ex nos últimos 12 meses.",
+    "preco_desabou": ("A cotação está abaixo da metade do preço médio de {ano}. A regra não sabe o motivo: procure os comunicados da "
+                      "empresa."),
+    "sem_proventos_12m": "A fonte não registra nenhum provento com data-ex nos últimos 12 meses.",
 }
 GRAVES = {"situacao_especial", "sem_negociacao", "margem_extrema"}  # grave = teto não se aplica
 TEXTO_NAO_SE_APLICA = {
     "situacao_especial": "Preço-teto não se aplica: a empresa está em situação especial e os proventos passados não servem de referência.",
+    # Tipo com frase própria: quem recebe uma oferta pode estar saudável, e "situação especial", sozinho, sugere crise.
+    "opa_pendente": ("Preço-teto não se aplica: a empresa está em situação especial, com oferta pública (OPA) anunciada pelas ações "
+                     "dela, e a conta do teto só olha proventos passados."),
     "sem_negociacao": "Preço-teto não se aplica: o papel quase não é negociado e o preço mostrado pode não ser real.",
-    "margem_extrema": "Preço-teto não se aplica: o teto calculado fica implausivelmente acima do preço, sinal de erro ou provento atípico.",
+    "margem_extrema": ("Preço-teto não se aplica: a cotação está longe demais do teto calculado para a conta servir de referência. "
+                       "Pode ser queda forte da cotação, provento fora do comum ou erro na fonte."),
 }
 
 
 def _pct(v):
     return f"{v:+.1f}".replace(".", ",") if v is not None else "–"
+
+
+def _e(itens):
+    """["2023", "2025"] -> "2023 e 2025"."""
+    return ", ".join(itens[:-1]) + " e " + itens[-1] if len(itens) > 1 else "".join(itens)
 
 
 def coletar(tickers):
@@ -226,7 +245,8 @@ def nao_se_aplica(l):
     if "status_robusto" in l:
         l["status_robusto"] = "nao_se_aplica"
     motivo = next(c for c in ("situacao_especial", "sem_negociacao", "margem_extrema") if c in l["alertas"])
-    l["motivo_sem_teto"] = TEXTO_NAO_SE_APLICA[motivo]
+    tipo = (l.get("situacao_especial") or {}).get("tipo")
+    l["motivo_sem_teto"] = TEXTO_NAO_SE_APLICA[tipo if tipo in TEXTO_NAO_SE_APLICA else motivo]
 
 
 def qualidade(linhas, brutos, ano_ref, situacoes):
@@ -241,10 +261,10 @@ def qualidade(linhas, brutos, ano_ref, situacoes):
         t = l["ticker"]
         alertas, textos, extra = [], [], {}
 
-        def add(cod, **kw):
+        def add(cod, texto=None, **kw):  # texto: outra frase para o mesmo alerta
             if cod not in alertas:
                 alertas.append(cod)
-                textos.append(TEXTOS[cod].format(**kw))
+                textos.append(TEXTOS[texto or cod].format(**kw))
 
         c = sit.get(t)
         if c:
@@ -265,7 +285,8 @@ def qualidade(linhas, brutos, ano_ref, situacoes):
         if parcial in anos:
             l["ano_parcial_excluido"] = parcial
         if len(completos) < ANOS:
-            add("historico_curto", n=len(completos))
+            add("historico_curto", "historico_sem_media" if l.get("dpa_medio") is None else None,
+                n=f"{len(completos)} de {ANOS}")
 
         vals = [dy.get(a, 0.0) for a in completos]
         lac = []
@@ -323,10 +344,10 @@ def qualidade(linhas, brutos, ano_ref, situacoes):
                 if (md == 0 or vals[i] > FATOR_EXTRA * md) and pico:
                     ext.append(a)
             if ext:
-                add("extraordinario", anos=", ".join(ext))
+                add("extraordinario", anos=_e(ext))
                 extra["anos_extraordinarios"] = ext
             if rob > 0 and d12 > FATOR_DY12M * rob:
-                add("dy12m_atipico")
+                add("dy12m_atipico", x="mais de 10" if d12 > 10 * rob else f"{d12 / rob:.1f}".replace(".", ","))
             # juízes do 1º pregão: teto calculado com anos-lacuna (provável falha da fonte) não entra no filtro
             if lac and l["status_robusto"] == "abaixo_teto":
                 l["status_robusto"] = "abaixo_teto_conferir"
@@ -385,20 +406,22 @@ def qualidade(linhas, brutos, ano_ref, situacoes):
 
         # margens absurdas (clássica OU robusta). Positiva implausível = grave (teto não se aplica);
         # negativa extrema = só atenção (ex.: BPAC11, banco líquido que paga pouco em relação ao preço).
-        ms = [v for v in (l.get("margem"), l.get("margem_robusta")) if v is not None]
-        if ms and max(ms) > MARGEM_MAX:
-            add("margem_extrema", m=f"{max(ms):.1f}".replace(".", ","))
-        elif ms and min(ms) < MARGEM_MIN:
-            add("margem_negativa_extrema", m=_pct(min(ms)))
+        ms = [(v, teto) for v, teto in ((l.get("margem"), "da média simples"), (l.get("margem_robusta"), "robusto"))
+              if v is not None]
+        if ms and max(ms)[0] > MARGEM_MAX:
+            add("margem_extrema", m=f"{max(ms)[0]:.1f}".replace(".", ","), teto=max(ms)[1])
+        elif ms and min(ms)[0] < MARGEM_MIN:
+            add("margem_negativa_extrema", m=_pct(min(ms)[0]), teto=min(ms)[1])
         # tendência (campo v1) — ignorada quando o último ano completo é um ano-lacuna (provável falha da fonte)
         if (l.get("tendencia") is not None and l["tendencia"] <= TENDENCIA_QUEDA and anos[-1] not in lac):
-            add("tendencia_queda", t=f"{abs(l['tendencia']):.1f}".replace(".", ","))
+            add("tendencia_queda", "tendencia_zero" if dy.get(anos[-1], 0.0) <= 0 else None, ano=anos[-1],
+                t=f"{abs(l['tendencia']):.1f}".replace(".", ","), n=l["anos_historico"])
         dm, d12p = l.get("dy_medio"), l.get("dy_12m")
         if dm and d12 > 0 and d12p is not None and d12p < FATOR_DY12M_BAIXO * dm:
             add("dy12m_baixo", d12=f"{d12p:.1f}".replace(".", ","), dm=f"{dm:.1f}".replace(".", ","))
         ult = anos[-1]
         if pm.get(ult) and preco < QUEDA_PRECO * pm[ult]:
-            add("preco_desabou")
+            add("preco_desabou", ano=ult)
         if l.get("dpa_medio") and d12 == 0:
             add("sem_proventos_12m")
 

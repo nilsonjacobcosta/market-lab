@@ -18,13 +18,13 @@ Horários em Brasília (UTC−3). "RB" = runbook em `runbooks/`. Ao concluir, re
 | O quê | Runbook |
 |---|---|
 | Revisão completa de `situacoes_especiais.json` (encerrar casos, abrir novos) | RB 02 |
-| Conferência rápida do controle acionário contra o cadastro da CVM (`CONTROLE_ACIONARIO`). **Planejado:** uma rotina mensal fará isso e abrirá uma issue; enquanto não existir, rodar o script do RB 01 §5.2 à mão | RB 01 |
+| Conferência rápida do controle acionário contra os dados abertos da CVM (registro cancelado, espécie de controle declarada, formulário novo). **Planejado:** uma rotina mensal fará isso e abrirá uma issue; enquanto não existir, rodar o roteiro do RB 01 §5.2 à mão | RB 01 |
 | Conferir se algum papel com cotação passou a "sem cotação" (ou o contrário) | RB 03 |
 
 ## A cada 60 dias (no máximo)
 | O quê | Próxima data-limite | Runbook |
 |---|---|---|
-| Revisão manual completa do controle acionário (campo `atualizado` de `estatais.json`). **Planejado:** aviso na página quando a revisão passar de 60 dias | **01/01/2027** (última: 02/11/2026). Fazer até **15/12/2026** | RB 01 |
+| Revisão manual completa do controle acionário (campo `atualizado` de `estatais.json`). **Planejado:** aviso na página quando a revisão passar de 60 dias | **26/02/2027** (última: 28/12/2026). Fazer até **15/02/2027** | RB 01 |
 
 ## Trimestral — depois dos balanços (ITR/DFP)
 Prazos legais: ITR até 45 dias após o fim do trimestre; DFP até 3 meses após o fim do exercício. Os arquivos de
@@ -49,6 +49,12 @@ Dados Abertos da CVM são atualizados **semanalmente**, por isso a conferência 
 | **Trimestral** | Terminal de estudo do Bitcoin: reler os termos do Bitview e confirmar a licença dos dados | RB 14 |
 | Abril (com a DFP) | Revisar faixas do semáforo da qualidade financeira (Selic/custo de capital) — decisão do dono, ver `docs/monitor-besst/fase2-fundamentos.md` §5 | RB 08 §5.6 |
 | Abril (com a DFP) | Revisão completa do universo (novas listagens nos 5 setores, deslistagens) | RB 03 |
+
+## Com data marcada
+| Data | O quê | Runbook |
+|---|---|---|
+| **29/01/2027** | Santander (SANB3, SANB4, SANB11): o leilão da oferta de troca é na véspera, às 15h. Escrever o resultado, ou a nova data, no texto do caso | RB 02 §5.3 |
+| **02/03/2027** | Santander: o prazo dos demais acionistas acaba em 01/03. Remover o caso, se a empresa continuar listada | RB 02 §5.3 |
 
 ## Por evento (sem data)
 | Gatilho | Runbook |

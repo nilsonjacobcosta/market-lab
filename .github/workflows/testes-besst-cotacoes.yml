@@ -5,6 +5,11 @@ on:
     paths:
       - "carteiras/besst-cotacoes/**"
       - "carteiras/monitor-besst/index.html"
+      - "scripts/besst_painel.py"
+      - "dados/besst/situacoes_especiais.json"
+      - "carteiras/besst-quadro/legenda.json"
+      - "tests/test_besst_textos.py"
+      - "tests/monitor_ficha.test.js"
       - "tests/pagina.test.js"
       - "tests/test_besst_cotacoes.py"
       - "tests/ordem.test.js"
@@ -32,8 +37,10 @@ jobs:
           node-version: "22"
       - name: Testes textuais (JSON, HTML e JS, sem rede)
         run: python3 -m unittest tests/test_besst_cotacoes.py -v
-      - name: Testes da ordem (node)
-        run: node --test tests/ordem.test.js
+      - name: Textos dos alertas do Monitor, conferidos papel a papel (sem rede)
+        run: python3 -m unittest tests/test_coleta.py tests/test_besst_textos.py -v
+      - name: Testes da ordem e da ficha do Monitor (node)
+        run: node --test tests/ordem.test.js tests/monitor_ficha.test.js
       - name: Teste da página em jsdom (executa o JS)
         run: |
           npm install --no-save --no-audit --no-fund jsdom

@@ -5,15 +5,23 @@ on:
     paths:
       - "carteiras/besst-quadro/**"
       - "carteiras/besst-cotacoes/ordem.js"
+      - "comum/paraque.css"
       - "index.html"
       - "dados/besst/estatais.json"
       - "dados/besst/fundamentos.json"
+      - "scripts/besst_painel.py"
       - "scripts/quadro/**"
       - "tests/quadro.test.js"
+      - "tests/quadro_leitura.test.js"
       - "tests/quadro_pagina.test.js"
       - "tests/test_besst_quadro.py"
+      - "tests/test_besst_controle.py"
+      - "dados/besst/universo.json"
+      - "carteiras/monitor-besst/index.html"
+      - "manutencao/calendario.md"
       - ".github/workflows/testes-besst-quadro.yml"
       - "manutencao/runbooks/13-*.md"
+      - "manutencao/runbooks/01-*.md"
   schedule:
     # Semanal (segunda): pega mudança de formato do painel.json, setor/controle novo e alerta sem texto (RB 13).
     - cron: "37 11 * * 1"
@@ -37,9 +45,11 @@ jobs:
         with:
           node-version: "22"
       - name: Testes textuais (JSON, HTML e JS, sem rede)
-        run: python3 -m unittest tests/test_besst_quadro.py -v
+        run: python3 -m unittest tests/test_besst_quadro.py tests/test_besst_controle.py -v
       - name: Testes da posição (node)
         run: node --test tests/quadro.test.js
+      - name: Testes do que a ficha diz, contra os dados brutos do Monitor (node)
+        run: node --test tests/quadro_leitura.test.js
       - name: Teste da página em jsdom (executa o JS; sem jsdom no CI é erro)
         run: |
           npm install --no-save --no-audit --no-fund jsdom@26.1.0
