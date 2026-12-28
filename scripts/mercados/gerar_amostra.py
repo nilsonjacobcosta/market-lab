@@ -27,7 +27,7 @@ SAIDA_PADRAO = os.path.join(col.RAIZ, "monitor", "mercados", "_amostra", "mercad
 AGORA = dt.datetime(2026, 11, 16, 23, 10, tzinfo=dt.timezone.utc)
 SEMENTE = 20261116
 SERIE_ANTERIOR, SERIE_SEM_DADOS = "idx_psi", "risco_hy"
-JUROS_BASICOS = ("juros_br_selic", "juros_eua_fed", "juros_ea_bce")
+JUROS_BASICOS = ("juros_br_selic", "juros_eua_fed", "juros_ea_bce", "juros_jp_boj")
 
 # id -> (valor final aproximado, volatilidade por passo, tipo). "nivel": passeio multiplicativo
 # com tendência; "taxa": passeio aditivo com retorno à média, dentro de [mín, máx].
@@ -62,6 +62,7 @@ PERFIS = {
     "juros_eua_3m": (4.3, 0.08, "taxa", 0, 6.2), "juros_eua_6m": (4.4, 0.08, "taxa", 0, 6.3),  # valores inventados
     "juros_ea_2a": (2.4, 0.06, "taxa", -0.9, 5), "juros_ea_10a": (3.0, 0.06, "taxa", -0.7, 5),  # valores inventados
     "juros_eua_fed": (4.25, 0.06, "taxa", 0.25, 6.5), "juros_ea_bce": (2.75, 0.05, "taxa", -0.5, 4),  # valores inventados
+    "juros_jp_boj": (1.5, 0.05, "taxa", 0, 3), "infl_jp_12m": (2.5, 0.2, "taxa", -2, 4),  # valores inventados
     "acoes_eua_dy": (1.07, 0.04, "taxa", 0.9, 14),  # valores inventados
     "risco_hy": (3.2, 0.15, "taxa", 2.5, 20), "infl_br_12m": (4.6, 0.35, "taxa", 1.8, 17),
     "juros_br_selic": (13.75, 0.12, "taxa", 2, 26.5), "juros_br_focus": (12.8, 0.1, "taxa", 2, 22), "infl_ea_12m": (4.0, 0.2, "taxa", -0.6, 10.6),
@@ -77,7 +78,7 @@ INICIO_PROPRIO = {"btc_usd": "2014-09-15", "eth_btc": "2017-11-06", "idx_psi": "
                   "cripto_dominancia_btc": "2026-02-01", "cripto_valor_total": "2026-02-01"}
 ULTIMO_MENSAL = {"acoes_eua_dy": "2026-09-01", "cpi_eua": "2026-10-01", "liq_eua_m2": "2026-09-01", "infl_br_12m": "2026-10-01",
                  "liq_br_base": "2026-09-01", "liq_br_m2": "2026-09-01", "infl_ea_12m": "2026-10-01",
-                 "infl_pt_12m": "2026-10-01", "liq_ea_m3": "2026-08-01"}
+                 "infl_pt_12m": "2026-10-01", "infl_jp_12m": "2026-10-01", "liq_ea_m3": "2026-08-01"}
 
 
 def datas_da_serie(serie: dict, hoje: dt.date) -> list[dt.date]:

@@ -152,3 +152,8 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 - O endereço com `#quadro` abre no quadro, e a âncora não some mais do endereço.
 - `comum/paraque.css`: o resumo "O que mostra, como ler e o que não mostra" não tinha seta nos 22 painéis que usam a folha. Agora tem, fechada e aberta. O workflow do Quadro passa a rodar quando a folha muda.
 - Testes que falhavam antes da correção: 4 da página, 2 da posição e 4 textuais. O runbook RB 13 foi atualizado.
+
+## 28/12/2026 — Mercados e ciclos: juro e inflação do Japão na coleta
+- Entram `juros_jp_boj`, o juro básico do Banco do Japão pelo BIS, e `infl_jp_12m`, a inflação em 12 meses pelo Statistics Dashboard, do órgão de estatística do Japão. As duas fontes são oficiais, sem chave e sem cadastro, e as séries começam em 2000. Servem ao painel do Japão em Um mercado por vez, e nenhum gráfico de Mercados e ciclos muda.
+- Em três épocas o Banco do Japão não fixou um juro, e o BIS não traz valor. O catálogo completa com três pontos lidos em documentos do próprio banco (`pontos_documentados`). Conferência: o juro de um dia medido pelo Banco do Japão fica, em cada época, em média a no máximo 0,06 ponto do valor usado, e acompanha as 16 mudanças desde 2000 em até três dias úteis.
+- Conferência real em 28/12/2026, com o próprio coletor no GitHub Actions, só de leitura: 84 das 85 séries saíram "ok" (a outra não é coletada, por licença), e o aceite não apontou erro. A leitura do arquivo do BIS, de mais de 400 MB, levou menos de três segundos. Em uma execução do mesmo dia, o Banco Central do Brasil respondeu "304" ao pedido da Selic; ela ficou "anterior", com os pontos da última coleta, e na execução seguinte voltou.
