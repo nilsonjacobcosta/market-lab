@@ -282,8 +282,9 @@ class TestAparencia(unittest.TestCase):
 class TestContrato(unittest.TestCase):
     def test_carrega_ordem_da_irma_e_quadro(self):
         self.assertIn('<script src="../besst-cotacoes/ordem.js"></script>', HTML)
-        self.assertIn('<script src="quadro.js"></script>', HTML)
-        self.assertIn('<script src="leitura.js"></script>', HTML)
+        # o número depois de ?v= evita misturar página nova com script guardado pelo navegador
+        for arquivo in ("quadro.js", "leitura.js"):
+            self.assertRegex(HTML, rf'<script src="{re.escape(arquivo)}\?v=\d{{8}}"></script>')
 
     def test_workflow_dispara_com_ordem_js(self):
         wf = (REPO / ".github" / "workflows" / "testes-besst-quadro.yml").read_text(encoding="utf-8")

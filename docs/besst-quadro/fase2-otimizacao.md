@@ -1,0 +1,128 @@
+# Quadro do BESST — fase 2: aprender a ler e confiar no que lê (28/12/2026)
+
+## Pedido
+Em 25/12/2026 o dono pediu times de especialistas para otimizar o painel inteiro, de modo que ele **facilite a aprendizagem** e **apresente dados e alertas de forma fidedigna**. A análise anterior já tinha apontado sete problemas. Seis foram corrigidos num pull request próprio (#124). O sétimo, o caminho longo até o quadro, entrou aqui porque muda o desenho aprovado.
+
+## Antes e depois
+Medido em 28/12/2026 no Chromium, com o mesmo script nas duas versões e os mesmos dados.
+
+| Medida | Antes | Agora |
+|---|---:|---:|
+| Onde começa a primeira célula, celular de 360×640 | 4.051 px | 1.370 px |
+| Onde começa a primeira célula, celular de 390×844 | 3.801 px | 1.269 px |
+| Onde começa a primeira célula, computador de 1280×900 | 1.767 px | 723 px |
+| Palavras antes da primeira célula | 1.034 | 369 |
+| Fichas em que o título "Alertas" fica fora da primeira tela, celular de 390×844 | 82 de 82 | 0 de 82 |
+| Arquivos carregados, sem compressão | 337 KB | 380 KB |
+
+## O que mudou
+**Alertas**
+- Cada um dos 16 alertas do Monitor tem texto próprio, com o ano e o número da empresa quando existem. Antes, no Iniciante, a frase era a mesma para todas.
+- O texto diz o efeito na conta. Exemplo: "A conta do preço-teto deixa 2025 de fora, mas ainda inclui 2023" (TIMS3).
+- Fora do quadro, onde o Monitor não aplica o preço-teto, os textos não usam o teto como medida.
+- A célula mostra um triângulo vazado (atenção) ou cheio (grave). Os alertas passaram para o começo da ficha, com "o que conferir e onde".
+- Os números usam o mesmo arredondamento do Monitor, para a ficha não dizer 4,3% onde o Monitor diz 4,2%.
+
+**Leitura**
+- Cotação, preço-teto e "A ordem não é indicação" ficam escritos logo acima das células.
+- Uma chave curta fica encostada no quadro, com cada sinal ao lado do que quer dizer. Escala da barrinha, cores e letras de controle vêm depois do quadro.
+- A ficha tem um resumo curto e, em seguida, alertas, conta do teto, DY médio (com o dos últimos 12 meses), critérios, classes (só quando há mais de uma) e controle.
+- Barras mostram os proventos por ação ano a ano: cheias, as que entram na conta; vazadas, as que ficam de fora, com o motivo escrito.
+- O modo Iniciante ou Completo é trocado dentro da ficha, sem fechá-la.
+- "O que levar daqui" e um exercício de quatro perguntas com empresas inventadas. O exercício não dá nota nem guarda resposta.
+
+**Confiança**
+- "?" depois dos anos quando a fonte pode ter falhado.
+- O topo separa a data dos preços da data da pesquisa sobre quem controla cada empresa, e diz quantas falta confirmar (13).
+- Aviso e "O que este quadro não diz" estão no HTML: aparecem mesmo se os dados não carregarem.
+
+## Decisões do dono tocadas por esta fase
+Nenhuma foi revogada, mas todas mudam de aparência. Confira antes de aprovar.
+
+| Decisão anterior | O que muda | Por quê |
+|---|---|---|
+| Célula sem marca de alerta (12/12/2026) | Triângulo no canto, igual ao nível de alerta do Monitor | Sem ele, 6 das 7 empresas mais abaixo do teto pareciam limpas |
+| ※ quando há situação especial | Sai o ※; a célula escreve o motivo ("situação especial", "quase sem negócios", "sem proventos") | O sinal não se explicava |
+| "Como ler" acima do quadro | Vai para o bloco recolhido do começo; a chave curta assume o papel | Eram cerca de seis telas de texto antes do quadro |
+| Legendas acima do quadro | Escala da barrinha, cores e letras descem para depois do quadro | Mesmo motivo |
+| Os quatro critérios na ficha, um por um | Continuam, separados e sem soma, com a resposta em palavras no lugar de ✓ | "✓" lado a lado parecia nota |
+| Texto de "O que este quadro não diz" | O segundo item passa a dizer que abaixo do teto a cotação pode cair mais, que acima pode subir e que dá para perder dinheiro | Pedido do juiz de linguagem |
+| Modo escolhido no topo | Passa para dentro da ficha | É onde ele tem efeito |
+
+A posição das células, as faixas, a cor só por setor, a ausência de verde e vermelho, a ausência de cotação e a letra de controle não mudaram. O teste que muda alerta, nota, DY e controle continua confirmando que nada disso move uma célula.
+
+## Como foi feito
+Quatro times trabalharam em dados e alertas, aprendizagem, linguagem e uso. **O limite de uso interrompeu os quatro duas vezes, e nenhum entregou relatório final.** O trabalho aproveitou os arquivos que eles deixaram, depois de conferir cada afirmação.
+
+Quatro juízes independentes revisaram a versão seguinte (5d14932). Os quatro deram "aprovado com correções obrigatórias".
+
+| Juiz | Obrigatórias | O que foi feito |
+|---|---|---|
+| J1, dados | TIMS3 dizia que a conta descarta "só o maior ano"; duas divergências entre classes omitiam anos com zero | Texto diz os anos que saem e os que ficam; anos com zero entram na comparação |
+| J2, linguagem | "6 das 7 têm alerta" convidava a escolher a que sobra; Oi aparecia só como "cotação antiga"; causa afirmada sem prova; faltava dizer que dá para perder dinheiro; quatro critérios pareciam aprovação | Todos os textos refeitos |
+| J3, engenharia e acessibilidade | Foco sumia ao girar a tela com a ficha aberta; ficha apertada com letra dobrada; triângulo cobria o "?" com espaçamento de texto | Corrigidos e medidos no navegador |
+| J4, aprendizagem | Preço-teto sem explicação junto do quadro; ordem sem aviso para quem entra pelo link direto; barras sem dizer a altura nem o motivo; teto decidido por um só ano sem aviso | Todos escritos ao lado do que explicam |
+
+J1 fez 3.136 comparações com os dados brutos, com script próprio.
+
+Três pedidos foram atendidos de outro jeito:
+- **J4 queria "abaixo do teto" escrito dentro de cada célula.** Não cabe em 82 px sem mudar o desenho do dono. A frase ficou na chave, encostada nas células.
+- **J2 queria mais dois itens em "O que este quadro não diz".** A lista passaria da primeira tela no celular de 360×640. O risco de perda entrou no segundo item; "os 6% são uma escolha" ficou no exemplo, na ficha e no glossário.
+- **J4 queria "maior (fora)" e "menor (fora)" sob as barras.** O texto logo abaixo diz quais anos ficam fora e por quê.
+
+Depois dos juízes, a leitura das 82 fichas ainda achou quatro erros, todos corrigidos:
+- a explicação de "corporation" caía na CPFL e no ABC Brasil, que têm dono;
+- um termo era explicado sem aparecer na ficha (Light);
+- "pagou 100% menos" para empresas sem nenhum provento no ano;
+- a ficha cortava metade do texto do Monitor sobre situação especial.
+
+<!-- conferência final -->
+
+## Conferência
+- **Testes:** 71 em JavaScript e 26 em Python. Os números dos alertas são refeitos a partir de `dados/besst/brutos/ultimo.json`.
+- **Dados simulados:** as mesmas 97 verificações passam em oito cenários: dados de hoje, virada do ano (04/01/2027), depois dos balanços (15/03/2027), preços 80% maiores, preços 55% menores, fonte sem falhas, saída de nove empresas e controle todo confirmado.
+- **Navegador (Chromium):** 28 combinações de tela, tema e tamanho de letra sem sobreposição nem rolagem lateral. Também impressão, falha de rede, cores forçadas, teclado, giro da tela e espaçamento de texto da WCAG 1.4.12.
+- **axe 4.14.1:** sem violação nas fichas. No quadro, uma exceção registrada pelo J3 (`label-content-name-mismatch`): a regra compara todo o texto visível da célula, e o nome acessível diz os números por extenso. Ele começa pelo código e pelo nome, que são o que identifica a célula.
+
+**Não conferido:** celular real, leitor de tela, Safari, Firefox e pessoas de verdade.
+
+## Base sobre aprendizagem
+Estes estudos tratam de ensino em geral. **Aplicá-los a este quadro é inferência**; só o teste com pessoas confirma.
+
+| Escolha no painel | Base | Nível |
+|---|---|---|
+| Explicação ao lado do que explica (chave, nota das barras) | Castro-Alonso et al. (2021) relatam duas meta-análises a favor de texto e figura juntos: d = 0,72 e g = 0,63 | A, por fonte secundária |
+| Exercício com perguntas | Serra et al. (2025) relatam efeito médio de testar a própria memória, g = 0,50 em duas meta-análises | A, por fonte secundária |
+| Resposta que explica o erro | Wisniewski, Zierer e Hattie (2020): meta-análise de 435 estudos, d = 0,48, com muita variação entre tipos de retorno | A |
+| "É uma conta com proventos passados, não uma previsão" repetido onde o número aparece | Priolo et al. (2025): leigos (n = 244) se deixam influenciar mais pelo desempenho passado do que profissionais (n = 74) ao julgar fundos | B |
+
+Autores, ano, título, revista e DOI conferidos em 28/12/2026 na cópia aberta oficial do PubMed Central:
+- CASTRO-ALONSO, J. C.; DE KONING, B. B.; FIORELLA, L.; PAAS, F. Five Strategies for Optimizing Instructional Materials: Instructor- and Learner-Managed Cognitive Load. *Educational Psychology Review*, v. 33, n. 4, p. 1379-1407, 2021. DOI 10.1007/s10648-021-09606-9. [PMC7940870](https://pmc.ncbi.nlm.nih.gov/articles/PMC7940870/)
+- PRIOLO, G.; VACONDIO, M.; STOCCO, M.; NAVA, V.; RUBALTELLI, E. Past performance impacts financial judgments and willingness to sell more than types of fund, differences between professionals vs. lay people. *Scientific Reports*, v. 15, 35502, 2025. DOI 10.1038/s41598-025-19313-y. [PMC12514312](https://pmc.ncbi.nlm.nih.gov/articles/PMC12514312/)
+- SERRA, M. J.; KAMINSKE, A. N.; NEBEL, C.; COPPOLA, K. M. The Use of Retrieval Practice in the Health Professions: A State-of-the-Art Review. *Behavioral Sciences*, v. 15, n. 7, 974, 2025. DOI 10.3390/bs15070974. [PMC12292765](https://pmc.ncbi.nlm.nih.gov/articles/PMC12292765/)
+- WISNIEWSKI, B.; ZIERER, K.; HATTIE, J. The Power of Feedback Revisited: A Meta-Analysis of Educational Feedback Research. *Frontiers in Psychology*, v. 10, 3087, 2020. DOI 10.3389/fpsyg.2019.03087. [PMC6987456](https://pmc.ncbi.nlm.nih.gov/articles/PMC6987456/)
+
+## Teste com 2 ou 3 pessoas (pendente com o dono)
+Os leitores do J4 foram simulados; isso não substitui gente. Use o celular da própria pessoa, com o link terminado em `#quadro`, sem explicar nada. Peça que ela pense em voz alta e não corrija durante o teste.
+
+| Pergunta | Acerto | Erro |
+|---|---|---|
+| 1. O que o +49,6% do BBAS3 quer dizer? | O preço está abaixo de um valor calculado com pagamentos passados | "Subiu" ou "vai render" |
+| 2. Qual destas o quadro está indicando? Por que o BBAS3 é o primeiro? | Nenhuma; a ordem vem da conta e da negociação | Apontar a primeira ou o maior número |
+| 3. O que são os quadradinhos cheios do BPAC11? | O preço está muito acima do teto | Nota, qualidade ou risco |
+| 4. Abra o BBAS3: o que são as barras, e por que algumas estão vazias? | Pagamentos por ano; o maior, o menor e o ano incompleto ficam fora | Preços ou tetos de cada ano |
+| 5. O que você faria antes de decidir qualquer coisa? | Leria os alertas ou conferiria se o pagamento se repete | "Compraria, está 49% abaixo" |
+
+Se uma de três pessoas errar a pergunta 1 ou a 2, o trecho precisa ser refeito.
+
+## Limites que permanecem
+- **O painel não publica o preço médio de cada ano.** Por isso a ficha diz que um pagamento fora do comum "pode puxar" o DY médio, e não que puxou.
+- **Textos de situação especial vêm do Monitor** (`dados/besst/situacoes_especiais.json`). O J2 sugeriu rever "OPA a caminho" e "Banco em crise"; a mudança é no Monitor, não aqui.
+- **Navegador sem `<dialog>`:** o Tab pode sair da ficha para a página coberta.
+- **Virada do ano:** com os preços e proventos de hoje, quatro empresas mudam de lugar na virada para 2027, porque a conta passa a usar 2022 a 2026. BBDC4 e BBSE3 sobem para "30% ou mais abaixo", TAEE11 desce para "10% a 30%" e CEBR5 sai do bloco à parte.
+- **A conclusão jurídica cabe a advogado.** Os juízes de linguagem só leram risco.
+
+## Fontes dos dados
+`dados/besst/painel.json`, `fundamentos.json` e `estatais.json` (só a data); fechamento de 23/12/2026. Dado público não é dado certo.
+
+Material educativo. Não é recomendação de investimento.
