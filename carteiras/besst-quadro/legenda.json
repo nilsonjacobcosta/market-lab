@@ -166,7 +166,7 @@
     "ficha": "Pode ser falha da fonte, ou a ação pode ter saído da bolsa: no site da CVM, veja a situação do registro da empresa."
   },
   "sem_teto_motivos": {
-    "situacao_especial": "O Monitor BESST não aplica o preço-teto a esta ação: a empresa está em situação especial, e os proventos passados não servem de referência.",
+    "situacao_especial": "O Monitor BESST não aplica o preço-teto a esta ação: a empresa está em situação especial, e a conta do teto só olha proventos passados.",
     "sem_negociacao": "O Monitor BESST não aplica o preço-teto a esta ação: quase não há negócios, e a cotação da fonte pode não refletir negócios reais.",
     "margem_extrema": "O Monitor BESST não aplica o preço-teto a esta ação: a conta deu um teto muito acima da cotação, fora do que o Monitor aceita.",
     "sem_proventos": "O Monitor BESST não aplica o preço-teto a esta ação: a fonte não mostra proventos nos anos completos da conta. Não pagar proventos não diz, sozinho, se a empresa vai bem ou mal.",
@@ -339,6 +339,7 @@
   "situacoes": {
     "crise_negociacao_restrita": "Crise com negociação restrita.",
     "falencia": "Falência.",
+    "liquidacao": "Liquidação da empresa: ela decidiu encerrar as atividades.",
     "opa_concluida": "Oferta pública de aquisição das ações (OPA) concluída.",
     "opa_pendente": "Oferta pública de aquisição das ações (OPA) anunciada.",
     "recuperacao_judicial": "Recuperação judicial.",
@@ -348,7 +349,8 @@
   "situacoes_termos": {
     "opa": " OPA é uma oferta pública para adquirir as ações dos outros sócios.",
     "leil": " Leilão: as ordens se juntam por um tempo e os negócios saem todos de uma vez, e não a qualquer hora do pregão.",
-    "controladora": " Controladora é a sócia que tem a maioria dos votos e comanda a empresa."
+    "controladora": " Controladora é a sócia que tem a maioria dos votos e comanda a empresa.",
+    "controlador\\b": " Controlador é o sócio que tem a maioria dos votos e comanda a empresa."
   },
   "ficha": {
     "modo_iniciante": "Sem valores em reais.",
@@ -572,7 +574,7 @@
     },
     "situacao": {
       "termo": "Situação especial",
-      "definicao": "Fato registrado à mão que tira dos proventos passados o valor de referência. Recuperação judicial: a empresa renegocia dívidas com proteção da Justiça. Falência: a Justiça encerra a empresa para pagar os credores. OPA (oferta pública de aquisição de ações): alguém se oferece para adquirir as ações dos outros sócios, o que pode tirar a empresa da bolsa."
+      "definicao": "Fato registrado à mão que faz o Monitor não aplicar o preço-teto à ação. Recuperação judicial: a empresa renegocia dívidas com proteção da Justiça. Falência: a Justiça encerra a empresa para pagar os credores. Liquidação: a empresa decidiu encerrar, paga as dívidas e divide o que sobrar. OPA (oferta pública de aquisição de ações): alguém se oferece para adquirir as ações dos outros sócios, o que pode tirar a empresa da bolsa."
     },
     "faixa": {
       "termo": "Ordem das células",

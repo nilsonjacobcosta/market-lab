@@ -275,7 +275,7 @@ test("situação especial: o fato vem do Monitor, sem o efeito que ele prevê ne
   assert.match(ruim.alertas[0].texto, /^Falência\./);
   const so = (x) => ficha(c, "iniciante", p => Object.assign(p, {alertas: ["situacao_especial"], alertas_texto: ["Situação especial: " + x], situacao_especial: {tipo: "falencia"}})).alertas[0].texto.replace(/ O Monitor revisou .*$/, "");
   assert.equal(so("fato — o preço tende a seguir a oferta."), "Fato."); assert.equal(so("fato — preço-teto não se aplica."), "Fato."); assert.equal(so("europa em foco"), "Europa em foco.", "não explica OPA dentro de outra palavra");
-  assert.match(so("negociação só em leilão — x"), /^Negociação só em leilão\. Leilão: as ordens/); assert.match(so("a controladora anunciou oferta"), /oferta\. Controladora é a sócia/);
+  assert.match(so("negociação só em leilão — x"), /^Negociação só em leilão\. Leilão: as ordens/); assert.match(so("a controladora anunciou oferta"), /oferta\. Controladora é a sócia[^.]*\.$/); assert.match(so("o controlador anunciou oferta"), /oferta\. Controlador é o sócio[^.]*\.$/);
   /* OPA vem explicada, e a queda da cotação não aparece como "motivo desconhecido" quando o fato já está escrito acima. */
   const sit = (tipo, textoMonitor) => ficha(NA_GRADE, "iniciante", p => Object.assign(p, {alertas: ["preco_desabou", "situacao_especial"], alertas_texto: ["x", textoMonitor], situacao_especial: {tipo}})).alertas.map(a => a.texto);
   const [fato, queda] = sit("opa_pendente", "Situação especial: OPA registrada."); assert.match(fato, /OPA registrada\. OPA é uma oferta pública/); assert.match(queda, /Veja primeiro o fato registrado acima\.$/); assert.doesNotMatch(queda, /costuma ter um motivo/);
