@@ -8,6 +8,9 @@ Critérios:
   dias sem valor;
 - cada referência em dólares da escada bate com o indicador dela (preço ÷ referência), com folga de 0,5%;
 - último dia completo com no máximo 3 dias de atraso;
+- nenhum salto fora do comum no último dia: mais de 3 vezes a maior mudança diária dos 12 meses anteriores. Em 12 anos de dados
+  isso aconteceu 4 vezes nas 20 séries. A publicação espera um dia, e a fonte tem tempo de corrigir; no dia seguinte, se o valor
+  se confirmar, ela sai sozinha. Para publicar antes, conferir o valor e usar "aceitar revisão";
 - na última semana em comum, preço a até 10% do Yahoo e custo a até 5% da Coin Metrics. Sem a segunda fonte, ou com ela parada há
   mais de 21 dias, avisa e segue; a página mostra até quando vai a comparação;
 - com --anterior: o último dia não anda para trás, e o passado não muda, nem nas semanas nem nos últimos 12 meses, dia a dia. Uma
@@ -29,6 +32,7 @@ CATALOGO = os.path.join(AQUI, "catalogo.json")
 ATRASO_MAXIMO, SEGUNDA_FONTE_VELHA = 3, 21   # dias
 SEM_VALOR = 0.01                        # parte dos pontos de uma série que pode faltar
 FOLGA_NIVEL = 0.005
+SALTO = 3
 LIMITE_PRECO, LIMITE_CUSTO = 10, 5      # % de diferença na última semana em comum com a segunda fonte
 MUDOU, PARTE_QUE_MUDOU = 0.02, 0.02
 CAMPOS = ("gerado_utc", "gerado_brt", "ultimo_dia", "fonte", "halvings", "preco", "niveis", "indicadores", "no_quarto_mais_baixo",
@@ -56,6 +60,18 @@ def _serie(nome: str, v, tamanho: int, faixa: tuple[float, float], pode_comecar_
         if x is not None and not faixa[0] <= x <= faixa[1]:
             return [f"{nome}: valor {x} no ponto {i}, fora da faixa {list(faixa)}"]
     return []
+
+
+def salto_no_ultimo_dia(d: dict, faixas: dict) -> list[str]:
+    """Séries em que a mudança do último dia foge do que ela mesma fez nos 12 meses anteriores. Razão para as que só têm valor
+    positivo; diferença para as que passam por zero."""
+    erros = []
+    for k, v in d["diario"]["valores"].items():
+        x = [y for y in v if y is not None]
+        mudou = [abs(math.log(b / a)) if faixas[k][0] > 0 else abs(b - a) for a, b in zip(x, x[1:])]
+        if mudou[-1] > SALTO * max(mudou[:-1]):
+            erros.append(f"{k}: salto fora do comum no último dia, de {x[-2]} para {x[-1]}")
+    return erros
 
 
 def _niveis(d: dict, itens: dict) -> list[str]:
@@ -124,6 +140,8 @@ def validar(d: dict, cat: dict, hoje: dt.date, anterior: dict | None = None, amo
             erros.append(f"o último dia andou para trás: de {anterior['ultimo_dia']} para {d['ultimo_dia']}")
         if not aceitar_revisao:
             erros += passado_mudou(d, anterior)
+    if not erros and not aceitar_revisao:
+        erros += salto_no_ultimo_dia(d, faixas)
     return erros
 
 

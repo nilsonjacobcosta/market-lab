@@ -24,6 +24,17 @@ def indice(iso: str) -> int:
 # ---------------------------------------------------------------- séries
 
 
+def media(v: list, janela: int) -> list:
+    """Média simples dos últimos `janela` dias; None enquanto a janela não estiver completa."""
+    out, soma, faltam = [], 0.0, 0
+    for i, x in enumerate(v):
+        sai = v[i - janela] if i >= janela else 0
+        soma += (x or 0) - (sai or 0)
+        faltam += (x is None) - (sai is None)
+        out.append(soma / janela if i + 1 >= janela and not faltam else None)
+    return out
+
+
 def razao(a: list, b: list, fator: float = 1.0) -> list:
     """a ÷ b × fator, dia a dia; None onde falta um dos dois ou b é zero."""
     return [None if x is None or not y else fator * x / y for x, y in zip(a, b)]
@@ -52,16 +63,16 @@ def posicao(historico: list, valor: float) -> float:
     return 100 * sum(x <= valor for x in h) / len(h)
 
 
-def ultima_vez(v: list, baixo: bool, folga: int = 91) -> int | None:
-    """Última posição, antes do período atual, em que a série esteve tão baixa (ou tão alta) quanto hoje. O período atual
-    junta os dias nesse nível separados por até `folga` dias. None se nunca esteve."""
-    hoje, ultimo = v[-1], len(v) - 1
+def neste_nivel(v: list, baixo: bool, folga: int = 91) -> tuple[int, int, int | None]:
+    """Desde quando a série está tão baixa (ou tão alta) quanto hoje, quantos dias esteve nesse nível desde então e a última
+    vez antes disso (None se nunca esteve). Uma pausa de até `folga` dias não interrompe a contagem."""
+    hoje, desde, dias = v[-1], len(v) - 1, 1
     for i in range(len(v) - 2, -1, -1):
         if v[i] is not None and (v[i] <= hoje if baixo else v[i] >= hoje):
-            if ultimo - i > folga:
-                return i
-            ultimo = i
-    return None
+            if desde - i > folga:
+                return desde, dias, i
+            desde, dias = i, dias + 1
+    return desde, dias, None
 
 
 def periodos_abaixo(v: list, linha: float, folga: int = 91) -> list[tuple[int, int, int]]:

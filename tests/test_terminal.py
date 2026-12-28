@@ -81,6 +81,14 @@ class FichasTests(unittest.TestCase):
             certas.append(q["certa"])
         self.assertTrue(6 <= sum(certas) <= 14, "a resposta certa não fica sempre no mesmo lugar")
 
+    def test_gabarito_das_perguntas_rapidas(self):
+        # escrito de novo aqui, de propósito: trocar a opção certa em textos.json tem de parar o teste
+        certas = {"mvrv": "Que em poucos dias ele foi menor", "nupl": "É a mesma informação contada duas vezes", "lth_mvrv": "No de quem guarda há mais tempo", "lth_nupl": "LTH MVRV e Liveliness",
+                  "supply": "Só com isso, não dá para saber", "p200w": "cai", "drawdown": "150%", "reserve": "cai", "rhodl": "Dinheiro recente", "sth_share": "cairia quase a zero",
+                  "lth_sopr": "as moedas movidas valiam o triplo do custo", "sth_mvrv": "O de quem comprou há pouco", "sth_nupl": "Puell Multiple", "p200d": "Volta para perto de 1, sem o preço subir",
+                  "sopr": "Conta como moeda movida", "sth_sopr": "O custo das moedas recentes está mais perto do preço", "puell": "cai perto da metade", "thermo": "Cai um pouco", "liveliness": "cai", "sellside": "é igual nos dois"}
+        self.assertEqual({k: f["rapida"]["opcoes"][f["rapida"]["certa"]] for k, f in FICHAS.items()}, certas)
+
     def test_lacunas_dos_textos_sao_preenchidas_pela_conta(self):
         conhecidas = {"inicio", "encerrados", "menor", "maior", "menos_abaixo", "mais_abaixo", "maior_de", "maior_ate", "maior_abaixo"}
         for k, f in FICHAS.items():
@@ -94,7 +102,7 @@ class FichasTests(unittest.TestCase):
     def test_resposta_em_palavras_cobre_todos_os_casos(self):
         for k, f in FICHAS.items():
             r, linha = f["resposta"], ITENS[k].get("linha")
-            casos = {"sempre"} if "sempre" in r else {"abaixo", "acima"} if linha in (0, 1) else {"subiu", "caiu", "parado"} if "subiu" in r else {"baixo", "meio", "alto"}
+            casos = {"sempre"} if "sempre" in r else {"abaixo", "acima"} if linha in (0, 1) else next(x for x in ({"subiu", "caiu", "parado"}, {"menos", "mais"}, {"baixo", "meio", "alto"}) if x & set(r))
             self.assertEqual(set(r) - {"igual"}, casos, k)
             self.assertEqual("igual" in r, k in ("mvrv", "nupl"), f"{k}: a margem é a da segunda fonte, que só preço e custo médio têm")
             for caso, texto in r.items():
@@ -146,7 +154,7 @@ class RedacaoTests(unittest.TestCase):
 
     def test_nenhum_valor_de_hoje_escrito_a_mao(self):
         # ficam as constantes das regras, os exemplos de leitura, os períodos já fechados e os números de cada estudo
-        livres = {"como_ler": r"150 dias|1\.400 dias|200 dias|7 dias|desde 2009|\b1 dia e 1 semana|\b1 e 2 anos|\b[Ee]m 1\b|[Aa]baixo de 1|[Pp]erto de 1\b|Em (0,[567]|2|10)\b|Em −?0?50%|\b0%|30%|40%|−0,10|10%",
+        livres = {"como_ler": r"150 dias|1\.400 dias|200 dias|7 dias|desde 2009|há 1 dia a 1 semana|há 1 a 2 anos|\b[Ee]m 1\b|[Aa]baixo de 1|[Pp]erto de 1\b|Em (0,[567]|2|10)\b|Em −?0?50%|\b0%|30%|40%|−0,10|10%",
                   "nao_diz": r"NUPL = 1 − 1 ÷ MVRV|50 mil|50%|100%|1%", "resposta": r"150 dias|30 dias|desde 2009|100 moedas", "regra": r"150 dias|1\.400|\b200\b|7 dias|365 dias|1 dia a 1 semana|1 a 2 anos|1 − 1 ÷|− 1\b|2009"}
         for k, f in FICHAS.items():
             for campo, r in livres.items():

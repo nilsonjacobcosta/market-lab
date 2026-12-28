@@ -32,13 +32,14 @@ Descrição de cada série: `https://bitview.space/api/series/NOME`.
 2. **Coleta ("NÃO GRAVADO")**
    - Erro de rede ou HTTP: aguarde a próxima execução. Se durar mais de 2 dias, abra o site do Bitview e veja se ele está no ar.
    - "séries com fins diferentes" ou "sem valor no último dia": a fonte está recalculando. Aguarde.
-   - "não bate com preço ÷", "não bate com a série da fonte" ou "mudou de unidade": a fonte mudou uma definição. Leia a descrição da série, corrija a conta em `coletar_terminal.py` e a regra na ficha, em `textos.json`. Não afrouxe a conferência para passar.
+   - "não bate com preço ÷", "não bate com a média", "não bate com a série da fonte" ou "mudou de unidade": a fonte mudou uma definição. Leia a descrição da série, corrija a conta em `coletar_terminal.py` e a regra na ficha, em `textos.json`. Não afrouxe a conferência para passar.
    - "domingos sem valor em algum indicador": a fonte está com muitos furos. Alguns dias sem valor passam (até 2% dos domingos). Se durar mais de uma semana, veja na descrição da série se ela mudou de começo e avise na página antes de aumentar `SEM_VALOR`.
 3. **Aceite ("REPROVADO")**
    - "semanas já publicadas mudaram" ou "dias já publicados mudaram": a fonte recalculou o histórico, ou errou nos últimos meses. Compare o `terminal.json` publicado com o novo e procure o motivo na descrição da série ou nas notas de versão do Bitview. Se fizer sentido, rode o workflow à mão com "aceitar revisão" e registre em `registro.md`.
    - "% de diferença contra Yahoo Finance" ou "Coin Metrics": veja qual das duas fontes errou. Não publique com "aceitar revisão": essa opção não vale para esta conferência, de propósito.
    - "escada: preço ÷ … dá": uma referência em dólares não bate com o indicador dela. É erro de unidade ou de série trocada, na fonte ou em `catalogo.json`.
    - "pontos sem valor" ou "sem dado no último ponto": furos demais na fonte. "Aceitar revisão" não libera este caso, de propósito. Aguarde; se durar mais de uma semana, siga a mesma regra dos domingos sem valor.
+   - "salto fora do comum no último dia": compare com o site do Bitview. Se o valor se confirmar, ele sai sozinho no dia seguinte; para publicar antes, rode à mão com "aceitar revisão".
    - "fora da faixa": valor absurdo ou recorde de verdade. Só mude a faixa do catálogo depois de conferir o valor em outra fonte.
 4. **Aviso "a segunda fonte parou":** a publicação segue, e a página diz até quando preço e custo foram conferidos. A causa está na coleta de Mercados e ciclos (RB 10).
 5. **"o bloco grande se dividiu" na página:** não é erro. A conta do dia deixou de juntar os 11 indicadores da primeira família. Se durar meses, reveja as famílias em `textos.json`.

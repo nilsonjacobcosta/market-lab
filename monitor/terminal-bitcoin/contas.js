@@ -15,7 +15,8 @@
   // formatos: "2" = duas casas; "%" = já em %, sem casas; "%2" = parte de 1, em % com duas casas
   const formatar = (f, v) => f === "%" ? soMenos(v) + "%" : f === "%2" ? soMenos(100 * v, 2) + "%" : soMenos(v, +f);
   const noEixo = (f, v) => f === "%" ? solto(v, 0) + "%" : f === "%2" ? solto(100 * v, 3) + "%" : solto(v, 5);
-  const parte = (x) => num(x, x < 1 || (x > 99 && x < 100) ? 1 : 0);
+  // parte dos dias, em %: 0 e 100 só quando são exatos, para um quase recorde não se passar por recorde
+  const parte = (x) => x <= 0 || x >= 100 ? num(x) : num(Math.min(99.9, Math.max(0.1, x)), x < 1 || x > 99 ? 1 : 0);
   const quantosDias = (n) => `${num(n)} ${n === 1 ? "dia" : "dias"}`, plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
   const quanto = (x) => num(x + 1e-9, Math.round(x * 10) < 100 ? 1 : 0);   // tamanho de uma diferença, em %: uma casa só abaixo de 10 (o 1e-9 desfaz o erro de 7,35 guardado como 7,3499…)
 
@@ -39,12 +40,14 @@
   const doLado = (r, x) => parte(r.posicao <= 50 ? 100 - x : x);
   function lugar(r) {
     const desde = r.desde.endsWith("-01-01") ? r.desde.slice(0, 4) : mesAno(tDe(r.desde));
-    if (r.extremo) return `No ${r.extremo} nível desde ${desde}`;
-    return `Mais ${r.posicao <= 50 ? "baixo" : "alto"} que em ${doLado(r, r.posicao)}% dos dias desde ${desde}`;
+    if (r.extremo) return `Este indicador está no ${r.extremo} nível desde ${desde}`;
+    return `Este indicador esteve mais ${r.posicao <= 50 ? "alto" : "baixo"} em ${doLado(r, r.posicao)}% dos dias desde ${desde}`;
   }
-  function vez(r) {
-    const tao = r.posicao <= 50 ? "baixo" : "alto";
-    return r.ultima_vez ? `Antes do período atual, a última vez em um nível tão ${tao} foi em ${dataBR(tDe(r.ultima_vez))}.` : `Antes do período atual, o nível nunca tinha sido tão ${tao}.`;
+  // Desde quando o nível é este e quando tinha sido antes. As pausas são os dias fora dele, de até 91 seguidos.
+  function vez(r, fim) {
+    const tao = r.posicao <= 50 ? "baixo" : "alto", {desde, dias, antes} = r.nivel, durou = (fim - tDe(desde)) / DIA + 1;
+    if (durou === 1) return antes ? `A última vez em um nível tão ${tao} tinha sido em ${dataBR(tDe(antes))}.` : `O nível nunca tinha sido tão ${tao}.`;
+    return `Está em um nível tão ${tao} desde ${dataBR(tDe(desde))}${dias < durou ? ", com pausas" : ""}. Antes, ${antes ? `a última vez tinha sido em ${dataBR(tDe(antes))}` : "nunca tinha chegado a ele"}.`;
   }
 
   /* ---------- a resposta, em palavras, à pergunta da ficha ---------- */
@@ -54,7 +57,7 @@
     const f = t.indicadores[id], r = d.indicadores[id], v = r.valor, x = f.resposta, linha = f.linha && f.linha[0];
     const dif = quanto(100 * Math.abs(linha === 1 ? v - 1 : v)), fatos = {valor: formatar(f.formato, v), inteiro: num(v), dif, modulo: num(Math.abs(v))};
     const mes = d.diario.valores[id].slice(0, -30).filter((q) => q !== null).at(-1), mudou = formatar(f.formato, v) === formatar(f.formato, mes) ? "parado" : v > mes ? "subiu" : "caiu";
-    const qual = x.sempre ? "sempre" : x.subiu ? mudou : x.meio ? (r.posicao < 25 ? "baixo" : r.posicao > 75 ? "alto" : "meio") : x.igual && quaseNoEmpate(d, id) ? "igual" : v < linha ? "abaixo" : "acima";
+    const qual = x.sempre ? "sempre" : x.subiu ? mudou : x.menos ? (r.posicao <= 50 ? "menos" : "mais") : x.meio ? (r.posicao < 25 ? "baixo" : r.posicao > 75 ? "alto" : "meio") : x.igual && quaseNoEmpate(d, id) ? "igual" : v < linha ? "abaixo" : "acima";
     return x.abaixo && dif === "0,0" ? t.empate : preencher(x[qual], fatos);
   }
 
@@ -83,7 +86,7 @@
   function linha(t, d, id) {
     const f = t.indicadores[id], r = d.indicadores[id];
     return {id, nome: f.nome, termo: f.termo, valor: formatar(f.formato, r.valor), posicao: r.posicao, antes: r.posicao_30d, resposta: resposta(t, d, id), lugar: lugar(r) + ".",
-      detalhes: [r.extremo ? "" : `Há 30 dias, em ${doLado(r, r.posicao_30d)}%.`, f.pesquisa.achado ? `${NIVEL_CURTO[f.pesquisa.nivel]}: ${f.pesquisa.achado}.` : ""].filter(Boolean)};
+      detalhes: [r.extremo ? "" : `Há 30 dias, eram ${doLado(r, r.posicao_30d)}%.`, f.pesquisa.achado ? `${NIVEL_CURTO[f.pesquisa.nivel]}: ${f.pesquisa.achado}.` : ""].filter(Boolean)};
   }
   function modos(t, d) {
     const ids = Object.keys(t.indicadores), [, menor, maior] = d.indicadores.mvrv.epocas.reduce((a, e) => ["", Math.min(a[1], e[1]), Math.max(a[2], e[2])]), v = (x) => formatar(t.indicadores.mvrv.formato, x);
@@ -99,7 +102,7 @@
   /* ---------- mapa de correlação ---------- */
   const correlacao = (d, a, b) => d.correlacao.matriz[d.correlacao.ordem.indexOf(a)][d.correlacao.ordem.indexOf(b)];
   const faixa = (r) => [30, 50, 70, 90].filter((l) => Math.abs(r) >= l).length;
-  const REPETE = ["os dois quase não têm nada em comum.", "eles repetem pouco um do outro.", "eles repetem uma parte.", "eles repetem boa parte, mas não tudo.", "eles contam quase a mesma história."];
+  const REPETE = ["os dois quase não têm nada em comum.", "os dois têm pouco em comum.", "os dois repetem uma parte.", "os dois repetem boa parte, mas não tudo.", "os dois contam quase a mesma história."];
   function mapa(t, d) {
     const c = d.correlacao, q = d.no_quarto_mais_baixo, ordem = t.familias.flatMap((x) => x.indicadores), n = ordem.length, grande = t.familias[0].indicadores;
     const pares = grande.flatMap((a, i) => grande.slice(0, i).map((b) => Math.abs(correlacao(d, a, b)))), cortes = Object.keys(c.outros_cortes).map(Number), grupos = [...Object.values(c.outros_cortes), c.grupos.length];
@@ -109,7 +112,7 @@
       corte_min: num(Math.min(...cortes), 2), corte_max: num(Math.max(...cortes), 2), grupos_min: Math.min(...grupos), grupos_max: Math.max(...grupos), comecos: lista(comecos.map(String)), encolheu, hoje: `${q.hoje} dos ${q.total} ${q.hoje === 1 ? "está" : "estão"}`};
     const inteiro = c.grupos.some((g) => grande.every((id) => g.includes(id)));
     let i = 0;
-    return {titulo: preencher(t.mapa.titulo, fatos), texto: preencher(t.mapa.texto, fatos), soma: {numero: `Cerca de ${num(c.independentes)}`, texto: preencher(t.mapa.soma, fatos)}, quarto: preencher(t.mapa.quarto, fatos),
+    return {titulo: preencher(t.mapa.titulo, fatos), colunas: preencher(t.mapa.colunas, fatos), texto: preencher(t.mapa.texto, fatos), soma: {numero: `Cerca de ${num(c.independentes)}`, texto: preencher(t.mapa.soma, fatos)}, quarto: preencher(t.mapa.quarto, fatos),
       dividiu: inteiro ? "" : t.mapa.dividiu, regra: [t.mapa.regra, t.mapa.formula, t.mapa.grupos, t.mapa.limite].map((x) => preencher(x, fatos)),
       ordem, nomes: ordem.map((id) => t.indicadores[id].curto), termos: ordem.map((id) => t.indicadores[id].termo),
       matriz: ordem.map((a) => ordem.map((b) => correlacao(d, a, b))), blocos: t.familias.map((x) => { const b = {de: i, n: x.indicadores.length}; i += b.n; return b; }).filter((b) => b.n > 1),
@@ -138,7 +141,7 @@
     const fechados = l.filter((x) => !x.aberto), dias = fechados.map((x) => x.dias), baixos = fechados.map((x) => x.abaixo), longo = fechados.find((x) => x.dias === Math.max(...dias));
     return {lista: l, fatos: dias.length < 2 ? {} : {inicio, encerrados: dias.length, menor: num(Math.min(...dias)), maior: num(Math.max(...dias)), menos_abaixo: num(Math.min(...baixos)), mais_abaixo: num(Math.max(...baixos)), maior_de: mesAno(longo.de), maior_ate: mesAno(longo.ate), maior_abaixo: num(longo.abaixo)},
       tabela: l.length ? {titulo: `Períodos abaixo da linha (${l.length})`, colunas: ["De", "Até", "Duração", "Abaixo"], linhas: l.map((x) => [dataBR(x.de), x.aberto ? (x.ate === fim ? "em curso" : `${dataBR(x.ate)}, em aberto`) : dataBR(x.ate), num(x.dias), num(x.abaixo)]),
-        nota: `Em dias. “Duração” vai do primeiro ao último dia abaixo da linha, e “Abaixo” conta só os dias que ficaram abaixo dela. Uma volta de até ${FOLGA} dias acima da linha não encerra o período. Entram os que terminaram de ${inicio} em diante. São poucos casos, e eles não formam regra.`} : null};
+        nota: `Em dias. “Duração” vai do primeiro ao último dia abaixo da linha, com as pausas, e “Abaixo” conta só os dias abaixo dela. Uma pausa de até ${FOLGA} dias acima da linha não encerra o período. Entram os que terminaram de ${inicio} em diante. São poucos casos, e eles não formam regra.`} : null};
   }
 
   function epocas(f, r, halvings) {
@@ -162,12 +165,13 @@
   // O gráfico do indicador, com o preço embaixo, no formato de grafico.js. `curto` traz os últimos 12 meses, dia a dia.
   function grafico(t, d, id, per) {
     const f = t.indicadores[id], fim = tDe(d.ultimo_dia), ler = (v) => formatar(f.formato, v);
+    const comNumero = new Set(per.lista.filter((x) => x.dias >= NOME_LONGO).sort((a, b) => b.dias - a.dias).slice(0, 5));   // mais que isso não cabe no celular
     const montar = (s, preco, diario) => {
       const precoEm = new Map(preco);
       return {
         nome: f.termo, cor: "--marca", serie: s, escala: f.escala, rotulo: (v) => noEixo(f.formato, v),
         ref: f.linha && {nome: `${noEixo(f.formato, f.linha[0])}: ${f.linha[1]}`, serie: [[s[0][0], f.linha[0]], [ultimo(s)[0], f.linha[0]]], cor: "--txt-2"},
-        ...(per.lista.length && {nomeFaixa: f.faixa, corFaixa: "--faixa", corBorda: "--marca", faixas: per.lista.map((x) => ({de: x.de, ate: x.ate, ...(x.dias >= NOME_LONGO && {rotulo: quantosDias(x.dias), curto: num(x.dias)})}))}),
+        ...(per.lista.length && {nomeFaixa: f.faixa, corFaixa: "--faixa", corBorda: "--marca", faixas: per.lista.map((x) => ({de: x.de, ate: x.ate, ...(comNumero.has(x) && {rotulo: quantosDias(x.dias), curto: num(x.dias)})}))}),
         marcos: d.halvings.map((h) => ({t: tDe(h)})), nomeMarcos: "Halving",
         sub: {nome: "Bitcoin em dólares (escala log)", serie: preco, cor: "--txt-2", log: true, rotulo: (v) => num(v)},
         descricao: `${f.termo} de ${dataBR(s[0][0])} a ${dataBR(ultimo(s)[0])}, ${diario ? "dia a dia" : "semana a semana"}, com o preço do Bitcoin embaixo. Último valor: ${ler(ultimo(s)[1])}.`,
@@ -182,12 +186,12 @@
 
   function ficha(t, base, d, id) {
     const f = t.indicadores[id], r = d.indicadores[id], fim = tDe(d.ultimo_dia), per = periodos(f, r, fim, ano(tDe(d.semanal.de))), p = f.pesquisa, m = margem(d);
-    return {id, nome: f.nome, termo: f.termo, pergunta: f.pergunta, valor: formatar(f.formato, r.valor), quando: dataBR(fim), resposta: resposta(t, d, id), lugar: lugar(r) + ".", vez: vez(r),
+    return {id, nome: f.nome, termo: f.termo, pergunta: f.pergunta, valor: formatar(f.formato, r.valor), quando: dataBR(fim), resposta: resposta(t, d, id), lugar: lugar(r) + ".", vez: vez(r, fim),
       ressalva: quaseNoEmpate(d, id) ? `O preço está a menos de ${num(m, 1)}% do custo médio. As duas fontes de preço já diferiram mais do que isso, então não dá para dizer com segurança de que lado do empate ele está.` : "",
-      grafico: grafico(t, d, id, per), notaGrafico: `${per.lista.some((x) => x.dias >= NOME_LONGO) ? "O número no alto é a duração do período, em dias. " : ""}${t.halving}`, comoLer: f.como_ler, naoDiz: preencher(f.nao_diz, per.fatos), regra: f.regra,
+      grafico: grafico(t, d, id, per), notaGrafico: `${per.lista.some((x) => x.dias >= NOME_LONGO) ? "O número no alto é a duração dos períodos mais longos, em dias. " : ""}${t.halving}`, comoLer: f.como_ler, naoDiz: preencher(f.nao_diz, per.fatos), regra: f.regra,
       pesquisa: {nivel: p.nivel ? `Nível ${p.nivel} (${base.niveis[p.nivel]})` : "Não se aplica", texto: p.texto || t.sem_estudo, refs: (p.refs || []).map((x) => t.refs[x])},
       parentes: parentes(t, d, id), seguinte: seguinte(t, id), rapida: f.rapida, tabelas: [per.tabela, epocas(f, r, d.halvings)].filter(Boolean),
-      fonte: `Série diária do Bitview até ${dataBR(fim)}, em UTC. A posição compara o valor com todos os dias desde ${dataBR(tDe(r.desde))}. “Período atual” são os dias em um nível como o de hoje, sem parar por mais de ${FOLGA} dias. No gráfico, “12 meses” traz um ponto por dia; as outras janelas, um por semana${f.escala === "log" ? ", em escala logarítmica" : ""}.`};
+      fonte: `Série diária do Bitview até ${dataBR(fim)}, em UTC. A posição compara o valor com todos os dias desde ${dataBR(tDe(r.desde))}. “Com pausas” quer dizer que ele saiu do nível de hoje por até ${FOLGA} dias seguidos e voltou. No gráfico, “12 meses” traz um ponto por dia; as outras janelas, um por semana${f.escala === "log" ? ", em escala logarítmica" : ""}.`};
   }
 
   /* ---------- busca ---------- */

@@ -130,7 +130,7 @@ button.degrau:focus-visible{outline-offset:-3px}
 .topo button:focus-visible{outline-color:var(--tinta)}
 .corpo-ficha{display:flex;flex-direction:column;gap:18px;padding:18px}
 .corpo-ficha .pergunta{font-size:1.15rem;line-height:1.35;text-wrap:balance}
-.agora strong{font-size:2.3rem;line-height:1.1}
+.agora strong{font-size:min(2.3rem,12vw);line-height:1.1}
 .agora span{color:var(--mut);font-size:.9rem;margin-left:10px}
 .agora p+p{margin-top:4px}
 .agora .resposta{font-size:1.1rem;font-weight:600;line-height:1.35;color:var(--txt);margin-top:4px}

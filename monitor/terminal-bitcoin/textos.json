@@ -1,6 +1,6 @@
 {
  "familias": [
-  {"pergunta": "O preço está alto ou baixo para o próprio histórico?", "indicadores": ["mvrv", "nupl", "lth_mvrv", "lth_nupl", "supply", "p200w", "drawdown", "reserve", "rhodl", "sth_share", "lth_sopr"]},
+  {"pergunta": "O preço está alto ou baixo diante do que se pagou?", "indicadores": ["mvrv", "nupl", "lth_mvrv", "lth_nupl", "supply", "p200w", "drawdown", "reserve", "rhodl", "sth_share", "lth_sopr"]},
   {"pergunta": "Quem comprou há pouco está no lucro?", "indicadores": ["sth_mvrv", "sth_nupl", "p200d", "sopr", "sth_sopr"]},
   {"pergunta": "Os mineradores recebem mais ou menos que no último ano?", "indicadores": ["puell"]},
   {"pergunta": "Quanto o mercado vale para cada dólar pago aos mineradores?", "indicadores": ["thermo"]},
@@ -14,11 +14,11 @@
    "pergunta": "Na média, quem tem bitcoin está no lucro ou no prejuízo?",
    "resposta": {"abaixo": "No prejuízo: o preço está {dif}% abaixo do custo médio.", "acima": "No lucro: o preço está {dif}% acima do custo médio.", "igual": "Quase no empate com o custo médio."},
    "como_ler": "É o preço dividido pelo custo médio, que usa o preço do dia em que cada moeda se moveu pela última vez. Em 1, empate. Acima, lucro médio; abaixo, prejuízo médio.",
-   "nao_diz": ["Que a queda acabou.", "Desde {inicio}, os {encerrados} períodos já encerrados duraram de {menor} a {maior} dias, com {menos_abaixo} a {mais_abaixo} deles abaixo do custo."],
+   "nao_diz": ["Que a queda acabou.", "Desde {inicio}, houve {encerrados} períodos abaixo do custo já encerrados. Duraram de {menor} a {maior} dias, contando as pausas; de fato abaixo, de {menos_abaixo} a {mais_abaixo} dias."],
    "regra": "Preço ÷ preço realizado (o custo médio). Uma transferência entre carteiras do mesmo dono também muda o custo registrado.",
    "formato": "2", "escala": "log", "linha": [1, "empate"], "faixa": "Preço abaixo do custo médio",
    "pesquisa": {"nivel": "B", "achado": "houve ganho no passado, com só três operações por regra; não basta para concluir", "texto": "entre 2013 e 2025, regras com uma versão do MVRV renderam mais, considerando o risco, do que guardar o bitcoin o tempo todo. Foram só três operações por regra, sem teste em dados novos: pode ter sido acaso. Os autores avisam que os níveis de saída podem ter sido escolhidos já sabendo o que aconteceu. Isso não diz o que fazer hoje. Em outro estudo, a correlação do MVRV com o preço foi de 0,95; é o esperado, porque o preço entra na conta.", "refs": ["grobys", "baroiu"]},
-   "rapida": {"pergunta": "“Mais baixo que em 90% dos dias.” O que isso diz do MVRV?", "opcoes": ["Que a queda está perto do fim", "Que em poucos dias ele foi menor"], "certa": 1, "explica": "A frase só compara hoje com o passado. O número pode continuar caindo, e isso já aconteceu."}
+   "rapida": {"pergunta": "“Este indicador esteve mais alto em 90% dos dias.” O que isso diz do MVRV?", "opcoes": ["Que a queda está perto do fim", "Que em poucos dias ele foi menor"], "certa": 1, "explica": "A frase só compara hoje com o passado. O número pode continuar caindo, e isso já aconteceu."}
   },
   "nupl": {
    "nome": "Lucro médio no papel", "termo": "NUPL", "curto": "NUPL",
@@ -26,7 +26,7 @@
    "pergunta": "Que parte do valor do bitcoin é lucro ainda não realizado?",
    "resposta": {"abaixo": "Há prejuízo no papel, na média, de {dif}% do valor de mercado.", "acima": "Na média, {dif}% do valor de mercado é lucro no papel.", "igual": "Quase nenhum lucro no papel: o preço está quase no custo médio."},
    "como_ler": "Em 0,5, metade do valor de mercado é lucro no papel. Abaixo de zero, a média está no prejuízo.",
-   "nao_diz": ["Algo diferente do MVRV.", "É a mesma conta, escrita de outro jeito: NUPL = 1 − 1 ÷ MVRV."],
+   "nao_diz": ["Não acrescenta nada ao MVRV.", "É a mesma conta, escrita de outro jeito: NUPL = 1 − 1 ÷ MVRV."],
    "regra": "(Valor de mercado − valor realizado) ÷ valor de mercado.",
    "formato": "2", "escala": "linear", "linha": [0, "empate"], "faixa": "Prejuízo médio no papel",
    "pesquisa": {"nivel": "B", "achado": "houve ganho no passado, com só três operações por regra; não basta para concluir", "texto": "entre 2013 e 2025, regras com o NUPL renderam mais, considerando o risco, do que guardar o bitcoin o tempo todo. Foram só três operações por regra, sem teste em dados novos, e a última ainda estava aberta no fim do estudo: pode ter sido acaso. Isso não diz o que fazer hoje.", "refs": ["grobys"]},
@@ -50,7 +50,7 @@
    "pergunta": "Quanto do valor guardado por eles é lucro?",
    "resposta": {"abaixo": "Há prejuízo no papel, na média, de {dif}% do valor dessas moedas.", "acima": "Na média, {dif}% do valor dessas moedas é lucro no papel."},
    "como_ler": "Perto de zero, quase não há lucro acumulado nesse grupo. Em 0,5, metade do valor é lucro.",
-   "nao_diz": ["Algo diferente do LTH MVRV: é a mesma conta, escrita de outro jeito."],
+   "nao_diz": ["Não acrescenta nada ao LTH MVRV: é a mesma conta, escrita de outro jeito."],
    "regra": "1 − 1 ÷ LTH MVRV.",
    "formato": "2", "escala": "linear", "linha": [0, "empate"], "faixa": "Prejuízo no papel",
    "pesquisa": {"nivel": "C"},
@@ -74,7 +74,7 @@
    "pergunta": "O preço está acima ou abaixo da média de quase quatro anos?",
    "resposta": {"abaixo": "O preço está {dif}% abaixo da média.", "acima": "O preço está {dif}% acima da média."},
    "como_ler": "Em 1, o preço está na média dos últimos 1.400 dias. Em 0,7, está 30% abaixo dela.",
-   "nao_diz": ["Que a média segura o preço.", "O período mais longo abaixo dela, de {maior_de} a {maior_ate}, durou {maior} dias, {maior_abaixo} deles abaixo da média."],
+   "nao_diz": ["Que a média segura o preço.", "O período mais longo abaixo dela, de {maior_de} a {maior_ate}, durou {maior} dias, contando as pausas; de fato abaixo, {maior_abaixo}."],
    "regra": "Preço ÷ média simples dos últimos 1.400 fechamentos diários.",
    "formato": "2", "escala": "log", "linha": [1, "na média"], "faixa": "Preço abaixo da média",
    "pesquisa": {"nivel": "B", "achado": "não antecipou o mês seguinte", "texto": "um estudo testou esta mesma razão com dados mensais de 2014 a 2024. Sozinha, ela não teve relação com o retorno do mês seguinte e, nos meses que a conta não tinha visto, errou mais do que uma conta ingênua. Junto com outras medidas apareceu uma relação, que sumiu quando o estudo separou o efeito de cada época.", "refs": ["shelton"]},
@@ -89,27 +89,27 @@
    "nao_diz": ["Quanto falta para voltar.", "Depois de cair 50%, é preciso subir 100% para empatar."],
    "regra": "Preço ÷ maior preço já visto até a data − 1. O maior preço é o de qualquer hora do dia, não só o do fechamento.",
    "formato": "%", "escala": "linear",
-   "pesquisa": {"nivel": null, "achado": "conta direta, sem hipótese a testar", "texto": "É conta direta sobre o preço, sem hipótese a testar."},
+   "pesquisa": {"nivel": null, "achado": "conta direta, sem hipótese a testar", "texto": "é conta direta sobre o preço, sem hipótese a testar."},
    "rapida": {"pergunta": "Depois de uma queda de 60%, quanto o preço precisa subir para empatar?", "opcoes": ["60%", "150%"], "certa": 1, "explica": "Quem vale 40 precisa chegar a 100. São 60 sobre 40, ou 150%."}
   },
   "reserve": {
    "nome": "Preço contra a espera acumulada", "termo": "Reserve Risk", "curto": "Reserve Risk",
    "busca": "caro paciencia espera hodl risco",
-   "pergunta": "O preço está alto ou baixo perto do tempo que as moedas passaram paradas?",
+   "pergunta": "O preço está alto ou baixo em comparação com o tempo que as moedas passaram paradas?",
    "resposta": {"baixo": "Preço baixo para a espera acumulada.", "meio": "No meio do próprio histórico.", "alto": "Preço alto para a espera acumulada."},
    "como_ler": "Quanto menor, mais espera acumulada para cada dólar do preço.",
    "nao_diz": ["Que há pouco risco de perda: o nome engana.", "Além disso, a espera só se acumula com os anos, o que empurra o número para baixo de uma época para outra."],
    "regra": "Preço ÷ “HODL bank”, a soma do que os donos deixaram de receber por não mover as moedas.",
    "formato": "5", "escala": "log",
    "pesquisa": {"nivel": "C"},
-   "rapida": {"pergunta": "O Reserve Risk está muito baixo. Quem comprou no maior preço da história:", "opcoes": ["corre pouco risco", "continua no prejuízo"], "certa": 1, "explica": "O nome engana. Baixo quer dizer preço baixo para a espera acumulada, e não proteção para quem já comprou."}
+   "rapida": {"pergunta": "O preço fica parado por um ano, e quase ninguém move moedas. O Reserve Risk:", "opcoes": ["cai", "fica igual"], "certa": 0, "explica": "A espera acumulada cresce todo dia e divide o preço. O número cai sem que nada tenha mudado no preço."}
   },
   "rhodl": {
    "nome": "Dinheiro novo contra dinheiro antigo", "termo": "RHODL Ratio", "curto": "RHODL",
    "busca": "dinheiro novo antigo idade",
-   "pergunta": "O dinheiro desta semana pesa mais ou menos que de costume?",
-   "resposta": {"baixo": "O dinheiro da semana pesa menos que de costume.", "meio": "O dinheiro da semana pesa quase o de costume.", "alto": "O dinheiro da semana pesa mais que de costume."},
-   "como_ler": "Compara o custo total das moedas movidas entre 1 dia e 1 semana com o das movidas entre 1 e 2 anos e multiplica pela idade do mercado em dias. Por isso não existe empate em 1: o número só serve para comparar com o próprio histórico. Alto quer dizer muito dinheiro recente.",
+   "pergunta": "O dinheiro desta semana pesa mais ou menos que na maioria dos dias?",
+   "resposta": {"menos": "O dinheiro da semana pesa menos que na maioria dos dias.", "mais": "O dinheiro da semana pesa mais que na maioria dos dias."},
+   "como_ler": "Compara o custo total das moedas movidas há 1 dia a 1 semana com o das movidas há 1 a 2 anos e multiplica pela idade do mercado em dias. Por isso não existe empate em 1: o número só serve para comparar com o próprio histórico. Alto quer dizer muito dinheiro recente.",
    "nao_diz": ["Que o dinheiro é de gente nova.", "Quem já tinha moedas e as moveu entra como dinheiro recente."],
    "regra": "Valor realizado das moedas de 1 dia a 1 semana ÷ valor realizado das de 1 a 2 anos, vezes a idade do mercado em dias.",
    "formato": "0", "escala": "log",
@@ -158,7 +158,7 @@
    "pergunta": "Quanto do valor desse grupo é lucro ou prejuízo no papel?",
    "resposta": {"abaixo": "Há prejuízo no papel, na média, de {dif}% do valor dessas moedas.", "acima": "Na média, {dif}% do valor dessas moedas é lucro no papel."},
    "como_ler": "Abaixo de zero, prejuízo no papel. Em −0,10, a perda equivale a 10% do valor de mercado dessas moedas.",
-   "nao_diz": ["Algo diferente do STH MVRV: é a mesma conta, escrita de outro jeito."],
+   "nao_diz": ["Não acrescenta nada ao STH MVRV: é a mesma conta, escrita de outro jeito."],
    "regra": "1 − 1 ÷ STH MVRV.",
    "formato": "2", "escala": "linear", "linha": [0, "empate"], "faixa": "Prejuízo no papel",
    "pesquisa": {"nivel": "C"},
@@ -170,7 +170,7 @@
    "pergunta": "O preço está acima ou abaixo da média dos últimos 200 dias?",
    "resposta": {"abaixo": "O preço está {dif}% abaixo da média.", "acima": "O preço está {dif}% acima da média."},
    "como_ler": "Em 1, está na média. Esta razão também é chamada de Mayer Multiple.",
-   "nao_diz": ["Que cruzar a média muda alguma coisa.", "Desde {inicio}, os {encerrados} períodos já encerrados duraram de {menor} a {maior} dias, com {menos_abaixo} a {mais_abaixo} deles abaixo da média."],
+   "nao_diz": ["Que cruzar a média muda alguma coisa.", "Desde {inicio}, houve {encerrados} períodos abaixo dela já encerrados. Duraram de {menor} a {maior} dias, contando as pausas; de fato abaixo, de {menos_abaixo} a {mais_abaixo} dias."],
    "regra": "Preço ÷ média simples dos últimos 200 fechamentos diários.",
    "formato": "2", "escala": "log", "linha": [1, "na média"], "faixa": "Preço abaixo da média",
    "pesquisa": {"nivel": "B", "achado": "não resistiu à correção pelo número de testes", "texto": "dois estudos testaram esta média. Com dados mensais de 2014 a 2024, a relação com o mês seguinte não resistiu à correção pelo número de medidas testadas. Com dados diários, as regras com a média de 200 dias também não resistiram; só a média de uma semana resistiu. Um terceiro, de que lemos só o resumo, relata que a razão entre o preço e médias móveis ajudou a antecipar o dia seguinte.", "refs": ["shelton", "wei", "detzel"]},
@@ -186,7 +186,7 @@
    "regra": "Valor das moedas no dia em que se moveram ÷ custo delas, somados os últimos 7 dias.",
    "formato": "3", "escala": "linear", "linha": [1, "empate"],
    "pesquisa": {"nivel": "B", "achado": "só mediu a correlação com o preço", "texto": "em um ano de dados, a correlação do SOPR com o preço foi de 0,51, menor que a do MVRV (0,95). O estudo não testa se o SOPR, sozinho, antecipa o preço.", "refs": ["baroiu"]},
-   "rapida": {"pergunta": "Alguém passa moedas de uma carteira sua para outra. Como o SOPR trata isso?", "opcoes": ["Conta como moeda movida", "Ignora, porque não houve negócio"], "certa": 0, "explica": "A rede não sabe se houve negócio. Toda movimentação entra na conta."}
+   "rapida": {"pergunta": "Alguém passa moedas entre duas carteiras próprias. Como o SOPR trata isso?", "opcoes": ["Conta como moeda movida", "Ignora, porque não houve negócio"], "certa": 0, "explica": "A rede não sabe se houve negócio. Toda movimentação entra na conta."}
   },
   "sth_sopr": {
    "nome": "Lucro das moedas recentes movidas", "termo": "STH SOPR", "curto": "STH SOPR",
@@ -229,7 +229,7 @@
    "busca": "moedas antigas paradas mexendo idade",
    "pergunta": "As moedas antigas estão se mexendo ou continuam paradas?",
    "resposta": {"subiu": "Estão se mexendo: a conta, que vem desde 2009, subiu nos últimos 30 dias.", "caiu": "A maioria espera: a conta, que vem desde 2009, caiu nos últimos 30 dias.", "parado": "Quase sem mudança nos últimos 30 dias."},
-   "como_ler": "É uma soma desde 2009, e não o movimento do dia. Sobe quando moedas paradas há muito tempo se movem. Cai quando a maioria espera.",
+   "como_ler": "É a parte da espera acumulada desde 2009 que já foi gasta, e não o movimento do dia. Sobe quando moedas paradas há muito tempo se movem. Cai quando a maioria espera.",
    "nao_diz": ["O motivo.", "Uma troca de carteira de corretora ou de fundo também move moedas antigas."],
    "regra": "Tempo de espera já gasto pelas moedas movidas ÷ tempo de espera acumulado por todas, desde 2009.",
    "formato": "3", "escala": "linear",
@@ -274,14 +274,15 @@
  },
  "mapa": {
   "titulo": "{n} indicadores não são {n} informações",
-  "texto": "Cada quadro compara dois indicadores, nos domingos desde {de}. As colunas seguem a mesma ordem das linhas. O bloco grande reúne {bloco} medidas que costumam estar altas ou baixas na mesma época: a correlação média entre elas é de {media}. MVRV e NUPL chegam a ser a mesma conta, escrita de dois jeitos.",
+  "colunas": "Cada quadro compara dois indicadores, nos domingos desde {de}. As colunas seguem a ordem das linhas.",
+  "texto": "O bloco grande reúne {bloco} medidas que costumam estar altas ou baixas na mesma época: a correlação média entre elas é de {media}. MVRV e NUPL chegam a ser a mesma conta, escrita de dois jeitos.",
   "soma": "indicadores independentes bastariam para variar tanto quanto estes {n}, que repetem uns aos outros.",
   "quarto": "Hoje, {hoje} entre os 25% de dias mais baixos do próprio histórico. Vários baixos juntos não são várias confirmações. Se os {n} fossem independentes, ver mais da metade ali ({muitos} ou mais) aconteceria em {acaso}% das semanas; aconteceu em {vezes}%.",
   "regra": "Correlação de postos (Spearman) nos {semanas} domingos de {de_dia} a {ate_dia}. Ela compara níveis: de uma semana para a outra, duas medidas do mesmo bloco podem ir para lados diferentes.",
   "formula": "A conta dá {independentes}. É a razão de participação: a soma dos autovalores da matriz, ao quadrado, dividida pela soma dos quadrados deles. Outras fórmulas dão números maiores. Bastam {componentes} componentes para explicar 90% da variação.",
   "grupos": "As seis famílias desta página organizam perguntas; não são uma lei da rede. Juntando os indicadores com correlação média de {corte} ou mais, a conta dá {grupos} grupos. Com outros cortes, de {corte_min} a {corte_max}, dá de {grupos_min} a {grupos_max}; começando em 2018 ou em 2020, dá {comecos}.",
   "dividiu": "Na conta de hoje, o bloco grande se dividiu: parte dele já não anda junto com o resto.",
-  "limite": "Os 25% mais baixos usam o histórico inteiro, inclusive os dados que ainda não existiam em cada data. E a maioria dos picos encolheu: em {encolheu} dos {n}, o maior valor desta época é menor que o de todas as anteriores."
+  "limite": "Os 25% mais baixos usam o histórico inteiro, inclusive os dados que ainda não existiam em cada data. E a maioria dos picos encolheu: em {encolheu} dos {n}, o maior valor desta época, até agora, é menor que o de todas as anteriores."
  },
  "conferencia": {
   "titulo": "O que já foi conferido com uma segunda fonte",

@@ -1,6 +1,6 @@
 # Terminal de estudo do Bitcoin
 
-**Status:** em teste. Coleta própria, todo dia, na branch `dados-terminal`.
+**Status:** em teste. Coleta própria, todo dia, em dois horários (o segundo cobre uma execução perdida), na branch `dados-terminal`.
 
 ## Para que existe
 
@@ -35,10 +35,10 @@ Uma mudança nas peças de `../por-mercado/` pede os testes das cinco páginas q
 - **Preço ÷ custo e afins.** Saem das séries do Bitview: preço ÷ médias de 200 dias e de 1.400 dias; valor realizado das moedas com menos de 150 dias ÷ valor realizado total; valor de mercado ÷ o que os mineradores já receberam. NUPL é calculado como 1 − 1 ÷ MVRV.
 - **Janela de 7 dias.** SOPR, STH SOPR, LTH SOPR e sell-side risk usam as séries da fonte que somam os últimos 7 dias (`_1w`). Não é a média de sete razões diárias, que dá a um dia de pouco movimento o mesmo peso de um dia cheio: em 25/12/2026, ela daria 1,08 para o LTH SOPR (lucro), e a conta certa dá 0,70 (prejuízo).
 - **Posição no histórico.** Em quantos por cento dos dias, desde 01/01/2014, o valor foi menor ou igual ao de hoje. A média de 200 semanas só existe desde 15/06/2014.
-- **Resposta em palavras.** Onde há linha (1, ou zero), o lado e a distância dela. Onde não há, a posição no histórico: abaixo de 25, baixo; acima de 75, alto. A Liveliness compara com 30 dias antes.
-- **Última vez neste nível.** A última data com valor igual ou mais extremo antes do período atual, na série inteira. O período atual junta os dias nesse nível separados por até 91 dias.
+- **Resposta em palavras.** Onde há linha (1, ou zero), o lado e a distância dela. Onde não há, a posição no histórico: abaixo de 25, baixo; acima de 75, alto (no RHODL, menos ou mais que na maioria dos dias). A Liveliness compara com 30 dias antes.
+- **Desde quando está neste nível.** O primeiro dia do trecho atual com valor igual ou mais extremo que o de hoje, e a última vez antes dele, na série inteira. Uma pausa de até 91 dias seguidos fora do nível não interrompe o trecho.
 - **Períodos abaixo da linha.** Contados dia a dia. Volta de até 91 dias conta como o mesmo período; por isso a tabela traz a duração e, ao lado, os dias que ficaram de fato abaixo. Entram os que terminaram de 2012 em diante.
-- **Épocas.** Menor e maior valor do dia entre um halving e o seguinte. As datas são as de `scripts/mercados/eventos.json`.
+- **Épocas.** Menor e maior resultado da conta entre um halving e o seguinte. As datas são as de `scripts/mercados/eventos.json`.
 - **Correlação.** De postos (Spearman), nos domingos desde 15/06/2014. Os grupos saem de um agrupamento por ligação média, que olha só o tamanho da correlação, positiva ou negativa. As famílias da página são uma forma de organizar perguntas e não mudam com a conta do dia; se o bloco grande se dividir, a página avisa.
 - **Cerca de 2 indicadores.** Razão de participação: a soma dos autovalores da matriz de correlação, ao quadrado, dividida pela soma dos quadrados. Outras fórmulas dão números maiores. A correlação é entre níveis; entre variações de uma semana para a outra ela é menor.
 - **Quarto mais baixo.** Usa o histórico inteiro da amostra, inclusive o que ainda não existia em cada data. A comparação com o acaso supõe 20 indicadores independentes, cada um com 25% de chance (binomial).
@@ -63,7 +63,7 @@ Feita de novo a cada coleta, nos domingos em comum desde 21/09/2014:
 
 A página mostra a última semana comparada e avisa se ela ficar mais de 21 dias para trás.
 
-A coleta também confere as contas que têm de fechar, dia a dia desde 2012: MVRV = preço ÷ custo (de todos, de quem comprou há pouco e de quem guarda há mais tempo), NUPL = 1 − 1 ÷ MVRV e um maior preço que nunca cai. O aceite confere cada referência da escada contra o indicador dela e compara o que já foi publicado, nas semanas desde 2012 e nos dias dos últimos 12 meses. Se uma conta não fechar ou o passado mudar, nada é publicado.
+A coleta também confere as contas que têm de fechar, dia a dia desde 2012: MVRV = preço ÷ custo (de todos, de quem comprou há pouco e de quem guarda há mais tempo), NUPL = 1 − 1 ÷ MVRV, as duas médias refeitas com os fechamentos e um maior preço que nunca cai. O aceite confere cada referência da escada contra o indicador dela e compara o que já foi publicado, nas semanas desde 2012 e nos dias dos últimos 12 meses. Se uma conta não fechar ou o passado mudar, nada é publicado. Um salto fora do comum no último dia (mais de 3 vezes a maior mudança diária dos 12 meses anteriores) espera até o dia seguinte.
 
 ## Limites
 
@@ -71,8 +71,9 @@ A coleta também confere as contas que têm de fechar, dia a dia desde 2012: MVR
 - O Bitview estima o preço pela própria rede desde 2015, em vez de usar o de uma corretora. A maior diferença semanal contra o Yahoo passou de 16%, em maio de 2017.
 - “Quem comprou há pouco” são moedas movidas há menos de 150 dias, não pessoas. Outros sites usam cortes diferentes, e os números deles podem não bater com estes.
 - A rede não vê negócio dentro de corretora, e transferência entre carteiras do mesmo dono parece negócio.
-- A posição no histórico compara épocas em que o mercado tinha tamanhos muito diferentes. Os extremos encolheram com o tempo; por isso cada ficha traz o menor e o maior de cada época.
+- A posição no histórico compara épocas em que o mercado tinha tamanhos muito diferentes. A maioria dos picos encolheu de uma época para outra; por isso cada ficha traz o menor e o maior de cada uma.
 - Um dia isolado sem valor na fonte não para a coleta: ele fica sem ponto no gráfico, e o domingo sem valor em um indicador sai da correlação de todos.
+- Um erro pequeno da fonte, em poucos dias e em uma série sem segunda fonte, pode passar: as travas pegam o que foge muito do comum.
 - São poucos ciclos. Os indicadores descrevem o passado e não dizem o que vem depois.
 
 ## Como acrescentar um indicador

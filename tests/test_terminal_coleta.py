@@ -67,17 +67,21 @@ class ContasTests(unittest.TestCase):
         self.assertEqual(c.posicao([1, 2, 3, None, 4], 1), 25)
         self.assertEqual(c.posicao([1, 2, 3, 4], 4), 100)
 
-    def test_ultima_vez_antes_do_periodo_atual(self):
+    def test_media_simples(self):
+        self.assertEqual(c.media([None, 2, 4, 6, 8], 2), [None, None, 3, 5, 7])
+        self.assertEqual(c.media([2, 4, None, 8, 10, 12], 2), [None, 3, None, None, 9, 11], "janela com furo não tem média")
+
+    def test_desde_quando_esta_neste_nivel_e_a_vez_anterior(self):
         v = [5.0] * 400
         v[399], v[340], v[250], v[3] = 1, 1, 1, 0.5
-        self.assertEqual(c.ultima_vez(v, True), 3, "de 250 a 399 é um período só: as voltas têm até 91 dias")
+        self.assertEqual(c.neste_nivel(v, True), (250, 3, 3), "de 250 a 399 é um trecho só: as pausas têm até 91 dias")
         v[250], v[248] = 5, 1
-        self.assertEqual(c.ultima_vez(v, True), 248, "92 dias de volta separam os períodos")
-        self.assertIsNone(c.ultima_vez([1.0] * 300, True), "sempre neste nível: não houve outra vez")
-        self.assertIsNone(c.ultima_vez([5.0] * 108 + [1] + [5.0] * 90 + [1], True), "91 dias de distância ainda são o mesmo período")
-        self.assertIsNone(c.ultima_vez([9, 9] + [5.0] * 100 + [1], True))
-        self.assertEqual(c.ultima_vez([9, 2] + [5.0] * 100 + [8], False), 0)
-        self.assertEqual(c.ultima_vez([1, None] + [5.0] * 100 + [None, 1], True), 0)
+        self.assertEqual(c.neste_nivel(v, True), (340, 2, 248), "92 dias de pausa separam os trechos")
+        self.assertEqual(c.neste_nivel([1.0] * 300, True), (0, 300, None), "sempre neste nível: não houve outra vez")
+        self.assertEqual(c.neste_nivel([5.0] * 108 + [1] + [5.0] * 90 + [1], True), (108, 2, None), "91 dias de distância ainda são o mesmo trecho")
+        self.assertEqual(c.neste_nivel([9, 9] + [5.0] * 100 + [1], True), (102, 1, None))
+        self.assertEqual(c.neste_nivel([9, 2] + [5.0] * 100 + [8], False), (102, 1, 0))
+        self.assertEqual(c.neste_nivel([1, None] + [5.0] * 100 + [None, 1], True), (103, 1, 0))
 
     def test_periodos_abaixo_juntam_voltas_curtas(self):
         v = [2, 0.9, 0.9] + [2] * 91 + [0.9] + [2] * 92 + [0.9, None]
@@ -217,6 +221,11 @@ class MontagemTests(unittest.TestCase):
         for custo in ("sth", "lth"):
             with self.assertRaisesRegex(ValueError, f"^{custo}_mvrv não bate com preço ÷ {custo}_realized_price"):
                 com(**{f"{custo}_realized_price": [None if x is None else x * 100 for x in BRUTAS[f"{custo}_realized_price"]]})
+        for media, dias in (("price_sma_200d", 200), ("price_sma_200w", 1400)):
+            torta = BRUTAS[media][:]
+            torta[-2] *= 1.3
+            with self.assertRaisesRegex(ValueError, f"^{media} não bate com a média dos últimos {dias} fechamentos em 2026-12-24"):
+                com(**{media: torta})
         queda = BRUTAS["price_drawdown"][:]
         queda[c.indice("2019-05-08")] += 1   # o maior preço implícito cairia cerca de 1% naquele dia
         with self.assertRaisesRegex(ValueError, "maior preço já visto caiu em 2019-05-08"):
@@ -252,7 +261,7 @@ class MontagemTests(unittest.TestCase):
         v[-3000], v[-1] = 5.0, 4.0
         r = t.resumo(item, v, ["2012-11-28"])
         self.assertEqual(r["periodos"], [["2011-12-27", "2012-01-05", 10, 10]])
-        self.assertEqual((r["ultima_vez"], r["extremo"]), (c.dia(n - 3000), None), "no lado alto, vale a última vez tão alta")
+        self.assertEqual((r["nivel"], r["extremo"]), ({"desde": "2026-12-24", "dias": 1, "antes": c.dia(n - 3000)}, None), "no lado alto, vale a última vez tão alta")
         self.assertGreater(r["posicao"], 99)
         v[-3000] = 2.0
         self.assertEqual((t.resumo(item, v, ["2012-11-28"])["extremo"], t.resumo(item, v, ["2012-11-28"])["posicao"]), ("maior", 100))
@@ -263,8 +272,13 @@ class MontagemTests(unittest.TestCase):
         self.assertEqual(AMOSTRA["niveis"]["drawdown"]["em"], c.dia(max(i for i, x in enumerate(s) if x is not None and x > -0.01)))
 
     def test_epocas_entre_halvings(self):
-        h = [x["data"] for x in json.loads((RAIZ / "scripts" / "mercados" / "eventos.json").read_text(encoding="utf-8"))["halvings"]]
+        eventos = json.loads((RAIZ / "scripts" / "mercados" / "eventos.json").read_text(encoding="utf-8"))
+        h = [x["data"] for x in eventos["halvings"] if x["data"] <= AMOSTRA["ultimo_dia"]]
         self.assertEqual((AMOSTRA["halvings"], h[:2]), (h, ["2012-11-28", "2016-07-09"]))
+        eventos["halvings"].append({"data": "2028-04-17"})
+        with mock.patch.object(t, "ler_json", return_value=eventos):
+            d = t.montar(CAT, BRUTAS, AGORA)
+        self.assertEqual((d["halvings"], d["indicadores"]), (h, AMOSTRA["indicadores"]), "um halving futuro ainda não abre época nem para a coleta")
         v = [None] * c.indice("2014-06-15") + [3, 1, 2] + [None] * (c.indice(h[1]) - c.indice("2014-06-18")) + [9]
         self.assertEqual(t.epocas(v, h[:2]), [["2014-06-15", 1, 3], ["2016-07-09", 9, 9]])
         for k, r in AMOSTRA["indicadores"].items():
@@ -374,6 +388,20 @@ class AceiteTests(unittest.TestCase):
         self.reprova(d, "custo: 5.1% de diferença")
         d = publicavel(); d["conferencia"] = None
         self.assertEqual(aceite.validar(d, CAT, HOJE), [], "sem a segunda fonte, a coleta segue e a página avisa")
+
+    def test_salto_no_ultimo_dia_espera_um_dia(self):
+        d = publicavel(); v = d["diario"]["valores"]["puell"]
+        v[-1] = v[-2] * 4
+        self.reprova(d, "puell: salto fora do comum no último dia, de")
+        self.assertEqual(aceite.validar(d, CAT, HOJE, aceitar_revisao=True), [], "conferido à mão, sai")
+        v[-2] = v[-1]
+        self.assertEqual(aceite.validar(d, CAT, HOJE), [], "no dia seguinte o valor já se confirmou")
+        d = publicavel(); v = d["diario"]["valores"]["nupl"]
+        maior = max(abs(b - a) for a, b in zip(v, v[1:]))
+        v[-1] = v[-2] - 3.5 * maior
+        self.reprova(d, "nupl: salto fora do comum")
+        v[-1] = v[-2] - 2.5 * maior
+        self.assertEqual(aceite.validar(d, CAT, HOJE), [])
 
     def test_passado_que_muda_pede_conferencia(self):
         antes, d = publicavel(), publicavel()

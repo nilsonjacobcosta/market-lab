@@ -11,7 +11,8 @@ Regras:
 - A coleta é tudo ou nada. Os 20 indicadores são comparados entre si, e uma mistura de dias diferentes daria correlações
   erradas. Se uma série falhar, nada é gravado, o código de saída é 1 e a página segue com a coleta anterior e a data dela.
 - As identidades são conferidas na própria coleta: MVRV = preço ÷ custo (de todos, de quem comprou há pouco e de quem guarda há
-  mais tempo), NUPL = 1 − 1 ÷ MVRV e maior preço que nunca cai. Elas pegam uma troca de unidade ou de definição na fonte.
+  mais tempo), NUPL = 1 − 1 ÷ MVRV, as duas médias refeitas com os fechamentos e maior preço que nunca cai. Elas pegam uma troca
+  de unidade ou de definição na fonte.
 - Um dia isolado sem valor na fonte não para a coleta: ele fica sem ponto no gráfico e fora da correlação. O aceite limita
   quantos podem faltar.
 """
@@ -47,6 +48,7 @@ OUTROS_CORTES = (0.60, 0.65, 0.75, 0.80)
 OUTROS_COMECOS = ("2018-01-01", "2020-01-01")
 SEM_VALOR = 0.02               # parte dos domingos que pode faltar na correlação
 QUARTO = 25                    # quarto mais baixo do histórico, em %
+MEDIAS = {"price_sma_200d": 200, "price_sma_200w": 1400}   # dias de cada média, para refazer e conferir
 FICHA = 7                      # algarismos dos números que a página arredonda de novo; nas séries dos gráficos bastam 5
 
 
@@ -142,6 +144,10 @@ def conferir_identidades(cat: dict, s: dict[str, list], ind: dict[str, list]) ->
             for i in range(de, len(deles)):
                 if None not in (ind[k][i], deles[i]) and abs(ind[k][i] - deles[i]) > 0.002:
                     raise ValueError(f"{k} não bate com a série da fonte em {c.dia(i)}")
+    for nome, janela in MEDIAS.items():
+        for i, (nossa, deles) in enumerate(zip(c.media(preco, janela), s[nome])):
+            if i >= de and None not in (nossa, deles) and abs(nossa / deles - 1) > 0.005:
+                raise ValueError(f"{nome} não bate com a média dos últimos {janela} fechamentos em {c.dia(i)}")
     maior = 0.0
     for i, x in enumerate(topos(s)[de:], de):
         if x is None:
@@ -163,14 +169,14 @@ def epocas(v: list, halvings: list[str]) -> list[list]:
 
 
 def resumo(item: dict, v: list, halvings: list[str]) -> dict:
-    """O que a ficha mostra de um indicador: valor, posição no histórico, última vez neste nível, épocas e períodos."""
+    """O que a ficha mostra de um indicador: valor, posição no histórico, desde quando está neste nível, épocas e períodos."""
     hist = v[c.indice(DESDE_POSICAO):]
     primeiro = next(i for i, x in enumerate(hist) if x is not None)
     pos = c.posicao(hist, v[-1])
-    antes = c.ultima_vez(v, pos <= 50)
+    desde, dias, antes = c.neste_nivel(v, pos <= 50)
     ha_30_dias = next(x for x in reversed(v[:-30]) if x is not None)
     out = {"valor": c.arredondar(v[-1], FICHA), "posicao": round(pos, 2), "posicao_30d": round(c.posicao(hist, ha_30_dias), 2),
-           "desde": c.dia(c.indice(DESDE_POSICAO) + primeiro), "ultima_vez": None if antes is None else c.dia(antes),
+           "desde": c.dia(c.indice(DESDE_POSICAO) + primeiro), "nivel": {"desde": c.dia(desde), "dias": dias, "antes": None if antes is None else c.dia(antes)},
            "extremo": "maior" if pos == 100 else "menor" if not any(x < v[-1] for x in hist if x is not None) else None,
            "epocas": epocas(v, halvings)}
     if item.get("periodos"):
@@ -238,10 +244,10 @@ def segunda_fonte(cat: dict, s: dict[str, list], mercados: dict | None) -> dict 
 def montar(cat: dict, brutas: dict[str, list], agora_utc: dt.datetime, mercados: dict | None = None) -> dict:
     """Monta o conteúdo de terminal.json a partir das séries baixadas."""
     s = dias_completos(brutas, agora_utc.date())
-    halvings = [h["data"] for h in ler_json(EVENTOS)["halvings"]]
+    fim = len(s[cat["preco"]]) - 1
+    halvings = [h["data"] for h in ler_json(EVENTOS)["halvings"] if c.indice(h["data"]) <= fim]   # um halving futuro ainda não abriu época
     ind = {i["id"]: calcular(i, s) for i in cat["indicadores"]}
     conferir_identidades(cat, s, ind)
-    fim = len(s[cat["preco"]]) - 1
     ordem = [i["id"] for i in cat["indicadores"]]
     resumos = {i["id"]: resumo(i, ind[i["id"]], halvings) for i in cat["indicadores"]}
     corr, raro = correlacao(ordem, ind)

@@ -22,6 +22,7 @@
     <div class="barra"><h2 id="h-familias">Os indicadores, por pergunta</h2><div class="seg" role="group" aria-label="Modo"><button type="button" data-modo="iniciante">Iniciante</button><button type="button" data-modo="avancado">Avançado</button></div><p id="modo-texto"></p><p class="ressalva">${esc(r.modos.cuidado)}</p></div>
     <div class="familias" role="region" aria-labelledby="h-familias"></div>
     <section class="parte" aria-labelledby="h-mapa"><h2 id="h-mapa">${esc(r.mapa.titulo)}</h2>
+      <p>${esc(r.mapa.colunas)}</p>
       <div class="mapa"><div><p class="par" aria-live="polite">Toque em um quadro para ver o par, ou no nome para abrir a ficha.</p><svg class="calor" role="img" aria-label="${esc(r.mapa.descricao)}"></svg>
         <ul class="tons" aria-hidden="true">${TONS.map((x, i) => `<li><i style="background:var(--q${i})"></i>${x}</li>`).join("")}</ul></div>
         <div class="lado-mapa"><div class="caixa"><strong>${esc(r.mapa.soma.numero)}</strong><p>${esc(r.mapa.soma.texto)}</p></div><p>${esc(r.mapa.quarto)}</p><p>${esc(r.mapa.texto)}</p>${r.mapa.dividiu ? `<p class="atraso">${esc(r.mapa.dividiu)}</p>` : ""}
