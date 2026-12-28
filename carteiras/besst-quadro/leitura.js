@@ -99,8 +99,9 @@
     };
   }
   function situacao(p, legenda) {
-    /* O texto do Monitor traz o fato antes do travessão e o efeito depois; o efeito já está no resumo da ficha. */
-    const t = textoDoMonitor(p, "situacao_especial").replace(/^\s*Situação especial:\s*/i, "").split(/\s+—\s+/)[0].trim();
+    /* O texto do Monitor traz o fato e, depois do travessão, o efeito. O efeito fica, menos quando fala do que esta página não mostra ou repete o resumo da ficha. */
+    const [fato, ...resto] = textoDoMonitor(p, "situacao_especial").replace(/^\s*Situação especial:\s*/i, "").split(/\s+—\s+/).map(x => x.trim()), efeito = resto.join(", ");
+    const t = fato && efeito && !RE_SO_MONITOR.test(efeito) && !/não se aplica/i.test(efeito) ? `${fato.replace(/\.$/, "")}: ${efeito}` : fato;
     if (t && !RE_SO_MONITOR.test(t)) return t[0].toUpperCase() + t.slice(1).replace(/\.?$/, ".");
     const tipo = objeto(p.situacao_especial).tipo;
     return tem(legenda.situacoes, tipo) ? legenda.situacoes[tipo] : null;
@@ -115,7 +116,7 @@
     const fato = dataBR(objeto(p.situacao_especial).data), revisao = dataBR(ctx.revisaoSituacoes), oque = situacao(p, ctx.legenda), dentro = c ? a.extras.filter(x => c.usados.includes(x)) : [], deFora = a.extras.filter(x => !dentro.includes(x));
     const ajuste = /\d{4}-\d{2}-\d{2}/.exec(textoDoMonitor(p, "ajuste_suspeito")), poucos = num(p.liquidez_mil) && p.liquidez_mil < LIQ_SEM_NEGOCIO;
     return {
-      ultimo: a.precos.includes(ultimo) ? ultimo : null, pago_ultimo: reais(a.valor[ultimo]), media: reais(p.dpa_medio), n_media: num(p.anos_historico) ? String(p.anos_historico) : null,
+      ultimo: a.precos.includes(ultimo) ? ultimo : null, sem_pagamento: a.valor[ultimo] === 0, pago_ultimo: reais(a.valor[ultimo]), media: reais(p.dpa_medio), n_media: num(p.anos_historico) ? String(p.anos_historico) : null,
       queda: num(p.tendencia) ? br(Math.abs(p.tendencia), 0) + "%" : null, queda_exata: num(p.tendencia) ? pct(Math.abs(p.tendencia)) : null,
       op_queda: !c ? "" : c.menor === ultimo ? preencher(P.queda_fora, {ano: ultimo}) : c.usados.includes(ultimo) ? P.queda_dentro : "",
       ultimo_pago: comPagamento.length ? comPagamento[comPagamento.length - 1] : null, data: dataBR(p.data),
@@ -144,7 +145,8 @@
     const saida = [];
     for (const codigo of ordem) {
       /* `fora`: texto para quem está fora da grade, onde o preço-teto não vale e não pode servir de medida. */
-      const T = tem(L.alertas, codigo) ? L.alertas[codigo] : null, modelo = T && (!ctx.naGrade && T.fora ? T.fora : T)[ctx.modo];
+      /* `zero`: a fonte não mostra pagamento nenhum no último ano; "pagou 100% menos" confundiria. */
+      const T = tem(L.alertas, codigo) ? L.alertas[codigo] : null, modelo = T && (T.zero && campos.sem_pagamento ? T.zero : !ctx.naGrade && T.fora ? T.fora : T)[ctx.modo];
       const t = T ? preencher(modelo, campos) || T.reserva : L.niveis_alerta.sem_texto;
       if (!saida.some(x => x.texto === t)) saida.push({codigo, texto: t});
     }

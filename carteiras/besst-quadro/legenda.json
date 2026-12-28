@@ -278,7 +278,11 @@
     "tendencia_queda": {
       "iniciante": "Em {ultimo}, a empresa pagou por ação {queda} menos do que a média dos últimos anos.{op_queda}",
       "completo": "Em {ultimo}, pagou R$ {pago_ultimo} por ação, {queda_exata} abaixo da média de {n_media} anos (R$ {media}); o alerta começa em 25%.{op_queda}",
-      "reserva": "No último ano completo, a empresa pagou por ação bem menos do que a média dos últimos anos."
+      "reserva": "No último ano completo, a empresa pagou por ação bem menos do que a média dos últimos anos.",
+      "zero": {
+        "iniciante": "Em {ultimo}, a fonte não registra nenhum provento: queda de 100% em relação à média dos últimos anos.{op_queda}",
+        "completo": "Em {ultimo}, a fonte não registra nenhum provento: queda de {queda_exata} em relação à média de {n_media} anos (R$ {media} por ação); o alerta começa em 25%.{op_queda}"
+      }
     },
     "dy12m_baixo": {
       "iniciante": "Nos últimos 12 meses, os proventos renderam {dy12} da última cotação, menos da metade do DY médio ({dym}). Cada ação recebeu {parte} do valor por ano que a conta do preço-teto usa.",

@@ -149,11 +149,8 @@ test("contarPregoes usa o calendário da B3", () => {
 test("anos com provento só nos anos completos (sem ano parcial nem ano corrente)", () => {
   const por = (t) => PAINEL.papeis.find(p => p.ticker === t);
   const ano = Number(O.dataPredominante(papeis()).slice(0, 4));
-  if (ano === 2026) {
-    assert.deepEqual(Q.anosComProvento(por("AURE3"), ano), {n: 3, t: 3});
-    assert.deepEqual(Q.anosComProvento(por("CXSE3"), ano), {n: 4, t: 4});
-    assert.equal(Q.anosComProvento(por("BRST3"), ano), null);
-  }
+  /* conferidos à mão em 2026; uma empresa que sair do Monitor não derruba o teste */
+  if (ano === 2026) for (const [t, quer] of [["AURE3", {n: 3, t: 3}], ["CXSE3", {n: 4, t: 4}], ["BRST3", null]]) if (por(t)) assert.deepEqual(Q.anosComProvento(por(t), ano), quer, t);
   for (const p of PAINEL.papeis) { const a = Q.anosComProvento(p, ano); if (a) { assert.ok(a.n <= a.t && a.t <= 5, p.ticker); assert.equal(a.t, p.anos_completos, p.ticker); } }
   const sint = {proventos_ano: {2020: 1, 2021: 0, 2022: 1, 2023: 1, 2024: 1, 2025: 1, 2026: 1}, anos_completos: 5};
   assert.deepEqual(Q.anosComProvento(sint, 2026), {n: 4, t: 5});

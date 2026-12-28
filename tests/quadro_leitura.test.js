@@ -135,7 +135,8 @@ test("alertas: os números escritos conferem com os dados brutos", () => {
       visto.add(a.codigo + " " + modo);
       if (a.codigo === "tendencia_queda") {
         const q = 100 - 100 * b.dpa(ult) / media(b.anos.map(b.dpa));
-        perto(n(sel(t, /([\d.,]+)% (?:menos|abaixo)/, onde)), q, modo === "completo" ? 0.06 : 0.56 /* o painel já vem com 1 casa */, onde); assert.ok(q >= 25, onde); assert.ok(t.includes(ult), onde);
+        perto(n(sel(t, /([\d.,]+)% (?:menos|abaixo|em relação)/, onde)), q, modo === "completo" ? 0.06 : 0.56 /* o painel já vem com 1 casa */, onde); assert.ok(q >= 25, onde); assert.ok(t.includes(ult), onde);
+        assert.equal(/não registra nenhum provento/.test(t), b.dpa(ult) === 0, onde + ": sem pagamento não é 'pagou 100% menos'"); assert.equal(/pagou/.test(t), b.dpa(ult) > 0, onde);
         const naConta = conta && conta.usados.includes(ult), diz = /já entra na conta/.test(t), naoDiz = /a queda não aparece nela/.test(t);
         if (!Q.BLOCOS.includes(c.lugar)) { assert.equal(diz, naConta, onde); assert.equal(naoDiz, !naConta && conta.menor === ult, onde); } else assert.ok(!diz && !naoDiz, onde);
       }
@@ -235,17 +236,21 @@ test("campo ausente ou estragado: vale o texto reserva, sem número inventado", 
     }
 });
 
-test("situação especial: o fato vem do Monitor sem a parte que fala da cotação; a data é a do fato", () => {
+test("situação especial: fato e efeito vêm do Monitor, sem o que esta página não mostra; a data é a do fato", () => {
   const casos = POS.celulas.filter(c => POR.get(c.codigo).situacao_especial); assert.ok(casos.length >= 1);
   for (const c of casos) {
     const t = texto(c.codigo, "situacao_especial"), d = POR.get(c.codigo).situacao_especial.data;
-    assert.doesNotMatch(t, /—|cotaç|preço/i, c.codigo); if (d) assert.ok(t.includes(`Data do fato: ${R.dataBR(d)}`), t); assert.match(t, /O Monitor revisou esta lista em \d{2}\/\d{2}\/\d{4}\.$/);
+    assert.doesNotMatch(t, /—|cotação exibida|preço mostrado|não se aplica/i, c.codigo);
+    const [, efeito] = POR.get(c.codigo).alertas_texto[POR.get(c.codigo).alertas.indexOf("situacao_especial")].split(" — "); if (efeito && !/exibida|mostrado|não se aplica/.test(efeito)) assert.ok(t.includes(": " + efeito), t); if (d) assert.ok(t.includes(`Data do fato: ${R.dataBR(d)}`), t); assert.match(t, /O Monitor revisou esta lista em \d{2}\/\d{2}\/\d{4}\.$/);
   }
   const c = casos[0], ruim = ficha(c, "iniciante", p => Object.assign(p, {alertas: ["situacao_especial"], alertas_texto: ["Situação especial: o preço mostrado não vale."], situacao_especial: {tipo: "falencia"}}));
   assert.match(ruim.alertas[0].texto, /^Falência\./);
+  /* O efeito que o Monitor escreve depois do travessão fica, menos quando repete o resumo ou fala do que esta página não mostra. */
+  const efeito = (x) => ficha(c, "iniciante", p => Object.assign(p, {alertas: ["situacao_especial"], alertas_texto: ["Situação especial: fato — " + x], situacao_especial: {tipo: "falencia"}})).alertas[0].texto.replace(/ O Monitor revisou .*$/, "");
+  assert.equal(efeito("o preço tende a seguir a oferta."), "Fato: o preço tende a seguir a oferta."); assert.equal(efeito("preço-teto não se aplica."), "Fato."); assert.equal(efeito("a cotação exibida é a última."), "Fato.");
   /* OPA vem explicada, e a queda da cotação não aparece como "motivo desconhecido" quando o fato já está escrito acima. */
   const sit = (tipo, textoMonitor) => ficha(NA_GRADE, "iniciante", p => Object.assign(p, {alertas: ["preco_desabou", "situacao_especial"], alertas_texto: ["x", textoMonitor], situacao_especial: {tipo}})).alertas.map(a => a.texto);
-  const [fato, queda] = sit("opa_pendente", "Situação especial: OPA registrada — x"); assert.match(fato, /OPA registrada\. OPA é uma oferta pública/); assert.match(queda, /Veja primeiro o fato registrado acima\.$/); assert.doesNotMatch(queda, /costuma ter um motivo/);
+  const [fato, queda] = sit("opa_pendente", "Situação especial: OPA registrada."); assert.match(fato, /OPA registrada\. OPA é uma oferta pública/); assert.match(queda, /Veja primeiro o fato registrado acima\.$/); assert.doesNotMatch(queda, /costuma ter um motivo/);
   assert.match(ficha(NA_GRADE, "iniciante", p => Object.assign(p, {alertas: ["preco_desabou"], alertas_texto: ["x"], situacao_especial: null})).alertas[0].texto, /costuma ter um motivo que a conta de proventos não vê\.$/);
 });
 
