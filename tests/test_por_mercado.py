@@ -44,26 +44,27 @@ def visivel(html):
 class EstruturaTests(unittest.TestCase):
     def test_tetos_da_secao(self):
         # A seção existe para enxugar: um cartão novo entra no lugar de outro, que desce para Mercados e ciclos.
-        self.assertEqual([p["id"] for p in CFG["paineis"]], ["brasil", "eua", "europa", "bitcoin"])
+        self.assertEqual([p["id"] for p in CFG["paineis"]], ["brasil", "eua", "europa", "japao", "bitcoin"])
         for p in CFG["paineis"]:
             self.assertLessEqual(len(p["cartoes"]), 3, p["id"])
             self.assertLessEqual(len(p["aprofundar"]), 5, p["id"])
         ids = [c["id"] for _, c in CARTOES]
         self.assertEqual(len(ids), len(set(ids)))
 
-    def test_as_mesmas_perguntas_nos_tres_paises(self):
+    def test_as_mesmas_perguntas_em_todos_os_paises(self):
         formato = [[(c["tipo"], c.get("tema"), c["titulo"].split(":")[0]) for c in p["cartoes"]] for p in PAISES]
-        self.assertEqual(len(formato), 3)
+        self.assertEqual(len(formato), 4)
         # a inflação vem primeiro porque é o motivo do juro
         self.assertEqual(formato[0], [("inflacao", None, "Juro e inflação"), ("ciclos", "moeda", "Juro e moeda"), ("ciclos", "bolsa", "Juro e bolsa")])
-        self.assertEqual(formato[1:], [formato[0]] * 2)
+        self.assertEqual(formato[1:], [formato[0]] * 3)
 
     def test_todo_cartao_tem_os_textos(self):
         comuns = CFG["comuns"]
         for _, c in CARTOES:
             comum = comuns.get(c["tipo"], {})
-            for campo in ("titulo", "completas"):
-                self.assertTrue(c.get(campo), f"{c['id']}: {campo}")
+            self.assertTrue(c.get("titulo"), c["id"])
+            # só fica sem "completas" o cartão cujas séries não têm gráfico em outra página
+            self.assertEqual(bool(c.get("completas")), c["id"] != "jp2", c["id"])
             for campo in ("pergunta", "como_ler", "nao_diz", "regra"):
                 self.assertTrue(c.get(campo) or comum.get(campo), f"{c['id']}: {campo}")
             self.assertTrue((c.get("pergunta") or comum["pergunta"]).endswith("?"), c["id"])
@@ -76,7 +77,7 @@ class EstruturaTests(unittest.TestCase):
             self.assertIn(len(set(q["opcoes"])), (2, 3), c["id"])
             self.assertIn(q["certa"], range(len(q["opcoes"])), c["id"])
         certas = [c["rapida"]["certa"] for _, c in CARTOES]
-        self.assertLess(max(certas.count(i) for i in set(certas)), 9, "a resposta certa não fica sempre no mesmo lugar")
+        self.assertLessEqual(max(certas.count(i) for i in set(certas)), len(certas) * 0.6, "a resposta certa não fica sempre no mesmo lugar")
 
     def test_cartao_com_o_normal_explica_a_linha_tracejada(self):
         for _, c in CARTOES:
@@ -103,7 +104,7 @@ class LigacoesTests(unittest.TestCase):
     def test_toda_ligacao_leva_a_uma_pagina_do_site(self):
         ids = {c["id"] for c in CONJUNTOS}
         seguir = [("comparar", [x[1] for x in CFG["comuns"]["comparar"]["aprofundar"]])]
-        for p, itens in seguir + [(p["id"], [x[1] for x in p["aprofundar"]] + [x[1] for c in p["cartoes"] for x in c["completas"]]) for p in CFG["paineis"]]:
+        for p, itens in seguir + [(p["id"], [x[1] for x in p["aprofundar"]] + [x[1] for c in p["cartoes"] for x in c.get("completas", [])]) for p in CFG["paineis"]]:
             for url in itens:
                 u = urlsplit(url)
                 self.assertEqual((u.scheme, u.netloc), ("", ""), url)
@@ -196,7 +197,7 @@ class RedacaoTests(unittest.TestCase):
 
     def test_nenhum_valor_atual_escrito_a_mao(self):
         # Preço, juro e data de hoje saem dos dados. Aqui só passam constantes da conta, tamanhos de amostra e períodos já fechados.
-        permitido = [r"doi|10\.\d{4,}/\S+", r"\b(19|20)\d{2}\b", r"S&P 500|Stoxx 50|Nasdaq 100", r"\b\d+\(\d+\), \d+–\d+|\b\d+, \d+(–\d+)?\b|2022/001",
+        permitido = [r"doi|10\.\d{4,}/\S+", r"\b(19|20)\d{2}\b", r"S&P 500|Stoxx 50|Nasdaq 100|Nikkei 225|\b225 grandes empresas", r"\b\d+\(\d+\), \d+–\d+|\b\d+, \d+(–\d+)?\b|2022/001",
                      r"\b(12|52) (meses|semanas)", r"13 semanas", r"\b200 semanas", r"\b(2|10) anos", r"de 2 e de 10 anos", r"\b50 grandes empresas", r"\b0%|\babaixo de 0\b",
                      r"\b50%|\b65%", r"34 ou mais|2,5% das vezes|20 mil históricos sorteados"]
         for p, c in CARTOES:
@@ -204,6 +205,10 @@ class RedacaoTests(unittest.TestCase):
                 for r in permitido:
                     t = re.sub(r, "", t)
                 self.assertIsNone(re.search(r"\d", t), f"{onde}: {t}")
+        for p in CFG["paineis"]:   # o sinal da moeda não se separa do número no fim da linha
+            self.assertNotIn(" ", p.get("moeda", {}).get("prefixo", ""), p["id"])
+        for p in CFG["paineis"]:   # a abertura só fala de período já fechado
+            self.assertIsNone(re.search(r"\d", re.sub(r"Entre 2001 e 2024|\b0,5%", "", p.get("abertura", ""))), p["id"])
         for onde, t in textos(CFG["comuns"]):
             self.assertIsNone(re.search(r"\d", re.sub(r"\b12 meses|\babaixo de 0\b", "", t)), f"{onde}: {t}")
         self.assertNotRegex(json.dumps(CFG, ensure_ascii=False), r"(R|US)\$\s*\d")
@@ -225,7 +230,9 @@ class RedacaoTests(unittest.TestCase):
 class PaginaTests(unittest.TestCase):
     def test_avisos_das_fontes_junto_dos_dados(self):
         for trecho in ("Effective Federal Funds Rate (EFFR) data is subject to the Terms of Use posted at newyorkfed.org", "market-lab is not affiliated with the New York Fed",
-                       "BLS.gov cannot vouch for the data", "Source: Eurostat", "Source: ECB statistics", "CC BY-NC 4.0", "Não é recomendação de investimento",
+                       "BLS.gov cannot vouch for the data", "Source: Eurostat", "Source: ECB statistics", "CC BY-NC 4.0",
+                       "Source: BIS", 'href="https://data.bis.org/help/legal"', "não uma tradução oficial do BIS", "Source: Statistics Dashboard",
+                       "This service uses the API feature of Statistics Dashboard, but the contents of this service are not guaranteed by the Statistics Bureau of Japan.", "Não é recomendação de investimento",
                        "Rentabilidade passada não garante resultado futuro"):
             self.assertIn(trecho, HTML)
 
@@ -245,6 +252,16 @@ class PaginaTests(unittest.TestCase):
         self.assertEqual({v for v in usadas if v + ":" not in claro}, set())
         cores = {v for v in re.findall(r"(--[a-z0-9-]+):(?:#|rgba)", claro) if not v.startswith("--am-")}
         self.assertEqual({v for v in cores if v + ":" not in escuro}, set(), "toda cor tem par no tema escuro")
+
+    def test_comparar_no_celular_tem_o_nome_do_mercado_em_cada_resposta(self):
+        self.assertIn('<td><span class="qual">${esc(t.colunas[i])}</span>', SCRIPTS["pagina.js"])
+        antes, celular = (PASTA / "estilo.css").read_text(encoding="utf-8").split("@media (max-width:640px){")
+        self.assertIn(".lado .qual{display:none}", antes)
+        self.assertIn(".lado thead{display:none}", celular)
+        self.assertIn(".lado .qual{display:block", celular)
+
+    def test_cartao_sem_grafico_em_outra_pagina_nao_quebra_a_escrita(self):
+        self.assertRegex(SCRIPTS["pagina.js"], r"\$\{c\.completas \? `.*c\.completas\.map\(.*` : \"\"\}")
 
     def test_so_le_dados_do_proprio_projeto(self):
         enderecos = set(re.findall(r"https?://[^\s\"'`<$]+", " ".join(SCRIPTS.values())))

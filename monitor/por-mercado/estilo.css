@@ -90,6 +90,7 @@ button:focus-visible,.plot:focus-visible,summary:focus-visible,a:focus-visible{o
 .lado tbody th{font-weight:400;color:var(--txt-2)}
 .lado td{color:var(--txt-2);font-size:.86rem}
 .lado td b{display:block;font-size:1.08rem;color:var(--txt)}
+.lado .qual{display:none}
 /* palpite, resposta e lição dos painéis em passos */
 .palpite{background:var(--card-2);border:1px solid var(--line);border-radius:8px;padding:14px}
 .palpite .pergunta{margin-bottom:10px}
@@ -127,12 +128,12 @@ footer p{font-size:.8rem;color:var(--mut);max-width:90ch}
   .cartao{padding:12px}
   .plot{height:380px}
   .abas{gap:4px}
-  .abas button{padding:7px 11px;font-size:.86rem}
-  .lado,.lado tbody,.lado thead{display:block}
-  .lado tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);padding:10px 0}
-  .lado thead{position:sticky;top:54px;z-index:1;background:var(--card)}
-  .lado thead tr{border-top:0;padding:8px 0 6px}
-  .lado thead th:first-child{display:none}
-  .lado th,.lado td{border-top:0;padding:0 8px 0 0}
-  .lado tbody th{grid-column:1/-1;padding-bottom:6px;color:var(--txt)}
+  .abas button{padding:7px 8px;font-size:.84rem}   /* a última aba precisa aparecer, ainda que cortada, em 360 px */
+  /* cada pergunta vira um bloco, com os mercados de dois em dois e o nome em cima de cada resposta */
+  .lado,.lado tbody{display:block}
+  .lado thead{display:none}
+  .lado tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;border-top:1px solid var(--line);padding:12px 0}
+  .lado th,.lado td{border-top:0;padding:0}
+  .lado tbody th{grid-column:1/-1;color:var(--txt)}
+  .lado .qual{display:block;font-size:.82rem;color:var(--mut)}
 }
