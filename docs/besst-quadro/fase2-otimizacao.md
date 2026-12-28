@@ -52,6 +52,8 @@ Nenhuma foi revogada, mas todas mudam de aparência. Confira antes de aprovar.
 A posição das células, as faixas, a cor só por setor, a ausência de verde e vermelho, a ausência de cotação e a letra de controle não mudaram. O teste que muda alerta, nota, DY e controle continua confirmando que nada disso move uma célula.
 
 ## Como foi feito
+Times, juízes e revisor final são agentes de IA. Nenhum substitui teste com pessoas nem parecer profissional.
+
 Quatro times trabalharam em dados e alertas, aprendizagem, linguagem e uso. **O limite de uso interrompeu os quatro duas vezes, e nenhum entregou relatório final.** O trabalho aproveitou os arquivos que eles deixaram, depois de conferir cada afirmação.
 
 Quatro juízes independentes revisaram a versão seguinte (5d14932). Os quatro deram "aprovado com correções obrigatórias".
@@ -65,7 +67,7 @@ Quatro juízes independentes revisaram a versão seguinte (5d14932). Os quatro d
 
 J1 fez 3.136 comparações com os dados brutos, com script próprio.
 
-Três pedidos foram atendidos de outro jeito:
+Cinco pedidos foram atendidos de outro jeito. Em dois, mudou só a redação (J2: a frase das "6 das 7" e o aviso dos critérios). Os outros três:
 - **J4 queria "abaixo do teto" escrito dentro de cada célula.** Não cabe em 82 px sem mudar o desenho do dono. A frase ficou na chave, encostada nas células.
 - **J2 queria mais dois itens em "O que este quadro não diz".** A lista passaria da primeira tela no celular de 360×640. O risco de perda entrou no segundo item; "os 6% são uma escolha" ficou no exemplo, na ficha e no glossário.
 - **J4 queria "maior (fora)" e "menor (fora)" sob as barras.** O texto logo abaixo diz quais anos ficam fora e por quê.
