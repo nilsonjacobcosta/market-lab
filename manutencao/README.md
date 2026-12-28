@@ -47,6 +47,7 @@ consiga repetir a manutenção **sem depender da memória de conversas anteriore
 | [runbooks/12-cotacoes-besst.md](runbooks/12-cotacoes-besst.md) | Página Cotações do BESST: símbolos, universo, feriados e termos do TradingView | quando o universo mudar e todo trimestre | Teste automático semanal |
 | [runbooks/11-simbolos-e-contratos-tempo-real.md](runbooks/11-simbolos-e-contratos-tempo-real.md) | Símbolos e contratos DI do painel Mercados em tempo real | mensal (teste automático) e todo setembro | Teste mensal automático |
 | [runbooks/13-besst-quadro.md](runbooks/13-besst-quadro.md) | Página Quadro do BESST: rótulos de setor, controle, alertas e situações; dependência do `ordem.js` | junto do RB 01 e quando o teste semanal falhar | Teste automático semanal |
+| [runbooks/14-terminal-bitcoin.md](runbooks/14-terminal-bitcoin.md) | Terminal de estudo do Bitcoin: coleta parada, aceite reprovado, passado recalculado pela fonte | quando o workflow falhar ou a página avisar atraso; termos da fonte, por trimestre | Rotina diária automática |
 
 ## Mapa rápido do sistema (o que é automático e o que não é)
 

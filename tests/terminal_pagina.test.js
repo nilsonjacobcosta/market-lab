@@ -1,0 +1,117 @@
+// Executa a página do Terminal de estudo do Bitcoin em jsdom, com fetch simulado e a amostra sintética.
+// Rodar: npm i --no-save jsdom@26.1.0 && node --test tests/terminal_pagina.test.js
+// No CI (variável CI definida), a falta do jsdom é ERRO, não pulo silencioso.
+const test = require("node:test"), assert = require("node:assert/strict"), fs = require("fs"), os = require("os"), path = require("path"), {execFileSync} = require("child_process");
+let JSDOM;
+try { ({JSDOM} = require("jsdom")); } catch (e) {
+  if (process.env.CI) { console.error("jsdom ausente no CI: instale antes de rodar"); process.exit(1); }
+  console.log("jsdom ausente: teste ignorado (fora do CI)"); process.exit(0);
+}
+const RAIZ = path.join(__dirname, ".."), PASTA = path.join(RAIZ, "monitor/terminal-bitcoin"), html = fs.readFileSync(path.join(PASTA, "index.html"), "utf8");
+const arquivo = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "terminal-")), "terminal.json");
+execFileSync("python3", [path.join(RAIZ, "scripts/terminal/gerar_amostra.py"), arquivo]);
+const ler = (p) => JSON.parse(fs.readFileSync(p, "utf8")), DADOS = ler(arquivo), TEXTOS = ler(path.join(PASTA, "textos.json")), BASE = ler(path.join(RAIZ, "monitor/por-mercado/paineis.json"));
+// os scripts da página, na ordem do HTML; tema, coleta e selo são do site inteiro e têm os testes deles
+const SCRIPTS = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]).filter((s) => !s.includes("comum/")).map((s) => fs.readFileSync(path.join(PASTA, s), "utf8"));
+
+async function abrir(endereco = "", {dados = DADOS, falha = false} = {}) {
+  const erros = [];
+  const dom = new JSDOM(html, {url: "https://x.test/monitor/terminal-bitcoin/" + endereco, runScripts: "outside-only", pretendToBeVisual: true});
+  const w = dom.window, d = w.document, D = w.HTMLDialogElement.prototype;
+  w.fetch = (u) => falha ? Promise.resolve({ok: false, status: 404}) : Promise.resolve({ok: true, json: () => Promise.resolve(structuredClone(u.includes("terminal.json") ? dados : u.includes("textos.json") ? TEXTOS : BASE))});
+  w.matchMedia = () => ({matches: false, addEventListener() {}});
+  w.ResizeObserver = class { observe() {} };
+  w.HTMLCanvasElement.prototype.getContext = () => null;
+  w.HTMLElement.prototype.scrollIntoView = function () { d.rolou = this.id; };
+  D.showModal = function () { this.open = true; };
+  D.close = function () { this.open = false; this.dispatchEvent(new w.Event("close")); };
+  w.addEventListener("error", (e) => erros.push(e.message));
+  w.console.error = (...a) => erros.push(a.join(" "));
+  SCRIPTS.forEach((s) => w.eval(s));
+  const esperar = (ms = 30) => new Promise((r) => setTimeout(r, ms));
+  await esperar();
+  const $ = (s) => d.querySelector(s), $$ = (s) => [...d.querySelectorAll(s)], tocar = async (e) => { e.dispatchEvent(new w.MouseEvent("click", {bubbles: true})); await esperar(); };
+  const buscar = async (t) => { $("#q").value = t; $("#q").dispatchEvent(new w.Event("input", {bubbles: true})); await esperar(5); };
+  return {w, d, $, $$, erros, tocar, buscar, esperar, aberta: () => $("#ficha").open, titulo: () => $("#f-termo").textContent, voltar: async () => { w.history.back(); await esperar(60); }};
+}
+
+test("a página abre, e cada linha mostra o valor, a resposta e a posição do próprio indicador", async () => {
+  const p = await abrir();
+  assert.deepEqual(p.erros, []);
+  assert.equal(p.$$(".lin").length, 20); assert.equal(p.$$(".familia").length, 6);
+  for (const l of p.$$(".lin")) {
+    const r = DADOS.indicadores[l.dataset.ficha];
+    assert.equal(l.querySelectorAll(".regua i").length, 1);
+    assert.equal(parseFloat(l.querySelector(".regua i").style.left), r.posicao, l.dataset.ficha);
+    assert.ok(l.querySelector(".diz strong").textContent.length > 5, l.dataset.ficha);
+  }
+  assert.equal(p.$("#amostra").hidden, false, "a amostra sintética se anuncia");
+  assert.match(p.$("#status").textContent, /Último dia completo: 24\/12\/2026, em UTC\./);
+});
+
+test("modo Avançado: os 30 dias antes na marca vazada, e o endereço guarda o modo", async () => {
+  const p = await abrir("?modo=avancado");
+  const l = p.$('.lin[data-ficha="puell"]'), r = DADOS.indicadores.puell, [antes, hoje] = l.querySelectorAll(".regua i");
+  assert.deepEqual([antes.className, parseFloat(antes.style.left), parseFloat(hoje.style.left)], ["antes", r.posicao_30d, r.posicao]);
+  assert.equal(p.$$(".familia details").length, 0);
+  await p.tocar(p.$('[data-modo="iniciante"]'));
+  assert.ok(!p.w.location.search); assert.equal(p.$$(".familia details").length, 2);
+  await p.tocar(p.$('[data-modo="avancado"]')); assert.equal(p.w.location.search, "?modo=avancado");
+});
+
+test("ficha: abre pelo toque, troca, e o voltar do celular fecha sem sair da página", async () => {
+  const p = await abrir(), inicio = p.w.location.href;
+  await p.tocar(p.$('.lin[data-ficha="mvrv"]'));
+  assert.ok(p.aberta()); assert.equal(p.titulo(), "MVRV"); assert.equal(p.w.location.hash, "#mvrv");
+  await p.tocar(p.$('.parentes [data-ficha]')); assert.ok(p.aberta()); assert.notEqual(p.titulo(), "MVRV");
+  await p.voltar();
+  assert.ok(!p.aberta(), "um voltar só fecha a ficha"); assert.equal(p.w.location.href, inicio);
+  await p.tocar(p.$('.lin[data-ficha="puell"]')); await p.tocar(p.$("#f-fechar")); await p.esperar(60);
+  assert.ok(!p.aberta()); assert.equal(p.w.location.href, inicio, "fechar no X também limpa o endereço");
+  assert.deepEqual(p.erros, []);
+});
+
+test("endereço direto abre a ficha; endereço estranho não derruba a página", async () => {
+  const p = await abrir("#puell"); assert.ok(p.aberta()); assert.equal(p.titulo(), "Puell Multiple");
+  await p.tocar(p.$("#f-fechar")); assert.equal(p.w.location.hash, "");
+  for (const h of ["#nada", "#50%", "#constructor", "#__proto__", "#%3Cimg%20onerror=1%3E"]) {
+    const q = await abrir(h); assert.deepEqual(q.erros, [], h); assert.equal(q.$$(".lin").length, 20, h); assert.ok(!q.aberta(), h);
+  }
+});
+
+test("caminho das perguntas termina no mapa", async () => {
+  const p = await abrir("#sellside");
+  assert.match(p.$(".seguinte").textContent, /^Fim das perguntas/);
+  await p.tocar(p.$(".seguinte")); await p.esperar(120);
+  assert.ok(!p.aberta()); assert.equal(p.d.rolou, "h-mapa");
+});
+
+test("busca: anuncia quantas achou, orienta quando não acha e não interpreta o que foi digitado", async () => {
+  const p = await abrir();
+  await p.buscar("mineracao"); assert.match(p.$("#achou").textContent, /^\d+ fichas encontradas\.$/); assert.ok(p.$$("#achados button").length >= 2);
+  await p.buscar("<img src=x onerror=1>"); assert.equal(p.$$("#achados img").length, 0); assert.match(p.$("#achados").textContent, /Nada com essa palavra/);
+  await p.buscar("puell"); assert.equal(p.$("#achados button").textContent, "Receita dos mineradoresPuell Multiple"); await p.tocar(p.$("#achados button")); assert.equal(p.titulo(), "Puell Multiple"); assert.ok(p.$("#achados").hidden);
+  await p.tocar(p.$("#f-fechar")); await p.esperar(60); assert.equal(p.d.activeElement.id, "abrir", "o foco volta para perto da busca, e não some");
+});
+
+test("só o toque que começa no fundo fecha a ficha; arrastar de dentro para fora, não", async () => {
+  const p = await abrir("#mvrv"), toque = async (onde, ate) => { onde.dispatchEvent(new p.w.MouseEvent("pointerdown", {bubbles: true})); await p.tocar(ate); };
+  await toque(p.$("#f-corpo"), p.$("#ficha")); assert.ok(p.aberta());
+  await toque(p.$("#ficha"), p.$("#ficha")); assert.ok(!p.aberta());
+});
+
+test("pergunta rápida responde, e o mapa diz o par tocado", async () => {
+  const p = await abrir("#mvrv");
+  await p.tocar(p.$(`#ficha [data-opcao="${TEXTOS.indicadores.mvrv.rapida.certa}"]`)); assert.match(p.$("#ficha .retorno").textContent, /^Isso mesmo\./);
+  const calor = p.$(".calor"); calor.getBoundingClientRect = () => ({top: 0, left: 0, width: 304, height: 402});
+  calor.dispatchEvent(new p.w.MouseEvent("click", {bubbles: true, clientX: 104 + 10 * 1.5, clientY: 5}));
+  assert.equal(p.$(".par").textContent, "MVRV e NUPL: correlação de 1,00, quase a mesma história.");
+});
+
+test("sem dados, com dado a menos ou com a segunda fonte parada, a página diz o que houve", async () => {
+  const p = await abrir("", {falha: true}); assert.match(p.$("#status").textContent, /^Não foi possível carregar/); assert.ok(p.$("#status").classList.contains("alerta"));
+  const d = structuredClone(DADOS); delete d.indicadores.puell;
+  assert.match((await abrir("", {dados: d})).$("#terminal").textContent, /sem dado de Puell Multiple/);
+  const v = structuredClone(DADOS); v.conferencia.custo.ate = "2026-06-28"; v.semanal.valores.sopr[300] = null;
+  const q = await abrir("#sopr", {dados: v}); assert.deepEqual(q.erros, []); assert.match(q.$("#terminal").textContent, /ATENÇÃO: a segunda fonte parou em 28\/06\/2026/);
+});

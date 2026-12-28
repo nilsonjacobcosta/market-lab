@@ -1,0 +1,216 @@
+"""Aceite do terminal.json: trava da publicação do Terminal de estudo do Bitcoin.
+
+Uso: python3 scripts/terminal/aceite.py caminho/terminal.json [--anterior caminho] [--aceitar-revisao] [--amostra]
+Código de saída 0 = aprovado; 1 = reprovado (o workflow não publica).
+
+Critérios:
+- os 20 indicadores do catálogo, com valor, posição e séries do tamanho certo, dentro da faixa plausível e com no máximo 1% de
+  dias sem valor;
+- cada referência em dólares da escada bate com o indicador dela (preço ÷ referência), com folga de 0,5%;
+- último dia completo com no máximo 3 dias de atraso;
+- nenhum salto fora do comum no último dia: mais de 3 vezes a maior mudança diária dos 12 meses anteriores. Em 12 anos de dados
+  isso aconteceu 4 vezes nas 20 séries. A publicação espera um dia, e a fonte tem tempo de corrigir; no dia seguinte, se o valor
+  se confirmar, ela sai sozinha. Para publicar antes, conferir o valor e usar "aceitar revisão";
+- na última semana em comum, preço a até 10% do Yahoo e custo a até 5% da Coin Metrics. Sem a segunda fonte, ou com ela parada há
+  mais de 21 dias, avisa e segue; a página mostra até quando vai a comparação;
+- com --anterior: o último dia não anda para trás, e o passado não muda, nem nas semanas nem nos últimos 12 meses, dia a dia. Uma
+  série reprova se mais de 2% dos pontos já publicados mudarem mais de 2%. A fonte às vezes recalcula o histórico: nesse caso,
+  conferir o motivo e, se fizer sentido, rodar o workflow à mão com a opção "aceitar revisão".
+--amostra ignora o atraso (arquivo sintético de teste); sem ela, um arquivo marcado como sintético é reprovado.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import math
+import os
+import sys
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+CATALOGO = os.path.join(AQUI, "catalogo.json")
+ATRASO_MAXIMO, SEGUNDA_FONTE_VELHA = 3, 21   # dias
+SEM_VALOR = 0.01                        # parte dos pontos de uma série que pode faltar
+FOLGA_NIVEL = 0.005
+SALTO = 3
+LIMITE_PRECO, LIMITE_CUSTO = 10, 5      # % de diferença na última semana em comum com a segunda fonte
+MUDOU, PARTE_QUE_MUDOU = 0.02, 0.02
+CAMPOS = ("gerado_utc", "gerado_brt", "ultimo_dia", "fonte", "halvings", "preco", "niveis", "indicadores", "no_quarto_mais_baixo",
+          "correlacao", "conferencia", "semanal", "diario")
+
+
+def _numero(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def _serie(nome: str, v, tamanho: int, faixa: tuple[float, float], pode_comecar_vazia: bool) -> list[str]:
+    if not isinstance(v, list) or len(v) != tamanho:
+        return [f"{nome}: {len(v) if isinstance(v, list) else 'sem'} pontos, esperava {tamanho}"]
+    inicio = next((i for i, x in enumerate(v) if x is not None), tamanho)
+    if inicio == tamanho or (inicio and not pode_comecar_vazia):
+        return [f"{nome}: sem dado no começo"]
+    if v[-1] is None:
+        return [f"{nome}: sem dado no último ponto"]
+    furos = [i for i, x in enumerate(v[inicio:], inicio) if x is None]
+    if len(furos) > SEM_VALOR * (tamanho - inicio):
+        return [f"{nome}: {len(furos)} pontos sem valor, o primeiro na posição {furos[0]}"]
+    for i, x in enumerate(v[inicio:], inicio):
+        if x is not None and not _numero(x):
+            return [f"{nome}: ponto {i} não é número"]
+        if x is not None and not faixa[0] <= x <= faixa[1]:
+            return [f"{nome}: valor {x} no ponto {i}, fora da faixa {list(faixa)}"]
+    return []
+
+
+def salto_no_ultimo_dia(d: dict, faixas: dict) -> list[str]:
+    """Séries em que a mudança do último dia foge do que ela mesma fez nos 12 meses anteriores. Razão para as que só têm valor
+    positivo; diferença para as que passam por zero."""
+    erros = []
+    for k, v in d["diario"]["valores"].items():
+        x = [y for y in v if y is not None]
+        mudou = [abs(math.log(b / a)) if faixas[k][0] > 0 else abs(b - a) for a, b in zip(x, x[1:])]
+        if mudou[-1] > SALTO * max(mudou[:-1]):
+            erros.append(f"{k}: salto fora do comum no último dia, de {x[-2]} para {x[-1]}")
+    return erros
+
+
+def _niveis(d: dict, itens: dict) -> list[str]:
+    """A escada em dólares contra os indicadores: preço ÷ referência tem de dar o valor do indicador."""
+    erros = []
+    preco, niveis = d["preco"], d["niveis"]
+    if not _numero(preco) or any(k not in itens or not _numero(n.get("valor")) or n["valor"] <= 0 for k, n in niveis.items()):
+        return ["escada: preço ou referência sem número"]
+    for k, n in niveis.items():
+        valor = d["indicadores"][k]["valor"]
+        esperado = 1 + valor / 100 if k == "drawdown" else valor
+        if abs(preco / n["valor"] / esperado - 1) > FOLGA_NIVEL:
+            erros.append(f"escada: preço ÷ {k} dá {preco / n['valor']:.4f}, e o indicador diz {esperado:.4f}")
+    return erros
+
+
+def validar(d: dict, cat: dict, hoje: dt.date, anterior: dict | None = None, amostra: bool = False,
+            aceitar_revisao: bool = False) -> list[str]:
+    """Motivos de reprovação (vazia = aprovado)."""
+    faltam = [x for x in CAMPOS if x not in d]
+    if faltam:
+        return [f"campos ausentes: {faltam}"]
+    erros = []
+    if bool(d.get("amostra_sintetica")) != amostra:
+        erros.append("arquivo sintético não pode ser publicado" if not amostra else "--amostra exige amostra_sintetica: true")
+    fim = dt.date.fromisoformat(d["ultimo_dia"])
+    atraso = (hoje - fim).days
+    if not amostra and not 1 <= atraso <= ATRASO_MAXIMO:
+        erros.append(f"último dia completo é {d['ultimo_dia']}, há {atraso} dia(s); aceito de 1 a {ATRASO_MAXIMO}")
+    itens = {i["id"]: i for i in cat["indicadores"]}
+    if set(d["indicadores"]) != set(itens):
+        erros.append(f"indicadores diferentes do catálogo: {sorted(set(d['indicadores']) ^ set(itens))}")
+        return erros
+    for k, r in d["indicadores"].items():
+        minimo, maximo = itens[k]["faixa"]
+        if not _numero(r.get("valor")) or not minimo <= r["valor"] <= maximo:
+            erros.append(f"{k}: valor {r.get('valor')} fora da faixa [{minimo}, {maximo}]")
+        if not all(_numero(r.get(x)) and 0 <= r[x] <= 100 for x in ("posicao", "posicao_30d")):
+            erros.append(f"{k}: posição fora de 0 a 100")
+        if not r.get("epocas") or any(not minimo <= a <= b <= maximo for _, a, b in r["epocas"]):
+            erros.append(f"{k}: menor e maior por época ausentes ou fora da faixa")
+    if not erros:
+        erros += _niveis(d, itens)
+    faixas = {k: tuple(i["faixa"]) for k, i in itens.items()} | {"preco": (0.01, 1e8)}
+    for parte, tamanho in (("semanal", (fim - dt.date.fromisoformat(d["semanal"]["de"])).days // 7 + 1),
+                           ("diario", (fim - dt.date.fromisoformat(d["diario"]["de"])).days + 1)):
+        valores = d[parte]["valores"]
+        if set(valores) != set(faixas):
+            erros.append(f"{parte}: séries diferentes do catálogo")
+            continue
+        for k, v in valores.items():
+            erros += _serie(f"{parte}, {k}", v, tamanho, faixas[k], k == "p200w" and parte == "semanal")
+    n = len(itens)
+    corr = d["correlacao"]
+    if sorted(corr["ordem"]) != sorted(itens) or sorted(x for g in corr["grupos"] for x in g) != sorted(itens):
+        erros.append("correlação: ordem ou grupos não cobrem os indicadores")
+    if len(corr["matriz"]) != n or any(len(x) != n or any(not -100 <= y <= 100 for y in x) for x in corr["matriz"]):
+        erros.append("correlação: matriz com tamanho ou valor inválido")
+    conf = d["conferencia"]
+    if conf:
+        for k, limite in (("preco", LIMITE_PRECO), ("custo", LIMITE_CUSTO)):
+            if conf[k]["ultima"] > limite:
+                erros.append(f"{k}: {conf[k]['ultima']}% de diferença contra {conf[k]['fonte']} em {conf[k]['ate']}, máximo {limite}%")
+    if anterior and not amostra:
+        if anterior.get("ultimo_dia", "") > d["ultimo_dia"]:
+            erros.append(f"o último dia andou para trás: de {anterior['ultimo_dia']} para {d['ultimo_dia']}")
+        if not aceitar_revisao:
+            erros += passado_mudou(d, anterior)
+    if not erros and not aceitar_revisao:
+        erros += salto_no_ultimo_dia(d, faixas)
+    return erros
+
+
+def _datas(parte: dict, k: str) -> dict[dt.date, float]:
+    de = dt.date.fromisoformat(parte["de"])
+    return {de + dt.timedelta(days=i * parte["passo"]): x for i, x in enumerate(parte["valores"].get(k) or []) if x is not None}
+
+
+def passado_mudou(d: dict, anterior: dict) -> list[str]:
+    """Séries em que boa parte dos pontos já publicados mudou: nas semanas desde 2012 e nos dias dos últimos 12 meses, que
+    pegam um erro recente."""
+    erros = []
+    for nome, unidade in (("semanal", "semanas já publicadas"), ("diario", "dias já publicados")):
+        antes, agora = anterior.get(nome) or {}, d[nome]
+        if antes.get("passo") != agora["passo"] or (nome == "semanal" and antes.get("de") != agora["de"]):
+            erros.append(f"{nome}: as séries mudaram de começo ou de passo")
+            continue
+        for k in antes.get("valores") or {}:
+            a, b = _datas(antes, k), _datas(agora, k)
+            pares = [(a[x], b[x]) for x in a if x in b]
+            if not pares:
+                continue
+            # perto de zero (lucro no papel) a diferença relativa explode; aí vale a escala típica da própria série
+            escala = sorted(abs(x) for x, _ in pares)[len(pares) // 2]
+            mudaram = sum(abs(x - y) > MUDOU * max(abs(x), escala) for x, y in pares)
+            if mudaram > PARTE_QUE_MUDOU * len(pares):
+                erros.append(f"{k}: {mudaram} de {len(pares)} {unidade} mudaram mais de {MUDOU:.0%}")
+    return erros
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Aceite do terminal.json")
+    ap.add_argument("arquivo")
+    ap.add_argument("--anterior", help="arquivo publicado antes; reprova se o passado tiver mudado")
+    ap.add_argument("--aceitar-revisao", action="store_true", help="aceita um histórico recalculado pela fonte")
+    ap.add_argument("--amostra", action="store_true", help="arquivo sintético: ignora o atraso")
+    args = ap.parse_args(argv)
+    try:
+        with open(args.arquivo, encoding="utf-8") as f:
+            dados = json.load(f)
+    except (OSError, ValueError) as e:
+        print(f"REPROVADO: não foi possível ler {args.arquivo}: {e}")
+        return 1
+    anterior = None
+    if args.anterior and os.path.exists(args.anterior):
+        try:
+            with open(args.anterior, encoding="utf-8") as f:
+                anterior = json.load(f)
+        except ValueError:
+            print(f"[aviso] arquivo anterior ilegível, comparação ignorada: {args.anterior}")
+    with open(CATALOGO, encoding="utf-8") as f:
+        cat = json.load(f)
+    conf = dados.get("conferencia")
+    if not conf:
+        print("::warning::sem a segunda fonte nesta coleta: preço e custo não foram comparados")
+    else:
+        for k in ("preco", "custo"):
+            parada = (dt.date.fromisoformat(dados["ultimo_dia"]) - dt.date.fromisoformat(conf[k]["ate"])).days
+            if parada > SEGUNDA_FONTE_VELHA:
+                print(f"::warning::a segunda fonte de {k} parou em {conf[k]['ate']}, há {parada} dias")
+    erros = validar(dados, cat, dt.datetime.now(dt.timezone.utc).date(), anterior, args.amostra, args.aceitar_revisao)
+    if erros:
+        print(f"REPROVADO: {len(erros)} problema(s)")
+        for e in erros:
+            print(" -", e)
+        return 1
+    print(f"APROVADO: {len(dados['indicadores'])} indicadores até {dados['ultimo_dia']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
