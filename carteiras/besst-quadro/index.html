@@ -145,9 +145,11 @@ dialog:not([open]){display:none}
 dialog::backdrop{background:var(--sombra)}
 dialog.sem-modal[open]{position:fixed;inset:12px;margin:auto;height:fit-content;z-index:50}
 .ficha-cab{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin:0 -16px;padding:10px 16px 8px;background:var(--pop-bg);border-bottom:1px solid var(--line)}
+.ficha-cab > div{min-width:0;overflow-wrap:anywhere}
 .ficha-cab h2{margin:0}
 .ficha-cab .eyebrow{font-family:var(--f);font-size:.8rem;letter-spacing:0}
 @media(max-height:480px),(max-width:22em){.ficha-cab{position:static}}
+@media(max-width:22em){.ficha-cab{flex-wrap:wrap}} /* letra dobrada: o Fechar desce, em vez de sair da tela */
 .ficha-modo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:10px 0 0}
 .ficha-modo .seg{flex-wrap:wrap}
 .ficha-modo .nota{flex:1 1 200px}
@@ -482,9 +484,9 @@ function montarFicha(i) {
   add(F.dy, h("p", {text: dy.texto}), dy.ressalvas.length ? h("ul", null, dy.ressalvas.map(t => h("li", {text: t}))) : null);
   add(F.criterios, h("ul", null, R.criterios(p, Q.selos(p, f, estado.limLiq), f, ctx).map(x => h("li", null, `${x.nome}: `, h("b", {text: x.valor})))), nota(L.criterios.aviso));
   if (c.classes.length > 1) add(F.classes, h("ul", null, c.classes.map(t => {
-    const q = estado.porTicker.get(t) || {}, tem_ = typeof q.preco === "number", onde = !tem_ ? L.classes.sem_cotacao : parada(q) ? L.bloco.curto.cotacao_atrasada : nomeLugar(Q.faixaDe(q)).toLowerCase();
+    const q = estado.porTicker.get(t) || {}, tem_ = typeof q.preco === "number", onde = !tem_ ? L.classes.sem_cotacao : q.situacao_especial ? L.bloco.curto.situacao_especial : parada(q) ? L.bloco.curto.cotacao_atrasada : nomeLugar(Q.faixaDe(q)).toLowerCase();
     return h("li", {text: t + (t === c.codigo ? L.classes.no_quadro : "") + ": " + onde + (comp && tem_ && R.liquidez(q.liquidez_mil) ? preencher(L.classes.valor, {liq: R.liquidez(q.liquidez_mil)}) : "")});
-  })), nota(c.motivo === "sem_cotacao" ? L.classes.nota_sem_cotacao : L.classes.nota));
+  })), nota(c.motivo === "sem_cotacao" ? L.classes.nota_sem_cotacao : p.liquidez_mil > 0 ? L.classes.nota : L.classes.nota_sem_negocio));
   add(F.controle, R.controle(p, letraControle(p), ctx));
   if (c.divergencia) add(F.a_conferir, L.classes.divergencia);
   $("ficha-corpo").replaceChildren(h("p", {class: "resumo", text: R.resumo(c, p, ctx).join(" ")}), dl, h("div", {class: "links"},

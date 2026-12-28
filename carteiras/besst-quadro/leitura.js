@@ -78,7 +78,7 @@
     const lacunas = a.lacunas.filter(x => !c.validos.includes(x)), fora = [preencher(F.fora_extremos, {maior: c.maior, menor: c.menor, com_dado: lacunas.length ? F.com_dado : ""}),
       lacunas.length ? preencher(F.fora_lacuna, {anos: juntar(lacunas)}) : null, a.estreia ? preencher(F.fora_estreia, {anos: a.estreia}) : null, num(a.valor[atual]) ? preencher(F.fora_curso, {anos: atual}) : null].filter(Boolean);
     return {um_so: c.usados.length === 1 ? preencher(F.um_so, {ano: c.usados[0]}) : null,
-      nota: [F.altura, preencher(F.entram, {anos: juntar(c.usados)}), preencher(F.ficam_fora, {lista: fora.join("; ")}), F.seis].join(" ")};
+      nota: [F.altura, preencher(F.entram, {anos: juntar(c.usados.map(x => x + (a.valor[x] === 0 ? F.zero : "")))}), preencher(F.ficam_fora, {lista: fora.join("; ")}), F.seis].join(" ")};
   }
 
   /* ---------- alertas ---------- */
@@ -98,10 +98,10 @@
       valores: ult ? `${difere.length > 1 ? "; em " + ult : ""}: ${juntar([p, ...outras].map(q => `${q.ticker} R$ ${reais(v(q, ult))}`))}` : "",
     };
   }
+  /* O texto do Monitor traz o fato e, depois do travessão, o efeito. Aqui fica só o fato: o efeito repete o resumo da ficha, fala do que esta
+     página não mostra ou prevê o preço ("tende a seguir a oferta"), e a página não prevê. */
   function situacao(p, legenda) {
-    /* O texto do Monitor traz o fato e, depois do travessão, o efeito. O efeito fica, menos quando fala do que esta página não mostra ou repete o resumo da ficha. */
-    const [fato, ...resto] = textoDoMonitor(p, "situacao_especial").replace(/^\s*Situação especial:\s*/i, "").split(/\s+—\s+/).map(x => x.trim()), efeito = resto.join(", ");
-    const t = fato && efeito && !RE_SO_MONITOR.test(efeito) && !/não se aplica/i.test(efeito) ? `${fato.replace(/\.$/, "")}: ${efeito}` : fato;
+    const t = textoDoMonitor(p, "situacao_especial").replace(/^\s*Situação especial:\s*/i, "").split(/\s+—\s+/)[0].trim();
     if (t && !RE_SO_MONITOR.test(t)) return t[0].toUpperCase() + t.slice(1).replace(/\.?$/, ".");
     const tipo = objeto(p.situacao_especial).tipo;
     return tem(legenda.situacoes, tipo) ? legenda.situacoes[tipo] : null;
@@ -114,16 +114,19 @@
     const pagos = a.completos.filter(x => a.valor[x] > 0), comPagamento = Object.keys(a.valor).filter(x => /^\d{4}$/.test(x) && num(a.valor[x]) && a.valor[x] > 0).sort();
     const valores = (xs) => (xs.length ? juntar(xs.map(x => `R$ ${reais(a.valor[x])} em ${x}`)) : null), algum = (xs) => (xs.length ? juntar(xs) : null);
     const fato = dataBR(objeto(p.situacao_especial).data), revisao = dataBR(ctx.revisaoSituacoes), oque = situacao(p, ctx.legenda), dentro = c ? a.extras.filter(x => c.usados.includes(x)) : [], deFora = a.extras.filter(x => !dentro.includes(x));
-    const ajuste = /\d{4}-\d{2}-\d{2}/.exec(textoDoMonitor(p, "ajuste_suspeito")), poucos = num(p.liquidez_mil) && p.liquidez_mil < LIQ_SEM_NEGOCIO;
+    const termos = Object.entries(ctx.legenda.situacoes_termos).filter(([t]) => new RegExp("\\b" + t, "i").test(oque || "")).map(([, d]) => d).join("");
+    const cerca = (x) => preencher(P.cerca, {x}), ajuste = /\d{4}-\d{2}-\d{2}/.exec(textoDoMonitor(p, "ajuste_suspeito")), poucos = num(p.liquidez_mil) && p.liquidez_mil < LIQ_SEM_NEGOCIO;
     return {
       ultimo: a.precos.includes(ultimo) ? ultimo : null, sem_pagamento: a.valor[ultimo] === 0, pago_ultimo: reais(a.valor[ultimo]), media: reais(p.dpa_medio), n_media: num(p.anos_historico) ? String(p.anos_historico) : null,
       queda: num(p.tendencia) ? br(Math.abs(p.tendencia), 0) + "%" : null, queda_exata: num(p.tendencia) ? pct(Math.abs(p.tendencia)) : null,
       op_queda: !c ? "" : c.menor === ultimo ? preencher(P.queda_fora, {ano: ultimo}) : c.usados.includes(ultimo) ? P.queda_dentro : "",
-      ultimo_pago: comPagamento.length ? comPagamento[comPagamento.length - 1] : null, data: dataBR(p.data),
+      op_media_extra: a.extras.length ? preencher(P.media_extra, {anos: juntar(a.extras)}) : "", op_media_lacuna: a.lacunas.length ? preencher(P.media_lacuna, {anos: juntar(a.lacunas)}) : "",
+      media_simples: num(m) && m >= MARGEM_MIN, ultimo_pago: comPagamento.length ? comPagamento[comPagamento.length - 1] : null, data: dataBR(p.data),
       dy12: pct(p.dy_12m), dym: pct(p.dy_medio), robusto: reais(p.dpa_robusto),
-      vezes: vezes === null ? null : vezes > 10 ? "mais de 10" : br(vezes, 1), parte: vezes === null ? null : vezes < 0.01 ? "menos de 1%" : br(vezes * 100, 0) + "%",
+      /* "cerca de": o painel publica DY e margem já arredondados. */
+      vezes: vezes === null ? null : vezes > 10 ? "mais de 10" : cerca(br(vezes, 1)), parte: vezes === null ? null : vezes < 0.01 ? "menos de 1%" : cerca(br(vezes * 100, 0) + "%"),
       n_anos: !Number.isInteger(n) ? null : n === 0 ? P.nenhum_ano : n === 1 ? P.um_ano : preencher(P.n_anos, {n}),
-      op_poucos: n === 0 ? P.sem_media : P.poucos, op_motivo: objeto(p.situacao_especial).tipo ? P.motivo_fato : P.motivo_queda,
+      op_poucos: n === 0 ? P.sem_media : pagos.length ? P.poucos : "", op_motivo: objeto(p.situacao_especial).tipo ? P.motivo_fato : P.motivo_queda,
       op_estreia: a.estreia && num(p.dy_medio) ? preencher(c ? P.estreia : P.estreia_fora, {ano: a.estreia}) : "",
       /* O Monitor também dá "sem negociação" quando o preço médio se repete em anos seguidos: aí vale o texto reserva. */
       liq: liquidez(p.liquidez_mil), liq_sn: poucos ? liquidez(p.liquidez_mil) : null, se_poucos_negocios: poucos ? "" : null,
@@ -134,7 +137,7 @@
       pagos: String(pagos.length), total: a.completos.length ? String(a.completos.length) : null, anos_pagos: algum(pagos),
       x_teto: num(m) && m < MARGEM_MIN ? br(1 - m / 100, 1) : null, x_cotacao: num(m) && m > MARGEM_MAX && m < 100 ? br(1 / (1 - m / 100), 1) : null, margem: pct(m),
       classes: div.classes, quando: div.quando, op_valores: div.valores, data_ajuste: ajuste ? dataBR(ajuste[0]) : null,
-      situacao: oque && /\bOPA\b/.test(oque) ? oque + P.opa : oque, op_fato: fato ? preencher(P.fato, {data: fato}) : "", op_revisao: revisao ? preencher(P.revisao, {data: revisao}) : "",
+      situacao: oque && oque + termos, op_fato: fato ? preencher(P.fato, {data: fato}) : "", op_revisao: revisao ? preencher(P.revisao, {data: revisao}) : "",
     };
   }
   /* ctx: {legenda, anoRef, modo, naGrade, classes: papéis da empresa, revisaoSituacoes}. Os graves vêm primeiro; o resto, na ordem do Monitor. */
@@ -144,9 +147,10 @@
     const ordem = codigos.filter(c => GRAVES.includes(c)).concat(codigos.filter(c => !GRAVES.includes(c)));
     const saida = [];
     for (const codigo of ordem) {
-      /* `fora`: texto para quem está fora da grade, onde o preço-teto não vale e não pode servir de medida. */
-      /* `zero`: a fonte não mostra pagamento nenhum no último ano; "pagou 100% menos" confundiria. */
-      const T = tem(L.alertas, codigo) ? L.alertas[codigo] : null, modelo = T && (T.zero && campos.sem_pagamento ? T.zero : !ctx.naGrade && T.fora ? T.fora : T)[ctx.modo];
+      /* `zero`: a fonte não mostra pagamento nenhum no último ano ("pagou 100% menos" confundiria). `fora`: fora da grade, onde o preço-teto não
+         vale e não pode servir de medida. `simples`: a margem robusta está dentro do limite, e o alerta veio da média simples. */
+      const T = tem(L.alertas, codigo) ? L.alertas[codigo] : null;
+      const modelo = T && (T.zero && campos.sem_pagamento ? T.zero : !ctx.naGrade && T.fora ? T.fora : T.simples && campos.media_simples ? T.simples : T)[ctx.modo];
       const t = T ? preencher(modelo, campos) || T.reserva : L.niveis_alerta.sem_texto;
       if (!saida.some(x => x.texto === t)) saida.push({codigo, texto: t});
     }
@@ -164,7 +168,10 @@
   function resumo(c, p, ctx) {
     const L = ctx.legenda, R = L.resumo, a = ctx.anos, f = [];
     if (c.lugar === "sem_teto") f.push(L.sem_teto_motivos[ctx.motivo] || L.sem_teto_motivos.outro);
-    else if (c.lugar === "sem_cotacao") f.push(L.bloco.motivos[c.motivo] || L.bloco.motivos.sem_cotacao, p.situacao_especial ? null : L.bloco.ficha);
+    else if (c.lugar === "sem_cotacao") {
+      const m = L.bloco.motivos[c.motivo] || L.bloco.motivos.sem_cotacao;
+      f.push(...(p.situacao_especial ? [L.bloco.situacao, m + "."] : [m + L.bloco.sem_comparar, L.bloco.ficha])); // o fato grave vem antes do problema de dado
+    }
     else if (c.lugar === "conferir") f.push(preencher(R.conferir, {margem: pct(p.margem_robusta), lacunas: juntar(anos(p, ctx.anoRef).lacunas) || null}) || R.conferir_reserva);
     else if (c.lugar === "acima") f.push(preencher(R.acima, {quanto: R.quanto[ctx.calor]}));
     else f.push(preencher(R.abaixo, {margem: pct(p.margem_robusta)}));
@@ -198,8 +205,8 @@
     else B += (comp ? preencher(C.Q.valor, {nota}) + (preencher(C.Q.base, {data: dataBR(x.referencia)}) || "") : "") + (s.provisoria ? C.Q.provisoria : "");
     return [[C.T.nome, T], [C.A.nome, A], [C.L.nome, N], [C.Q.nome, B]].map(([nome, valor]) => ({nome, valor}));
   }
-  /* 13 empresas têm no Monitor a nota PENDENTE: a fonte atual não comprova o controle. */
-  const controlePendente = (p) => /\bPENDENTE\b/.test(String((p && p.controle_nota) || ""));
+  /* A fonte atual não comprova o controle: o Monitor marca a nota como PENDENTE ou escreve "verificar" no lugar do controlador. */
+  const controlePendente = (p) => /\bPENDENTE\b/.test(String((p && p.controle_nota) || "")) || /^\s*verificar/i.test(String((p && p.controlador) || ""));
   function controle(p, letra, ctx) {
     const C = ctx.legenda.controle, nome = typeof p.controlador === "string" ? p.controlador.trim() : "", data = dataBR(ctx.controleEm);
     const semDono = /^sem controlador/i.test(nome), modelo = semDono ? C.sem_dono : letra === "R" ? C.principais : C.controlador;

@@ -39,6 +39,7 @@ function bruto(t) {
   return {preco, data, pm, d12, vol, anos, dpa: (a) => dy[a] || 0, dyAno: (a) => (dy[a] || 0) / pm[a] * 100};
 }
 const COM_BRUTO = PS.filter(p => BRUTOS[p.ticker] && BRUTOS[p.ticker][0] === p.preco && BRUTOS[p.ticker][1] === p.data);
+const mediana = (xs) => { const o = xs.slice().sort((a, b) => a - b), k = o.length >> 1; return o.length % 2 ? o[k] : (o[k - 1] + o[k]) / 2; };
 const perto = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} × ${b}`);
 
 test("os dados brutos são os do painel (senão as contas abaixo não provam nada)", () => {
@@ -78,6 +79,7 @@ test("barras: cheias só os anos da conta; ano em curso, estreia e possível fal
     const t = R.explicaBarras(x.p, x.ctx), anosDe = (re) => ((re.exec(t.nota) || [])[1] || "").match(/\d{4}/g) || [], dentro = x.barras.filter(k => k.entra).map(k => k.ano);
     assert.deepEqual(anosDe(/entram na conta: ([^.]+)\./), dentro, c.codigo); assert.equal(/preço-teto/.test(t.nota), naGrade || c.lugar === "sem_teto", c.codigo);
     if (naGrade) { assert.deepEqual(anosDe(/Ficam fora: ([^.]+)\./).sort(), x.barras.filter(k => !k.entra).map(k => k.ano), c.codigo); assert.ok(t.nota.includes(`${conta.maior} (o maior) e ${conta.menor} (o menor`), c.codigo); }
+    for (const a of dentro) assert.equal(t.nota.includes(`${a} (zero na fonte)`), x.barras.find(k => k.ano === a).valor === 0, `${c.codigo} ${a}: ano zerado não tem barra para ver`);
     assert.equal(t.um_so, naGrade && dentro.length === 1 ? `Aqui, um único ano (${dentro[0]}) decide o preço-teto inteiro.` : null, c.codigo);
   }
 });
@@ -109,6 +111,15 @@ test("resumo: a distância até o teto e a contagem de anos conferem com os dado
   assert.ok(abaixo + acima >= 10, `${abaixo} abaixo, ${acima} acima`);
 });
 
+test("sem cotação recente: a ficha diz as duas causas possíveis e não tranquiliza", () => {
+  let n = 0;
+  for (const {c, x} of TODAS) {
+    if (c.lugar !== "sem_cotacao" || x.p.situacao_especial) continue;
+    n++; const t = x.resumo.join(" "); assert.match(t, /falha da fonte, ou a ação pode ter saído da bolsa/, c.codigo); assert.match(t, /CVM/, c.codigo); assert.doesNotMatch(t, /não quer dizer/, c.codigo);
+  }
+  assert.ok(n > 0 || !POS.celulas.some(c => c.lugar === "sem_cotacao" && !POR.get(c.codigo).situacao_especial)); assert.doesNotMatch(LEG.bloco.texto, /não quer dizer/);
+});
+
 test("resumo: DY médio com ano fora do comum leva a ressalva na mesma frase", () => {
   for (const {c, x} of TODAS) {
     const t = x.resumo.join(" "), e = R.anos(x.p, ANO).extras, dy = /com DY médio de/.test(t);
@@ -131,30 +142,44 @@ test("alertas: os números escritos conferem com os dados brutos", () => {
     const b = bruto(c.codigo), ult = String(ANO - 1), conta = R.contaDoTeto(p, ANO), rob = conta && conta.media;
     for (const modo of MODOS) for (const a of ficha(c, modo).alertas) {
       const t = a.texto, onde = `${c.codigo} ${a.codigo} ${modo}`, reserva = LEG.alertas[a.codigo].reserva;
+      /* O alerta pode vir da média simples com a margem robusta dentro do limite: aí o texto tem de dizer isso, ou contradiz a própria ficha. */
+      if (a.codigo === "margem_negativa_extrema" && !Q.BLOCOS.includes(c.lugar)) assert.equal(/Pela média simples/.test(t), p.margem_robusta >= -100, onde + ": " + t);
       if (t === reserva) continue;
       visto.add(a.codigo + " " + modo);
       if (a.codigo === "tendencia_queda") {
         const q = 100 - 100 * b.dpa(ult) / media(b.anos.map(b.dpa));
         perto(n(sel(t, /([\d.,]+)% (?:menos|abaixo|em relação)/, onde)), q, modo === "completo" ? 0.06 : 0.56 /* o painel já vem com 1 casa */, onde); assert.ok(q >= 25, onde); assert.ok(t.includes(ult), onde);
         assert.equal(/não registra nenhum provento/.test(t), b.dpa(ult) === 0, onde + ": sem pagamento não é 'pagou 100% menos'"); assert.equal(/pagou/.test(t), b.dpa(ult) > 0, onde);
+        const e = R.anos(p, ANO).extras; assert.equal(/Essa média inclui/.test(t), e.length > 0 && b.dpa(ult) > 0, onde + ": média puxada por ano fora do comum"); if (/Essa média inclui/.test(t)) assert.ok(e.every(x => t.includes(x)), onde);
         const naConta = conta && conta.usados.includes(ult), diz = /já entra na conta/.test(t), naoDiz = /a queda não aparece nela/.test(t);
         if (!Q.BLOCOS.includes(c.lugar)) { assert.equal(diz, naConta, onde); assert.equal(naoDiz, !naConta && conta.menor === ult, onde); } else assert.ok(!diz && !naoDiz, onde);
       }
       if (a.codigo === "dy12m_baixo") {
         const m = media(b.anos.map(b.dyAno)), d = b.d12 / b.preco * 100; assert.ok(d < m / 2, onde);
         perto(n(sel(t, /renderam ([\d.,]+)%/, onde)), d, 0.06, onde); perto(n(sel(t, /DY médio \(([\d.,]+)%/, onde)), m, 0.06, onde);
-        perto(n(sel(t, /Cada ação recebeu (?:menos de )?([\d.,]+)% d[ao]/, onde)), 100 * b.d12 / rob, 1.01, onde);
+        perto(n(sel(t, /Cada ação recebeu (?:menos de|cerca de) ([\d.,]+)% d[ao]/, onde)), 100 * b.d12 / rob, 1.01, onde);
       }
       if (a.codigo === "dy12m_atipico") {
-        const v = b.d12 / rob, dito = sel(t, /cada ação recebeu (mais de 10|[\d.,]+) vezes/, onde); assert.ok(v > 1.75, onde);
+        const v = b.d12 / rob, dito = sel(t, /cada ação recebeu (?:cerca de )?(mais de 10|[\d.,]+) vezes/, onde); assert.ok(v > 1.75, onde);
+        assert.doesNotMatch(t, /não se repete/, onde + ": a fonte só dá a soma do ano; não dá para saber se foi um pagamento só");
         if (dito === "mais de 10") assert.ok(v > 10, onde); else perto(n(dito), v, Math.max(0.06, v * 0.01), onde);
       }
-      if (a.codigo === "margem_negativa_extrema" && !Q.BLOCOS.includes(c.lugar)) perto(n(sel(t, /cotação é ([\d.,]+) vezes/, onde)), b.preco / (rob / 0.06), b.preco / (rob / 0.06) * 0.01 + 0.06, onde);
+      if (a.codigo === "margem_negativa_extrema") {
+        /* Pequena é a média usada na conta (menos de 3% da cotação). Os proventos de 12 meses podem não ser: em 23/12/2026, passavam de 6% em 4 empresas. */
+        const simples = media(b.anos.map(b.dpa)), pelaSimples = /Pela média simples/.test(t), g = R.anos(p, ANO).lacunas;
+        assert.doesNotMatch(t, /(?:^|\. )Os proventos são pequenos/, onde); assert.ok((pelaSimples ? simples : Math.min(rob, simples)) / b.preco < 0.0301, onde + ": a média não é pequena");
+        if (pelaSimples) { assert.ok(!Q.BLOCOS.includes(c.lugar) && b.preco / (rob / 0.06) <= 2.001, onde); assert.equal(/falha da fonte/.test(t), g.length > 0, onde); assert.ok(g.every(x => t.includes(x)), onde); }
+        else if (!Q.BLOCOS.includes(c.lugar)) perto(n(sel(t, /cotação é ([\d.,]+) vezes/, onde)), b.preco / (rob / 0.06), b.preco / (rob / 0.06) * 0.01 + 0.06, onde);
+      }
       if (a.codigo === "margem_extrema") perto(n(sel(t, /preço-teto de ([\d.,]+) vezes/, onde)), rob / 0.06 / b.preco, 0.06 + rob / 0.06 / b.preco * 0.01, onde);
-      if (a.codigo === "historico_curto") { const k = b.anos.length - (p.ano_parcial_excluido ? 1 : 0); assert.ok(k < 5, onde); assert.match(t, k === 0 ? /^Nenhum ano completo/ : k === 1 ? /^Só 1 ano completo/ : new RegExp(`^Só ${k} anos completos`), onde); }
+      if (a.codigo === "historico_curto") { const k = b.anos.length - (p.ano_parcial_excluido ? 1 : 0); assert.ok(k < 5, onde); assert.match(t, k === 0 ? /^Nenhum ano completo de cotação/ : k === 1 ? /^Só 1 ano completo de cotação/ : new RegExp(`^Só ${k} anos completos de cotação`), onde);
+        assert.equal(/um único pagamento pesa muito/.test(t), b.anos.some(x => x !== String(p.ano_parcial_excluido) && b.dpa(x) > 0), onde + ": sem pagamento, não há o que pesar"); }
       if (a.codigo === "proventos_esporadicos") { const k = b.anos.filter(x => x !== String(p.ano_parcial_excluido)); assert.ok(t.includes(`só ${k.filter(x => b.dpa(x) > 0).length} de ${k.length} anos`), onde); }
       if (a.codigo === "sem_proventos_12m") { assert.equal(b.d12, 0, onde); const pg = Object.keys(BRUTOS[c.codigo][3]).filter(x => BRUTOS[c.codigo][3][x] > 0 && Number(x) >= ANO - 5).sort(); assert.ok(t.includes(`são de ${pg[pg.length - 1]}`), onde); }
-      if (a.codigo === "extraordinario") { const e = R.anos(p, ANO).extras; assert.ok(e.length && e.every(x => t.includes(x)), onde); }
+      if (a.codigo === "extraordinario") {
+        const e = R.anos(p, ANO).extras, g = R.anos(p, ANO).lacunas, k = b.anos.filter(x => x !== String(p.ano_parcial_excluido) && !g.includes(x)); assert.ok(e.length && e.every(x => t.includes(x)), onde);
+        for (const x of e) assert.ok(b.dpa(x) > 2 * mediana(k.filter(y => y !== x).map(b.dpa)) - 0.001, `${onde} ${x}: a frase compara com os outros anos`); assert.match(t, /outros anos/, onde);
+      }
       if (a.codigo === "lacuna_proventos") { const g = R.anos(p, ANO).lacunas, outros = b.anos.filter(x => !g.includes(x) && b.dpa(x) > 0).map(b.dpa); assert.ok(g.length && g.every(x => t.includes(x) && b.dpa(x) < media(outros) * 0.2), onde); if (/de fora/.test(t)) assert.ok(g.every(x => !conta.usados.includes(x)), onde); }
       if (a.codigo === "preco_desabou") assert.ok(b.preco < b.pm[ult] / 2, onde);
       if (a.codigo === "baixa_liquidez") assert.ok(b.vol < 500, onde);
@@ -167,7 +192,7 @@ test("alertas: os números escritos conferem com os dados brutos", () => {
 test("limites citados nos textos são os do Monitor", () => {
   const k = (nome) => { const m = new RegExp(`^${nome} = (-?[\\d.]+)`, "m").exec(MONITOR); assert.ok(m, nome); return Number(m[1]); }, A = LEG.alertas, met = PAINEL.metodo;
   assert.equal(R.TAXA / 100, k("TAXA_BAZIN")); assert.equal(met.taxa_bazin, k("TAXA_BAZIN")); assert.ok(LEG.ficha.seis.includes(`${R.TAXA}%`)); assert.ok(LEG.glossario.teto.definicao.includes("dividida por 6%"));
-  assert.equal(k("ANOS"), 5); assert.ok(A.historico_curto.iniciante.includes("a conta usa 5")); assert.equal(met.anos, 5);
+  assert.equal(k("ANOS"), 5); assert.ok(A.historico_curto.iniciante.includes("o Monitor olha até 5")); assert.equal(met.anos, 5);
   assert.equal(k("LIQ_MIN"), 500); assert.ok(A.baixa_liquidez.completo.includes("R$ 500 mil")); assert.equal(met.liquidez_minima_mil, 500);
   assert.equal(k("LIQ_SEM_NEGOCIO"), R.LIQ_SEM_NEGOCIO); assert.ok(A.sem_negociacao.completo.includes("abaixo de R$ 50 mil")); assert.equal(met.liquidez_sem_negociacao_mil, 50);
   assert.equal(k("FATOR_DY12M"), 1.75); assert.ok(A.dy12m_atipico.completo.includes("começa em 1,75"));
@@ -211,6 +236,7 @@ test("ficha inteira: sem lacuna, sem valor em reais no Iniciante e sem conselho,
     const onde = `${c.codigo} ${modo}: ${t}`;
     assert.ok(typeof t === "string" && t.length, onde); assert.doesNotMatch(t, /[{}]|undefined|\bnull\b|NaN|\[object|Infinity| {2}|\.\.|,\./, onde);
     if (modo === "iniciante") assert.doesNotMatch(t, /R\$/, onde);
+    assert.doesNotMatch(t, /tende a |passa a seguir|não devem|\b(?:vai|deve) (?:subir|cair|pagar|render|seguir)/i, onde + " (previsão)");
     assert.doesNotMatch(t, /baz[i]n|pechincha|preço mostrado|cotação exibida|comprar ou vender|oportunidade|\bbarat|\bcar[oa]s?\b|\bmelhor|recomend(?!ação)/i, onde);
   }
 });
@@ -236,18 +262,20 @@ test("campo ausente ou estragado: vale o texto reserva, sem número inventado", 
     }
 });
 
-test("situação especial: fato e efeito vêm do Monitor, sem o que esta página não mostra; a data é a do fato", () => {
+test("situação especial: o fato vem do Monitor, sem o efeito que ele prevê nem o que esta página não mostra", () => {
   const casos = POS.celulas.filter(c => POR.get(c.codigo).situacao_especial); assert.ok(casos.length >= 1);
   for (const c of casos) {
-    const t = texto(c.codigo, "situacao_especial"), d = POR.get(c.codigo).situacao_especial.data;
-    assert.doesNotMatch(t, /—|cotação exibida|preço mostrado|não se aplica/i, c.codigo);
-    const [, efeito] = POR.get(c.codigo).alertas_texto[POR.get(c.codigo).alertas.indexOf("situacao_especial")].split(" — "); if (efeito && !/exibida|mostrado|não se aplica/.test(efeito)) assert.ok(t.includes(": " + efeito), t); if (d) assert.ok(t.includes(`Data do fato: ${R.dataBR(d)}`), t); assert.match(t, /O Monitor revisou esta lista em \d{2}\/\d{2}\/\d{4}\.$/);
+    const p = POR.get(c.codigo), t = texto(c.codigo, "situacao_especial"), d = p.situacao_especial.data, [fato, efeito] = p.alertas_texto[p.alertas.indexOf("situacao_especial")].replace(/^Situação especial: /, "").replace(/\.$/, "").split(" — ");
+    assert.doesNotMatch(t, /—|cotação exibida|preço mostrado|não se aplica/i, c.codigo); assert.ok(t.toLowerCase().startsWith(fato.toLowerCase() + "."), t); if (efeito) assert.ok(!t.includes(efeito), t);
+    if (d) assert.ok(t.includes(`Data registrada pelo Monitor: ${R.dataBR(d)}`), t); assert.match(t, /O Monitor revisou esta lista em \d{2}\/\d{2}\/\d{4}\.$/);
+    /* O fato grave abre a ficha, mesmo quando também falta cotação. */
+    for (const modo of MODOS) { const x = ficha(c, modo); assert.match(x.resumo[0], /está em situação especial/, c.codigo); assert.equal(x.alertas[0].codigo, "situacao_especial", c.codigo + ": o resumo aponta para o primeiro alerta"); }
   }
   const c = casos[0], ruim = ficha(c, "iniciante", p => Object.assign(p, {alertas: ["situacao_especial"], alertas_texto: ["Situação especial: o preço mostrado não vale."], situacao_especial: {tipo: "falencia"}}));
   assert.match(ruim.alertas[0].texto, /^Falência\./);
-  /* O efeito que o Monitor escreve depois do travessão fica, menos quando repete o resumo ou fala do que esta página não mostra. */
-  const efeito = (x) => ficha(c, "iniciante", p => Object.assign(p, {alertas: ["situacao_especial"], alertas_texto: ["Situação especial: fato — " + x], situacao_especial: {tipo: "falencia"}})).alertas[0].texto.replace(/ O Monitor revisou .*$/, "");
-  assert.equal(efeito("o preço tende a seguir a oferta."), "Fato: o preço tende a seguir a oferta."); assert.equal(efeito("preço-teto não se aplica."), "Fato."); assert.equal(efeito("a cotação exibida é a última."), "Fato.");
+  const so = (x) => ficha(c, "iniciante", p => Object.assign(p, {alertas: ["situacao_especial"], alertas_texto: ["Situação especial: " + x], situacao_especial: {tipo: "falencia"}})).alertas[0].texto.replace(/ O Monitor revisou .*$/, "");
+  assert.equal(so("fato — o preço tende a seguir a oferta."), "Fato."); assert.equal(so("fato — preço-teto não se aplica."), "Fato."); assert.equal(so("europa em foco"), "Europa em foco.", "não explica OPA dentro de outra palavra");
+  assert.match(so("negociação só em leilão — x"), /^Negociação só em leilão\. Leilão: as ordens/); assert.match(so("a controladora anunciou oferta"), /oferta\. Controladora é a sócia/);
   /* OPA vem explicada, e a queda da cotação não aparece como "motivo desconhecido" quando o fato já está escrito acima. */
   const sit = (tipo, textoMonitor) => ficha(NA_GRADE, "iniciante", p => Object.assign(p, {alertas: ["preco_desabou", "situacao_especial"], alertas_texto: ["x", textoMonitor], situacao_especial: {tipo}})).alertas.map(a => a.texto);
   const [fato, queda] = sit("opa_pendente", "Situação especial: OPA registrada."); assert.match(fato, /OPA registrada\. OPA é uma oferta pública/); assert.match(queda, /Veja primeiro o fato registrado acima\.$/); assert.doesNotMatch(queda, /costuma ter um motivo/);
@@ -281,12 +309,12 @@ test("pagamento fora do comum: a ficha diz quais anos a conta deixa de fora e qu
   const t = R.alertas(dois, {legenda: LEG, anoRef: ANO, modo: "iniciante", naGrade: true, classes: [dois]})[0].texto; conferir(t, dois, "dois anos"); assert.ok(t.endsWith(`deixa ${ANO - 1} de fora, mas ainda inclui ${ANO - 3}.`), t);
 });
 
-test("controle: as empresas que o Monitor marcou como pendentes avisam que falta documento", () => {
-  const pend = POS.celulas.filter(c => /PENDENTE/.test(POR.get(c.codigo).controle_nota || "")), um = (o) => R.controle({controle_nota: "", ...o}, o.letra || "P", {legenda: LEG, controleEm: "2026-11-02"});
+test("controle: avisa que falta documento quando o Monitor marca a nota como pendente ou escreve \"verificar\"", () => {
+  const pend = POS.celulas.filter(c => { const p = POR.get(c.codigo); return /PENDENTE/.test(p.controle_nota || "") || /^verificar/i.test(p.controlador || ""); }), um = (o) => R.controle({controle_nota: "", ...o}, o.letra || "P", {legenda: LEG, controleEm: "2026-11-02"});
   assert.match(um({controlador: "Fulano", controle_nota: "PENDENTE: x"}), /Falta confirmar em documento oficial\.$/); assert.doesNotMatch(um({controlador: "Fulano"}), /Falta confirmar/);
   /* "Corporation" no nome próprio da controladora (State Grid Corporation, Arab Banking Corporation) não é empresa sem dono. */
   for (const p of PAINEL.papeis) { const t = R.controle(p, "P", {legenda: LEG, controleEm: "2026-11-02"}); if (/sem dono único/.test(t)) assert.match(p.controlador, /^Sem controlador \(corporation\)/, p.ticker + ": " + t); }
-  assert.equal(um({controlador: "verificar: Fulano era o acionista de referência"}), "Privada (P) · controlador: a conferir. Pesquisa própria, conferida em 02/11/2026.", "não explica termo que a ficha não mostra");
+  assert.equal(um({controlador: "verificar: Fulano era o acionista de referência"}), "Privada (P) · controlador: a conferir. Pesquisa própria, conferida em 02/11/2026. Falta confirmar em documento oficial.", "não explica termo que a ficha não mostra");
   assert.doesNotMatch(um({letra: "X", controlador: "State Grid Corporation of China (China)"}), /sem dono/);
   /* sem dono, o rótulo não diz "controlador: sem controlador"; termo de mercado vem explicado */
   assert.equal(um({controlador: "Sem controlador (corporation)"}), "Privada (P) · sem controlador (corporation). Corporation: empresa sem dono único. Pesquisa própria, conferida em 02/11/2026.");

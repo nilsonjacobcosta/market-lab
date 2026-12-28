@@ -120,7 +120,7 @@ for (const semModal of [false, true]) {
     assert.ok(!dlg.hasAttribute("open")); assert.equal(d.activeElement.dataset.codigo, b.dataset.codigo);
     // célula com alerta e situação especial (usa os textos da legenda)
     const esp = botoes(d).find(x => (papel(x).situacao_especial || {}).data);
-    if (esp) { esp.click(); assert.match(itens(d)["Alertas do Monitor"], /Data do fato: \d{2}\/\d{2}\/\d{4}/); d.getElementById("ficha-fechar").click(); }
+    if (esp) { esp.click(); assert.match(itens(d)["Alertas do Monitor"], /Data registrada pelo Monitor: \d{2}\/\d{2}\/\d{4}/); d.getElementById("ficha-fechar").click(); }
     assert.deepEqual(erros, []); fechar();
   });
 }
@@ -252,9 +252,28 @@ test("bloco à parte: a célula mostra o motivo específico; situação especial
     const p = papel(x, painel), t = x.querySelector(".margem.txt").textContent, sem = semCot(x); x.click(); const r = d.querySelector("#ficha-corpo .resumo").textContent; d.getElementById("ficha-fechar").click();
     if (p.situacao_especial) { comFato++; assert.equal(t, K.situacao_especial, x.dataset.codigo); } else assert.ok(sem ? [K.sem_cotacao, K.cotacao_atrasada].includes(t) : t === K[Q.motivoSemTeto(p)], `${x.dataset.codigo}: ${t}`);
     assert.ok(x.getAttribute("aria-label").includes(": " + t + "."), x.dataset.codigo); assert.equal(x.querySelector(".calor"), null, x.dataset.codigo);
-    assert.ok(sem ? Object.values(leg0.bloco.motivos).some(m => r.startsWith(m)) : r.startsWith(leg0.sem_teto_motivos[Q.motivoSemTeto(p)]), `${x.dataset.codigo}: ${r}`);
+    assert.ok(sem ? (p.situacao_especial ? r.startsWith(leg0.bloco.situacao) : Object.values(leg0.bloco.motivos).some(m => r.startsWith(m))) : r.startsWith(leg0.sem_teto_motivos[Q.motivoSemTeto(p)]), `${x.dataset.codigo}: ${r}`);
   }
   assert.ok(comFato > 0); fechar();
+});
+
+test("classes na ficha: situação especial vale mais que cotação antiga; sem negócios, não há \"a mais negociada\"", async () => {
+  /* Caso montado: uma empresa com duas classes na grade, com cotação antiga, fato registrado e negociação que arredonda para zero. */
+  const {d: d0, fechar: f0} = await abrir(), nome = (p) => (p.empresa || "").trim(), cod = exemplo(d0, (p, g) => g && painel0.papeis.filter(q => nome(q) === nome(p) && typeof q.preco === "number").length > 1).dataset.codigo; f0();
+  const lista = async (mudar) => {
+    const painel = clone(painel0), alvo = painel.papeis.find(p => p.ticker === cod), irmas = painel.papeis.filter(p => nome(p) === nome(alvo)); irmas.forEach(mudar);
+    const {d, fechar} = await abrir({painel}); botoes(d).find(b => irmas.some(p => p.ticker === b.dataset.codigo)).click();
+    const dd = [...d.querySelectorAll("#ficha-corpo dl > div")].find(x => x.querySelector("dt").textContent === leg0.ficha.classes).querySelector("dd"), r = {itens: [...dd.querySelectorAll("li")].map(x => x.textContent), nota: dd.querySelector(".nota").textContent}; fechar(); return r;
+  };
+  const oi = await lista(p => Object.assign(p, {situacao_especial: {tipo: "falencia", data: "2026-09-16"}, liquidez_mil: 0, data: p.data && "2026-09-28"}));
+  assert.ok(oi.itens.length > 1); assert.ok(oi.itens.some(t => t.endsWith(": " + leg0.bloco.curto.situacao_especial)), oi.itens.join()); assert.ok(!oi.itens.some(t => t.includes(leg0.bloco.curto.cotacao_atrasada)), oi.itens.join()); assert.equal(oi.nota, leg0.classes.nota_sem_negocio);
+  assert.equal((await lista(() => {})).nota, leg0.classes.nota);
+});
+
+test("topo: \"a confirmar\" conta as mesmas empresas em que a ficha diz que falta documento", async () => {
+  const {d, fechar} = await abrir(); let n = 0;
+  for (const b of botoes(d)) { b.click(); if (/Falta confirmar em documento oficial/.test(d.getElementById("ficha-corpo").textContent)) n++; d.getElementById("ficha-fechar").click(); }
+  const dito = /\((\d+) a confirmar\)/.exec(d.getElementById("status").textContent); assert.equal(dito ? Number(dito[1]) : 0, n); fechar();
 });
 
 test("vista Um setor por vez também mostra a legenda da barrinha de calor", async () => {
