@@ -160,7 +160,7 @@
 
   // Um passo que não fecha (série ausente ou dado inesperado) vira aviso, e os outros seguem.
   function montar(t, base, mercados) {
-    const paises = base.paineis.filter((p) => p.juro), nomes = [...paises.flatMap((p) => [p.bolsa, p.juro, p.inflacao, p.moeda].map((x) => [x.serie, x.nome])), ...Object.values(t.expectativa).map((x) => [x.serie, x.nome])];
+    const paises = base.paineis.filter((p) => t.expectativa[p.id]), nomes = [...paises.flatMap((p) => [p.bolsa, p.juro, p.inflacao, p.moeda].map((x) => [x.serie, x.nome])), ...Object.values(t.expectativa).map((x) => [x.serie, x.nome])];
     const dados = K.abrirDados(mercados, new Map(nomes)), fazer = (id, f) => ({id, ...K.tentar(() => f(t, base, paises, dados), (falta) => ({titulo: t[id].titulo, falta}))});
     return {passos: [fazer("antes", antes), fazer("durante", durante), fazer("depois", depois)], agora: fazer("agora", agora)};
   }
