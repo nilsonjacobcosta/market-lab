@@ -73,7 +73,7 @@ print("notas provisórias:", [(t, [x for x in v["flags"] if x.startswith("verifi
 5. **Dados manuais afetados pela temporada:**
    - `sem_mapeamento`/`sem DFP` no aceite → RB 05; papéis que viraram/deixaram de ser `sem_cotacao` → RB 03 §5.2;
    - fatos relevantes divulgados com os balanços (OPA, RJ, reorganização, mudança de controle) → RB 02 / RB 01 (varredura RB 02 §5.1);
-   - revisar se as 3 exceções do `mapa_ticker_cvm.csv` ainda são necessárias (RB 05 §5 item 6);
+   - revisar se as exceções do `mapa_ticker_cvm.csv` ainda são necessárias (RB 05 §5 item 6);
    - proventos anunciados com o balanço: conferir se entraram pela data-ex nas semanas seguintes; lacunas → RB 09.
 6. **Somente na DFP (abril) — itens anuais:**
    - revisar as **faixas do semáforo** (`FAIXAS` em `scripts/fase2/fundamentos_cvm.py`) contra Selic/custo de capital

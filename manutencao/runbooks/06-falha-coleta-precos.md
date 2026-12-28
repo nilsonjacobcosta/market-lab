@@ -26,7 +26,7 @@ grupo de concorrência `monitor-besst-precos`; limite de 20 min. Na prática **t
 nem em feriado (conferido no código do workflow e de `besst_painel.py` em 03/11/2026).
 
 Comportamento do script em falha (`scripts/besst_painel.py`):
-- erro num ticker → imprime `<TICKER> erro <mensagem>` e segue (35 papéis sempre dão erro: RB 03);
+- erro num ticker → imprime `<TICKER> erro <mensagem>` e segue (COCE6 e RIOS3 sempre dão erro: RB 03 §5.4);
 - menos de 50 papéis coletados → encerra com **"Coleta incompleta (N papéis); painel mantido."** (execução vermelha,
   `painel.json` intacto);
 - resposta em formato diferente (ex.: sem `indicators`/`quote`) → exceção (`KeyError`/`TypeError`) e execução vermelha,
@@ -102,7 +102,7 @@ Se funcionar no seu computador e falhar no GitHub, o Yahoo está bloqueando os s
 
 ## 6. Como validar
 - `painel.json`: `pregao_referencia` = último pregão (hoje, se já passou das 18h30 de um dia útil), `fase` = `fechamento`,
-  ~109 papéis com cotação (35 sem cotação é o normal até o RB 03 limpar o universo).
+  todos os papéis da lista com cotação, menos os que o RB 03 §5.4 aceita sem cotação (em 28/12/2026, 107 de 109).
 - Página: selo "Fechamento do pregão de dd/mm/aaaa · atualizado dd/mm às hh:mm", sem ⚠.
 - Conferência por amostragem (recomendada pelos juízes, P1-8): 3–5 papéis líquidos (BBAS3, ITUB4, TAEE11, SAPR11, VIVT3)
   contra o fechamento na página da B3 ou na corretora; diferença esperada ≤ 0,5%.
@@ -120,7 +120,7 @@ Não fazer nada além de §5.3 em horários diferentes; o selo avisa o usuário.
 2. Compare com o que `coletar()` espera: `chart.result[0].timestamp`, `indicators.quote[0].close`/`.volume`,
    `events.dividends{…: {date, amount}}`, `events.splits{…: {date, numerator, denominator}}`.
 3. Ajuste `coletar()` em `scripts/besst_painel.py` (mudança de código: testar localmente com §5.4 e comparar
-   `painel.json` antes/depois — preços e `proventos_ano` dos 109 papéis devem bater com a versão anterior).
+   `painel.json` antes/depois — preços e `proventos_ano` de todos os papéis devem bater com a versão anterior).
 ### 8.3 Yahoo indisponível por mais de uma semana (plano B oficial)
 - Preços: B3 COTAHIST. Leitura mínima de um arquivo diário já baixado e descompactado (layout oficial; posições 1-based
   do PDF convertidas para Python):

@@ -81,19 +81,6 @@
   },
   {
    "tickers": [
-    "BRIV3",
-    "BRIV4"
-   ],
-   "nome": "Alfa Investimento",
-   "setor": "Bancos",
-   "categoria": "privada",
-   "controlador": "Conglomerado Alfa (herdeiros de Aloysio Faria)",
-   "nota": "Controle privado familiar.",
-   "fonte": "https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm",
-   "confianca": "alta"
-  },
-  {
-   "tickers": [
     "BMEB3",
     "BMEB4"
    ],
@@ -248,18 +235,6 @@
   },
   {
    "tickers": [
-    "BPAN4"
-   ],
-   "nome": "Banco Pan",
-   "setor": "Bancos",
-   "categoria": "privada",
-   "controlador": "BTG Pactual",
-   "nota": "Incorporado pelo BTG Pactual; ações deixaram a B3 (liquidação da incorporação concluída). Antes, Caixapar (Caixa) havia saído do bloco de controle em 2021.",
-   "fonte": "https://investidor10.com.br/noticias/banco-pan-bpan4-se-despede-da-b3-apos-incorporacao-pelo-btg-pactual-bpac11-118196/",
-   "confianca": "alta"
-  },
-  {
-   "tickers": [
     "BRBI11"
    ],
    "nome": "BR Partners",
@@ -401,18 +376,6 @@
   },
   {
    "tickers": [
-    "NEOE3"
-   ],
-   "nome": "Neoenergia",
-   "setor": "Energia",
-   "categoria": "privada",
-   "controlador": "Iberdrola (Espanha)",
-   "nota": "Iberdrola lançou OPA para fechamento de capital (nov/2025); verificar se ainda listada.",
-   "fonte": "https://cenarioenergia.com.br/2025/11/24/iberdrola-lanca-oferta-publica-para-fechar-capital-da-neoenergia/",
-   "confianca": "alta"
-  },
-  {
-   "tickers": [
     "EQTL3"
    ],
    "nome": "Equatorial",
@@ -422,18 +385,6 @@
    "nota": "Corporation privada.",
    "fonte": "https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm",
    "confianca": "alta"
-  },
-  {
-   "tickers": [
-    "SRNA3"
-   ],
-   "nome": "Serena Energia",
-   "setor": "Energia",
-   "categoria": "privada",
-   "controlador": "Actis e GIC",
-   "nota": "Actis/GIC fizeram OPA para fechar o capital em 2025; verificar se ainda listada.",
-   "fonte": "https://www.moneytimes.com.br/serena-energia-srna3-fora-da-bolsa-rnda/",
-   "confianca": "media"
   },
   {
    "tickers": [
@@ -449,18 +400,6 @@
   },
   {
    "tickers": [
-    "MEGA3"
-   ],
-   "nome": "Omega (atual Serena)",
-   "setor": "Energia",
-   "categoria": "privada",
-   "controlador": "Actis e GIC",
-   "nota": "Omega Energia foi renomeada Serena Energia (SRNA3); MEGA3 é o ticker antigo.",
-   "fonte": "https://cenarioenergia.com.br/2025/05/14/serena-energia-caminha-para-fechamento-de-capital-em-oferta-liderada-por-actis-e-gic/",
-   "confianca": "media"
-  },
-  {
-   "tickers": [
     "CEBR3",
     "CEBR5",
     "CEBR6"
@@ -472,20 +411,6 @@
    "nota": "Holding CEB segue com o GDF; a distribuidora foi vendida à Neoenergia em 2020. PENDENTE (revisão de 03/11/2026): falta documento primário; a fonte atual não comprova o controle.",
    "fonte": "https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm",
    "confianca": "baixa"
-  },
-  {
-   "tickers": [
-    "CSRN3",
-    "CSRN5",
-    "CSRN6"
-   ],
-   "nome": "Cosern",
-   "setor": "Energia",
-   "categoria": "privada",
-   "controlador": "Neoenergia (Iberdrola)",
-   "nota": "Subsidiária da Neoenergia.",
-   "fonte": "https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm",
-   "confianca": "alta"
   },
   {
    "tickers": [
@@ -528,8 +453,7 @@
   {
    "tickers": [
     "CEEB3",
-    "CEEB5",
-    "CEEB6"
+    "CEEB5"
    ],
    "nome": "Coelba",
    "setor": "Energia",
@@ -593,19 +517,6 @@
   },
   {
    "tickers": [
-    "EEEL3",
-    "EEEL4"
-   ],
-   "nome": "CEEE-GT / CPFL Transmissão (ex-CEEE-T)",
-   "setor": "Energia",
-   "categoria": "estatal_estrangeira",
-   "controlador": "CPFL Energia / State Grid (China)",
-   "nota": "CEEE-T privatizada em 2021 para a CPFL; o ticker EEEL hoje corresponde à CPFL Transmissão. CEEE-G foi vendida à CSN em 2022 (privada). PENDENTE (revisão de 03/11/2026): falta documento primário; a fonte atual não comprova o controle.",
-   "fonte": "https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm",
-   "confianca": "baixa"
-  },
-  {
-   "tickers": [
     "COCE3",
     "COCE5",
     "COCE6"
@@ -620,19 +531,6 @@
   },
   {
    "tickers": [
-    "EMAE3",
-    "EMAE4"
-   ],
-   "nome": "EMAE",
-   "setor": "Energia",
-   "categoria": "privada",
-   "controlador": "Sabesp",
-   "nota": "Privatizada em 2024 (Fundo Phoenix/Tanure); Sabesp assumiu o controle em 2026 e incorporou todas as ações da EMAE (1,3195 SBSP3 por ação; último pregão em 23/10/2026), que virou subsidiária integral. A Sabesp tem participação estatal relevante (SP).",
-   "fonte": "https://cenarioenergia.com.br/2026/02/23/sabesp-assume-controle-da-emae-destitui-nelson-tanure-e-reestrutura-governanca-da-geradora/",
-   "confianca": "alta"
-  },
-  {
-   "tickers": [
     "LIGT3"
    ],
    "nome": "Light",
@@ -642,20 +540,6 @@
    "nota": "RJ encerrada em set/2026 após aumento de capital de R$ 1,5 bi com conversão de dívida (homologado em jul/2026); imprensa (título): BTG Pactual passou a deter 18,76%. Composição e acionista de referência atuais NÃO confirmados por documento. Categoria privada não muda (nenhum ente público relevante identificado). Fonte anterior (portal) removida.",
    "fonte": "https://cenarioenergia.com.br/2026/07/23/btg-pactual-passa-a-deter-1876-da-light-apos-homologacao-de-aumento-de-capital/",
    "confianca": "baixa"
-  },
-  {
-   "tickers": [
-    "CEPE3",
-    "CEPE5",
-    "CEPE6"
-   ],
-   "nome": "Celpe",
-   "setor": "Energia",
-   "categoria": "privada",
-   "controlador": "Neoenergia (Iberdrola)",
-   "nota": "Subsidiária da Neoenergia.",
-   "fonte": "https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm",
-   "confianca": "alta"
   },
   {
    "tickers": [
@@ -685,8 +569,7 @@
   {
    "tickers": [
     "RNEW3",
-    "RNEW4",
-    "RNEW11"
+    "RNEW4"
    ],
    "nome": "Renova Energia",
    "setor": "Energia",
@@ -723,30 +606,6 @@
   },
   {
    "tickers": [
-    "AESO3"
-   ],
-   "nome": "AES Brasil Operações",
-   "setor": "Energia",
-   "categoria": "privada",
-   "controlador": "Auren Energia",
-   "nota": "Ex-AES Tietê; subsidiária da Auren após a incorporação da AES Brasil (2024).",
-   "fonte": "https://www.tipranks.com/stocks/br:aeso3",
-   "confianca": "media"
-  },
-  {
-   "tickers": [
-    "COMR3"
-   ],
-   "nome": "Comerc",
-   "setor": "Energia",
-   "categoria": "privada",
-   "controlador": "Vibra Energia",
-   "nota": "IPO cancelado em 2021; controlada pela Vibra. Verificar se há ações negociadas.",
-   "fonte": "https://acionista.com.br/vibra-vbbr-aumento-do-capital-social-da-comerc/",
-   "confianca": "media"
-  },
-  {
-   "tickers": [
     "RIOS3"
    ],
    "nome": "Rio Alto Energias Renováveis",
@@ -756,18 +615,6 @@
    "nota": "Estreou na B3 em out/2025; controlador exato a verificar.",
    "fonte": "https://investidor10.com.br/noticias/ola-b3-empresa-tera-acoes-negociadas-a-partir-de-2-outubro-de-2025-115666/",
    "confianca": "media"
-  },
-  {
-   "tickers": [
-    "UPKP3"
-   ],
-   "nome": "Uptick Participações",
-   "setor": "Energia",
-   "categoria": "privada",
-   "controlador": "verificar",
-   "nota": "Holding de energia; controlador não identificado. Fonte anterior (portal) removida; a conferir na posição acionária do Formulário de Referência (CVM). PENDENTE (revisão de 03/11/2026): falta documento primário; a fonte atual não comprova o controle.",
-   "fonte": "https://dados.cvm.gov.br/dataset/cia_aberta-doc-fre",
-   "confianca": "baixa"
   },
   {
    "tickers": [
@@ -814,49 +661,6 @@
    "categoria": "privada",
    "controlador": "Acionistas privados (acordo de acionistas)",
    "nota": "Controle privado; verificar composição atual.",
-   "fonte": "https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm",
-   "confianca": "media"
-  },
-  {
-   "tickers": [
-    "CSAB3",
-    "CSAB4"
-   ],
-   "nome": "Cia de Seguros Aliança da Bahia",
-   "setor": "Seguros",
-   "categoria": "privada",
-   "controlador": "Família Catharino/Garcez",
-   "nota": "Controle privado.",
-   "fonte": "https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm",
-   "confianca": "media"
-  },
-  {
-   "tickers": [
-    "BRGE3",
-    "BRGE5",
-    "BRGE6",
-    "BRGE7",
-    "BRGE8",
-    "BRGE11",
-    "BRGE12"
-   ],
-   "nome": "Alfa Consórcio",
-   "setor": "Seguros",
-   "categoria": "privada",
-   "controlador": "Conglomerado Alfa",
-   "nota": "Controle privado familiar.",
-   "fonte": "https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm",
-   "confianca": "alta"
-  },
-  {
-   "tickers": [
-    "APER3"
-   ],
-   "nome": "Alper",
-   "setor": "Seguros",
-   "categoria": "privada",
-   "controlador": "Acionistas privados",
-   "nota": "Controle privado.",
    "fonte": "https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm",
    "confianca": "media"
   },
@@ -931,18 +735,6 @@
    "setor": "Saneamento",
    "categoria": "privada",
    "controlador": "Acionistas privados (fundadores/Gestora)",
-   "nota": "Controle privado.",
-   "fonte": "https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm",
-   "confianca": "media"
-  },
-  {
-   "tickers": [
-    "IGSN3"
-   ],
-   "nome": "Iguá",
-   "setor": "Saneamento",
-   "categoria": "privada",
-   "controlador": "CPP Investments e AIMCo",
    "nota": "Controle privado.",
    "fonte": "https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm",
    "confianca": "media"
@@ -1032,42 +824,6 @@
    "nota": "Claro assumiu 72,8% em out/2026; OPA para fechar o capital prevista.",
    "fonte": "https://teletime.com.br/01/10/2026/claro-assume-controle-desktop/",
    "confianca": "alta"
-  },
-  {
-   "tickers": [
-    "ELPL4"
-   ],
-   "nome": "Eletropaulo (Enel SP)",
-   "setor": "Energia",
-   "categoria": "estatal_estrangeira",
-   "controlador": "Enel S.p.A. (Itália; MEF com ~23,6% e controle de fato)",
-   "nota": "Ações fora de negociação desde a aquisição pela Enel (2018); cadastro CVM: registro ATIVO, categoria B (snapshot 02/11/2026). Critério Enel/MEF como na Coelce. Fonte atual é portal (contexto). PENDENTE (revisão de 03/11/2026): falta documento primário; a fonte atual não comprova o controle.",
-   "fonte": "https://italianismo.com.br/enel-concessao-sp-governo-italia-maior-acionista/",
-   "confianca": "baixa"
-  },
-  {
-   "tickers": [
-    "OMGE3"
-   ],
-   "nome": "Omega Geração (atual Serena)",
-   "setor": "Energia",
-   "categoria": "privada",
-   "controlador": "Actis e GIC",
-   "nota": "Ticker antigo; empresa incorporada no grupo Serena.",
-   "fonte": "https://cenarioenergia.com.br/2025/05/14/serena-energia-caminha-para-fechamento-de-capital-em-oferta-liderada-por-actis-e-gic/",
-   "confianca": "media"
-  },
-  {
-   "tickers": [
-    "BRIT3"
-   ],
-   "nome": "Brisanet",
-   "setor": "Telecom",
-   "categoria": "privada",
-   "controlador": "Fundadores (família Galdino)",
-   "nota": "Ticker antigo da Brisanet (atual BRST3).",
-   "fonte": "https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm",
-   "confianca": "media"
   }
  ]
 }

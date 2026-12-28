@@ -1,0 +1,43 @@
+name: Testes da lista de papéis do Monitor BESST
+
+on:
+  pull_request:
+    paths:
+      - "dados/besst/universo.json"
+      - "dados/besst/estatais.json"
+      - "dados/besst/situacoes_especiais.json"
+      - "dados/besst/mapa_ticker_cvm.csv"
+      - "README.md"
+      - "carteiras/monitor-besst/**"
+      - "tests/test_besst_universo.py"
+      - ".github/workflows/testes-besst-universo.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CI: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Lista de papéis, saídas com motivo e fonte, e arquivos que citam os papéis
+        run: python3 -m unittest tests/test_besst_universo.py -v
+      # A lista nova só chega às páginas na coleta seguinte. Aqui o painel é recalculado sem rede, só nesta máquina,
+      # para um erro das páginas aparecer antes de juntar.
+      - name: Recalcular o painel com a lista nova (não é publicado)
+        run: python3 scripts/besst_painel.py
+      - name: Testes das páginas com o painel recalculado
+        run: |
+          npm install --no-save --no-audit --no-fund jsdom@26.1.0
+          python3 -m unittest tests/test_besst_cotacoes.py tests/test_besst_quadro.py
+          node --test tests/ordem.test.js tests/quadro.test.js tests/pagina.test.js tests/quadro_pagina.test.js

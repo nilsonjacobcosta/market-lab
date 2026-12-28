@@ -1,6 +1,6 @@
 # Monitor BESST
 
-Painel com os 141 papéis listados na B3 dos cinco setores perenes (Bancos, Energia, Seguros, Saneamento e Telecomunicações).
+Painel com 109 papéis da B3 nos cinco setores perenes (Bancos, Energia, Seguros, Saneamento e Telecomunicações).
 
 **Abrir:** https://nilsonjacobcosta.github.io/market-lab/carteiras/monitor-besst/
 
@@ -27,7 +27,7 @@ A rotina `.github/workflows/monitor-besst.yml` roda uma vez por dia útil, depoi
 
 | Arquivo | Conteúdo |
 |---|---|
-| `dados/besst/universo.json` | Lista dos 141 papéis por setor |
+| `dados/besst/universo.json` | Lista dos papéis por setor e, em `removidos`, os que saíram, com data, motivo e fonte |
 | `dados/besst/estatais.json` | Controle acionário pesquisado em 02/11/2026, com fontes |
 | `dados/besst/brutos/` | Preços e proventos agregados (Yahoo Finance) |
 | `dados/besst/painel.json` | Resultado consumido pelo painel |
@@ -35,7 +35,8 @@ A rotina `.github/workflows/monitor-besst.yml` roda uma vez por dia útil, depoi
 ## Limitações
 
 - Proventos brutos (JCP antes do IR), pela data-ex; extraordinários elevam a média.
-- 34 papéis do universo não tinham cotação na fonte pública em 22/12/2026 (deslistados ou sem negociação); o número varia com a coleta.
+- Em 28/12/2026, dois papéis da lista não têm cotação na fonte pública: COCE6 (Coelce), em que dois sócios têm 99,94% das ações da classe, e RIOS3 (Rio Alto), em que dois sócios têm 50% cada e nenhuma ação está em circulação (Formulários de Referência de 2026, CVM).
+- OIBR3 e OIBR4 (Oi) continuam na lista, com alerta grave, embora a B3 tenha cancelado a listagem a partir de 17/09/2026. Tirá-las é decisão do dono (`manutencao/runbooks/03-universo-papeis.md`, §5.4).
 - A classificação de controle deve ser revisada periodicamente (privatizações e OPAs).
 
 Material educativo. Não é recomendação de investimento.

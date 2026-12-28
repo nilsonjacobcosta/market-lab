@@ -14,7 +14,7 @@ consiga repetir a manutenção **sem depender da memória de conversas anteriore
   Todos os comandos e blocos Python rodam **na raiz do repositório**; os que baixam da CVM precisam de internet sem
   bloqueio a `dados.cvm.gov.br` (ambientes de IA costumam receber 403 — rode no computador do dono).
 - Editar JSON pelo editor do navegador do GitHub é possível, mas **sem** a validação do §6 de cada runbook. Use-o só se
-  puder rodar a validação localmente antes do commit; não existe hoje checagem automática desses arquivos.
+  puder rodar a validação localmente antes do commit. Num pull request, a lista de papéis tem checagem automática (RB 03 §6).
 - Nos commits, sempre `git add` com os caminhos listados no runbook (nunca `git add .`): há pastas de cache locais
   (`.cache_cvm/`) fora do `.gitignore`.
 - Blocos com `XXXX3` ou CNPJ `00000000000000` são modelos: troque antes de rodar.
@@ -36,7 +36,7 @@ consiga repetir a manutenção **sem depender da memória de conversas anteriore
 | [registro.md](registro.md) | Log das execuções de manutenção | a cada execução | — |
 | [runbooks/01-controle-acionario.md](runbooks/01-controle-acionario.md) | `estatais.json` (estatal, privada, controlador) | a cada 60 dias + eventos | Não (conferência mensal **planejada**) |
 | [runbooks/02-situacoes-especiais.md](runbooks/02-situacoes-especiais.md) | `situacoes_especiais.json` (RJ, falência, OPA) | mensal + eventos | Não |
-| [runbooks/03-universo-papeis.md](runbooks/03-universo-papeis.md) | `universo.json` (entrada/saída, ticker novo, deslistagem; os 35 sem cotação) | trimestral + eventos | Não |
+| [runbooks/03-universo-papeis.md](runbooks/03-universo-papeis.md) | `universo.json` (entrada/saída, ticker novo, deslistagem; quem saiu e por quê) | trimestral + eventos | Não |
 | [runbooks/04-feriados-b3.md](runbooks/04-feriados-b3.md) | `const FERIADOS` no `index.html` | anual (dezembro) | Não |
 | [runbooks/05-mapa-ticker-cvm.md](runbooks/05-mapa-ticker-cvm.md) | `mapa_ticker_cvm.csv` (exceções ticker → CD_CVM) | quando aparecer "sem CD_CVM" | Não |
 | [runbooks/06-falha-coleta-precos.md](runbooks/06-falha-coleta-precos.md) | Falha na coleta de preços/proventos (Yahoo) e selo de atraso | quando o selo mostrar ⚠ | Rotina diária automática |

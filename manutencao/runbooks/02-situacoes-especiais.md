@@ -25,8 +25,8 @@ papel problemático parecendo "barato"; um caso que não foi encerrado esconde u
 Tipos em uso (`tipos`): `recuperacao_judicial`, `rj_encerrada`, `falencia`, `opa_pendente`, `opa_concluida`,
 `crise_negociacao_restrita`. Tipo novo: acrescente-o também na lista `tipos` (o script não valida, mas a lista documenta).
 
-Casos ativos em 02/11/2026: AMBP3 (RJ), OIBR3/4 (falência, deslistada), LIGT3 (RJ encerrada 09/09/2026),
-BSLI3/4 (BRB, crise), DESK3 (OPA pendente), EMAE3/4 (OPA pendente), NEOE3 (OPA concluída), SRNA3 (OPA concluída).
+Casos ativos em 28/12/2026: AMBP3 (RJ), OIBR3/4 (falência, deslistada), LIGT3 (RJ encerrada 09/09/2026),
+BSLI3/4 (BRB, crise), DESK3 e FIQE3 (OPA pendente). NEOE3 e SRNA3 saíram da lista de papéis (RB 03 §5.4).
 
 ## 4. Fontes, em ordem de confiança
 | Ordem | Fonte | URL | O que procurar |

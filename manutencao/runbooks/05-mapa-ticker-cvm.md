@@ -5,7 +5,7 @@
 ## 1. Objetivo
 Garantir que cada empresa do universo seja ligada ao seu código na CVM (`CD_CVM`), para que a qualidade financeira
 (beta) ache os balanços dela. O mapeamento é automático na maior parte dos casos; o CSV guarda só as **exceções**
-que o automático não resolve (hoje 3: BPAC, EQPA, BRIT).
+que o automático não resolve (hoje 2: BPAC e EQPA).
 
 ## 2. Quando fazer (gatilhos)
 - A rotina de qualidade acusa **"sem CD_CVM"**: em `aceite.json`, a lista `sem_mapeamento` não está vazia, ou
@@ -33,7 +33,6 @@ Exceções atuais e motivo (do próprio CSV):
 |---|---|---|
 | BPAC | 22616 | BTG Pactual (CNPJ 30.306.294/0001-45): o FCA lista as units sem código de negociação (aparece "000000") |
 | EQPA | 18309 | Equatorial Pará (CNPJ 04.895.728/0001-80): o FCA ainda usa os códigos antigos CELP3/5/6/7 |
-| BRIT | 27693 | Brisanet: a holding Brisanet Participações (CD 26085) foi **cancelada em 2024-12-04 por incorporação** (cadastro CVM, `diagnostico_mapa.json`); a listada passou a ser a Brisanet Serviços (CD 27693, código BRST3 no FCA 2025). Quando BRIT3 sair do universo (RB 03), esta linha pode ser apagada |
 
 ## 4. Fontes, em ordem de confiança
 | Ordem | Fonte | URL | O que procurar |
