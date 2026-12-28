@@ -264,7 +264,7 @@ def coletar_serie(serie: dict, buscar, hoje: dt.date, pausa: float = 0.0) -> lis
     pontos = buscar_pontos(serie, buscar, hoje, pausa)
     pontos = fontes.limpar(pontos, hoje.isoformat(), serie.get("inicio"))
     if serie.get("reduzir_semanal") or serie["fonte"] == "yahoo":
-        pontos = fontes.reduzir_semanal(pontos, bool(serie.get("manter_fim_de_mes")))
+        pontos = fontes.reduzir_semanal(pontos, bool(serie.get("manter_fim_de_mes")), bool(serie.get("manter_mudancas")))
     if not pontos:
         raise ValueError("nenhum ponto válido depois da limpeza")
     return fontes.arredondar_pontos(pontos, serie.get("algarismos", 4))

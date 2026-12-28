@@ -747,7 +747,7 @@
       "fonte": "bis",
       "codigo": "D.JP",
       "conjunto": "WS_CBPOL",
-      "origem": "Banco do Japão",
+      "origem": "Banco do Japão, completado pelo market-lab nas épocas sem juro fixado",
       "url_fonte": "https://data.bis.org/topics/CBPOL/BIS,WS_CBPOL,1.0/D.JP",
       "periodicidade": "semanal",
       "unidade": "% a.a.",
@@ -762,6 +762,7 @@
       "min_pontos": 900,
       "reduzir_semanal": true,
       "manter_fim_de_mes": true,
+      "manter_mudancas": true,
       "pontos_documentados": [
         [
           "2000-01-01",
@@ -776,7 +777,7 @@
           -0.1
         ]
       ],
-      "observacao": "Juro de um dia que o Banco do Japão define. Série diária reduzida ao último dia de cada semana e de cada mês; quando o banco define uma faixa de 0 a 0,1%, o BIS usa o meio dela. Em três épocas o Banco do Japão não fixou um juro, o BIS não traz valor e a série fica sem pontos. Nelas vale o último ponto: 0 até 10/08/2000 e de 19/03/2001 a 08/03/2006, quando o banco levou o juro para perto de zero; 0,05 desde 04/04/2013; e −0,1 de 16/02/2016 a 20/09/2016, a taxa negativa que ele passou a aplicar a parte dos depósitos dos bancos. Os pontos que marcam essas datas estão em pontos_documentados."
+      "observacao": "Juro de um dia que o Banco do Japão define. Série diária reduzida ao último dia de cada semana e de cada mês, mais o dia em que cada juro novo passou a valer; quando o banco define uma faixa de 0 a 0,1%, o BIS usa o meio dela. Em três épocas o Banco do Japão não fixou um juro, o BIS não traz valor e a série fica sem pontos. Nelas vale o último ponto: 0 até 10/08/2000 e de 19/03/2001 a 08/03/2006, quando o banco levou o juro para perto de zero; 0,05 desde 04/04/2013; e −0,1 de 16/02/2016 a 20/09/2016, a taxa negativa que ele passou a aplicar a parte dos depósitos dos bancos. Os pontos que marcam essas datas estão em pontos_documentados."
     },
     {
       "id": "risco_hy",

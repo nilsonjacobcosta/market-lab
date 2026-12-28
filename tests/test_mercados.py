@@ -388,6 +388,11 @@ class LimpezaTests(unittest.TestCase):
         self.assertEqual(fontes.reduzir_semanal(dias, manter_fim_de_mes=True),
                          [("2026-10-31", 14.5), ("2026-11-01", 14.5)])
 
+    def test_reducao_semanal_mantendo_o_dia_de_cada_mudanca(self):
+        dias = [("2026-12-17", 1.25), ("2026-12-18", 1.25), ("2026-12-21", 1.5), ("2026-12-22", 1.5), ("2026-12-25", 1.5)]
+        self.assertEqual(fontes.reduzir_semanal(dias, manter_mudancas=True), [("2026-12-17", 1.25), ("2026-12-18", 1.25), ("2026-12-21", 1.5), ("2026-12-25", 1.5)])
+        self.assertEqual(fontes.reduzir_semanal(dias), [("2026-12-18", 1.25), ("2026-12-25", 1.5)])
+
     def test_arredondar_quatro_algarismos(self):
         self.assertEqual(fontes.arredondar(7549.94), 7550)
         self.assertEqual(fontes.arredondar(172817), 172800)
@@ -902,10 +907,11 @@ class ColetaTests(unittest.TestCase):
 
     def test_juro_do_japao_tem_um_ponto_no_comeco_de_cada_epoca_sem_juro_fixado(self):
         b = self.completa["series"]["juros_jp_boj"]
-        self.assertEqual((b["status"], b["fonte"], b["ultimo_dado"]), ("ok", "BIS (WS_CBPOL, D.JP), com dado do Banco do Japão", "2026-11-13"))
+        self.assertEqual((b["status"], b["fonte"], b["ultimo_dado"]), ("ok", "BIS (WS_CBPOL, D.JP), com dado do Banco do Japão, completado pelo market-lab nas épocas sem juro fixado", "2026-11-13"))
         antes = [(p, q) for p, q in zip(b["pontos"], b["pontos"][1:]) if (dt.date.fromisoformat(q[0]) - dt.date.fromisoformat(p[0])).days > 10]
-        self.assertEqual(antes, [(["2000-01-01", 0], ["2000-08-11", 0.25]), (["2001-03-19", 0], ["2006-03-10", 0.05]),
+        self.assertEqual(antes, [(["2000-01-01", 0], ["2000-08-11", 0.25]), (["2001-03-19", 0], ["2006-03-09", 0.05]),
                                  (["2013-04-03", 0.05], ["2016-02-16", -0.1]), (["2016-02-16", -0.1], ["2016-09-23", -0.1])])
+        self.assertIn(["2024-03-21", 1.5], b["pontos"], "o dia em que o juro novo passou a valer, uma quinta-feira, fica na série")
 
     def test_selic_esperada_e_sempre_a_de_um_ano_depois(self):
         b = self.completa["series"]["juros_br_focus"]
