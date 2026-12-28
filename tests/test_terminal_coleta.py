@@ -381,7 +381,7 @@ class AceiteTests(unittest.TestCase):
         v[100:110] = [x * 1.5 for x in v[100:110]]
         self.assertEqual(aceite.validar(d, CAT, HOJE, anterior=antes), [], "poucas semanas corrigidas passam")
         v[200:230] = [x * 1.05 for x in v[200:230]]
-        self.reprova(d, "mvrv: 40 de 782 semanas já publicados", anterior=antes)
+        self.reprova(d, "mvrv: 40 de 782 semanas já publicadas", anterior=antes)
         self.assertEqual(aceite.validar(d, CAT, HOJE, anterior=antes, aceitar_revisao=True), [])
         # um erro só nas últimas semanas quase não aparece no histórico inteiro, e aparece nos últimos 12 meses
         d, ontem = publicavel(), publicavel()
@@ -425,7 +425,7 @@ class AceiteTests(unittest.TestCase):
                 self.assertEqual(aceite.main([str(novo)]), 0)
                 self.assertIn("::warning::a segunda fonte de preco parou em 2026-06-28, há 179 dias", saida.getvalue())
                 self.assertEqual(aceite.main([str(novo), "--anterior", str(antes)]), 1)
-                self.assertIn("mvrv: 782 de 782 semanas já publicados", saida.getvalue())
+                self.assertIn("mvrv: 782 de 782 semanas já publicadas", saida.getvalue())
                 self.assertEqual(aceite.main([str(novo), "--anterior", str(antes), "--aceitar-revisao"]), 0)
 
 

@@ -136,7 +136,7 @@ def passado_mudou(d: dict, anterior: dict) -> list[str]:
     """Séries em que boa parte dos pontos já publicados mudou: nas semanas desde 2012 e nos dias dos últimos 12 meses, que
     pegam um erro recente."""
     erros = []
-    for nome, unidade in (("semanal", "semanas"), ("diario", "dias")):
+    for nome, unidade in (("semanal", "semanas já publicadas"), ("diario", "dias já publicados")):
         antes, agora = anterior.get(nome) or {}, d[nome]
         if antes.get("passo") != agora["passo"] or (nome == "semanal" and antes.get("de") != agora["de"]):
             erros.append(f"{nome}: as séries mudaram de começo ou de passo")
@@ -150,7 +150,7 @@ def passado_mudou(d: dict, anterior: dict) -> list[str]:
             escala = sorted(abs(x) for x, _ in pares)[len(pares) // 2]
             mudaram = sum(abs(x - y) > MUDOU * max(abs(x), escala) for x, y in pares)
             if mudaram > PARTE_QUE_MUDOU * len(pares):
-                erros.append(f"{k}: {mudaram} de {len(pares)} {unidade} já publicados mudaram mais de {MUDOU:.0%}")
+                erros.append(f"{k}: {mudaram} de {len(pares)} {unidade} mudaram mais de {MUDOU:.0%}")
     return erros
 
 
