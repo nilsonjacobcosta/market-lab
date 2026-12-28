@@ -41,8 +41,10 @@ test("escada: ordem de valor, lado de cada referência e soma das três partes",
   const e = T.niveis(TEXTOS, d);
   assert.deepEqual(e.linhas.map((l) => l.id), ["drawdown", "sth_mvrv", "p200w", "mvrv", "preco", "p200d", "lth_mvrv"]);
   assert.deepEqual(e.linhas.map((l) => l.texto), ["50% abaixo", "20% abaixo", "quase igual", "quase igual", undefined, "2,0% acima", "25% acima"]);
-  assert.match(e.frase, /Comparado com 6 referências, ele está abaixo de 2, acima de 2 e quase igual a 2\.$/);
-  assert.match(e.nota, /diferença menor que 1,5%/);
+  assert.match(e.frase, /Das 6 referências da lista, 2 estão acima do preço, 2 estão abaixo e 2 têm quase o mesmo valor\.$/);
+  assert.match(e.nota, /diferença menor que 1,5%; .* Estar perto de uma referência não garante/);
+  Object.assign(d.niveis.mvrv, {valor: 105}); Object.assign(d.niveis.p200w, {valor: 105}); Object.assign(d.niveis.lth_mvrv, {valor: 100.2});
+  assert.match(T.niveis(TEXTOS, d).frase, /4 estão acima do preço, 1 está abaixo e 1 tem quase o mesmo valor\.$/);
   assert.equal(e.linhas[0].nome, "Maior preço já visto, em 06/10/2025");
 });
 
@@ -60,13 +62,23 @@ test("mapa: na ordem das famílias, simétrico, com os números que saem dos dad
   m.matriz.forEach((l, i) => l.forEach((x, j) => { assert.equal(x, m.matriz[j][i]); assert.equal(x, c.matriz[c.ordem.indexOf(IDS[i])][c.ordem.indexOf(IDS[j])]); }));
   assert.deepEqual(m.blocos, [{de: 0, n: 11}, {de: 11, n: 5}]);
   assert.equal(m.titulo, "20 indicadores não são 20 informações");
-  assert.ok(m.quarto.texto.includes(`ver mais da metade deles ali (${DADOS.no_quarto_mais_baixo.muitos} ou mais)`));
+  const q = DADOS.no_quarto_mais_baixo;
+  assert.ok(m.quarto.startsWith(`Hoje, ${q.hoje} dos 20 est`) && m.quarto.includes(`ver mais da metade ali (${q.muitos} ou mais)`), m.quarto);
+  assert.equal(m.soma.numero, `Cerca de ${Math.round(c.independentes)}`);
+  const encolheu = IDS.filter((id) => { const e = DADOS.indicadores[id].epocas.map((x) => x[2]); return e.slice(0, -1).every((x) => e.at(-1) < x); }).length;
+  assert.ok(m.regra.at(-1).includes(`em ${encolheu} dos 20, o maior valor desta época é menor`), m.regra.at(-1));
   const g = m.matriz.slice(0, 11).flatMap((l, i) => l.slice(0, i).map(Math.abs)), media = g.reduce((s, x) => s + x, 0) / g.length / 100;
   assert.ok(m.texto.includes(`é de ${media.toFixed(2).replace(".", ",")}.`), m.texto);
   assert.equal(m.tabela.linhas.length, 20); assert.equal(m.tabela.linhas[0].length, 21);
   assert.deepEqual([0, 29, 30, -49, 50, 69, 70, -90, 100].map(T.faixa), [0, 0, 1, 1, 2, 2, 3, 4, 4]);
   assert.equal(T.par(m, 0, 1), "MVRV e NUPL: correlação de 1,00, quase a mesma história.");
   assert.equal(T.par(m, 3, 3), "LTH NUPL: comparado com ele mesmo.");
+});
+
+test("mapa: só conta como pico menor o que é menor que o de todas as épocas anteriores", () => {
+  const d = copia(); IDS.forEach((id) => { d.indicadores[id].epocas = [["2012-11-28", 0, 5], ["2016-07-09", 0, 2], ["2020-05-11", 0, 4], ["2024-04-20", 0, 3]]; });
+  assert.match(T.mapa(TEXTOS, d).regra.at(-1), /em 0 dos 20, o maior valor/);
+  d.indicadores.mvrv.epocas[3][2] = 1.9; assert.match(T.mapa(TEXTOS, d).regra.at(-1), /em 1 dos 20, o maior valor/);
 });
 
 test("mapa: se o bloco grande se dividir na conta do dia, a página avisa", () => {
@@ -84,6 +96,10 @@ test("conferência: iguais, diferentes e ausente", () => {
   assert.match(T.conferencia(TEXTOS, d).itens[1][1], /os mesmos períodos já encerrados desde set\/2014, com 55 e 19 semanas/);
   d.conferencia.semanas_abaixo.outras = [55, 18];
   assert.match(T.conferencia(TEXTOS, d).itens[1][1], /discordam.*duraram 55 e 19 semanas; pelas outras, 55 e 18\./);
+  assert.match(T.conferencia(TEXTOS, d).itens[0][1], /semanas até 20\/12\/2026, metade/);
+  assert.equal(T.conferencia(TEXTOS, d).parou, "", "quatro dias depois do último domingo ainda está em dia");
+  d.conferencia.preco.ate = "2026-12-02"; assert.match(T.conferencia(TEXTOS, d).parou, /^ATENÇÃO: a segunda fonte parou em 02\/12\/2026/);
+  d.conferencia.preco.ate = "2026-12-03"; assert.equal(T.conferencia(TEXTOS, d).parou, "");
   d.conferencia = null;
   const c = T.conferencia(TEXTOS, d);
   assert.deepEqual(c.itens, []); assert.match(c.falta, /^Nesta coleta, a segunda fonte não veio/);
@@ -103,7 +119,7 @@ test("toda ficha fecha, sem lacuna nem número quebrado", () => {
       assert.ok(g.serie.every((q) => Number.isFinite(q[1]) && (g.escala === "linear" || q[1] > 0)), id);
       assert.equal(iso(t.at(-1)), DADOS.ultimo_dia);
       const l = g.leitura(t.at(-1));
-      assert.equal(l.linhas[0][1], f.valor); assert.match(l.linhas[1][1], /^US\$\u00a0[\d.,]+$/);
+      assert.equal(l.linhas[0][1], T.formatar(TEXTOS.indicadores[id].formato, g.serie.at(-1)[1])); assert.match(l.linhas[1][1], /^US\$\u00a0[\d.,]+$/);
     }
   }
 });
@@ -122,16 +138,17 @@ test("gráfico: um ponto por domingo, o último dia no fim e 12 meses dia a dia"
 
 test("períodos: contagem dos encerrados, o aberto e o em curso", () => {
   const d = copia();
-  d.indicadores.mvrv.periodos = [["2011-08-06", "2012-04-28", 267], ["2014-10-04", "2015-10-22", 384], ["2020-03-12", "2020-03-18", 7], ["2026-12-04", "2026-12-21", 18]];
-  d.indicadores.p200w.periodos = [["2015-01-14", "2015-01-14", 1], ["2022-06-14", "2023-10-15", 489], ["2026-06-05", "2026-12-24", 203]];
+  d.indicadores.mvrv.periodos = [["2011-08-06", "2012-04-28", 267, 152], ["2014-10-04", "2015-10-22", 384, 301], ["2020-03-12", "2020-03-18", 7, 6], ["2026-12-04", "2026-12-21", 18, 18]];
+  d.indicadores.p200w.periodos = [["2015-01-14", "2015-01-14", 1, 1], ["2022-06-14", "2023-10-15", 489, 424], ["2026-06-05", "2026-12-24", 203, 203]];
   const f = T.ficha(TEXTOS, BASE, d, "mvrv"), g = T.ficha(TEXTOS, BASE, d, "p200w");
-  assert.match(f.naoDiz, /Desde 2012, os 3 períodos já encerrados abaixo do custo duraram de 7 a 384 dias\.$/);
-  assert.deepEqual(f.tabelas[0].linhas.at(-1), ["04/12/2026", "21/12/2026, em aberto", "18"]);
-  assert.match(g.naoDiz, /de jun\/2022 a out\/2023, durou 489 dias/);
+  assert.match(f.naoDiz, /Desde 2012, os 3 períodos já encerrados duraram de 7 a 384 dias, com 6 a 301 deles abaixo do custo\.$/);
+  assert.deepEqual(f.tabelas[0].linhas.at(-1), ["04/12/2026", "21/12/2026, em aberto", "18", "18"]);
+  assert.match(g.naoDiz, /de jun\/2022 a out\/2023, durou 489 dias, 424 deles abaixo da média/);
   assert.deepEqual(f.tabelas[1].linhas.map((l) => l[0]), ["nov/2012 a jul/2016", "jul/2016 a mai/2020", "mai/2020 a abr/2024", "desde abr/2024"]);
-  assert.deepEqual(g.tabelas[0].linhas.at(-1), ["05/06/2026", "em curso", "203"]);
+  assert.deepEqual(g.tabelas[0].linhas.at(-1), ["05/06/2026", "em curso", "203", "203"]);
   assert.deepEqual(f.grafico.faixas.map((x) => x.rotulo), ["267 dias", "384 dias", undefined, undefined], "só os longos levam rótulo");
-  d.indicadores.mvrv.periodos = [["2026-12-04", "2026-12-21", 18]];
+  assert.match(f.notaGrafico, /^O número no alto é a duração do período, em dias\. Halving é/); assert.match(R.ficha("puell").notaGrafico, /^Halving é/);
+  d.indicadores.mvrv.periodos = [["2026-12-04", "2026-12-21", 18, 18]];
   assert.equal(T.ficha(TEXTOS, BASE, d, "mvrv").naoDiz, "Que a queda acabou.");
 });
 
@@ -140,8 +157,44 @@ test("parentes: os três mais próximos, com sinal, e o aviso de quem não tem n
   o.forEach((id) => id !== "puell" && por(id, 10)); por("sopr", -79); por("mvrv", 60); por("thermo", 40);
   const p = () => T.ficha(TEXTOS, BASE, d, "puell").parentes;
   assert.deepEqual(p().lista.map((x) => [x.id, x.r]), [["sopr", "−0,79"], ["mvrv", "0,60"], ["thermo", "0,40"]]);
-  assert.match(p().texto, /^Nenhum chega a 0,80/);
-  por("sopr", -80); assert.match(p().texto, /^Quanto mais perto de 1/);
+  assert.equal(p().texto, "SOPR é o mais parecido: eles repetem boa parte, mas não tudo.");
+  por("sopr", -90); assert.match(p().texto, /quase a mesma história\.$/);
+  por("sopr", 10); por("mvrv", 29); por("thermo", 20); assert.equal(p().texto, "MVRV é o mais parecido: os dois quase não têm nada em comum.");
+});
+
+test("resposta em palavras: o lado da linha, o tamanho e a posição", () => {
+  const r = (id, valor, resto = {}) => { const d = copia(); d.conferencia.preco.em_95 = 1.5; Object.assign(d.indicadores[id], {valor}, resto); return T.resposta(TEXTOS, d, id); };
+  assert.equal(r("mvrv", 0.9), "No prejuízo: o preço está 10% abaixo do custo médio."); assert.equal(r("mvrv", 1.0071), "Quase no empate com o custo médio.");
+  assert.equal(r("sth_mvrv", 1.0735), "No lucro, na média: o preço está 7,4% acima do custo deles."); assert.equal(r("sth_mvrv", 1.0004), "No empate.", "0,0% não tem lado");
+  assert.equal(r("sth_nupl", -0.1458), "Há prejuízo no papel, na média, de 15% do valor dessas moedas."); assert.equal(r("lth_sopr", 0.7012), "No prejuízo, na média: as moedas valiam 30% menos que o custo.");
+  assert.equal(r("supply", 55.4), "De cada 100 moedas, 55 valem o que custaram ou mais."); assert.equal(r("drawdown", -60.34), "O preço está 60% abaixo do maior já visto.");
+  assert.equal(r("puell", 0.62), "Recebem 38% menos que na média do último ano."); assert.equal(r("thermo", 10.36), "10,4 dólares de valor de mercado para cada dólar pago a eles.");
+  assert.deepEqual([24.9, 25, 75, 75.1].map((posicao) => r("rhodl", 500, {posicao})), ["O dinheiro da semana pesa menos que de costume.", "O dinheiro da semana pesa quase o de costume.", "O dinheiro da semana pesa quase o de costume.", "O dinheiro da semana pesa mais que de costume."]);
+  const d = copia(), v = d.diario.valores.liveliness, com = (mes) => { v[v.length - 31] = mes; d.indicadores.liveliness.valor = 0.655; return T.resposta(TEXTOS, d, "liveliness"); };
+  assert.match(com(0.652), /^Estão se mexendo/); assert.match(com(0.658), /^A maioria espera/); assert.match(com(0.6552), /^Quase sem mudança/);
+  v[v.length - 31] = null; v[v.length - 32] = 0.65; assert.match(T.resposta(TEXTOS, d, "liveliness"), /^Estão se mexendo/, "dia sem valor: vale o anterior");
+});
+
+test("caminho das fichas: das seis perguntas, na ordem, até o mapa; dentro da família, a vizinha", () => {
+  const passos = []; let id = IDS[0];
+  while (id) { passos.push(id); id = R.ficha(id).seguinte.id; }
+  assert.deepEqual(passos, TEXTOS.familias.map((f) => f.indicadores[0]));
+  assert.match(R.ficha("mvrv").seguinte.texto, /^Próxima pergunta \(2 de 6\): Quem comprou há pouco está no lucro\?$/);
+  assert.equal(R.ficha("nupl").seguinte.id, "lth_mvrv"); assert.equal(R.ficha("lth_sopr").seguinte.id, "sth_mvrv", "a última da família passa à pergunta seguinte");
+});
+
+test("lista: o que o resto da família repete, os 30 dias antes do mesmo lado e só o que tem pesquisa", () => {
+  const d = copia(), o = d.correlacao.ordem, por = (a, b, r) => { d.correlacao.matriz[o.indexOf(a)][o.indexOf(b)] = d.correlacao.matriz[o.indexOf(b)][o.indexOf(a)] = r; };
+  TEXTOS.familias[1].indicadores.slice(1).forEach((id) => por("sth_mvrv", id, 80)); TEXTOS.familias[0].indicadores.slice(1).forEach((id) => por("mvrv", id, 40));
+  assert.deepEqual(T.familias(TEXTOS, d).map((f) => f.outras), ["Mais 10 nesta família", "Mais 4, que repetem boa parte deste", "", "", "", ""]);
+  Object.assign(d.indicadores.p200w, {posicao: 2, posicao_30d: 60, extremo: null}); Object.assign(d.indicadores.puell, {posicao: 80, posicao_30d: 60, extremo: null});
+  const l = Object.fromEntries(T.familias(TEXTOS, d).flatMap((f) => f.linhas).map((x) => [x.id, x]));
+  assert.deepEqual(l.p200w.detalhes, ["Há 30 dias, em 40%.", "Nível B (estudo revisado por pares): não antecipou o mês seguinte."]);
+  assert.deepEqual(l.puell.detalhes, ["Há 30 dias, em 60%."], "sem estudo, a frase geral do modo já diz");
+  const m = T.modos(TEXTOS, d);
+  assert.match(m.avancado, /^Os 20 indicadores\..* Em 12 deles não localizamos estudo que teste a medida: Nível C \(especialista, sem dados citados\)\./);
+  assert.match(m.iniciante, /Comece por “Preço contra o custo médio”/); 
+  d.indicadores.mvrv.epocas = [["2012-11-28", 0.57, 6.03], ["2016-07-09", 0.7, 4.7], ["2020-05-11", 0.5, 3], ["2024-04-20", 0.8, 2]]; assert.match(T.modos(TEXTOS, d).cuidado, /já foi de 0,50 a 6,03\.$/);
 });
 
 test("perto demais do empate: a ficha não diz de que lado o preço está", () => {
@@ -156,10 +209,10 @@ test("perto demais do empate: a ficha não diz de que lado o preço está", () =
 
 test("nível de evidência sempre com o significado, na ficha e na lista", () => {
   for (const id of IDS) {
-    const p = TEXTOS.indicadores[id].pesquisa, f = R.ficha(id).pesquisa, l = R.familias.flatMap((x) => x.linhas).find((x) => x.id === id).detalhes[1];
+    const p = TEXTOS.indicadores[id].pesquisa, f = R.ficha(id).pesquisa, l = R.familias.flatMap((x) => x.linhas).find((x) => x.id === id).detalhes.find((x) => x.startsWith("Nível"));
     if (p.nivel === null) { assert.equal(f.nivel, "Não se aplica"); assert.match(l, /^Nível não se aplica: /); continue; }
     assert.equal(f.nivel, `Nível ${p.nivel} (${BASE.niveis[p.nivel]})`);
-    assert.match(l, new RegExp(`^Nível ${p.nivel} \\([^)]+\\): .+\\.$`));
+    if (p.nivel === "C") assert.equal(l, undefined); else assert.match(l, new RegExp(`^Nível ${p.nivel} \\([^)]+\\): .+\\.$`));
     assert.ok(f.texto.length > 40 && f.refs.every((r) => r && r.texto), id);
   }
 });

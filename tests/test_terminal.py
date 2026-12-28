@@ -82,14 +82,25 @@ class FichasTests(unittest.TestCase):
         self.assertTrue(6 <= sum(certas) <= 14, "a resposta certa não fica sempre no mesmo lugar")
 
     def test_lacunas_dos_textos_sao_preenchidas_pela_conta(self):
-        conhecidas = {"inicio", "encerrados", "menor", "maior", "maior_de", "maior_ate"}
+        conhecidas = {"inicio", "encerrados", "menor", "maior", "menos_abaixo", "mais_abaixo", "maior_de", "maior_ate", "maior_abaixo"}
         for k, f in FICHAS.items():
             usadas = set(re.findall(r"{(\w+)}", " ".join(f["nao_diz"])))
             self.assertLessEqual(usadas, conhecidas, k)
             self.assertTrue(not usadas or ITENS[k].get("periodos"), k)
         for onde, t in textos({k: v for k, v in FICHAS.items()}):
-            if "nao_diz" not in onde:
+            if "nao_diz" not in onde and "resposta" not in onde:
                 self.assertNotIn("{", t, onde)
+
+    def test_resposta_em_palavras_cobre_todos_os_casos(self):
+        for k, f in FICHAS.items():
+            r, linha = f["resposta"], ITENS[k].get("linha")
+            casos = {"sempre"} if "sempre" in r else {"abaixo", "acima"} if linha in (0, 1) else {"subiu", "caiu", "parado"} if "subiu" in r else {"baixo", "meio", "alto"}
+            self.assertEqual(set(r) - {"igual"}, casos, k)
+            self.assertEqual("igual" in r, k in ("mvrv", "nupl"), f"{k}: a margem é a da segunda fonte, que só preço e custo médio têm")
+            for caso, texto in r.items():
+                self.assertTrue(texto[0].isupper() or texto.startswith("{valor}"), f"{k}, {caso}")
+                self.assertTrue(texto.endswith("."), f"{k}, {caso}")
+                self.assertLessEqual(set(re.findall(r"{(\w+)}", texto)), {"valor", "inteiro", "dif", "modulo"}, k)
 
 
 class PesquisaTests(unittest.TestCase):
@@ -135,19 +146,23 @@ class RedacaoTests(unittest.TestCase):
 
     def test_nenhum_valor_de_hoje_escrito_a_mao(self):
         # ficam as constantes das regras, os exemplos de leitura, os períodos já fechados e os números de cada estudo
-        livres = {"como_ler": r"150 dias|1\.400 dias|200 dias|\b1 dia e 1 semana|\b1 e 2 anos|\b[Ee]m 1\b|[Aa]baixo de 1|[Pp]erto de 1\b|Em (0,[567]|2|10)\b|Em −?0?50%|\b0%|30%|40%|−0,10|10%",
-                  "nao_diz": r"NUPL = 1 − 1 ÷ MVRV|50 mil|50%|100%|1%", "regra": r"150 dias|1\.400|\b200\b|7 dias|365 dias|1 dia a 1 semana|1 a 2 anos|1 − 1 ÷|− 1\b|2009"}
+        livres = {"como_ler": r"150 dias|1\.400 dias|200 dias|7 dias|desde 2009|\b1 dia e 1 semana|\b1 e 2 anos|\b[Ee]m 1\b|[Aa]baixo de 1|[Pp]erto de 1\b|Em (0,[567]|2|10)\b|Em −?0?50%|\b0%|30%|40%|−0,10|10%",
+                  "nao_diz": r"NUPL = 1 − 1 ÷ MVRV|50 mil|50%|100%|1%", "resposta": r"150 dias|30 dias|desde 2009|100 moedas", "regra": r"150 dias|1\.400|\b200\b|7 dias|365 dias|1 dia a 1 semana|1 a 2 anos|1 − 1 ÷|− 1\b|2009"}
         for k, f in FICHAS.items():
             for campo, r in livres.items():
-                for t in [f[campo]] if isinstance(f[campo], str) else f[campo]:
+                for t in [f[campo]] if isinstance(f[campo], str) else f[campo].values() if isinstance(f[campo], dict) else f[campo]:
                     self.assertIsNone(re.search(r"\d", re.sub(r, "", t)), f"{k}, {campo}: {t}")
-        for parte in ("mapa", "conferencia", "niveis"):
+        for parte in ("mapa", "conferencia", "niveis", "modos"):
             for onde, t in textos(T[parte]):
-                self.assertIsNone(re.search(r"\d", re.sub(r"\b(7 dias|90%|200 (dias|semanas)|em 2018|em 2020|Desde 2015)", "", t)), f"{parte}{onde}: {t}")
+                self.assertIsNone(re.search(r"\d", re.sub(r"\b(30 dias|150 dias|25%|90%|200 (dias|semanas)|uma de cada 20 semanas|em 2018|em 2020|Desde 2015)", "", re.sub(r"{\w+}", "", t))), f"{parte}{onde}: {t}")
 
     def test_o_que_a_pagina_nao_diz(self):
         self.assertIn("O que o preço fará", HTML)
-        self.assertIn("Nenhuma delas segura nem empurra o preço", T["niveis"]["nota"])
+        self.assertIn("não garante que o preço pare ali", T["niveis"]["limite"])
+        self.assertIn("não são várias confirmações", T["mapa"]["quarto"])
+        self.assertIn("não diz que a queda acabou, nem posição alta, que a alta acabou", T["modos"]["cuidado"])
+        for k in ("mvrv", "nupl"):
+            self.assertIn("Isso não diz o que fazer hoje.", FICHAS[k]["pesquisa"]["texto"])
         self.assertIn("não são uma lei da rede", T["mapa"]["grupos"])
         self.assertIn("inclusive os dados que ainda não existiam em cada data", T["mapa"]["limite"])
 
@@ -210,12 +225,14 @@ class RotinaTests(unittest.TestCase):
         passos = [WORKFLOW.index(x) for x in ("tests/test_terminal_coleta.py", "scripts/terminal/coletar_terminal.py", "scripts/terminal/aceite.py", "git push origin HEAD:dados-terminal")]
         self.assertEqual(passos, sorted(passos))
         self.assertNotIn("continue-on-error", WORKFLOW)
+        self.assertIn("scripts/terminal/aceite.py _novo/terminal.json --anterior _dados/terminal.json", WORKFLOW, "sem o anterior, um passado reescrito passaria")
+        self.assertIn("TERMINAL_MERCADOS: ${{ github.workspace }}/_mercados/mercados.json", WORKFLOW, "sem ela, não há segunda fonte")
         self.assertNotIn("tests/test_terminal.py", WORKFLOW, "um texto da página não pode segurar os dados")
         self.assertNotIn("branches: [terminal-bitcoin]", WORKFLOW, "o gatilho da prova sai antes do merge")
 
     def test_os_testes_rodam_nos_pedidos(self):
         w = (RAIZ / ".github" / "workflows" / "testes-terminal.yml").read_text(encoding="utf-8")
-        for trecho in ("pull_request:", '"monitor/terminal-bitcoin/**"', '"scripts/terminal/**"', '"monitor/por-mercado/**"', "tests/test_terminal_coleta.py", "tests/test_terminal.py", "tests/terminal.test.js"):
+        for trecho in ("pull_request:", '"monitor/terminal-bitcoin/**"', '"scripts/terminal/**"', '"monitor/por-mercado/**"', "tests/test_terminal_coleta.py", "tests/test_terminal.py", "tests/terminal.test.js", "node --test tests/terminal_pagina.test.js"):
             self.assertIn(trecho, w)
 
     def test_a_manutencao_sabe_o_que_fazer(self):

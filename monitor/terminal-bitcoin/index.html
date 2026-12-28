@@ -17,7 +17,8 @@
     <p class="volta"><a href="../../">market-lab</a></p>
     <h1>Terminal de estudo do Bitcoin</h1>
     <p>20 indicadores do Bitcoin. Cada um tem uma ficha: o que pergunta, como ler, o que não diz e de onde vem.</p>
-    <form class="cmd" id="cmd" role="search" autocomplete="off"><span aria-hidden="true">&gt;</span><label class="sr" for="q">Buscar um indicador</label><input id="q" type="text" placeholder="custo, mineração, MVRV…" enterkeyhint="go" autocapitalize="none" spellcheck="false"><button>Abrir</button></form>
+    <form class="cmd" id="cmd" role="search" autocomplete="off"><span aria-hidden="true">&gt;</span><label class="sr" for="q">Buscar um indicador</label><input id="q" type="text" placeholder="custo, mineração, MVRV…" enterkeyhint="go" autocapitalize="none" spellcheck="false"><button id="abrir">Abrir</button></form>
+    <p class="sr" id="achou" role="status"></p>
     <ul class="achados" id="achados" aria-label="Fichas encontradas" hidden></ul>
   </div>
 </header>
@@ -38,7 +39,7 @@
   <div class="amostra" id="amostra" role="alert" hidden>DADOS SINTÉTICOS DE TESTE: os números abaixo são inventados e não representam o mercado.</div>
   <main id="terminal"></main>
   <footer>
-    <p><b>Dados:</b> <a href="https://bitview.space" rel="noopener">Bitview (bitview.space)</a>, sob <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. As posições no histórico, as médias de 7 dias, os períodos e o mapa de correlação são contas do market-lab sobre esses dados.</p>
+    <p><b>Dados:</b> <a href="https://bitview.space" rel="noopener">Bitview (bitview.space)</a>, sob <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. As posições no histórico, os períodos, as comparações e o mapa de correlação são contas do market-lab sobre esses dados.</p>
     <p><b>Conferência:</b> custo médio da Coin Metrics, sob <a href="https://raw.githubusercontent.com/coinmetrics/data/master/LICENSE" rel="noopener">CC BY-NC 4.0</a>, uso não comercial, e preço do Yahoo Finance, com as séries já publicadas em <a href="../mercados/?conjunto=bitcoin-ciclos">Mercados e ciclos</a>. A licença do código do market-lab não se estende aos dados.</p>
     <p>Para ver o preço no tempo, com os halvings, o custo médio e a bolsa americana: <a href="../por-mercado/?painel=bitcoin">Um mercado por vez, painel Bitcoin</a>.</p>
     <p><b>Regra para crescer:</b> indicador sem ficha completa não entra.</p>

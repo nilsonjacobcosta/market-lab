@@ -174,6 +174,7 @@
     plot.addEventListener("blur", () => levarCursor(null));
     plot.addEventListener("keydown", (e) => {
       if (!["ArrowLeft", "ArrowRight", "Home", "End", "Escape"].includes(e.key)) return;
+      if (e.key === "Escape" && cursor == null) return;   // sem balão aberto, o Esc fica para quem está em volta (fechar a janela)
       e.preventDefault();
       if (e.key === "Escape") { levarCursor(null); return; }
       const p = g.serie, atual = cursor == null ? p.length : p.findIndex((q) => q[0] === cursor);

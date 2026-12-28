@@ -24,16 +24,6 @@ def indice(iso: str) -> int:
 # ---------------------------------------------------------------- séries
 
 
-def media7(v: list, janela: int = 7, minimo: int = 4) -> list:
-    """Média dos últimos 7 dias, para medidas que somam só as últimas 24 horas. Dia sem dado fica de fora; com menos de
-    `minimo` valores na janela, o resultado é None."""
-    out = []
-    for i in range(len(v)):
-        j = [x for x in v[max(0, i - janela + 1):i + 1] if x is not None]
-        out.append(sum(j) / len(j) if len(j) >= minimo else None)
-    return out
-
-
 def razao(a: list, b: list, fator: float = 1.0) -> list:
     """a ÷ b × fator, dia a dia; None onde falta um dos dois ou b é zero."""
     return [None if x is None or not y else fator * x / y for x, y in zip(a, b)]
@@ -62,26 +52,29 @@ def posicao(historico: list, valor: float) -> float:
     return 100 * sum(x <= valor for x in h) / len(h)
 
 
-def ultima_vez(v: list, baixo: bool, fora: int = 90) -> int | None:
-    """Última posição, fora dos últimos `fora` dias, em que a série esteve tão baixa (ou tão alta) quanto hoje. None se
-    nunca esteve."""
-    hoje = v[-1]
-    for i in range(len(v) - 1 - fora, -1, -1):
+def ultima_vez(v: list, baixo: bool, folga: int = 91) -> int | None:
+    """Última posição, antes do período atual, em que a série esteve tão baixa (ou tão alta) quanto hoje. O período atual
+    junta os dias nesse nível separados por até `folga` dias. None se nunca esteve."""
+    hoje, ultimo = v[-1], len(v) - 1
+    for i in range(len(v) - 2, -1, -1):
         if v[i] is not None and (v[i] <= hoje if baixo else v[i] >= hoje):
-            return i
+            if ultimo - i > folga:
+                return i
+            ultimo = i
     return None
 
 
-def periodos_abaixo(v: list, linha: float, folga: int = 91) -> list[tuple[int, int]]:
-    """Períodos [primeiro dia, último dia] abaixo da linha. Uma volta de até `folga` dias conta como o mesmo período."""
-    out: list[tuple[int, int]] = []
+def periodos_abaixo(v: list, linha: float, folga: int = 91) -> list[tuple[int, int, int]]:
+    """Períodos (primeiro dia, último dia, dias de fato abaixo da linha). Uma volta de até `folga` dias conta como o mesmo
+    período, e por isso ele pode ter dias acima da linha."""
+    out: list[tuple[int, int, int]] = []
     for i, x in enumerate(v):
         if x is None or x >= linha:
             continue
         if out and i - out[-1][1] <= folga:
-            out[-1] = (out[-1][0], i)
+            out[-1] = (out[-1][0], i, out[-1][2] + 1)
         else:
-            out.append((i, i))
+            out.append((i, i, 1))
     return out
 
 

@@ -4,12 +4,15 @@ Uso: python3 scripts/terminal/aceite.py caminho/terminal.json [--anterior caminh
 Código de saída 0 = aprovado; 1 = reprovado (o workflow não publica).
 
 Critérios:
-- os 20 indicadores do catálogo, com valor, posição e séries do tamanho certo, sem buraco e dentro da faixa plausível;
+- os 20 indicadores do catálogo, com valor, posição e séries do tamanho certo, dentro da faixa plausível e com no máximo 1% de
+  dias sem valor;
+- cada referência em dólares da escada bate com o indicador dela (preço ÷ referência), com folga de 0,5%;
 - último dia completo com no máximo 3 dias de atraso;
-- na última semana em comum, preço a até 10% do Yahoo e custo a até 5% da Coin Metrics. Sem a segunda fonte, avisa e segue;
-- com --anterior: o último dia não anda para trás, e o passado não muda. Uma série reprova se mais de 2% dos pontos semanais
-  já publicados mudarem mais de 2%. A fonte às vezes recalcula o histórico: nesse caso, conferir o motivo e, se fizer
-  sentido, rodar o workflow à mão com a opção "aceitar revisão".
+- na última semana em comum, preço a até 10% do Yahoo e custo a até 5% da Coin Metrics. Sem a segunda fonte, ou com ela parada há
+  mais de 21 dias, avisa e segue; a página mostra até quando vai a comparação;
+- com --anterior: o último dia não anda para trás, e o passado não muda, nem nas semanas nem nos últimos 12 meses, dia a dia. Uma
+  série reprova se mais de 2% dos pontos já publicados mudarem mais de 2%. A fonte às vezes recalcula o histórico: nesse caso,
+  conferir o motivo e, se fizer sentido, rodar o workflow à mão com a opção "aceitar revisão".
 --amostra ignora o atraso (arquivo sintético de teste); sem ela, um arquivo marcado como sintético é reprovado.
 """
 from __future__ import annotations
@@ -23,7 +26,9 @@ import sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 CATALOGO = os.path.join(AQUI, "catalogo.json")
-ATRASO_MAXIMO = 3
+ATRASO_MAXIMO, SEGUNDA_FONTE_VELHA = 3, 21   # dias
+SEM_VALOR = 0.01                        # parte dos pontos de uma série que pode faltar
+FOLGA_NIVEL = 0.005
 LIMITE_PRECO, LIMITE_CUSTO = 10, 5      # % de diferença na última semana em comum com a segunda fonte
 MUDOU, PARTE_QUE_MUDOU = 0.02, 0.02
 CAMPOS = ("gerado_utc", "gerado_brt", "ultimo_dia", "fonte", "halvings", "preco", "niveis", "indicadores", "no_quarto_mais_baixo",
@@ -40,12 +45,31 @@ def _serie(nome: str, v, tamanho: int, faixa: tuple[float, float], pode_comecar_
     inicio = next((i for i, x in enumerate(v) if x is not None), tamanho)
     if inicio == tamanho or (inicio and not pode_comecar_vazia):
         return [f"{nome}: sem dado no começo"]
+    if v[-1] is None:
+        return [f"{nome}: sem dado no último ponto"]
+    furos = [i for i, x in enumerate(v[inicio:], inicio) if x is None]
+    if len(furos) > SEM_VALOR * (tamanho - inicio):
+        return [f"{nome}: {len(furos)} pontos sem valor, o primeiro na posição {furos[0]}"]
     for i, x in enumerate(v[inicio:], inicio):
-        if not _numero(x):
-            return [f"{nome}: ponto {i} sem número"]
-        if not faixa[0] <= x <= faixa[1]:
+        if x is not None and not _numero(x):
+            return [f"{nome}: ponto {i} não é número"]
+        if x is not None and not faixa[0] <= x <= faixa[1]:
             return [f"{nome}: valor {x} no ponto {i}, fora da faixa {list(faixa)}"]
     return []
+
+
+def _niveis(d: dict, itens: dict) -> list[str]:
+    """A escada em dólares contra os indicadores: preço ÷ referência tem de dar o valor do indicador."""
+    erros = []
+    preco, niveis = d["preco"], d["niveis"]
+    if not _numero(preco) or any(k not in itens or not _numero(n.get("valor")) or n["valor"] <= 0 for k, n in niveis.items()):
+        return ["escada: preço ou referência sem número"]
+    for k, n in niveis.items():
+        valor = d["indicadores"][k]["valor"]
+        esperado = 1 + valor / 100 if k == "drawdown" else valor
+        if abs(preco / n["valor"] / esperado - 1) > FOLGA_NIVEL:
+            erros.append(f"escada: preço ÷ {k} dá {preco / n['valor']:.4f}, e o indicador diz {esperado:.4f}")
+    return erros
 
 
 def validar(d: dict, cat: dict, hoje: dt.date, anterior: dict | None = None, amostra: bool = False,
@@ -73,6 +97,8 @@ def validar(d: dict, cat: dict, hoje: dt.date, anterior: dict | None = None, amo
             erros.append(f"{k}: posição fora de 0 a 100")
         if not r.get("epocas") or any(not minimo <= a <= b <= maximo for _, a, b in r["epocas"]):
             erros.append(f"{k}: menor e maior por época ausentes ou fora da faixa")
+    if not erros:
+        erros += _niveis(d, itens)
     faixas = {k: tuple(i["faixa"]) for k, i in itens.items()} | {"preco": (0.01, 1e8)}
     for parte, tamanho in (("semanal", (fim - dt.date.fromisoformat(d["semanal"]["de"])).days // 7 + 1),
                            ("diario", (fim - dt.date.fromisoformat(d["diario"]["de"])).days + 1)):
@@ -101,22 +127,30 @@ def validar(d: dict, cat: dict, hoje: dt.date, anterior: dict | None = None, amo
     return erros
 
 
+def _datas(parte: dict, k: str) -> dict[dt.date, float]:
+    de = dt.date.fromisoformat(parte["de"])
+    return {de + dt.timedelta(days=i * parte["passo"]): x for i, x in enumerate(parte["valores"].get(k) or []) if x is not None}
+
+
 def passado_mudou(d: dict, anterior: dict) -> list[str]:
-    """Séries em que boa parte dos pontos semanais já publicados mudou."""
-    antes, agora = anterior.get("semanal") or {}, d["semanal"]
-    if (antes.get("de"), antes.get("passo")) != (agora["de"], agora["passo"]):
-        return ["as séries semanais mudaram de começo ou de passo"]
+    """Séries em que boa parte dos pontos já publicados mudou: nas semanas desde 2012 e nos dias dos últimos 12 meses, que
+    pegam um erro recente."""
     erros = []
-    for k, v in (antes.get("valores") or {}).items():
-        novo = agora["valores"].get(k) or []
-        pares = [(a, b) for a, b in zip(v, novo) if a is not None and b is not None]
-        if not pares:
+    for nome, unidade in (("semanal", "semanas"), ("diario", "dias")):
+        antes, agora = anterior.get(nome) or {}, d[nome]
+        if antes.get("passo") != agora["passo"] or (nome == "semanal" and antes.get("de") != agora["de"]):
+            erros.append(f"{nome}: as séries mudaram de começo ou de passo")
             continue
-        # perto de zero (lucro no papel) a diferença relativa explode; aí vale a escala típica da própria série
-        escala = sorted(abs(a) for a, _ in pares)[len(pares) // 2]
-        mudaram = sum(abs(a - b) > MUDOU * max(abs(a), escala) for a, b in pares)
-        if mudaram > PARTE_QUE_MUDOU * len(pares):
-            erros.append(f"{k}: {mudaram} de {len(pares)} semanas já publicadas mudaram mais de {MUDOU:.0%}")
+        for k in antes.get("valores") or {}:
+            a, b = _datas(antes, k), _datas(agora, k)
+            pares = [(a[x], b[x]) for x in a if x in b]
+            if not pares:
+                continue
+            # perto de zero (lucro no papel) a diferença relativa explode; aí vale a escala típica da própria série
+            escala = sorted(abs(x) for x, _ in pares)[len(pares) // 2]
+            mudaram = sum(abs(x - y) > MUDOU * max(abs(x), escala) for x, y in pares)
+            if mudaram > PARTE_QUE_MUDOU * len(pares):
+                erros.append(f"{k}: {mudaram} de {len(pares)} {unidade} já publicados mudaram mais de {MUDOU:.0%}")
     return erros
 
 
@@ -142,8 +176,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[aviso] arquivo anterior ilegível, comparação ignorada: {args.anterior}")
     with open(CATALOGO, encoding="utf-8") as f:
         cat = json.load(f)
-    if not dados.get("conferencia"):
-        print("[aviso] sem a segunda fonte nesta coleta: preço e custo não foram comparados")
+    conf = dados.get("conferencia")
+    if not conf:
+        print("::warning::sem a segunda fonte nesta coleta: preço e custo não foram comparados")
+    else:
+        for k in ("preco", "custo"):
+            parada = (dt.date.fromisoformat(dados["ultimo_dia"]) - dt.date.fromisoformat(conf[k]["ate"])).days
+            if parada > SEGUNDA_FONTE_VELHA:
+                print(f"::warning::a segunda fonte de {k} parou em {conf[k]['ate']}, há {parada} dias")
     erros = validar(dados, cat, dt.datetime.now(dt.timezone.utc).date(), anterior, args.amostra, args.aceitar_revisao)
     if erros:
         print(f"REPROVADO: {len(erros)} problema(s)")

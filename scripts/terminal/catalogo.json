@@ -6,8 +6,7 @@
  "contas": {
   "serie": "a série como a fonte publica",
   "razao": "a primeira série dividida pela segunda, vezes o fator",
-  "lucro": "1 − 1 ÷ a série",
-  "media7": "média dos últimos 7 dias, porque a série soma só as últimas 24 horas"
+  "lucro": "1 − 1 ÷ a série"
  },
  "indicadores": [
   {"id": "mvrv", "conta": "serie", "series": ["mvrv"], "linha": 1, "periodos": true, "faixa": [0.2, 12]},
@@ -20,16 +19,16 @@
   {"id": "reserve", "conta": "serie", "series": ["reserve_risk"], "faixa": [0.00005, 0.1]},
   {"id": "rhodl", "conta": "serie", "series": ["rhodl_ratio"], "faixa": [10, 1000000]},
   {"id": "sth_share", "conta": "razao", "series": ["sth_realized_cap", "realized_cap"], "fator": 100, "faixa": [2, 100]},
-  {"id": "lth_sopr", "conta": "media7", "series": ["lth_sopr_24h"], "linha": 1, "faixa": [0.1, 200]},
+  {"id": "lth_sopr", "conta": "serie", "series": ["lth_sopr_1w"], "linha": 1, "faixa": [0.1, 200]},
   {"id": "sth_mvrv", "conta": "serie", "series": ["sth_mvrv"], "linha": 1, "periodos": true, "faixa": [0.2, 8]},
   {"id": "sth_nupl", "conta": "lucro", "series": ["sth_mvrv"], "linha": 0, "periodos": true, "faixa": [-4, 1], "confere_com": "sth_nupl"},
   {"id": "p200d", "conta": "razao", "series": ["price_close", "price_sma_200d"], "linha": 1, "periodos": true, "faixa": [0.1, 20]},
-  {"id": "sopr", "conta": "media7", "series": ["sopr_24h"], "linha": 1, "faixa": [0.7, 1.6]},
-  {"id": "sth_sopr", "conta": "media7", "series": ["sth_sopr_24h"], "linha": 1, "faixa": [0.7, 1.4]},
+  {"id": "sopr", "conta": "serie", "series": ["sopr_1w"], "linha": 1, "faixa": [0.7, 1.6]},
+  {"id": "sth_sopr", "conta": "serie", "series": ["sth_sopr_1w"], "linha": 1, "faixa": [0.7, 1.4]},
   {"id": "puell", "conta": "serie", "series": ["puell_multiple"], "linha": 1, "faixa": [0.05, 25]},
   {"id": "thermo", "conta": "razao", "series": ["market_cap", "thermo_cap"], "faixa": [0.5, 200]},
   {"id": "liveliness", "conta": "serie", "series": ["liveliness"], "faixa": [0.2, 1]},
-  {"id": "sellside", "conta": "media7", "series": ["sell_side_risk_ratio_24h"], "faixa": [0.00005, 0.3]}
+  {"id": "sellside", "conta": "serie", "series": ["sell_side_risk_ratio_1w"], "faixa": [0.0005, 2]}
  ],
  "niveis": {"p200w": "price_sma_200w", "p200d": "price_sma_200d", "sth_mvrv": "sth_realized_price", "mvrv": "realized_price", "lth_mvrv": "lth_realized_price"}
 }

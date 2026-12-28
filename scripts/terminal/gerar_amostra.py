@@ -67,10 +67,10 @@ def brutas(agora: dt.datetime = AGORA) -> dict[str, list]:
         "realized_cap": custo, "sth_realized_cap": [None if a is None else a * b for a, b in zip(custo, fatia)],
         "market_cap": preco, "thermo_cap": [None if a is None else a / (4 + 3 * b) for a, b in zip(custo, fatia)],
         "liveliness": velho, "puell_multiple": ruido(div(preco, media_ano), 0.08),
-        "sopr_24h": ruido([None if a is None else 1 + 0.03 * math.log(a) for a in sth], 0.012),
-        "sth_sopr_24h": ruido([None if a is None else 1 + 0.02 * math.log(a) for a in sth], 0.01),
-        "lth_sopr_24h": ruido([None if a is None else max(0.4, a) for a in lth], 0.2),
-        "sell_side_risk_ratio_24h": ruido([None if a is None else 0.0018 * (1 + abs(math.log(a))) for a in mvrv], 0.35),
+        "sopr_1w": ruido([None if a is None else 1 + 0.03 * math.log(a) for a in sth], 0.012),
+        "sth_sopr_1w": ruido([None if a is None else 1 + 0.02 * math.log(a) for a in sth], 0.01),
+        "lth_sopr_1w": ruido([None if a is None else max(0.4, a) for a in lth], 0.2),
+        "sell_side_risk_ratio_1w": ruido([None if a is None else 0.0126 * (1 + abs(math.log(a))) for a in mvrv], 0.35),
     }
 
 

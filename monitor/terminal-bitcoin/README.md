@@ -7,12 +7,12 @@
 Os terminais de Bitcoin mostram dezenas de indicadores lado a lado, sem dizer quais repetem a mesma informação, quais já foram testados por alguém e o que cada um não diz. Esta página faz o caminho de quem estuda:
 
 - **Onde o preço está, em dólares:** o preço diante de seis referências (o maior preço já visto, duas médias e três custos), em uma escada com a distância real à esquerda.
-- **Os indicadores, por pergunta:** 20 indicadores em seis famílias. No modo Iniciante, um por família; no Avançado, todos, com a posição de 30 dias antes e o que a pesquisa achou.
-- **Ficha de cada indicador:** pergunta, valor, lugar no próprio histórico, gráfico, como ler, o que não diz, pesquisa com nível de evidência, quem conta história parecida, pergunta rápida, períodos abaixo da linha, menor e maior de cada época, regra e fonte.
+- **Os indicadores, por pergunta:** 20 indicadores em seis famílias. Cada linha traz a resposta em palavras, e não só o número. No modo Iniciante, um indicador por família; no Avançado, todos, com a posição de 30 dias antes e o que a pesquisa achou.
+- **Ficha de cada indicador:** pergunta, valor, resposta em palavras, lugar no próprio histórico, como ler, o que não diz, gráfico, pesquisa com nível de evidência, quem conta história parecida, pergunta rápida, períodos abaixo da linha, menor e maior de cada época, regra e fonte. O botão do fim leva à pergunta seguinte, até o mapa.
 - **20 indicadores não são 20 informações:** o mapa de correlação entre eles.
 - **O que já foi conferido com uma segunda fonte.**
 
-Endereços diretos: `?modo=avancado` abre o modo Avançado, e `#mvrv` abre a ficha do MVRV (os nomes estão em `textos.json`). A tecla `/` leva à busca.
+Endereços diretos: `?modo=avancado` abre o modo Avançado, e `#mvrv` abre a ficha do MVRV (os nomes estão em `textos.json`).
 
 **Regra para crescer:** indicador sem ficha completa não entra (há teste).
 
@@ -31,14 +31,16 @@ Uma mudança nas peças de `../por-mercado/` pede os testes das cinco páginas q
 
 ## Regras das contas
 
-- **Dia.** Das 0h às 0h, em UTC (das 21h às 21h, em Brasília). O dia em andamento, que a fonte também publica, fica fora.
+- **Dia.** Das 0h às 0h, em UTC (das 21h às 21h, em Brasília). O último dia que a fonte entrega é sempre cortado, porque pode estar pela metade.
 - **Preço ÷ custo e afins.** Saem das séries do Bitview: preço ÷ médias de 200 dias e de 1.400 dias; valor realizado das moedas com menos de 150 dias ÷ valor realizado total; valor de mercado ÷ o que os mineradores já receberam. NUPL é calculado como 1 − 1 ÷ MVRV.
-- **Média de 7 dias.** SOPR, STH SOPR, LTH SOPR e sell-side risk somam só as moedas movidas em 24 horas e entram como média dos últimos 7 dias.
+- **Janela de 7 dias.** SOPR, STH SOPR, LTH SOPR e sell-side risk usam as séries da fonte que somam os últimos 7 dias (`_1w`). Não é a média de sete razões diárias, que dá a um dia de pouco movimento o mesmo peso de um dia cheio: em 25/12/2026, ela daria 1,08 para o LTH SOPR (lucro), e a conta certa dá 0,70 (prejuízo).
 - **Posição no histórico.** Em quantos por cento dos dias, desde 01/01/2014, o valor foi menor ou igual ao de hoje. A média de 200 semanas só existe desde 15/06/2014.
-- **Última vez neste nível.** A última data com valor igual ou mais extremo, sem contar os últimos 90 dias, na série inteira.
-- **Períodos abaixo da linha.** Contados dia a dia. Volta de até 91 dias conta como o mesmo período, que só então se encerra. Entram os que terminaram de 2012 em diante.
+- **Resposta em palavras.** Onde há linha (1, ou zero), o lado e a distância dela. Onde não há, a posição no histórico: abaixo de 25, baixo; acima de 75, alto. A Liveliness compara com 30 dias antes.
+- **Última vez neste nível.** A última data com valor igual ou mais extremo antes do período atual, na série inteira. O período atual junta os dias nesse nível separados por até 91 dias.
+- **Períodos abaixo da linha.** Contados dia a dia. Volta de até 91 dias conta como o mesmo período; por isso a tabela traz a duração e, ao lado, os dias que ficaram de fato abaixo. Entram os que terminaram de 2012 em diante.
 - **Épocas.** Menor e maior valor do dia entre um halving e o seguinte. As datas são as de `scripts/mercados/eventos.json`.
 - **Correlação.** De postos (Spearman), nos domingos desde 15/06/2014. Os grupos saem de um agrupamento por ligação média, que olha só o tamanho da correlação, positiva ou negativa. As famílias da página são uma forma de organizar perguntas e não mudam com a conta do dia; se o bloco grande se dividir, a página avisa.
+- **Cerca de 2 indicadores.** Razão de participação: a soma dos autovalores da matriz de correlação, ao quadrado, dividida pela soma dos quadrados. Outras fórmulas dão números maiores. A correlação é entre níveis; entre variações de uma semana para a outra ela é menor.
 - **Quarto mais baixo.** Usa o histórico inteiro da amostra, inclusive o que ainda não existia em cada data. A comparação com o acaso supõe 20 indicadores independentes, cada um com 25% de chance (binomial).
 - **Quase igual.** Na escada, a referência que está a uma distância menor que a diferença entre as duas fontes de preço em 95% das semanas. Na ficha do MVRV e na do NUPL, a mesma margem evita dizer de que lado do empate o preço está.
 
@@ -59,7 +61,9 @@ Feita de novo a cada coleta, nos domingos em comum desde 21/09/2014:
 - o **custo médio** contra o da Coin Metrics, e o **preço** contra o do Yahoo;
 - os **períodos abaixo do custo**, com a regra de Um mercado por vez, pelas duas fontes.
 
-A coleta também confere as contas que têm de fechar, dia a dia desde 2012: MVRV = preço ÷ custo, NUPL = 1 − 1 ÷ MVRV e um maior preço que nunca cai. Se uma delas não fechar, nada é publicado.
+A página mostra a última semana comparada e avisa se ela ficar mais de 21 dias para trás.
+
+A coleta também confere as contas que têm de fechar, dia a dia desde 2012: MVRV = preço ÷ custo (de todos, de quem comprou há pouco e de quem guarda há mais tempo), NUPL = 1 − 1 ÷ MVRV e um maior preço que nunca cai. O aceite confere cada referência da escada contra o indicador dela e compara o que já foi publicado, nas semanas desde 2012 e nos dias dos últimos 12 meses. Se uma conta não fechar ou o passado mudar, nada é publicado.
 
 ## Limites
 
@@ -68,6 +72,7 @@ A coleta também confere as contas que têm de fechar, dia a dia desde 2012: MVR
 - “Quem comprou há pouco” são moedas movidas há menos de 150 dias, não pessoas. Outros sites usam cortes diferentes, e os números deles podem não bater com estes.
 - A rede não vê negócio dentro de corretora, e transferência entre carteiras do mesmo dono parece negócio.
 - A posição no histórico compara épocas em que o mercado tinha tamanhos muito diferentes. Os extremos encolheram com o tempo; por isso cada ficha traz o menor e o maior de cada época.
+- Um dia isolado sem valor na fonte não para a coleta: ele fica sem ponto no gráfico, e o domingo sem valor em um indicador sai da correlação de todos.
 - São poucos ciclos. Os indicadores descrevem o passado e não dizem o que vem depois.
 
 ## Como acrescentar um indicador
@@ -81,6 +86,7 @@ A coleta também confere as contas que têm de fechar, dia a dia desde 2012: MVR
 ```
 python3 -m unittest tests/test_terminal_coleta.py tests/test_terminal.py
 node --test tests/terminal.test.js
+npm i --no-save jsdom@26.1.0 && node --test tests/terminal_pagina.test.js   # abre a página de verdade
 python3 scripts/terminal/gerar_amostra.py     # dados sintéticos
 python3 -m http.server                        # abrir http://localhost:8000/monitor/terminal-bitcoin/
 ```

@@ -14,6 +14,7 @@ on:
       - "tests/test_terminal_coleta.py"
       - "tests/test_terminal.py"
       - "tests/terminal.test.js"
+      - "tests/terminal_pagina.test.js"
       - ".github/workflows/atualizar-terminal.yml"
       - ".github/workflows/testes-terminal.yml"
   workflow_dispatch:
@@ -40,3 +41,9 @@ jobs:
         run: python3 -m unittest tests/test_terminal.py -v
       - name: Contas da página (sem rede)
         run: node --test tests/terminal.test.js
+      - name: A página aberta em jsdom (executa o JS; sem jsdom no CI é erro)
+        env:
+          CI: true
+        run: |
+          npm install --no-save --no-audit --no-fund jsdom@26.1.0
+          node --test tests/terminal_pagina.test.js
