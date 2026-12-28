@@ -328,9 +328,12 @@ test("alta encerrada de uma decisão só: aparece no gráfico, sem número e for
   assert.equal(c.quadro[0][0], "1 alta de juro encerrada, de fev/2014 a mai/2014");
   assert.equal(c.quadro[0][1], `Nikkei 225 ${f[1].curto}`);
   assert.equal(c.quadro[0][2], "Fora da conta: a de fev/2010, que teve uma decisão só.");
-  assert.match(c.quadro[1][1], /^Nikkei 225 (acima|abaixo) do normal$/);
+  const [variou, normal] = c.tabela.linhas[1].slice(2).map((x) => parseFloat(x.replace("−", "-").replace(",", "."))), lado = variou < normal ? "abaixo" : "acima";
+  assert.notEqual(variou, normal);
+  assert.equal(c.quadro[1][1], `Nikkei 225 ${lado} do normal`);
+  assert.match(c.quadro[1][2], /Na última alta encerrada, /);
   assert.deepEqual([c.resumo.n, c.resumo.desde], [1, 2014]);
-  assert.match(p.comparar.linhas[4].celulas[3].join(" "), /^[01] de 1 desde 2014; (acima|abaixo) do normal/);
+  assert.match(p.comparar.linhas[4].celulas[3].join(" "), new RegExp(`^[01] de 1 desde 2014; ${lado} do normal`));
 });
 
 test("variação menor que 1% sai com uma casa, para não dizer que caiu 0%", () => {
