@@ -215,7 +215,7 @@ class TextoFixoDaPagina(unittest.TestCase):
 
     def test_o_que_a_fonte_nao_registra(self):
         """A fonte falha em alguns anos (alerta lacuna_proventos): a página não pode afirmar que a empresa pagou, ou não pagou."""
-        self.assertNotRegex(PAGINA, r"pagou em média|não pagou proventos")
+        self.assertNotRegex(PAGINA, r"pagou em média|não pagou proventos|(indica|mostra) que (naquele ano )?a empresa (pagou|está pagando)")
 
     def test_alerta_de_12_meses_compara_proventos(self):
         self.assertNotIn("muito acima do normal", PAGINA)
