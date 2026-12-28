@@ -564,13 +564,16 @@ def limpar(pontos, hoje_iso: str, inicio_iso: str | None = None) -> list[tuple[s
             if d <= hoje_iso and (inicio_iso is None or d >= inicio_iso)]
 
 
-def reduzir_semanal(pontos, manter_fim_de_mes: bool = False) -> list[tuple[str, float]]:
+def reduzir_semanal(pontos, manter_fim_de_mes: bool = False, manter_mudancas: bool = False) -> list[tuple[str, float]]:
     """Fica com o último ponto de cada semana ISO; a data é a data real desse ponto.
 
-    Com manter_fim_de_mes, o último ponto de cada mês também é mantido."""
+    Com manter_fim_de_mes, o último ponto de cada mês também é mantido; com manter_mudancas, o primeiro dia de cada valor novo."""
     pontos = _ordenar(pontos)
-    manter = {}
+    manter, anterior = {}, None
     for d, v in pontos:
+        if manter_mudancas and v != anterior:
+            manter[("v", d)] = (d, v)
+        anterior = v
         data = dt.date.fromisoformat(d)
         manter[("s",) + tuple(data.isocalendar()[:2])] = (d, v)
         if manter_fim_de_mes:
