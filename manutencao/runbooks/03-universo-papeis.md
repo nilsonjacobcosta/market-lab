@@ -1,12 +1,12 @@
 # RB 03 — Universo de papéis (`dados/besst/universo.json`)
 
-**Última revisão deste runbook:** 2026-11-03 · **Responsável:** Nilson (dono)
+**Última revisão deste runbook:** 2026-12-28 · **Responsável:** Nilson (dono)
 
 ## 1. Objetivo
-Manter a lista dos papéis acompanhados (hoje 144: Energia 72, Bancos 39, Seguros 13, Saneamento 10,
-Telecomunicações 10) fiel ao que **existe e negocia** na B3: incluir listagens novas, tirar deslistados e trocar
-tickers que mudaram. Hoje **35 papéis não têm cotação** na fonte (aparecem como `sem_cotacao`), poluem as contagens e
-reduzem o indicador `universo_inteiro_com_nota_pct` da qualidade financeira (66,7% em 03/11/2026).
+Manter a lista dos papéis acompanhados fiel ao que **existe e negocia** na B3: incluir listagens novas, tirar quem saiu
+e trocar tickers que mudaram. Papel que não existe mais aparece como `sem_cotacao`, polui as contagens e reduz o
+indicador `universo_inteiro_com_nota_pct` da qualidade financeira. Em 28/12/2026 a lista passou de 141 para 109 papéis
+(§5.4). Para a contagem de hoje, rode o §6.
 
 ## 2. Quando fazer (gatilhos)
 - **Revisão completa:** anual, em abril (junto com a DFP), e na conferência trimestral (RB 08).
@@ -18,9 +18,11 @@ reduzem o indicador `universo_inteiro_com_nota_pct` da qualidade financeira (66,
 | Arquivo | Campos | Quem lê |
 |---|---|---|
 | `dados/besst/universo.json` | raiz: `descricao`, `atualizado`; `papeis[]`: `ticker`, `empresa`, `setor` | `besst_painel.py` (lista de coleta e cálculo); `fundamentos_cvm.py` lê o `setor` via `painel.json` |
-| `dados/besst/estatais.json` | `tickers` do registro da empresa (se a raiz mudar) | RB 01 |
+| `dados/besst/universo.json` | `removidos[]`: `ticker`, `empresa`, `setor`, `removido_em`, `motivo`, `fonte` | nenhum script: é o histórico de quem saiu e por quê |
+| `dados/besst/estatais.json` | `tickers` do registro da empresa | RB 01 |
 | `dados/besst/situacoes_especiais.json` | `tickers` dos casos | RB 02 |
-| `dados/besst/mapa_ticker_cvm.csv` | só se a raiz nova não aparecer no FCA | RB 05 |
+| `dados/besst/mapa_ticker_cvm.csv` | a linha da raiz, quando houver | RB 05 |
+| `carteiras/monitor-besst/README.md` | a quantidade de papéis | — |
 
 **Cuidado:** `setor` tem de ser exatamente um de `Bancos`, `Energia`, `Seguros`, `Saneamento`, `Telecomunicações`
 (com acento). A qualidade financeira usa esse texto como chave de `FAIXAS` em `scripts/fase2/fundamentos_cvm.py`;
@@ -30,30 +32,66 @@ classes da mesma empresa (o alerta `divergencia_classes` agrupa por `empresa`).
 ## 4. Fontes, em ordem de confiança
 | Ordem | Fonte | URL | O que procurar |
 |---|---|---|---|
-| 1a | **CVM — FCA, arquivo `valor_mobiliario`** (semanal) | `https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FCA/DADOS/fca_cia_aberta_AAAA.zip` (usado com sucesso pelas rotinas) | `Codigo_Negociacao`, `Valor_Mobiliario`, `Mercado`, `Data_Fim_Negociacao`, `Data_Fim_Listagem`, `Composicao_BDR_Unit` |
-| 1b | **CVM — cadastro** (diário) | `https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv` — **verificada** | `SIT` (ATIVO/CANCELADA), `CATEG_REG` (Categoria A = pode ter ações em bolsa; Categoria B = não), `DT_CANCEL`, `MOTIVO_CANCEL`, `SETOR_ATIV` |
-| 1c | **B3** — ofícios de exclusão/alteração de código; página "Empresas listadas" | https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm — **não verificada** | "códigos de negociação", situação |
-| 1d | **B3 — COTAHIST** (arquivo oficial de cotações; prova de que o código negociou) | layout verificado: https://www.b3.com.br:443/data/files/33/67/B9/50/D84057102C784E47AC094EA8/SeriesHistoricas_Layout.pdf | `CODNEG` (pos. 13–24) com negócios na data |
+| 1a | **CVM — FCA, arquivo `valor_mobiliario`** (semanal) | `https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FCA/DADOS/fca_cia_aberta_AAAA.zip` — **verificada em 28/12/2026** | `Codigo_Negociacao`, `Valor_Mobiliario`, `Mercado`, `Data_Fim_Negociacao`, `Data_Fim_Listagem`, `Composicao_BDR_Unit` |
+| 1b | **CVM — cadastro** (diário) | `https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv` — **verificada em 28/12/2026** | `SIT` (ATIVO/CANCELADA), `CATEG_REG` e `DT_INI_CATEG`, `DT_CANCEL`, `MOTIVO_CANCEL`, `SETOR_ATIV`. Se a empresa tiver duas linhas, vale a ATIVO |
+| 1c | **CVM — FRE, arquivos `posicao_acionaria` e `posicao_acionaria_classe_acao`** (semanal) | `https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FRE/DADOS/fre_cia_aberta_AAAA.zip` — **verificada em 28/12/2026** | quem tem as ações de cada classe |
+| 1d | **B3** — ofícios de exclusão/alteração de código; página "Empresas listadas" | https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/empresas-listadas.htm — **não verificada** | "códigos de negociação", situação |
+| 1e | **B3 — COTAHIST** (arquivo oficial de cotações; prova de que o código negociou) | layout verificado: https://www.b3.com.br:443/data/files/33/67/B9/50/D84057102C784E47AC094EA8/SeriesHistoricas_Layout.pdf | `CODNEG` (pos. 13–24) com negócios na data |
 | 2 | **RI da empresa** | fato relevante de alteração de código/incorporação | data efetiva |
 | 3 | Imprensa reconhecida | reforço | — |
 | 4 | Yahoo Finance | só confirma se **a fonte de preços** tem o código; não prova listagem | — |
 
+**Categoria B na CVM = sem ação em bolsa.** A Serena escreveu isso no fato relevante de 13/11/2025 (protocolo CVM 1445031,
+lido): com a passagem do registro da categoria A para a B, as ações deixam de ser negociadas na B3 no fim do pregão do dia.
+A regra geral está na Resolução CVM 80/2022 [referência não verificada: o site de normas da CVM não abriu no ambiente da IA].
+
 ## 5. Passo a passo
 
-### 5.1 Ticker → CNPJ e situação no FCA (um papel)
+### 5.1 Um papel: registro, código e donos na CVM
 ```python
-import csv, io, urllib.request, zipfile
-RAIZ = "BRIT"                                    # 4 letras
-for ano in (2026, 2025, 2024):
-    u = f"https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FCA/DADOS/fca_cia_aberta_{ano}.zip"
-    z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "market-lab"}), timeout=300).read()))
-    with z.open(f"fca_cia_aberta_valor_mobiliario_{ano}.csv") as f:
-        for r in csv.DictReader(io.TextIOWrapper(f, encoding="latin-1"), delimiter=";"):
-            if (r["Codigo_Negociacao"] or "").upper().startswith(RAIZ) or RAIZ in (r["Composicao_BDR_Unit"] or "").upper():
-                print(ano, r["CNPJ_Companhia"], r["Nome_Empresarial"], r["Valor_Mobiliario"], r["Codigo_Negociacao"],
-                      r["Mercado"], "fim_neg=" + r["Data_Fim_Negociacao"], "fim_list=" + r["Data_Fim_Listagem"])
+import csv, io, urllib.error, urllib.request, zipfile
+from datetime import date
+RAIZ, NOME = "COCE", ""                          # NOME ajuda quando o código é antigo ou não existe: "COMERC ENERGIA", "SERENA GERA"
+CVM, HOJE = "https://dados.cvm.gov.br/dados/CIA_ABERTA/", date.today().year
+baixa = lambda u: urllib.request.urlopen(CVM + u, timeout=300).read()
+linhas = lambda b: list(csv.DictReader(io.StringIO(b.decode("latin-1")), delimiter=";"))
+def tabelas(doc, ano, *nomes):
+    try:
+        z = zipfile.ZipFile(io.BytesIO(baixa(f"DOC/{doc}/DADOS/{doc.lower()}_cia_aberta_{ano}.zip")))
+    except urllib.error.HTTPError as e:          # em janeiro o arquivo do ano novo pode não existir ainda
+        print(doc, ano, "sem arquivo:", e.code)
+        return [[] for _ in nomes]
+    return [linhas(z.read(f"{doc.lower()}_cia_aberta_{n}_{ano}.csv")) for n in nomes]
+cnpjs = set()
+for ano in (HOJE - 2, HOJE - 1, HOJE):
+    for r in tabelas("FCA", ano, "valor_mobiliario")[0]:
+        cod, unit = (r["Codigo_Negociacao"] or "").upper(), (r["Composicao_BDR_Unit"] or "").upper()
+        if cod.startswith(RAIZ) or RAIZ in unit or (NOME and NOME in r["Nome_Empresarial"].upper()):
+            cnpjs.add(r["CNPJ_Companhia"])
+            print("FCA", ano, r["Nome_Empresarial"], "|", r["Valor_Mobiliario"], cod or "(sem código)", "|", r["Mercado"],
+                  "| fim:", r["Data_Fim_Negociacao"] or r["Data_Fim_Listagem"] or "não consta")
+for r in linhas(baixa("CAD/DADOS/cad_cia_aberta.csv")):
+    if r["CNPJ_CIA"] in cnpjs or (NOME and NOME in r["DENOM_SOCIAL"].upper()):
+        cnpjs.add(r["CNPJ_CIA"])
+        print("Cadastro", r["DENOM_SOCIAL"], "|", r["SIT"], r["DT_CANCEL"], r["MOTIVO_CANCEL"], "|",
+              r["CATEG_REG"], "desde", r["DT_INI_CATEG"], "|", r["SIT_EMISSOR"])
+for ano in (HOJE, HOJE - 1):
+    donos, classes = tabelas("FRE", ano, "posicao_acionaria", "posicao_acionaria_classe_acao")
+    donos = [r for r in donos if r["CNPJ_Companhia"] in cnpjs and not r["ID_Acionista_Relacionado"]]
+    nome = {r["ID_Acionista"]: r["Acionista"] for r in donos if r["ID_Acionista"]}
+    for r in donos:
+        print("FRE", ano, "versão", r["Versao"], "|", r["Acionista"], "| ON", r["Percentual_Acao_Ordinaria_Circulacao"],
+              "| PN", r["Percentual_Acao_Preferencial_Circulacao"])
+    for r in classes:
+        if r["ID_Acionista"] in nome:
+            print("FRE", ano, "versão", r["Versao"], "|", nome[r["ID_Acionista"]], "|", r["Tipo_Classe_Acao_Preferencial"], r["Percentual_Acoes"])
+    if donos:
+        break
 ```
-Depois consulte o CNPJ no cadastro (RB 01 §5.1) para ver `SIT`, `CATEG_REG`, `DT_CANCEL`, `MOTIVO_CANCEL`.
+Leia nesta ordem: **Cadastro** (cancelada ou categoria B?), **FCA** do ano mais novo (o código aparece, sem data de fim?) e
+**FRE** (uma pessoa ou empresa só tem 100% da classe?). A regra está no §5.4. Confira os donos pela lista de acionistas:
+o campo de ações em circulação é preenchido pela empresa e às vezes está errado (em 2025, a Auren Operações declarou todas
+as ações em circulação e, no mesmo formulário, um dono só com 100%).
 
 ### 5.2 Quais papéis estão sem cotação agora
 ```python
@@ -62,7 +100,7 @@ p = json.load(open("dados/besst/painel.json", encoding="utf-8"))
 sem = [x["ticker"] for x in p["papeis"] if x["status"] == "sem_cotacao"]
 print(p["pregao_referencia"], len(sem), sem)
 ```
-Compare com a lista do §5.4. Papel **novo** na lista = possível deslistagem, suspensão ou mudança de código → §5.1.
+Compare com os papéis sem cotação do §5.4. Papel **novo** no resultado = possível deslistagem, suspensão ou mudança de código → §5.1.
 Papel com cotação **parada** também é sinal (a fonte pode devolver o último preço de um papel excluído, como OIBR3/4):
 ```python
 import json
@@ -78,46 +116,41 @@ curl -s -A "Mozilla/5.0" "https://query1.finance.yahoo.com/v8/finance/chart/BRST
 ```
 `"result":null` / erro 404 = Yahoo não tem o código (não quer dizer que a B3 não tenha: confira no FCA/COTAHIST).
 
-### 5.4 Os 35 papéis sem cotação (03/11/2026) — evidência e decisão sugerida
-Evidência da CVM tirada de `dados/besst/fase2_teste/diagnostico_mapa.json` (cadastro e FCA baixados em 02–03/11/2026
-pela rotina `diagnostico_mapa.py`). "Conferir" = sem evidência no diagnóstico: rode o §5.1.
+### 5.4 Quem sai e quem fica
+**Regra.** Tire o papel da lista se **uma** destas valer:
+1. O registro da empresa está cancelado no cadastro (`SIT` = CANCELADA).
+2. A empresa está na categoria B (`CATEG_REG`).
+3. O papel está sem cotação **e** o FCA mais novo não traz o código ativo: ele não aparece, ou tem data de fim.
+4. O papel está sem cotação **e** um dono só tem 100% das ações da classe no FRE mais novo. Não há o que negociar, mesmo
+   com o código ainda ativo no FCA. Critério incluído em 28/12/2026, por causa de AESO3 e CEEB6.
+5. A B3 excluiu ou trocou o código por ofício (troca: §5.6).
 
-| Papéis | Empresa | Evidência | Decisão sugerida |
-|---|---|---|---|
-| BRIV3, BRIV4 | Banco Alfa de Investimento | Cadastro: CANCELADA em 2024-03-28, cancelamento voluntário | **Remover** |
-| BRGE3, BRGE5, BRGE6, BRGE8, BRGE11, BRGE12 | Consórcio Alfa de Administração | Cadastro: CANCELADA em 2024-03-28, cancelamento voluntário | **Remover** |
-| BPAN4 | Banco Pan | Cadastro: CANCELADA em 2026-03-30, cancelamento voluntário | **Remover** |
-| CSAB3, CSAB4 | Cia. Seguros Aliança da Bahia | Cadastro: CANCELADA em 2024-03-08; FCA 2024: fim de negociação 2024-01-19 | **Remover**. Avaliar incluir a holding **PEAB3/PEAB4** (Cia. de Participações Aliança da Bahia, ATIVO, Categoria A, códigos no FCA 2024) — conferir se a atividade cabe em "Seguros" |
-| LIPR3 | Eletropar | Cadastro: CANCELADA em 2025-06-02, "elisão por incorporação" | **Remover** |
-| BRIT3 | Brisanet Participações | Cadastro: CANCELADA em 2024-12-04, "elisão por incorporação"; FCA 2025: **BRST3** na Brisanet Serviços (CD 27693) | **Remover** (BRST3 já está no universo e no `estatais.json`). No mesmo commit: apagar o registro `["BRIT3"]` do `estatais.json` e a linha `BRIT` do `mapa_ticker_cvm.csv` (RB 05 §3) |
-| CSRN3, CSRN5, CSRN6 | Cosern | Cadastro: ATIVO, mas **Categoria B**; FCA 2024 só lista debêntures | **Remover** |
-| CEPE3, CEPE5 | Celpe | Cadastro: ATIVO, **Categoria B**; FCA 2024 só lista debêntures | **Remover** |
-| ELPL4 | Eletropaulo (Enel SP) | Cadastro: ATIVO, **Categoria B** | **Remover** |
-| COMR3 | Comerc Energia | Cadastro: ATIVO, Categoria A; FCA 2024: ações ordinárias **sem código de negociação** | **Remover** (nunca negociou) |
-| IGSN3 | Iguá Saneamento | Cadastro: ATIVO, Categoria A; FCA 2024: código "023175" (não é ticker) | **Remover** (sem ações em bolsa) |
-| NEOE3 | Neoenergia | Situação especial `opa_concluida` (leilão 09/04/2026). Cadastro em 28/12/2026: ATIVO, **Categoria B** desde 07/05/2026 | **Remover** do universo e do RB 02 (saída confirmada) |
-| SRNA3 | Serena Energia | Situação especial `opa_concluida` (resgate das remanescentes). Fato relevante de 13/11/2025: fim da negociação na B3; cadastro: **Categoria B** | **Remover** (idem) |
-| MEGA3, OMGE3 | Omega Energia / Omega Geração | `estatais.json` aponta o mesmo controlador da Serena (Actis e GIC). Hipótese: códigos antigos do grupo que virou Serena | Conferir (§5.1) e **remover** se confirmado |
-| AESO3 | AES Brasil | `estatais.json`: controlador "Auren Energia" (hipótese: incorporada pela Auren, AURE3 já no universo) | Conferir e **remover** se confirmado |
-| COCE6, CEEB6 | Coelce, Coelba (classe PNB) | As outras classes (COCE3/5, CEEB3/5) têm cotação | Conferir no FCA se a classe ainda existe; **remover só a classe** se não existir |
-| PINE11, RNEW11 | Pine, Renova (units) | PINE3/4 e RNEW3/4 têm cotação | Conferir `Composicao_BDR_Unit` no FCA; remover a unit se ela não existir mais |
-| EEEL3, EEEL4 | CEEE-GT | Registros "CEEE" do cadastro no diagnóstico: geração em Categoria B | Conferir (§5.1) e decidir |
-| RIOS3 | Rio Alto (no universo, "Rios") | Cadastro em 28/12/2026: ATIVO, Categoria A, "em recuperação extrajudicial". FCA de 2025 e de 2026: código ativo no balcão organizado da B3 desde 04/11/2025 | **Manter** (o papel existe; a coleta é que não recebe cotação dele) e decidir o caso: RB 02 §5.4 |
-| UPKP3, APER3 | UPK, Alper | Sem evidência no diagnóstico (UPKP3 tem `confianca: baixa` e controlador "verificar" no `estatais.json`) | Conferir (§5.1); remover se não houver código ativo no FCA |
+**Fica**, mesmo sem cotação, se a B3 suspendeu a negociação por um tempo, ou se o código está ativo no FCA e há ações em
+outras mãos: aí a falha é da fonte de preços (RB 06 §8), não da lista.
 
-Fora dos 35, mas pela mesma regra: **OIBR3, OIBR4** (Oi) ainda aparecem **com** cotação, porém parada em 22/09/2026,
-e a B3 cancelou a listagem de ofício (Ofício 337/2026-DRL, citado em `situacoes_especiais.json`). Decisão sugerida:
-**remover** do universo e encerrar o caso no RB 02, depois de abrir o ofício na B3.
+**Código ausente no FCA, sozinho, não tira papel que tem cotação.** O BTG (BPAC3/5/11) aparece com "000000", a Equatorial
+Pará (EQPA3/5/6/7) ainda usa os códigos da antiga Celpa, e a Alupar lista só a unit (faltam ALUP3 e ALUP4).
 
-Regra de decisão (para estes e para casos futuros):
-1. **Remover** se: `SIT = CANCELADA`, **ou** `CATEG_REG = Categoria B`, **ou** o código não aparece (ou tem
-   `Data_Fim_Negociacao`/`Data_Fim_Listagem` preenchido) nos 3 últimos FCA, **ou** há ofício da B3 de exclusão/troca de código.
-2. **Manter** (aceitando `sem_cotacao`) se: suspensão temporária pela B3, ou o código está ativo no FCA e negocia
-   (COTAHIST), mas a fonte de preços não o tem → é falha de fonte (RB 06 §8), não de universo.
-3. Sempre que remover um papel em situação especial, remova-o também do `situacoes_especiais.json` (ou o caso inteiro).
+**Saíram em 28/12/2026** (32 papéis; a regra foi aplicada por programa aos 141):
+| Regra | Papéis | Prova |
+|---|---|---|
+| 1. Registro cancelado (14) | BPAN4; BRIV3/4; BRGE3/5/6/8/11/12; CSAB3/4; APER3; UPKP3; BRIT3 | Cadastro |
+| 2. Categoria B (11) | NEOE3; SRNA3; CSRN3/5/6; CEPE3/5; ELPL4; EEEL3/4; OMGE3 | Cadastro |
+| 3. Sem código ativo (5) | COMR3; IGSN3; PINE11; RNEW11; MEGA3 (código antigo da Serena) | FCA de 2024, 2025 e 2026 |
+| 4. Um dono só (2) | AESO3 (Auren Energia); CEEB6 (Neoenergia) | FRE de 2026 |
 
-Sugestão opcional (não exige mudar código, porque o script só lê `papeis`): guardar o histórico das saídas numa chave
-nova na raiz, `"removidos": [{"ticker": "...", "empresa": "...", "setor": "...", "removido_em": "AAAA-MM-DD", "motivo": "...", "fonte": "..."}]`.
+O motivo e a fonte de cada um estão em `removidos`, no `universo.json`, com os três que saíram em 03/11/2026 (EMAE3, EMAE4
+e LIPR3).
+
+**Continuam na lista sem cotação:**
+| Papel | Por que fica | O que falta |
+|---|---|---|
+| COCE6 (Coelce, PNB) | Código ativo no FCA de 2026 e mais de um dono: Axia com 90,75%, Enel com 9,19% e outros com 1.016 ações (FRE de 2026, versão 6). Quase não há o que negociar | Ver no COTAHIST da B3 se houve negócio |
+| RIOS3 (Rio Alto; na lista, "Rios") | Registro ativo na categoria A e código ativo no balcão organizado desde 04/11/2025 (FCA de 2026). Mas dois sócios têm 50% cada, e a empresa declara que nenhuma ação está em circulação (FRE de 2026, versão 1, de 15/09/2026) | Decidir o caso no RB 02 e, com ele, se o papel fica |
+
+**Esperam a decisão do dono:** OIBR3 e OIBR4 (Oi). A regra 5 vale desde 17/09/2026: a B3 cancelou a listagem (Ofício
+337/2026-DRL, citado em `situacoes_especiais.json`). O registro na CVM segue ativo, e a última cotação na fonte é de
+28/09/2026. Recomendação: tirar os dois da lista e encerrar o caso no RB 02. Enquanto ficam, o Monitor mostra alerta grave.
 
 ### 5.5 Incluir um papel
 1. Confirme no FCA que o código existe e está ativo (§5.1) e que a empresa é dos 5 setores.
@@ -126,52 +159,74 @@ nova na raiz, `"removidos": [{"ticker": "...", "empresa": "...", "setor": "...",
 4. Teste o código na fonte de preços (§5.3). Depois do commit, dispare a coleta (RB 06 §5.3): o papel só ganha
    preço quando `--coletar` roda.
 
-Para achar candidatos (revisão anual), liste companhias ativas por setor no cadastro e cruze com o FCA:
+Para achar candidatas (revisão anual): empresas ativas dos cinco setores com ação em bolsa no FCA e fora da lista.
 ```python
-import csv, io, urllib.request, collections, re
-URL = "https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv"
-rows = list(csv.DictReader(io.StringIO(urllib.request.urlopen(urllib.request.Request(URL, headers={"User-Agent": "market-lab"}), timeout=300).read().decode("latin-1")), delimiter=";"))
-ativos = [r for r in rows if r["SIT"].upper().startswith("ATIVO") and r["CATEG_REG"] == "Categoria A"]
-print(collections.Counter(r["SETOR_ATIV"] for r in ativos).most_common(60))   # veja os nomes reais dos setores
-SET = re.compile(r"banc|energia|segur|saneamento|telecom", re.I)               # ajuste depois de ver a lista acima
-for r in ativos:
-    if SET.search(r["SETOR_ATIV"]):
-        print(r["CNPJ_CIA"], r["CD_CVM"], r["DENOM_SOCIAL"][:50], "|", r["SETOR_ATIV"])
+import csv, io, json, re, urllib.request, zipfile
+from datetime import date
+CVM, ANO = "https://dados.cvm.gov.br/dados/CIA_ABERTA/", date.today().year     # em janeiro, use o ano anterior
+baixa = lambda u: urllib.request.urlopen(CVM + u, timeout=300).read()
+linhas = lambda b: list(csv.DictReader(io.StringIO(b.decode("latin-1")), delimiter=";"))
+u = json.load(open("dados/besst/universo.json", encoding="utf-8"))
+lista, saiu = {p["ticker"][:4] for p in u["papeis"]}, {p["ticker"] for p in u["removidos"]}
+z, codigos = zipfile.ZipFile(io.BytesIO(baixa(f"DOC/FCA/DADOS/fca_cia_aberta_{ANO}.zip"))), {}
+for r in linhas(z.read(f"fca_cia_aberta_valor_mobiliario_{ANO}.csv")):
+    c = (r["Codigo_Negociacao"] or "").strip().upper()
+    if re.fullmatch(r"[A-Z]{4}\d{1,2}", c) and r["Mercado"] == "Bolsa" and not r["Data_Fim_Negociacao"]:
+        codigos.setdefault(r["CNPJ_Companhia"], set()).add(c)
+SETOR, achadas = re.compile(r"banc|intermedia|energia|segur|saneamento|telecom", re.I), set()
+for r in linhas(baixa("CAD/DADOS/cad_cia_aberta.csv")):
+    c = codigos.get(r["CNPJ_CIA"], set())
+    if r["SIT"].startswith("ATIVO") and SETOR.search(r["SETOR_ATIV"]) and c and not {x[:4] for x in c} & lista:
+        achadas.add(" | ".join((r["DENOM_SOCIAL"], r["SETOR_ATIV"], " ".join(sorted(c)), "já saiu da lista" if c & saiu else "")))
+print(*sorted(achadas), sep="\n")
 ```
-Para cada candidato, rode o §5.1 pelo nome/CNPJ para obter os códigos e confirme que negocia.
+Resultado de 28/12/2026, sem nenhuma inclusão (a decisão é do dono): IRBR3 (IRB), QUAL3 (Qualicorp), ITSA3/4 (Itaúsa),
+FIGE3/4 (Investimentos Bemge), PDTC3 (Padtec), DTCY3 (Dtcom), OPTS3 (Sul 116, em liquidação) e três de gás canalizado, que
+o cadastro põe em saneamento: CGAS3/5 (Comgás), CEGR3 (CEG) e PASS3 (Compass). Também aparecem a Equatorial Pará, pelos
+códigos da antiga Celpa, e a Auren Operações (AESO3), que já saiu da lista. Fora do filtro de setor: PEAB3/4, a holding da
+Aliança da Bahia, sem setor no cadastro.
 
 ### 5.6 Mudança de ticker (mesma empresa)
 1. Fonte primária: fato relevante/comunicado (IPE/RAD) ou ofício da B3 com a data efetiva.
-2. Em `universo.json`: troque o `ticker` (mantenha `empresa`/`setor`).
+2. Em `universo.json`: troque o `ticker` (mantenha `empresa`/`setor`) e registre o código antigo em `removidos`, com o
+   código novo no motivo.
 3. Raiz mudou (ex.: BRIT → BRST)? Atualize `tickers` no `estatais.json` e nos casos do `situacoes_especiais.json`;
    se o FCA ainda não tiver o código novo, acrescente a exceção no `mapa_ticker_cvm.csv` (RB 05).
 4. Depois da coleta, confira `proventos_ano` do papel: algumas fontes perdem o histórico do código antigo,
    o que aparece como ano zerado (`lacuna_proventos`) ou `historico_curto` → RB 09.
 
+### 5.7 Tirar um papel
+1. Rode o §5.1, veja qual regra do §5.4 vale e anote a data e o documento.
+2. No `universo.json`: tire o papel de `papeis`, acrescente a linha em `removidos` e acerte `atualizado`. O `motivo` é uma
+   frase curta, com data; a `fonte` começa com "CVM," ou "B3,", tem a data do documento ou da consulta e termina com o link.
+3. No mesmo commit, tire o código do `estatais.json` e do `situacoes_especiais.json` (o registro ou o caso inteiro, se for a
+   última classe da empresa) e a linha da raiz no `mapa_ticker_cvm.csv`, se houver.
+4. Acerte a quantidade em `carteiras/monitor-besst/README.md` e rode o §6. Não envie `painel.json`: a coleta refaz o arquivo.
+
+Se o papel voltar à bolsa, apague a linha dele em `removidos` e siga o §5.5.
+
 ## 6. Como validar
-```python
-import json, collections
-u = json.load(open("dados/besst/universo.json", encoding="utf-8"))
-SET = {"Bancos", "Energia", "Seguros", "Saneamento", "Telecomunicações"}
-t = [p["ticker"] for p in u["papeis"]]
-print(len(t), "papéis", collections.Counter(p["setor"] for p in u["papeis"]))
-print("duplicados:", [x for x, n in collections.Counter(t).items() if n > 1])
-print("setor inválido:", [p["ticker"] for p in u["papeis"] if p["setor"] not in SET])
-print("empresa diferente na mesma raiz:", {r: s for r, s in
-      ((r, {p["empresa"] for p in u["papeis"] if p["ticker"][:4] == r}) for r in {x[:4] for x in t}) if len(s) > 1})
+```bash
+python3 -m unittest tests/test_besst_universo.py -v
+python3 -c 'import json, collections as c; p = json.load(open("dados/besst/universo.json", encoding="utf-8"))["papeis"]; print(len(p), "papéis de", len({x["ticker"][:4] for x in p}), "empresas:", dict(c.Counter(x["setor"] for x in p)))'
 ```
-Esperado: nenhum duplicado, nenhum setor inválido. Rode também a validação do RB 01 §6 (papéis sem controle) e do RB 02 §6
-(casos fora do universo). Depois da coleta seguinte: `com_cotacao` em `painel.json` coerente com o esperado e o aceite
-da qualidade financeira continua passando.
+O teste confere: nenhum papel repetido, setor escrito certo, nome igual nas classes da mesma empresa, motivo e fonte em cada
+saída, ninguém fora da lista sem registro, quem saiu fora dos outros arquivos, um registro de controle por empresa e a
+quantidade citada nos READMEs.
+
+Depois da coleta seguinte: `com_cotacao` em `painel.json` coerente com o esperado, e o aceite da qualidade financeira
+continua passando.
 
 ## 7. Como publicar (commit)
 ```bash
-git add dados/besst/universo.json dados/besst/estatais.json dados/besst/situacoes_especiais.json dados/besst/mapa_ticker_cvm.csv manutencao/registro.md
+git switch -c universo-AAAA-MM-DD
+git add dados/besst/universo.json dados/besst/estatais.json dados/besst/situacoes_especiais.json dados/besst/mapa_ticker_cvm.csv carteiras/monitor-besst/README.md manutencao/registro.md
 git commit -m "Manutenção: universo — remove <tickers> (<motivo>, fonte: cadastro CVM <data>)"
-git pull --rebase && git push
+git push -u origin HEAD
 ```
-Depois dispare **Atualizar Monitor BESST** (RB 06 §5.3) para recalcular com a nova lista (inclusões precisam da coleta).
-Atualize também o texto "144 papéis" / "35 papéis sem cotação" em `carteiras/monitor-besst/README.md` se mudar.
+Abra o pull request: a verificação `testes-besst-universo.yml` roda o §6, recalcula o painel com a lista nova numa cópia e
+testa as páginas. Depois de juntar, dispare **Atualizar Monitor BESST** (RB 06 §5.3): até lá as páginas mostram a lista
+antiga, e as inclusões só ganham preço com a coleta.
 
 ## 8. Se a fonte mudar ou falhar
 - FCA sem o código mas a empresa diz que negocia: confira o COTAHIST da B3 (página "Cotações históricas" do

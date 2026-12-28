@@ -109,7 +109,7 @@ Use `--cache` fora do repositório: o padrão é `.cache_cvm` na pasta atual e e
 (cuidado para não commitar). Rode da raiz do repo (o `aceite.py` lê `dados/besst/painel.json` por caminho relativo).
 
 ## 6. Como validar
-- Execução verde e a linha `Publicado: dados/besst/fundamentos.json 144 papéis` no passo de publicação.
+- Execução verde e a linha `Publicado: dados/besst/fundamentos.json N papéis` no passo de publicação (N = papéis da lista; 109 em 28/12/2026).
 - `fundamentos.json`: `gerado_em` novo; `aceite` com os 4 percentuais acima das metas; `data_base_mais_recente`
   coerente (ex.: `2026-09-30` em 03/11/2026).
 - Página: rodapé "Dados financeiros até dd/mm/aaaa · gerado em dd/mm".

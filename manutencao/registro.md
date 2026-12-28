@@ -37,7 +37,7 @@ Reconstituído em 03/11/2026 a partir de `git log`, `gh run list` e dos document
 | Pendência | Runbook | Prazo sugerido |
 |---|---|---|
 | Conferir os fechamentos de 03/11 e 04/11 contra B3/corretora (P1-8 dos juízes) | RB 06 §6 | 04–05/11/2026 |
-| Decidir e aplicar a limpeza dos 35 papéis sem cotação (+ OIBR3/4, cotação parada desde 22/09/2026) | RB 03 §5.4 | até 23/11/2026 (revisão do 3T26) |
+| ~~Decidir e aplicar a limpeza dos 35 papéis sem cotação~~ **Feita em 28/12/2026** (entrada abaixo). Falta decidir OIBR3/4 (Oi): recomendação de tirar | RB 03 §5.4 | decisão do dono |
 | Trocar fontes de imprensa/portal das 8 situações especiais por documento primário | RB 02 §5.4 | 01/12/2026 |
 | ~~Revisão completa do controle acionário (60 dias) e troca das 51 fontes genéricas da B3~~ **Feita em 28/12/2026** (entrada abaixo) | RB 01 §5.4 | próxima: até 26/02/2027 |
 | Feriados 2027 oficiais (ofício da B3 de dezembro) e atualização do comentário de 2026 | RB 04 | até 20/12/2026 |
@@ -176,6 +176,7 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 - Achado: o script do RB 02 §5.1 não mostrava assembleias nem editais de OPA, e por isso nunca pegaria a Celgpar. Agora mostra os que têm palavra-chave; com os arquivos da CVM de hoje, nada do que aparecia antes sumiu.
 - Travas novas em `tests/test_besst_textos.py`: todo tipo tem nome na legenda do Quadro, nenhuma classe da empresa fica sem o alerta, e o motivo fala em oferta só quando há oferta.
 - Para o dono decidir (RB 02 §5.4): o caso da Rio Alto (RIOS3). O site da CVM recusou os dois documentos que faltava ler.
+
 ## 28/12/2026 — Monitor BESST: revisão completa de quem controla cada empresa
 - RB 01 §5.4, nas 84 empresas de `estatais.json`. Antes, 45 citavam a página genérica da B3, 22 citavam imprensa ou portal, 16 citavam documento ou página da própria empresa e uma, a página geral da CVM. Agora as 84 citam o Formulário de Referência entregue à CVM, com versão, data e percentuais: 75 com confiança `alta` e 9 com `media`. `atualizado` passa a 2026-12-28.
 - **Uma categoria mudou:** IGSN3 (Iguá), de `privada` para `participacao_estatal_relevante`, porque a BNDESPar tem 10,93% e assina o acordo de acionistas (formulário 2026, versão 4, documento 161578). O papel não tem cotação.
@@ -186,6 +187,16 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 - **Para o dono decidir (RB 01 §10):** Coelce, Ampla e Eletropaulo seguem como `estatal_estrangeira`, mas o formulário não aponta o governo italiano como controlador da Enel (ele tem 23,59%). E a mudança da Iguá.
 - **Para o RB 03:** seis empresas do universo têm registro cancelado na CVM (Banco Pan, Alfa Investimento, Alfa Consórcio, Alper, Aliança da Bahia e Uptick), e três códigos são de empresas que mudaram: MEGA3 é a Serena desde 01/12/2023, OMGE3 é a Serena Geração desde 01/11/2023 e BRIT3 era a Brisanet Participações, incorporada pela Brisanet Serviços (registro cancelado em 04/12/2024). A AESO3 é a Auren Operações desde 31/10/2024. Nenhum desses tem cotação.
 - Trava nova: `tests/test_besst_controle.py`. O RB 01 ganhou um roteiro que confere as 84 empresas em segundos e outro que mostra a cadeia de controle até o topo.
+
+## 28/12/2026 — Monitor BESST: saem da lista as empresas que deixaram a bolsa
+- A lista passa de 141 para 109 papéis, e de 83 para 65 empresas. Nenhum dos 32 que saíram tinha cotação. Com os mesmos dados, o painel de antes e o de depois foram comparados campo a campo nos 109 que ficaram: 3.421 campos, nenhuma diferença.
+- **Por que saíram:** 14 papéis são de empresas com registro cancelado na CVM (Banco Pan, Alfa Investimento, Alfa Consórcio, Aliança da Bahia, Alper, Uptick e Brisanet Participações); 11, de empresas na categoria B, sem ações em bolsa (Neoenergia, Serena, Cosern, Celpe, Eletropaulo, CPFL Transmissão e Serena Geração); 5 códigos não aparecem no formulário cadastral mais novo (COMR3, IGSN3, PINE11, RNEW11 e MEGA3); e 2 classes têm um dono só (AESO3 e CEEB6). Motivo, data e fonte de cada um estão em `removidos`, no `universo.json`, com os três que tinham saído em 03/11.
+- **Critério novo (RB 03 §5.4, regra 4):** papel sem cotação em que um dono só tem 100% da classe também sai, mesmo com o código ativo no formulário cadastral. Só AESO3 e CEEB6 saíram por ele. A regra foi aplicada por programa aos 141 papéis e deu exatamente os 32.
+- **Junto com a lista:** 18 registros saíram do `estatais.json`, mais o da EMAE, que tinha sobrado em novembro; os casos da Neoenergia e da Serena, do `situacoes_especiais.json`; e a linha BRIT, do `mapa_ticker_cvm.csv`. Com os arquivos da CVM de 28/12, as 65 empresas continuam ligadas ao código da CVM.
+- **Ficam sem cotação:** COCE6 (Axia e Enel têm 99,94% da classe) e RIOS3 (Rio Alto). Dado novo da Rio Alto: pelo Formulário de Referência de 15/09/2026, dois sócios têm 50% cada e nenhuma ação está em circulação. Pesa a favor de tirar o papel quando o caso for decidido (RB 02).
+- **Para o dono decidir:** OIBR3 e OIBR4 (Oi). A B3 cancelou a listagem a partir de 17/09/2026, e a recomendação é tirar os dois e encerrar o caso. Ficaram porque o registro na CVM segue ativo e a decisão é do dono.
+- **O que não foi lido:** a CVM recusou o fato relevante da Oi sobre o cancelamento (protocolo 1569457) e o da Renova sobre as units (1421790; a ata do conselho com a proposta, 1414733, foi lida). Da Neoenergia (1503173 e 1518204) e da Brisanet (1282250) foi lido só o título. O COTAHIST da B3 não abriu, e por isso não se sabe se COCE6 teve negócio.
+- Trava nova: `tests/test_besst_universo.py` (saída sem motivo ou fonte, sobra em outro arquivo, quantidade errada nos textos) e a verificação `testes-besst-universo.yml`, que recalcula o painel com a lista nova e testa as páginas antes de juntar.
 
 ## 28/12/2026 — Terminal de estudo do Bitcoin: página e coleta novas
 - Página nova, `monitor/terminal-bitcoin/`: 20 indicadores do Bitcoin em seis famílias, com ficha para cada um, o preço diante de seis referências, o mapa de correlação e a conferência com uma segunda fonte. Runbook novo: RB 14.

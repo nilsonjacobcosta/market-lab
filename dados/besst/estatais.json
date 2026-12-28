@@ -81,19 +81,6 @@
   },
   {
    "tickers": [
-    "BRIV3",
-    "BRIV4"
-   ],
-   "nome": "Alfa Investimento",
-   "setor": "Bancos",
-   "categoria": "privada",
-   "controlador": "Banco Safra",
-   "nota": "A CVM cancelou o registro de companhia aberta em 28/03/2024. No último formulário, o Banco Safra tinha, diretamente e por meio de empresas que controla, 89,49% das ações com voto (ON) e 81,92% do total. Dados do Formulário de Referência 2023 (versão 20), enviado à CVM em 22/03/2024.",
-   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=135011&CodigoTipoInstituicao=1",
-   "confianca": "media"
-  },
-  {
-   "tickers": [
     "BMEB3",
     "BMEB4"
    ],
@@ -248,18 +235,6 @@
   },
   {
    "tickers": [
-    "BPAN4"
-   ],
-   "nome": "Banco Pan",
-   "setor": "Bancos",
-   "categoria": "privada",
-   "controlador": "BTG Pactual",
-   "nota": "A CVM cancelou o registro de companhia aberta em 30/03/2026. No último formulário, o Banco Sistema, do BTG Pactual, tinha 100% das ações com voto (ON) e 98,54% do total. Dados do Formulário de Referência 2025 (versão 8), enviado à CVM em 12/03/2026.",
-   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=155320&CodigoTipoInstituicao=1",
-   "confianca": "alta"
-  },
-  {
-   "tickers": [
     "BRBI11"
    ],
    "nome": "BR Partners",
@@ -401,18 +376,6 @@
   },
   {
    "tickers": [
-    "NEOE3"
-   ],
-   "nome": "Neoenergia",
-   "setor": "Energia",
-   "categoria": "privada",
-   "controlador": "Iberdrola (Espanha)",
-   "nota": "O grupo Iberdrola tem 100% das ações. Fora da bolsa desde 2026: a OPA da Iberdrola teve leilão em 09/04/2026, e a CVM passou o registro da empresa para a categoria B em 07/05/2026. Dados do Formulário de Referência 2026 (versão 6), enviado à CVM em 20/10/2026.",
-   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=161761&CodigoTipoInstituicao=1",
-   "confianca": "alta"
-  },
-  {
-   "tickers": [
     "EQTL3"
    ],
    "nome": "Equatorial",
@@ -421,18 +384,6 @@
    "controlador": "Sem controlador (corporation)",
    "nota": "O formulário não aponta controlador; os maiores acionistas são a gestora Opportunity, com 10,04% das ações, a BlackRock, com 9,74%, e a CPP Investments, do Canadá, com 5,00%. Dados do Formulário de Referência 2026 (versão 19), enviado à CVM em 04/12/2026.",
    "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=162972&CodigoTipoInstituicao=1",
-   "confianca": "alta"
-  },
-  {
-   "tickers": [
-    "SRNA3"
-   ],
-   "nome": "Serena Energia",
-   "setor": "Energia",
-   "categoria": "privada",
-   "controlador": "Fundos da Actis e da Warrington (Singapura)",
-   "nota": "O fundo Alpha Brazil, da Actis, tem 52,23% das ações, e o fundo NY, da Warrington, 43,69%, ligados por acordo. Fora da bolsa desde 13/11/2025, depois de uma oferta pública de compra das ações (OPA); na mesma data a CVM passou o registro da empresa para a categoria B. Dados do Formulário de Referência 2026 (versão 5), enviado à CVM em 09/12/2026.",
-   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=163049&CodigoTipoInstituicao=1",
    "confianca": "alta"
   },
   {
@@ -449,18 +400,6 @@
   },
   {
    "tickers": [
-    "MEGA3"
-   ],
-   "nome": "Omega (atual Serena)",
-   "setor": "Energia",
-   "categoria": "privada",
-   "controlador": "Fundos da Actis e da Warrington (Singapura)",
-   "nota": "MEGA3 era o código da Omega Energia, que mudou de nome para Serena Energia em 01/12/2023. Na Serena, o fundo Alpha Brazil, da Actis, tem 52,23% das ações, e o fundo NY, da Warrington, 43,69%, ligados por acordo. Dados do Formulário de Referência 2026 (versão 5), enviado à CVM em 09/12/2026.",
-   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=163049&CodigoTipoInstituicao=1",
-   "confianca": "alta"
-  },
-  {
-   "tickers": [
     "CEBR3",
     "CEBR5",
     "CEBR6"
@@ -471,20 +410,6 @@
    "controlador": "Distrito Federal (DF)",
    "nota": "O governo do DF tem 93,20% das ações com voto (ON) e 80,15% do total. Dados do Formulário de Referência 2026 (versão 7), enviado à CVM em 11/09/2026.",
    "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=161304&CodigoTipoInstituicao=1",
-   "confianca": "alta"
-  },
-  {
-   "tickers": [
-    "CSRN3",
-    "CSRN5",
-    "CSRN6"
-   ],
-   "nome": "Cosern",
-   "setor": "Energia",
-   "categoria": "privada",
-   "controlador": "Neoenergia (grupo Iberdrola, da Espanha)",
-   "nota": "A Neoenergia tem 100% das ações. Dados do Formulário de Referência 2026 (versão 4), enviado à CVM em 21/10/2026.",
-   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=161793&CodigoTipoInstituicao=1",
    "confianca": "alta"
   },
   {
@@ -528,8 +453,7 @@
   {
    "tickers": [
     "CEEB3",
-    "CEEB5",
-    "CEEB6"
+    "CEEB5"
    ],
    "nome": "Coelba",
    "setor": "Energia",
@@ -593,19 +517,6 @@
   },
   {
    "tickers": [
-    "EEEL3",
-    "EEEL4"
-   ],
-   "nome": "CEEE-GT / CPFL Transmissão (ex-CEEE-T)",
-   "setor": "Energia",
-   "categoria": "estatal_estrangeira",
-   "controlador": "CPFL Energia (State Grid, estatal da China)",
-   "nota": "A CPFL Energia e a CPFL Comercialização têm, juntas, 100% das ações. A empresa se chamava CEEE-T até 10/05/2024 e hoje é a CPFL Transmissão. Dados do Formulário de Referência 2026 (versão 1), enviado à CVM em 28/05/2026.",
-   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=158048&CodigoTipoInstituicao=1",
-   "confianca": "alta"
-  },
-  {
-   "tickers": [
     "COCE3",
     "COCE5",
     "COCE6"
@@ -620,19 +531,6 @@
   },
   {
    "tickers": [
-    "EMAE3",
-    "EMAE4"
-   ],
-   "nome": "EMAE",
-   "setor": "Energia",
-   "categoria": "privada",
-   "controlador": "Sabesp",
-   "nota": "A CVM cancelou o registro de companhia aberta em 18/12/2026, depois que a Sabesp incorporou as ações da empresa, em outubro. No último formulário, a Sabesp tinha 100% das ações. Dados do Formulário de Referência 2026 (versão 8), enviado à CVM em 21/12/2026.",
-   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=163203&CodigoTipoInstituicao=1",
-   "confianca": "alta"
-  },
-  {
-   "tickers": [
     "LIGT3"
    ],
    "nome": "Light",
@@ -641,20 +539,6 @@
    "controlador": "Sem controlador; BTG Pactual é o maior acionista, com 17,97% das ações",
    "nota": "O formulário não aponta controlador. Depois do BTG vêm os fundos Samambaia, com 15,38%, e Santander PB Ações 1, com 7,15%. Dados do Formulário de Referência 2026 (versão 9), enviado à CVM em 09/12/2026.",
    "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=163033&CodigoTipoInstituicao=1",
-   "confianca": "alta"
-  },
-  {
-   "tickers": [
-    "CEPE3",
-    "CEPE5",
-    "CEPE6"
-   ],
-   "nome": "Celpe",
-   "setor": "Energia",
-   "categoria": "privada",
-   "controlador": "Neoenergia (grupo Iberdrola, da Espanha)",
-   "nota": "A Neoenergia tem 100% das ações. Dados do Formulário de Referência 2026 (versão 4), enviado à CVM em 21/10/2026.",
-   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=161795&CodigoTipoInstituicao=1",
    "confianca": "alta"
   },
   {
@@ -685,8 +569,7 @@
   {
    "tickers": [
     "RNEW3",
-    "RNEW4",
-    "RNEW11"
+    "RNEW4"
    ],
    "nome": "Renova Energia",
    "setor": "Energia",
@@ -723,30 +606,6 @@
   },
   {
    "tickers": [
-    "AESO3"
-   ],
-   "nome": "AES Brasil Operações",
-   "setor": "Energia",
-   "categoria": "privada",
-   "controlador": "Auren (Votorantim e CPP Investments)",
-   "nota": "A Auren tem 100% das ações. A empresa se chamava AES Operações até 31/10/2024 e hoje é a Auren Operações. Dados do Formulário de Referência 2026 (versão 3), enviado à CVM em 03/07/2026.",
-   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=159356&CodigoTipoInstituicao=1",
-   "confianca": "alta"
-  },
-  {
-   "tickers": [
-    "COMR3"
-   ],
-   "nome": "Comerc",
-   "setor": "Energia",
-   "categoria": "privada",
-   "controlador": "Vibra",
-   "nota": "A Vibra tem 100% das ações. Dados do Formulário de Referência 2026 (versão 4), enviado à CVM em 11/11/2026.",
-   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=162262&CodigoTipoInstituicao=1",
-   "confianca": "alta"
-  },
-  {
-   "tickers": [
     "RIOS3"
    ],
    "nome": "Rio Alto Energias Renováveis",
@@ -756,18 +615,6 @@
    "nota": "As ações estão divididas em duas partes iguais, metade para cada pessoa. Dados do Formulário de Referência 2026 (versão 1), enviado à CVM em 15/09/2026.",
    "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=161343&CodigoTipoInstituicao=1",
    "confianca": "alta"
-  },
-  {
-   "tickers": [
-    "UPKP3"
-   ],
-   "nome": "Uptick Participações",
-   "setor": "Energia",
-   "categoria": "privada",
-   "controlador": "Fundo Ennesa (cotistas são fundos de pensão)",
-   "nota": "A CVM cancelou o registro de companhia aberta em 30/04/2025, por extinção da empresa. No último formulário, o fundo Ennesa tinha 100,00% das ações; seu maior cotista era a Fachesf, com 53,68%. Dados do Formulário de Referência 2024 (versão 2), enviado à CVM em 06/12/2024.",
-   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=143703&CodigoTipoInstituicao=1",
-   "confianca": "media"
   },
   {
    "tickers": [
@@ -816,49 +663,6 @@
    "nota": "A Integra tem 51,88% das ações. A Fenae, federação das associações de pessoal da Caixa, tem 65,78% da Integra. Dados do Formulário de Referência 2026 (versão 2), enviado à CVM em 07/07/2026.",
    "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=159401&CodigoTipoInstituicao=1",
    "confianca": "alta"
-  },
-  {
-   "tickers": [
-    "CSAB3",
-    "CSAB4"
-   ],
-   "nome": "Cia de Seguros Aliança da Bahia",
-   "setor": "Seguros",
-   "categoria": "privada",
-   "controlador": "Companhia de Participações Aliança da Bahia",
-   "nota": "A CVM cancelou o registro de companhia aberta em 08/03/2024. No último formulário, a Alba, da Companhia de Participações Aliança da Bahia, tinha 99,97% das ações com voto (ON) e 99,98% do total. Dados do Formulário de Referência 2023 (versão 9), enviado à CVM em 23/02/2024.",
-   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=134209&CodigoTipoInstituicao=1",
-   "confianca": "media"
-  },
-  {
-   "tickers": [
-    "BRGE3",
-    "BRGE5",
-    "BRGE6",
-    "BRGE7",
-    "BRGE8",
-    "BRGE11",
-    "BRGE12"
-   ],
-   "nome": "Alfa Consórcio",
-   "setor": "Seguros",
-   "categoria": "privada",
-   "controlador": "Banco Safra (família Safra)",
-   "nota": "A CVM cancelou o registro de companhia aberta em 28/03/2024. No último formulário, o Banco Safra tinha 91,57% das ações com voto (ON) e 83,20% do total. Dados do Formulário de Referência 2023 (versão 10), enviado à CVM em 18/03/2024.",
-   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=134826&CodigoTipoInstituicao=1",
-   "confianca": "media"
-  },
-  {
-   "tickers": [
-    "APER3"
-   ],
-   "nome": "Alper",
-   "setor": "Seguros",
-   "categoria": "privada",
-   "controlador": "WP Itacaré Holdco",
-   "nota": "A CVM cancelou o registro de companhia aberta em 23/09/2024. No último formulário, a WP Itacaré Holdco tinha 80,19% das ações; ele não informa quem é dono dela. Dados do Formulário de Referência 2024 (versão 4), enviado à CVM em 14/08/2024.",
-   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=141141&CodigoTipoInstituicao=1",
-   "confianca": "media"
   },
   {
    "tickers": [
@@ -933,18 +737,6 @@
    "controlador": "Milton Pilão Junior, Ismar Assaly, Circular Holding e outros sócios do acordo de acionistas",
    "nota": "Os 11 acionistas marcados como controladores têm, juntos, 28,85% das ações. O fundo Gama, que também assina o acordo de acionistas, tem 30,00% e não aparece como controlador. Dados do Formulário de Referência 2026 (versão 7), enviado à CVM em 25/08/2026.",
    "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=161073&CodigoTipoInstituicao=1",
-   "confianca": "alta"
-  },
-  {
-   "tickers": [
-    "IGSN3"
-   ],
-   "nome": "Iguá",
-   "setor": "Saneamento",
-   "categoria": "participacao_estatal_relevante",
-   "controlador": "Fundo Iguá com 67,22% das ações, CPP Investments (Canadá) com 12,43% e BNDESPar (União) com 10,93%",
-   "nota": "Os três e outros sócios assinam um acordo de acionistas, e nenhum aparece como controlador. O formulário não informa quem são os cotistas do fundo Iguá. Dados do Formulário de Referência 2026 (versão 4), enviado à CVM em 06/10/2026.",
-   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=161578&CodigoTipoInstituicao=1",
    "confianca": "alta"
   },
   {
@@ -1031,42 +823,6 @@
    "controlador": "Claro NXT (grupo América Móvil, do México)",
    "nota": "A Claro NXT tem 72,50% das ações desde 01/10/2026. Dados do Formulário de Referência 2026 (versão 10), enviado à CVM em 23/12/2026.",
    "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=163298&CodigoTipoInstituicao=1",
-   "confianca": "alta"
-  },
-  {
-   "tickers": [
-    "ELPL4"
-   ],
-   "nome": "Eletropaulo (Enel SP)",
-   "setor": "Energia",
-   "categoria": "estatal_estrangeira",
-   "controlador": "Enel S.p.A. (Itália), que tem o governo italiano como maior acionista",
-   "nota": "A Enel Brasil tem 100% das ações. O Ministério da Economia da Itália tem 23,59% da Enel S.p.A. e não aparece como controlador no formulário: contar a empresa como estatal estrangeira é critério desta pesquisa, sujeito a revisão. Dados do Formulário de Referência 2026 (versão 3), enviado à CVM em 09/12/2026.",
-   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=163015&CodigoTipoInstituicao=1",
-   "confianca": "media"
-  },
-  {
-   "tickers": [
-    "OMGE3"
-   ],
-   "nome": "Omega Geração (atual Serena)",
-   "setor": "Energia",
-   "categoria": "privada",
-   "controlador": "Serena Energia (fundos da Actis e da Warrington)",
-   "nota": "A Serena Energia tem 100% das ações. A empresa se chamava Omega Geração até 01/11/2023 e hoje é a Serena Geração. Dados do Formulário de Referência 2026 (versão 3), enviado à CVM em 09/12/2026.",
-   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=163053&CodigoTipoInstituicao=1",
-   "confianca": "alta"
-  },
-  {
-   "tickers": [
-    "BRIT3"
-   ],
-   "nome": "Brisanet",
-   "setor": "Telecom",
-   "categoria": "privada",
-   "controlador": "José Roberto Nogueira e sócios ligados por acordo",
-   "nota": "BRIT3 era o código da Brisanet Participações, incorporada pela Brisanet Serviços (BRST3); a CVM cancelou o registro em 04/12/2024. Na Brisanet Serviços, José Roberto Nogueira tem 33,83% das ações; com os outros 10 acionistas marcados como controladores, ligados por acordo, são 80,73%. Dados do Formulário de Referência 2026 (versão 4), enviado à CVM em 29/09/2026.",
-   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=161508&CodigoTipoInstituicao=1",
    "confianca": "alta"
   }
  ]

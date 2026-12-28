@@ -269,6 +269,6 @@ Em `manutencao/registro.md`.
   falta de acesso à CVM, não falta de documento.
 - "Controle privado" escondia mudança de dono: Alfa era do Banco Safra desde 2023, a Renova tinha outro controlador, e a
   recuperação judicial dela, citada na nota, tinha acabado em fevereiro de 2025. Exija um nome.
-- Seis empresas do universo têm registro cancelado na CVM, quatro delas desde 2024. O cadastro entra no roteiro mensal por isso.
+- Seis empresas do universo tinham registro cancelado na CVM, quatro delas desde 2024 (saíram da lista no mesmo dia, RB 03). O cadastro entra no roteiro mensal por isso.
 - Código velho não acha a empresa: MEGA3 é a Serena, OMGE3 é a Serena Geração, BRIT3 é a Brisanet Serviços. O número do
   documento na `fonte` leva ao CNPJ certo.

@@ -30,7 +30,7 @@ lista `tipos` e em `situacoes`, na `legenda.json` do Quadro do BESST, que mostra
 
 Casos ativos em 28/12/2026: AMBP3 (RJ, registro suspenso pela CVM), OIBR3/4 (falência, deslistada), LIGT3 (RJ encerrada
 09/09/2026), BSLI3/4 (BRB, crise, registro suspenso pela CVM), GPAR3 (liquidação), DESK3 e FIQE3 (OPA pendente), SANB3/4/11 (OPA
-pendente, de troca de ações), NEOE3 e SRNA3 (OPA concluída, fora da bolsa).
+pendente, de troca de ações). NEOE3 e SRNA3 saíram da lista de papéis (RB 03 §5.4).
 
 ## 4. Fontes, em ordem de confiança
 | Ordem | Fonte | URL | O que procurar |
@@ -87,8 +87,7 @@ with z.open(next(n for n in z.namelist() if n.lower().endswith(".csv"))) as f:
 Obs.: `Data_Entrega` vem em AAAA-MM-DD (conferido em 28/12/2026). Um fato relevante sem `Assunto` aparece sem `<<<`: leia
 os de empresas que você não conhece o motivo.
 
-**O script pula, sem avisar, as raízes que não têm código no FCA** (16 em 28/12/2026: APER, BPAC, BRGE, BRIT, BRIV, CEPE,
-COMR, CSAB, CSRN, EEEL, ELPL, EQPA, IGSN, MEGA, OMGE e UPKP). Procure essas empresas pelo nome em `cad_cia_aberta.csv` e
+**O script pula, sem avisar, as raízes que não têm código no FCA** (BPAC e EQPA, em 28/12/2026). Procure essas empresas pelo nome em `cad_cia_aberta.csv` e
 filtre o IPE pelo CNPJ. Só a UPKP3 não aparece em nenhum arquivo.
 
 ### 5.2 Abrir um caso novo
@@ -150,7 +149,6 @@ novo (`recuperacao_extrajudicial`), e manter o papel no universo.
   preço de R$ 20,6622, hoje citado pela imprensa; depois, o edital.
 - FIQE3: edital da oferta.
 - LIGT3 e DESK3 ainda têm a imprensa na `fonte`.
-- NEOE3 e SRNA3: saída da bolsa confirmada na CVM. Pelo RB 03 §5.4, já podem sair do universo.
 
 ## 6. Como validar
 Primeiro, `python3 -m unittest tests/test_besst_textos.py` (campos, tipos, papéis do universo e textos sem previsão). Depois:
