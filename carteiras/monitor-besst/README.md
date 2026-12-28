@@ -14,8 +14,9 @@ Painel com os 141 papéis listados na B3 dos cinco setores perenes (Bancos, Ener
 ## Alertas e preço-teto robusto
 
 - **Preço-teto robusto**: média dos 5 anos sem o maior e o menor ano (mediana com 3–4 anos), excluindo anos com lacuna na fonte. O teto clássico (média simples) aparece no modo Completo.
-- **Alertas automáticos** (`alertas`, `nivel_alerta`): provento extraordinário, queda de proventos, DY 12m atípico, baixa liquidez, sem negociação, histórico curto, lacuna na fonte, margem extrema e situação especial (recuperação judicial, falência, OPA), esta a partir de `dados/besst/situacoes_especiais.json`, revisada manualmente.
+- **Alertas automáticos** (`alertas`, `nivel_alerta`): provento extraordinário, queda de proventos, proventos de 12 meses muito acima da média, DY 12m abaixo da metade da média, baixa liquidez, sem negociação, histórico curto, lacuna na fonte, margem extrema e situação especial (recuperação judicial, falência, OPA), esta a partir de `dados/besst/situacoes_especiais.json`, revisada manualmente.
 - Papéis com alerta **grave** ficam com situação "não se aplica": o teto não é calculado como referência.
+- **Os textos dizem só o que a regra sabe**: sem previsão, sem causa que a regra não conhece e com "a fonte registra", porque a fonte falha em alguns anos. `tests/test_besst_textos.py` refaz cada frase a partir dos dados brutos, e `tests/monitor_ficha.test.js` refaz a média robusta pela explicação da ficha.
 
 Pareceres e documentação dos times em [`docs/monitor-besst/`](../../docs/monitor-besst/).
 

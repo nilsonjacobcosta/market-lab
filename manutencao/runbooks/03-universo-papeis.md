@@ -95,8 +95,8 @@ pela rotina `diagnostico_mapa.py`). "Conferir" = sem evidência no diagnóstico:
 | ELPL4 | Eletropaulo (Enel SP) | Cadastro: ATIVO, **Categoria B** | **Remover** |
 | COMR3 | Comerc Energia | Cadastro: ATIVO, Categoria A; FCA 2024: ações ordinárias **sem código de negociação** | **Remover** (nunca negociou) |
 | IGSN3 | Iguá Saneamento | Cadastro: ATIVO, Categoria A; FCA 2024: código "023175" (não é ticker) | **Remover** (sem ações em bolsa) |
-| NEOE3 | Neoenergia | Situação especial `opa_concluida` (leilão 09/04/2026) | **Remover** do universo e do RB 02 depois de confirmar cancelamento/saída no FCA/cadastro |
-| SRNA3 | Serena Energia | Situação especial `opa_concluida` (resgate das remanescentes) | **Remover** (idem) |
+| NEOE3 | Neoenergia | Situação especial `opa_concluida` (leilão 09/04/2026). Cadastro em 28/12/2026: ATIVO, **Categoria B** desde 07/05/2026 | **Remover** do universo e do RB 02 (saída confirmada) |
+| SRNA3 | Serena Energia | Situação especial `opa_concluida` (resgate das remanescentes). Fato relevante de 13/11/2025: fim da negociação na B3; cadastro: **Categoria B** | **Remover** (idem) |
 | MEGA3, OMGE3 | Omega Energia / Omega Geração | `estatais.json` aponta o mesmo controlador da Serena (Actis e GIC). Hipótese: códigos antigos do grupo que virou Serena | Conferir (§5.1) e **remover** se confirmado |
 | AESO3 | AES Brasil | `estatais.json`: controlador "Auren Energia" (hipótese: incorporada pela Auren, AURE3 já no universo) | Conferir e **remover** se confirmado |
 | COCE6, CEEB6 | Coelce, Coelba (classe PNB) | As outras classes (COCE3/5, CEEB3/5) têm cotação | Conferir no FCA se a classe ainda existe; **remover só a classe** se não existir |
