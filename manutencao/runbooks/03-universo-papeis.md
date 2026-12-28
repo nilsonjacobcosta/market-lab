@@ -102,7 +102,8 @@ pela rotina `diagnostico_mapa.py`). "Conferir" = sem evidência no diagnóstico:
 | COCE6, CEEB6 | Coelce, Coelba (classe PNB) | As outras classes (COCE3/5, CEEB3/5) têm cotação | Conferir no FCA se a classe ainda existe; **remover só a classe** se não existir |
 | PINE11, RNEW11 | Pine, Renova (units) | PINE3/4 e RNEW3/4 têm cotação | Conferir `Composicao_BDR_Unit` no FCA; remover a unit se ela não existir mais |
 | EEEL3, EEEL4 | CEEE-GT | Registros "CEEE" do cadastro no diagnóstico: geração em Categoria B | Conferir (§5.1) e decidir |
-| UPKP3, RIOS3, APER3 | UPK, Rios, Alper | Sem evidência no diagnóstico (UPKP3 tem `confianca: baixa` e controlador "verificar" no `estatais.json`) | Conferir (§5.1); remover se não houver código ativo no FCA |
+| RIOS3 | Rio Alto (no universo, "Rios") | Cadastro em 28/12/2026: ATIVO, Categoria A, "em recuperação extrajudicial". FCA de 2025 e de 2026: código ativo no balcão organizado da B3 desde 04/11/2025 | **Manter** (o papel existe; a coleta é que não recebe cotação dele) e decidir o caso: RB 02 §5.4 |
+| UPKP3, APER3 | UPK, Alper | Sem evidência no diagnóstico (UPKP3 tem `confianca: baixa` e controlador "verificar" no `estatais.json`) | Conferir (§5.1); remover se não houver código ativo no FCA |
 
 Fora dos 35, mas pela mesma regra: **OIBR3, OIBR4** (Oi) ainda aparecem **com** cotação, porém parada em 22/09/2026,
 e a B3 cancelou a listagem de ofício (Ofício 337/2026-DRL, citado em `situacoes_especiais.json`). Decisão sugerida:

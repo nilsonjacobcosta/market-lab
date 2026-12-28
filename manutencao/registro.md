@@ -160,6 +160,16 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 - Travas novas: `tests/test_besst_textos.py` refaz cada frase a partir dos dados brutos, nos papéis do repositório e em cerca de 2.000 inventados; `tests/monitor_ficha.test.js` refaz a média robusta pela explicação da ficha. Os dois pegaram os 26 defeitos repostos de propósito.
 - Para o dono decidir (RB 02 §5.4): abrir caso para o Santander (oferta de troca de ações, com leilão em 28/01/2027), a Celgpar (em dissolução) e a Rio Alto (recuperação extrajudicial). Abrir caso muda os alertas, e por isso ficou fora daqui.
 
+## 28/12/2026 — Monitor BESST: casos novos do Santander e da Celgpar
+- Decisão do dono: abrir os dois casos. SANB3, SANB4 e SANB11 passam de "abaixo do teto", sem alerta, para "teto não se aplica", com alerta grave. A GPAR3 já tinha alerta grave por outros motivos; agora a ficha diz também que a empresa está em liquidação.
+- Santander: o controlador espanhol oferece trocar as ações por BDRs dele, com leilão em 28/01/2027 e prazo dos demais acionistas até 01/03/2027 (edital de 23/12/2026, protocolo CVM 1604218). A empresa continua listada, e por isso a regra foi ampliada: oferta pelas ações abre caso mesmo assim (RB 02 §5.2). As duas datas estão em `calendario.md`.
+- Celgpar: a assembleia de 13/03/2026 aprovou encerrar a empresa (protocolo CVM 1490157). O comunicado de 10/12/2026 não desfaz isso: a empresa deu como reprovada a devolução de capital aos acionistas, porque falta a anuência da Aneel (protocolo CVM 1599062). Tipo novo: `liquidacao`.
+- A frase "Preço-teto não se aplica" ganhou uma versão para quem tem oferta aberta, porque "situação especial", sozinho, sugere crise. A frase nova aparece também na Desktop e na Unifique, em que nenhum alerta mudou.
+- Conferência: o painel de antes e o de depois, com os mesmos dados, para 2026 e para a virada de 2027: 7.381 campos, e só os quatro papéis registrados mudaram de alerta.
+- Achado: o script do RB 02 §5.1 não mostrava assembleias nem editais de OPA, e por isso nunca pegaria a Celgpar. Agora mostra os que têm palavra-chave; com os arquivos da CVM de hoje, nada do que aparecia antes sumiu.
+- Travas novas em `tests/test_besst_textos.py`: todo tipo tem nome na legenda do Quadro, nenhuma classe da empresa fica sem o alerta, e o motivo fala em oferta só quando há oferta.
+- Para o dono decidir (RB 02 §5.4): o caso da Rio Alto (RIOS3). O site da CVM recusou os dois documentos que faltava ler.
+
 ## 28/12/2026 — Terminal de estudo do Bitcoin: página e coleta novas
 - Página nova, `monitor/terminal-bitcoin/`: 20 indicadores do Bitcoin em seis famílias, com ficha para cada um, o preço diante de seis referências, o mapa de correlação e a conferência com uma segunda fonte. Runbook novo: RB 14.
 - Coleta nova, `atualizar-terminal.yml`, na branch `dados-terminal`: 26 séries públicas do Bitview (CC BY 4.0), duas vezes por dia para cobrir uma execução perdida. Conferência real em 28/12/2026, com o próprio coletor no GitHub Actions: os 25.287 valores publicados são iguais aos calculados fora dele, com os dados baixados em separado. A troca da conta de quatro indicadores fez a trava do passado reprovar a primeira tentativa, como devia; o arquivo entrou com "aceitar revisão".

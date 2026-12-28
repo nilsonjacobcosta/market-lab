@@ -7,6 +7,7 @@ on:
       - "carteiras/monitor-besst/index.html"
       - "scripts/besst_painel.py"
       - "dados/besst/situacoes_especiais.json"
+      - "carteiras/besst-quadro/legenda.json"
       - "tests/test_besst_textos.py"
       - "tests/monitor_ficha.test.js"
       - "tests/pagina.test.js"

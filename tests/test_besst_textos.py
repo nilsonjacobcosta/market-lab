@@ -27,6 +27,7 @@ def ler(caminho):
 SITUACOES = ler(BESST / "situacoes_especiais.json")
 PAGINA = (RAIZ / "carteiras" / "monitor-besst" / "index.html").read_text(encoding="utf-8")
 COTACOES = ler(RAIZ / "carteiras" / "besst-cotacoes" / "conjuntos.json")["alertas_iniciante"]
+NOMES_NO_QUADRO = ler(RAIZ / "carteiras" / "besst-quadro" / "legenda.json")["situacoes"]
 
 # Outra frase para um alerta que já existe; não são códigos de alerta.
 SO_FRASES = {"historico_sem_media", "tendencia_zero"}
@@ -189,10 +190,25 @@ class NadaDePrevisao(unittest.TestCase):
             txt = c["texto_iniciante"]
             self.assertFalse(campos - set(c), c["empresa"])
             self.assertIn(c["tipo"], SITUACOES["tipos"], c["empresa"])
-            self.assertTrue(set(c["tickers"]) & universo, c["empresa"])
+            self.assertIn(c["tipo"], NOMES_NO_QUADRO, f"{c['empresa']}: tipo sem nome na legenda do Quadro do BESST")
+            classes = {t for t in universo if t[:4] in {x[:4] for x in c["tickers"]}}
+            self.assertTrue(classes, f"{c['empresa']}: fora do universo")
+            self.assertLessEqual(classes, set(c["tickers"]), f"{c['empresa']}: classe sem o alerta (o Monitor casa o código exato)")
             self.assertIn(c["confianca"], {"alta", "media"}, c["empresa"])
             self.assertNotRegex(txt, NAO_SABE, c["empresa"])
             self.assertTrue(txt[0].islower() and txt.endswith("."), f"{c['empresa']}: a página põe 'Situação especial: ' na frente")
+
+    def test_motivo_diz_que_ha_oferta(self):
+        """Em Cotações do BESST, o motivo é a única frase que aparece. "Situação especial", sozinho, sugere crise numa empresa
+        que só recebeu uma oferta pelas ações."""
+        dados = (ler(BESST / "universo.json"), ler(BESST / "brutos" / "ultimo.json"), ler(BESST / "estatais.json"))
+        linhas = M.qualidade(M.calcular(*dados, 2026), dados[1], 2026, SITUACOES)
+        motivos = {l["ticker"]: (l["situacao_especial"]["tipo"], l["motivo_sem_teto"]) for l in linhas
+                   if l.get("situacao_especial") and l.get("motivo_sem_teto")}
+        self.assertTrue(motivos)
+        for ticker, (tipo, motivo) in motivos.items():
+            self.assertIn("situação especial", motivo, ticker)
+            self.assertEqual("oferta pública" in motivo, tipo == "opa_pendente", ticker)
 
     def test_mesmos_alertas_na_pagina_de_cotacoes(self):
         self.assertEqual(set(COTACOES), set(M.TEXTOS) - SO_FRASES)

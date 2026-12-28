@@ -83,6 +83,9 @@ TEXTOS = {
 GRAVES = {"situacao_especial", "sem_negociacao", "margem_extrema"}  # grave = teto não se aplica
 TEXTO_NAO_SE_APLICA = {
     "situacao_especial": "Preço-teto não se aplica: a empresa está em situação especial e os proventos passados não servem de referência.",
+    # Tipo com frase própria: quem recebe uma oferta pode estar saudável, e "situação especial", sozinho, sugere crise.
+    "opa_pendente": ("Preço-teto não se aplica: a empresa está em situação especial, com oferta pública (OPA) anunciada pelas ações "
+                     "dela, e a conta do teto só olha proventos passados."),
     "sem_negociacao": "Preço-teto não se aplica: o papel quase não é negociado e o preço mostrado pode não ser real.",
     "margem_extrema": ("Preço-teto não se aplica: a cotação está longe demais do teto calculado para a conta servir de referência. "
                        "Pode ser queda forte da cotação, provento fora do comum ou erro na fonte."),
@@ -242,7 +245,8 @@ def nao_se_aplica(l):
     if "status_robusto" in l:
         l["status_robusto"] = "nao_se_aplica"
     motivo = next(c for c in ("situacao_especial", "sem_negociacao", "margem_extrema") if c in l["alertas"])
-    l["motivo_sem_teto"] = TEXTO_NAO_SE_APLICA[motivo]
+    tipo = (l.get("situacao_especial") or {}).get("tipo")
+    l["motivo_sem_teto"] = TEXTO_NAO_SE_APLICA[tipo if tipo in TEXTO_NAO_SE_APLICA else motivo]
 
 
 def qualidade(linhas, brutos, ano_ref, situacoes):
