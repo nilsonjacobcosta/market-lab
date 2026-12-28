@@ -63,7 +63,7 @@ Nos modos, trocados dentro da própria ficha:
 - **Posição limitada.** A posição só lê `CAMPOS_POSICAO`: ticker, empresa, setor, preco, data, liquidez_mil, status_robusto, margem_robusta e preco_teto_robusto. Alerta, nota, DY, proventos e controle não mudam a posição; um teste de mutação confere isso.
 - **Aviso visível.** "O que este quadro não diz" fica acima da dobra a 360×640 (termina em 580 px): as primeiras células não são indicação; o teto é conta com proventos passados, a cotação pode cair mais ou subir, e dá para perder dinheiro; os números não são nota, e célula sem triângulo não é ação segura; as cores mostram o setor e, na barrinha, quanto a cotação passa do teto.
 - **O que a página não sabe, ela não afirma.** O painel não publica o preço médio de cada ano; por isso um pagamento fora do comum "pode puxar" o DY médio. Um pagamento alto "pode ter sido único ou uma mudança no valor". Sem cotação, "pode ser falha da fonte, ou a ação pode ter saído da bolsa".
-- **Sem previsão.** Do texto do Monitor sobre situação especial, a ficha mostra só o fato, antes do travessão. O que vem depois costuma prever o preço e não aparece.
+- **Sem previsão.** Do texto do Monitor sobre situação especial, a ficha mostra só o fato, antes do travessão. O que vem depois costuma ser previsão e não aparece.
 
 ## Como funciona
 - `quadro.js` reúne funções puras, sem DOM e sem relógio:

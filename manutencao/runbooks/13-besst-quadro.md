@@ -47,7 +47,7 @@ Manter correta a página `carteiras/besst-quadro/`. Toda empresa do Monitor BESS
    - `fora`, se o texto citar o preço-teto: é a versão para quem está fora da grade, onde o teto não vale. Se o alerta também pode vir da média simples, `simples`;
    - um teste em `tests/quadro_leitura.test.js` que refaça o número a partir de `dados/besst/brutos/ultimo.json`;
    - só o que a regra sabe. Se ela não conhece a causa, o texto diz "pode". Antes de publicar, ler a frase ao lado dos números de **cada** empresa que tem o alerta: uma explicação certa para a maioria pode ser falsa para uma delas. Palavras proibidas estão no teste em Python.
-4. **Tipo de situação especial novo:** acrescentar o rótulo em `situacoes`. O texto que aparece vem de `dados/besst/situacoes_especiais.json` (RB 02); a ficha mostra só o fato, até o travessão. O que vem depois costuma prever o preço e não aparece. Termo que o leitor pode não conhecer ganha explicação em `situacoes_termos`.
+4. **Tipo de situação especial novo:** acrescentar o rótulo em `situacoes`. O texto que aparece vem de `dados/besst/situacoes_especiais.json` (RB 02); a ficha mostra só o fato, até o travessão. O que vem depois costuma ser previsão e não aparece. Termo que o leitor pode não conhecer ganha explicação em `situacoes_termos`.
 5. **Tipo de controle novo** (aparece como letra "?"):
    - primeiro decidir no RB 01 se é um dos cinco tipos existentes;
    - criar um tipo novo exige uma letra nova e distinta em `CONTROLES` de `quadro.js` e os rótulos em `controles_letra` e `controles_curto` (um teste confere que as letras são distintas).

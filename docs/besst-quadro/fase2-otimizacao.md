@@ -37,11 +37,11 @@ Medido em 28/12/2026 no Chromium, com o mesmo script nas duas versões e os mesm
 - Aviso e "O que este quadro não diz" estão no HTML: aparecem mesmo se os dados não carregarem.
 
 ## Decisões do dono tocadas por esta fase
-Nenhuma foi revogada, mas todas mudam de aparência. Confira antes de aprovar.
+**A primeira volta atrás em parte.** Em 12/12/2026 o dono tirou os selos T, A, L e Q da célula, porque pesavam a leitura; agora volta uma marca, só a de alerta. As outras mudam de lugar ou de forma. Confira antes de aprovar.
 
 | Decisão anterior | O que muda | Por quê |
 |---|---|---|
-| Célula sem marca de alerta (12/12/2026) | Triângulo no canto, igual ao nível de alerta do Monitor | Sem ele, 6 das 7 empresas mais abaixo do teto pareciam limpas |
+| Célula sem selos, inclusive o de alerta (12/12/2026) | Triângulo no canto, igual ao nível de alerta do Monitor | Sem ele, 6 das 7 empresas mais abaixo do teto pareciam limpas |
 | ※ quando há situação especial | Sai o ※; a célula escreve o motivo ("situação especial", "quase sem negócios", "sem proventos") | O sinal não se explicava |
 | "Como ler" acima do quadro | Vai para o bloco recolhido do começo; a chave curta assume o papel | Eram cerca de seis telas de texto antes do quadro |
 | Legendas acima do quadro | Escala da barrinha, cores e letras descem para depois do quadro | Mesmo motivo |
@@ -56,7 +56,7 @@ Times, juízes e revisor final são agentes de IA. Nenhum substitui teste com pe
 
 Quatro times trabalharam em dados e alertas, aprendizagem, linguagem e uso. **O limite de uso interrompeu os quatro duas vezes, e nenhum entregou relatório final.** O trabalho aproveitou os arquivos que eles deixaram, depois de conferir cada afirmação.
 
-Quatro juízes independentes revisaram a versão seguinte (5d14932). Os quatro deram "aprovado com correções obrigatórias".
+Quatro juízes independentes revisaram a versão seguinte. Os quatro deram "aprovado com correções obrigatórias".
 
 | Juiz | Obrigatórias | O que foi feito |
 |---|---|---|
@@ -72,19 +72,20 @@ Cinco pedidos foram atendidos de outro jeito. Em dois, mudou só a redação (J2
 - **J2 queria mais dois itens em "O que este quadro não diz".** A lista passaria da primeira tela no celular de 360×640. O risco de perda entrou no segundo item; "os 6% são uma escolha" ficou no exemplo, na ficha e no glossário.
 - **J4 queria "maior (fora)" e "menor (fora)" sob as barras.** O texto logo abaixo diz quais anos ficam fora e por quê.
 
-Depois dos juízes, a leitura das 82 fichas ainda achou quatro erros, todos corrigidos:
+Depois dos juízes, a leitura das 82 fichas ainda achou três erros, todos corrigidos:
 - a explicação de "corporation" caía na CPFL e no ABC Brasil, que têm dono;
 - um termo era explicado sem aparecer na ficha (Light);
-- "pagou 100% menos" para empresas sem nenhum provento no ano;
-- a ficha cortava metade do texto do Monitor sobre situação especial.
+- "pagou 100% menos" para empresas sem nenhum provento no ano.
+
+Ela também notou que a ficha cortava, no travessão, o texto do Monitor sobre situação especial. O texto voltou inteiro, e a conferência final mostrou que a parte cortada era previsão. Hoje a ficha mostra só o fato.
 
 ## Conferência final
 Um revisor que não tinha visto a página tentou derrubar a versão pronta. Ele refez 10.255 comparações com os dados brutos e não achou número errado além de arredondamento. **Achou frases que os dados não sustentavam.** Conferi cada uma antes de mudar.
 
 | O que a ficha dizia | O que os dados mostram | Como ficou |
 |---|---|---|
-| "Os proventos são pequenos perto do preço" | Em 12 meses, FIQE3, CPLE3, PINE4 e BMEB4 pagaram de 6,7% a 9,1% da cotação. Pequena é a **média** usada na conta | A frase fala da média. Na CPLE3, diz também que a média conta 2025 como zero, possível falha da fonte |
-| Oi, Neoenergia e Serena abriam com um problema de cotação | A primeira faliu; as outras foram compradas em oferta pública e não negociam | A ficha abre com a situação especial |
+| "Os proventos são pequenos perto do preço" | Em 12 meses, FIQE3, CPLE3, PINE4 e BMEB4 pagaram de 6,7% a 9,0% da cotação. Pequena é a **média** usada na conta | A frase fala da média. Na CPLE3, diz também que a média conta 2025 como zero, possível falha da fonte |
+| Oi, Neoenergia e Serena abriam com um problema de cotação | A primeira faliu; as outras foram compradas em oferta pública e não têm mais cotação na fonte | A ficha abre com a situação especial |
 | "O preço tende a seguir a oferta" (FIQE3) e "passa a seguir a oferta" (DESK3) | É previsão. A cotação está 18,5% acima da oferta na FIQE3 e 6,7% acima do valor base na DESK3 | Fica só o fato registrado pelo Monitor |
 | "Isso, sozinho, não quer dizer que a empresa saiu da bolsa" (16 fichas) | O RB 03 já recomenda tirar 9 dessas empresas; 4 têm registro cancelado na CVM | "Pode ser falha da fonte, ou a ação pode ter saído da bolsa", e onde conferir |
 
@@ -93,12 +94,13 @@ Outros doze pontos menores:
 - **Atendido de outro jeito:** o revisor sugeriu "sem negócios registrados" para volume zero. A fonte arredonda para milhares, então zero quer dizer menos de R$ 500 por dia. Ficou "menos de R$ 1 mil por dia".
 - **Não corrigido aqui:** "não é mais um papel negociável normalmente" (Neoenergia e Serena) é texto do Monitor.
 
-Ao testar com a letra do navegador dobrada de verdade, e não por simulação, apareceu mais um erro: em 14 fichas o botão Fechar saía da tela. Corrigido.
+Ao testar com a letra do navegador dobrada de verdade, e não por simulação, apareceu mais um erro: a 360 px, em 14 fichas, o botão Fechar saía da tela. Corrigido.
 
 ## Conferência
 - **Testes:** 74 em JavaScript e 26 em Python. Os números dos alertas são refeitos a partir de `dados/besst/brutos/ultimo.json`. Desfazer qualquer uma de 14 correções da conferência final derruba pelo menos um teste.
 - **Dados simulados:** os mesmos 100 testes passam em oito cenários: dados de hoje, virada do ano (04/01/2027), depois dos balanços (15/03/2027), preços 80% maiores, preços 55% menores, fonte sem falhas, saída de nove empresas e controle todo confirmado.
 - **Navegador (Chromium):** 28 combinações de tela, tema e tamanho de letra sem sobreposição nem rolagem lateral, e as 82 fichas com a letra do navegador em 200%, a 360 e 320 px. Também impressão, falha de rede, cores forçadas, teclado, giro da tela e espaçamento de texto da WCAG 1.4.12.
+- **Folha comum:** a seta do bloco "Para que serve", em `comum/paraque.css`, foi conferida nas 23 páginas que usam a folha, a 360 px, com o bloco fechado e aberto.
 - **axe 4.14.1:** sem violação nas fichas. No quadro, uma exceção registrada pelo J3 (`label-content-name-mismatch`): a regra compara todo o texto visível da célula, e o nome acessível diz os números por extenso. Ele começa pelo código e pelo nome, que são o que identifica a célula.
 
 **Não conferido:** celular real, leitor de tela, Safari, Firefox e pessoas de verdade.
@@ -134,8 +136,13 @@ Se uma de três pessoas errar a pergunta 1 ou a 2, o trecho precisa ser refeito.
 
 ## Limites que permanecem
 - **O painel não publica o preço médio de cada ano.** Por isso a ficha diz que um pagamento fora do comum "pode puxar" o DY médio, e não que puxou.
-- **O Monitor continua com frases que esta página deixou de repetir.** São duas em `scripts/besst_painel.py` ("os proventos são pequenos perto do preço" e "os proventos recentes caíram") e cinco em `dados/besst/situacoes_especiais.json` (FIQE3, DESK3, BSLI3, NEOE3 e SRNA3). A mudança é lá, não aqui.
-- **"Leilão" foi definido pelo resumo de busca** do Regulamento de Negociação da B3: nele, as operações só saem ao término. O documento não foi aberto, porque a rede da sessão não alcança b3.com.br.
+- **O Monitor continua com textos que esta página não repete**, porque os dados não os sustentam ou porque são previsão. A mudança é em `scripts/besst_painel.py` e em `dados/besst/situacoes_especiais.json`, não aqui.
+  - "Os proventos são pequenos perto do preço" (`margem_negativa_extrema`): não vale para FIQE3, CPLE3, PINE4 e BMEB4.
+  - "Os proventos recentes caíram" (`dy12m_baixo`): na BPAC5, os proventos de 12 meses estão 13% acima da média de 2021 a 2025. O DY é baixo porque a cotação subiu, de R$ 9,26 em média em 2025 para R$ 17,99.
+  - "O mercado vê um problema" (`preco_desabou`) e "normalmente indica erro ou evento atípico" (`margem_extrema`): a regra não conhece a causa. Na BSLI3 e na ENMT3, a cotação está abaixo da metade do preço médio de 2025.
+  - Previsões: o preço "tende a seguir a oferta" (FIQE3) ou "passa a seguir a oferta" (DESK3); proventos que "não devem se repetir" (BSLI3).
+- **Duas frases imprecisas do Monitor ainda aparecem na ficha:** "não é mais um papel negociável normalmente" (NEOE3) e "não é mais negociável normalmente" (SRNA3). Na NEOE3, a descrição do próprio Monitor diz que a ação não negocia mais.
+- **Duas definições foram conferidas só por resumo de busca:** "leilão" (Regulamento de Negociação da B3) e "controladora" (Lei 6.404/1976, art. 116). Os documentos não foram abertos, porque a rede da sessão não alcança b3.com.br nem planalto.gov.br.
 - **Navegador sem `<dialog>`:** o Tab pode sair da ficha para a página coberta.
 - **Virada do ano:** com os preços e proventos de hoje, quatro empresas mudam de lugar na virada para 2027, porque a conta passa a usar 2022 a 2026. BBDC4 e BBSE3 sobem para "30% ou mais abaixo", TAEE11 desce para "10% a 30%" e CEBR5 sai do bloco à parte.
 - **A conclusão jurídica cabe a advogado.** Os juízes de linguagem só leram risco.
