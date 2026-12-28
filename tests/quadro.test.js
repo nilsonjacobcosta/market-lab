@@ -217,7 +217,8 @@ test("motivo do teto que não se aplica: mesma prioridade do Monitor, e todo mot
     const p = por.get(c.codigo), k = Q.motivoSemTeto(p);
     assert.notEqual(k, "outro", c.codigo + ": motivo não identificado"); assert.ok(LEG.sem_teto_motivos[k], k);
     /* O Monitor grava a frase dele em `motivo_sem_teto`: o motivo daqui tem de ser o mesmo. */
-    const marca = {situacao_especial: /situação especial/, sem_negociacao: /quase não é negociado/, margem_extrema: /implausivelmente/}[k];
+    /* Na margem extrema valem as duas formas da frase: a de antes e a de depois da PR #129, que tirou "implausivelmente". */
+    const marca = {situacao_especial: /situação especial/, sem_negociacao: /quase não é negociado/, margem_extrema: /implausivelmente|longe demais/}[k];
     if (p.motivo_sem_teto) assert.match(p.motivo_sem_teto, marca, c.codigo); else assert.equal(marca, undefined, c.codigo);
   }
   assert.ok(LEG.sem_teto_motivos.outro);

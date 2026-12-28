@@ -86,7 +86,7 @@ Um revisor que não tinha visto a página tentou derrubar a versão pronta. Ele 
 |---|---|---|
 | "Os proventos são pequenos perto do preço" | Em 12 meses, FIQE3, CPLE3, PINE4 e BMEB4 pagaram de 6,7% a 9,0% da cotação. Pequena é a **média** usada na conta | A frase fala da média. Na CPLE3, diz também que a média conta 2025 como zero, possível falha da fonte |
 | Oi, Neoenergia e Serena abriam com um problema de cotação | A primeira faliu; as outras foram compradas em oferta pública e não têm mais cotação na fonte | A ficha abre com a situação especial |
-| "O preço tende a seguir a oferta" (FIQE3) e "passa a seguir a oferta" (DESK3) | É previsão. A cotação está 18,5% acima da oferta na FIQE3 e 6,7% acima do valor base na DESK3 | Fica só o fato registrado pelo Monitor |
+| "O preço tende a seguir a oferta" (FIQE3) e "passa a seguir a oferta" (DESK3) | É previsão. (Este documento citava como prova a cotação 18,5% acima da oferta na FIQE3 e 6,7% acima na DESK3. As ofertas mudaram de preço em novembro, a da DESK3 segundo a imprensa, e a comparação não vale mais: PR #129.) | Fica só o fato registrado pelo Monitor |
 | "Isso, sozinho, não quer dizer que a empresa saiu da bolsa" (16 fichas) | O RB 03 já recomenda tirar 9 dessas empresas; 4 têm registro cancelado na CVM | "Pode ser falha da fonte, ou a ação pode ter saído da bolsa", e onde conferir |
 
 Outros doze pontos menores:
@@ -136,12 +136,12 @@ Se uma de três pessoas errar a pergunta 1 ou a 2, o trecho precisa ser refeito.
 
 ## Limites que permanecem
 - **O painel não publica o preço médio de cada ano.** Por isso a ficha diz que um pagamento fora do comum "pode puxar" o DY médio, e não que puxou.
-- **O Monitor continua com textos que esta página não repete**, porque os dados não os sustentam ou porque são previsão. A mudança é em `scripts/besst_painel.py` e em `dados/besst/situacoes_especiais.json`, não aqui.
+- **O Monitor tem textos que esta página não repete**, porque os dados não os sustentam ou porque são previsão. A PR #129 corrige esses textos na origem. Até ela ser aprovada e a coleta seguinte rodar, o Monitor segue com eles:
   - "Os proventos são pequenos perto do preço" (`margem_negativa_extrema`): não vale para FIQE3, CPLE3, PINE4 e BMEB4.
   - "Os proventos recentes caíram" (`dy12m_baixo`): na BPAC5, os proventos de 12 meses estão 13% acima da média de 2021 a 2025. O DY é baixo porque a cotação subiu, de R$ 9,26 em média em 2025 para R$ 17,99.
   - "O mercado vê um problema" (`preco_desabou`) e "normalmente indica erro ou evento atípico" (`margem_extrema`): a regra não conhece a causa. Na BSLI3 e na ENMT3, a cotação está abaixo da metade do preço médio de 2025.
   - Previsões: o preço "tende a seguir a oferta" (FIQE3) ou "passa a seguir a oferta" (DESK3); proventos que "não devem se repetir" (BSLI3).
-- **Duas frases imprecisas do Monitor ainda aparecem na ficha:** "não é mais um papel negociável normalmente" (NEOE3) e "não é mais negociável normalmente" (SRNA3). Na NEOE3, a descrição do próprio Monitor diz que a ação não negocia mais.
+- **Duas frases imprecisas do Monitor aparecem na ficha até lá:** "não é mais um papel negociável normalmente" (NEOE3) e "não é mais negociável normalmente" (SRNA3). As duas saíram da bolsa, e a PR #129 passa a dizer isso.
 - **Duas definições foram conferidas só por resumo de busca:** "leilão" (Regulamento de Negociação da B3) e "controladora" (Lei 6.404/1976, art. 116). Os documentos não foram abertos, porque a rede da sessão não alcança b3.com.br nem planalto.gov.br.
 - **Navegador sem `<dialog>`:** o Tab pode sair da ficha para a página coberta.
 - **Virada do ano:** com os preços e proventos de hoje, quatro empresas mudam de lugar na virada para 2027, porque a conta passa a usar 2022 a 2026. BBDC4 e BBSE3 sobem para "30% ou mais abaixo", TAEE11 desce para "10% a 30%" e CEBR5 sai do bloco à parte.
