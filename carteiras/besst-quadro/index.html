@@ -58,7 +58,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex="-1"]:focus
 .pular:focus{left:8px;top:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
 .pular-cel{position:absolute;left:-999px}
 .pular-cel:focus{position:static}
-.wrap > #selo-dados,.wrap > section.pq{margin:0!important} /* as duas folhas comuns trazem margem própria, que se somaria ao espaço entre os blocos */
+.wrap > section.pq{margin:0!important} /* a folha comum traz margem própria, que se somaria ao espaço entre os blocos */
+header #selo-dados{margin:6px 0 0!important;padding:0!important;border:0!important;opacity:1!important;font-size:.75rem!important;color:var(--mut)}
 section.pq ol{margin:0;padding-left:18px}
 section.pq li{margin:2px 0}
 /* cabeçalho do quadro e chave curta, coladas nas células */
@@ -66,30 +67,32 @@ section.pq li{margin:2px 0}
 .cab-quadro h2{margin:0}
 .cab-quadro .seg{margin-left:auto}
 @media(max-width:599px){.cab-quadro .seg{display:flex;flex:1 1 100%;margin-left:0}.cab-quadro .seg button{flex:1}}
+.termos{margin:0 0 4px;color:var(--txt-2);font-size:.9rem;max-width:90ch}
+.termos b{color:var(--txt)}
 .chave-mini{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0 6px}
 .chave-mini .el{flex:0 0 5.6rem;width:5.6rem;cursor:default}
 .chave-mini ul{flex:1 1 11.5rem;min-width:0;list-style:none;margin:0;padding:0;display:grid;gap:1px 20px;font-size:.8rem;line-height:1.35;color:var(--txt-2)}
 .chave-mini b{color:var(--txt)}
 @media(min-width:47.5em){.chave-mini ul{grid-template-columns:repeat(3,auto);justify-content:start;gap:6px 28px}}
 /* célula: mesmas informações nos mesmos lugares */
-.el{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:100%;min-width:44px;min-height:102px;padding:calc(.9rem + 3px) 2px 4px;
+.el{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:100%;min-width:44px;min-height:102px;padding:2px 2px 4px;
   font:inherit;font-variant-numeric:tabular-nums;color:var(--txt);background:var(--card);background:color-mix(in srgb,var(--cor,var(--line)) 9%,var(--card));border:1px solid var(--line);border-top:3px solid var(--cor,var(--line));border-radius:0;cursor:pointer;text-align:center}
 button.el:hover{background:var(--card-2)}
 .el:focus-visible{z-index:2}
-.el .anos{position:absolute;top:2px;left:4px;font-size:.75rem;line-height:1.2;color:var(--txt-2)}
-.el .marca{position:absolute;top:2px;right:4px;font-size:.75rem;line-height:1.2;font-weight:700;color:var(--txt)}
+/* anos, triângulo e letra em fluxo: com letra ou espaço maior, a linha quebra em vez de um cobrir o outro */
+.el .topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-self:stretch;gap:0 2px;padding:0 2px;margin-bottom:1px;font-size:.75rem;line-height:1.2;color:var(--txt-2)}
+.el .canto{display:inline-flex;align-items:center;gap:.3em;margin-left:auto}
+.el .marca{font-weight:700;color:var(--txt)}
 .el .sim{font-family:var(--f-mono);font-weight:600;font-size:1rem;line-height:1.1}
-.el .nome{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;padding-bottom:1px;overflow:hidden;overflow-wrap:anywhere;hyphens:auto;font-size:.75rem;line-height:1.15;color:var(--txt-2)}
+.el .nome{max-width:100%;overflow-wrap:anywhere;hyphens:auto;font-size:.75rem;line-height:1.15;color:var(--txt-2)}
 .el .margem{display:block;margin-top:auto;font-size:.8125rem;font-weight:600;line-height:1.25;color:var(--txt)}
 .el .margem.txt{font-size:.75rem;line-height:1.15;font-weight:500;color:var(--txt-2)}
 .el .dy{display:block;margin-top:1px;font-size:.75rem;line-height:1.2;color:var(--txt-2)}
 .el.fora{min-height:114px}
-.el.fora .nome{-webkit-line-clamp:3}
 .al{display:inline-block;width:.8rem;height:.75rem;overflow:visible;vertical-align:-1px}
 .al path{fill:none;stroke:var(--txt-2);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
 .al.grave .tri{fill:var(--txt);stroke:var(--txt)}
 .al.grave .exc{stroke:var(--card)}
-.el .al{position:absolute;top:3px;right:1.1rem}
 .calor{display:inline-flex;gap:.125rem;align-items:center;height:1.2em;vertical-align:middle}
 .calor i{display:block;width:.5rem;height:.5625rem;border:1px solid var(--txt-2);background:transparent}
 .calor.n1{--cor-calor:var(--calor-1)} .calor.n2{--cor-calor:var(--calor-2)} .calor.n3{--cor-calor:var(--calor-3)} .calor.n4{--cor-calor:var(--calor-4)} .calor.n5{--cor-calor:var(--calor-5)}
@@ -105,19 +108,18 @@ ul.casa > li{display:grid;min-width:0;margin:0 -1px -1px 0}
 .bloco-setor ul.casa{display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr))}
 .bloco-nome{position:absolute;top:-.625rem;left:4px;z-index:1;margin:0;max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis;font-size:.75rem;line-height:1.2;font-weight:700;text-transform:uppercase;color:var(--txt);background:var(--bg);padding:0 3px;white-space:nowrap}
 .legendas{display:grid;gap:6px;margin:10px 0 0}
+.legendas .letras{font-size:.82rem;color:var(--txt-2)}
+.legendas .letras b{color:var(--txt)}
 .legenda-setores{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--txt)}
 .legenda-setores li{display:flex;align-items:center;gap:6px}
 .legenda-setores .amostra{display:inline-block;width:18px;height:14px;background:color-mix(in srgb,var(--cor) 9%,var(--card));border:1px solid var(--line);border-top:3px solid var(--cor)}
-.titulo{display:flex;align-items:center;gap:4px;margin:22px 0 4px}
-.titulo h2{margin:0}
+#area > h2{margin:22px 0 4px}
 /* um setor por vez */
 .setores{display:flex;flex-direction:column;gap:14px}
 .setor{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--cor);border-radius:8px;padding:10px}
-.setor h3{margin:0 0 6px}
+.setor h3{margin:0 0 6px;overflow-wrap:anywhere}
 .setor h4{margin:12px 0 6px;padding-top:8px;border-top:2px dashed var(--line);font-size:.82rem;color:var(--txt-2)}
 .setor ul.casa{display:grid;grid-template-columns:repeat(auto-fill,minmax(5rem,1fr))}
-.ajuda{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-10px 0;color:var(--txt);text-decoration:none}
-.ajuda span{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1px solid var(--mut);font-size:.75rem;font-weight:700}
 /* o que levar daqui e treino */
 .licao{border-left:3px solid var(--acc);padding:4px 0 4px 14px;margin:18px 0 0;color:var(--txt)}
 .licao b{display:block}
@@ -145,8 +147,9 @@ dialog.sem-modal[open]{position:fixed;inset:12px;margin:auto;height:fit-content;
 .ficha-cab{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin:0 -16px;padding:10px 16px 8px;background:var(--pop-bg);border-bottom:1px solid var(--line)}
 .ficha-cab h2{margin:0}
 .ficha-cab .eyebrow{font-family:var(--f);font-size:.8rem;letter-spacing:0}
-@media(max-height:480px){.ficha-cab{position:static}}
+@media(max-height:480px),(max-width:22em){.ficha-cab{position:static}}
 .ficha-modo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:10px 0 0}
+.ficha-modo .seg{flex-wrap:wrap}
 .ficha-modo .nota{flex:1 1 200px}
 .ficha .resumo{margin:12px 0 0;font-size:1rem;line-height:1.45;color:var(--txt)}
 .ficha dl{margin:14px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;font-size:.88rem}
@@ -168,7 +171,7 @@ dialog.sem-modal[open]{position:fixed;inset:12px;margin:auto;height:fit-content;
 .barras .area i.on{background:var(--txt-2)}
 .barras .area i.zero{border:0;height:0}
 .barras .ano{color:var(--txt);margin-top:2px}
-.barras .mk{min-height:1.25em;white-space:nowrap}
+.barras .mk{min-height:1.25em;max-width:100%;text-align:center;overflow-wrap:anywhere}
 .gloss dl{margin:8px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .gloss dl > div{background:var(--card-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
 .gloss dt{font-weight:600}
@@ -196,27 +199,27 @@ footer p{color:var(--mut);max-width:90ch}
     <div class="naodiz" id="naodiz"><b>O que este quadro não diz</b>
       <ul>
         <li>As primeiras células não são indicação. A cotação pode ter caído por um problema que a conta não vê.</li>
-        <li>O preço-teto é uma conta com proventos passados, não uma previsão. Uma queda recente nos pagamentos pode não aparecer nele.</li>
+        <li>O preço-teto é uma conta com proventos passados, não uma previsão. Abaixo dele, a cotação pode cair mais; acima, pode subir. Com ações, dá para perder dinheiro.</li>
         <li>Os números da célula não são nota. Célula sem o triângulo de alerta não quer dizer ação segura.</li>
         <li>As cores mostram o setor e, na barrinha, quanto a cotação passa do teto. Nenhuma quer dizer bom ou ruim.</li>
       </ul>
     </div>
+    <div id="selo-dados" data-painel="besst-quadro"></div>
   </header>
-<div id="selo-dados" data-painel="besst-quadro"></div>
 <section class="pq" aria-label="Para que serve este painel">
-<p><b>Para que serve:</b> aprender a ler, num quadro inspirado na tabela periódica, a distância entre a cotação de uma ação e um preço-teto calculado com proventos passados (dividendos e juros sobre capital próprio).</p>
+<p><b>Para que serve:</b> aprender a ler a distância entre a cotação de uma ação e um preço-teto calculado com proventos passados.</p>
 <details>
 <summary>O que mostra, como ler e o que não mostra</summary>
 <dl>
-<dt>O que mostra</dt><dd>As empresas do Monitor BESST, uma por célula, em blocos por setor: Bancos, Energia, Seguros, Saneamento e Telecomunicações. Como na tabela periódica, cada célula traz as mesmas informações nos mesmos lugares.</dd>
+<dt>O que mostra</dt><dd>As empresas do Monitor BESST, uma por célula, em blocos por setor: Bancos, Energia, Seguros, Saneamento e Telecomunicações. O desenho se inspira na tabela periódica: cada célula traz as mesmas informações nos mesmos lugares.</dd>
 <dt>Como ler</dt><dd><ol>
 <li>Ache o setor pela cor e pelo nome na borda do bloco.</li>
 <li>Leia da esquerda para a direita, de cima para baixo. Vêm antes as empresas com a cotação 30% ou mais abaixo do teto; depois 10% a 30%, até 10%, acima do teto e cálculo a conferir. Na mesma faixa, a ação mais negociada vem antes; por isso os números não caem em sequência.</li>
 <li>Número com + é a distância da cotação abaixo do teto. Barrinha é a cotação acima do teto: quanto mais partes cheias, mais acima.</li>
 <li>Toque na célula para abrir a ficha e comece pelos alertas.</li>
 </ol></dd>
-<dt>Exemplo da conta</dt><dd>A empresa pagou 1,20 real por ação ao ano. Dividido por 6%, o preço-teto é 20 reais. Com a ação a 13 reais, a cotação está 35% abaixo: a célula mostra +35,0%. Com a ação a 25 reais, está 25% acima: a barrinha mostra 2 partes de 5.</dd>
-<dt>O que não mostra</dt><dd>A cotação, o motivo de ela ter subido ou caído e o que a empresa vai pagar. Na química, a posição na tabela prevê propriedades; aqui, não prevê nada.</dd>
+<dt>Exemplo da conta</dt><dd>A empresa pagou 1,20 real por ação ao ano. Dividido por 6%, o preço-teto é 20 reais. Com a ação a 13 reais, a cotação está 35% abaixo: a célula mostra +35,0%. Com a ação a 25 reais, está 25% acima: a barrinha mostra 2 partes de 5. Os 6% são uma escolha do Monitor: com outro número, o teto muda.</dd>
+<dt>O que não mostra</dt><dd>A cotação, o motivo de ela ter subido ou caído e o que a empresa vai pagar. A posição no quadro não prevê nada.</dd>
 </dl>
 </details>
 </section>
@@ -224,7 +227,6 @@ footer p{color:var(--mut);max-width:90ch}
   <main id="quadro" tabindex="-1" aria-labelledby="h-quadro">
     <div class="cab-quadro">
       <h2 id="h-quadro">Empresas por setor</h2>
-      <a class="ajuda" href="#g-faixa" aria-label="O que é a ordem das células? (glossário)"><span aria-hidden="true">?</span></a>
       <div class="seg so-js" id="exibicao" role="group" aria-label="Exibição">
         <button type="button" data-vista="quadro" aria-pressed="true">Quadro inteiro</button>
         <button type="button" data-vista="setores" aria-pressed="false">Um setor por vez</button>
@@ -293,7 +295,6 @@ function h(tag, attrs, ...filhos) {
   return e;
 }
 const sr = (t) => h("span", {class: "sr", text: t});
-function ajuda(id, termo) { return h("a", {class: "ajuda", href: "#g-" + id, "aria-label": "O que é " + termo + "? (glossário)"}, h("span", {"aria-hidden": "true", text: "?"})); }
 /* Triângulo de alerta (desenho; o texto vai ao lado ou no nome acessível): vazado = atenção, cheio = grave. */
 function triangulo(nivel) {
   const NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg");
@@ -316,7 +317,8 @@ function outrasFaixas(c) {
 /* Margem robusta como o Monitor escreve: + abaixo do teto, − acima. */
 function margemTexto(p) { const m = p.margem_robusta; return R.num(m) && R.num(p.preco_teto_robusto) ? (m > 0 ? "+" : "") + pct(m) : null; }
 function motivoCurto(c, p) {
-  const K = estado.leg.bloco.curto, k = c.lugar === "sem_teto" ? Q.motivoSemTeto(p) : c.motivo;
+  /* A situação especial vale mais que os outros motivos, como no Monitor: a Oi é falência, não só "cotação antiga". */
+  const K = estado.leg.bloco.curto, k = p.situacao_especial ? "situacao_especial" : c.lugar === "sem_teto" ? Q.motivoSemTeto(p) : c.motivo;
   return tem(K, k) ? K[k] : K.outro;
 }
 function celula(c) {
@@ -328,11 +330,12 @@ function celula(c) {
   return h("li", null, h("button", {type: "button", class: `el s-${c.setor}${fora ? " fora" : ""}`, "data-codigo": c.codigo, "data-i": estado.r.celulas.indexOf(c), "aria-label": rotulo},
     desenhoCelula({anos: a ? `${a.n} de ${a.t}${falha ? "?" : ""}` : "–", marca: letra, alerta: nivel, codigo: c.codigo + (mais ? "+" : ""), nome: c.empresa, calor: n, texto: fora ? motivoCurto(c, p) : null, distancia: m ? m + (c.lugar === "conferir" ? " ?" : "") : "—", dy: "DY " + (dy || "—")})));
 }
-/* O desenho é o mesmo na célula, na chave e no treino; quem lê a tela recebe o rótulo do botão. */
+/* O desenho é o mesmo na célula, na chave e no treino. Quem lê a tela recebe o rótulo do botão, que diz tudo por extenso;
+   por isso os dados do desenho ficam escondidos dele, e só código e nome, que abrem o rótulo, contam como texto visível. */
 function desenhoCelula(x) {
-  const v = (cls, t) => h("span", {class: cls, "aria-hidden": "true"}, t);
-  return [v("anos", x.anos), x.alerta === "atencao" || x.alerta === "grave" ? triangulo(x.alerta) : null, v("marca", x.marca), v("sim", x.codigo), v("nome", x.nome),
-    v(x.texto ? "margem txt" : "margem", x.calor ? barraCalor(x.calor) : x.texto || x.distancia), v("dy", x.dy)];
+  const v = (cls, ...t) => h("span", {class: cls, "aria-hidden": "true"}, t);
+  return [v("topo", h("span", {class: "anos"}, x.anos), h("span", {class: "canto"}, x.alerta === "atencao" || x.alerta === "grave" ? triangulo(x.alerta) : null, h("span", {class: "marca"}, x.marca))),
+    h("span", {class: "sim"}, x.codigo), " " /* separa código e nome para quem lê a tela */, h("span", {class: "nome"}, x.nome), v(x.texto ? "margem txt" : "margem", x.calor ? barraCalor(x.calor) : x.texto || x.distancia), v("dy", x.dy)];
 }
 
 /* ---------- quadro ---------- */
@@ -355,21 +358,33 @@ function periodica(listas, rotulo, ar, n, k) {
     h("div", {class: `bloco-setor s-${s}`, style: `--cols:${ar.colunas[i]}`, role: "group", "aria-label": `${L.setores[s].nome}, ${quantas(listas[s].length)}`},
       h("h3", {class: "bloco-nome", text: ar.colunas[i] > 1 ? L.setores[s].nome : L.setores[s].curto}), celulas(listas[s]))));
 }
+/* O que é cotação, o que é teto e o que a ordem não diz: quem chega por #quadro também precisa ler. */
+function abertura(resumo) {
+  const K = estado.leg.quadro, b = (t) => h("b", {text: t});
+  return [h("p", {class: "termos"}, K.termos.map(([t, d], i) => [i ? " " : null, b(t), " " + d])), h("p", {class: "termos"}, b(K.ordem[0]), " " + K.ordem[1]),
+    h("p", {class: "termos"}, `${K.toque} ${resumo} `, h("a", {href: "#h-gloss", text: K.glossario}), ".")];
+}
 /* Chave curta, encostada nas células: cada sinal ao lado do que quer dizer. */
 function chaveMini() {
   const K = estado.leg.chave, b = (t) => h("b", {text: t}), li = (...x) => h("li", null, x);
   return h("div", {class: "chave-mini"},
     h("div", {class: "el s-energia", "aria-hidden": "true"}, desenhoCelula({...K.celula, alerta: "atencao"})),
     h("ul", {"aria-label": K.rotulo},
-      li(b(K.celula.anos), " " + K.anos), li(sr(K.vazado + " "), triangulo("atencao"), ` ${K.atencao}, `, sr(K.cheio + " "), triangulo("grave"), " " + K.grave), li(b(K.celula.marca), " " + K.controle),
-      li(b(K.celula.distancia), ` ${K.abaixo}; `, barraCalor(2), sr("barrinha"), " " + K.acima), li(b(K.celula.dy), " " + K.dy), li(K.sinais.flatMap(([s, t], i) => [i ? "; " : null, b(s), " " + t])), li(K.limite)));
+      li(b(K.celula.distancia), " " + K.abaixo), li(sr(K.barrinha + " "), barraCalor(2), " " + K.acima), li(b(K.celula.dy), " " + K.dy),
+      li(sr(K.fala[0] + " "), triangulo("atencao"), ` ${K.alerta[0]}, `, sr(K.fala[1] + " "), triangulo("grave"), " " + K.alerta[1]),
+      li(b(K.celula.anos), " " + K.anos), li(b(K.celula.marca), " " + K.controle), li(K.sinais.flatMap(([x, t], i) => [i ? "; " : null, b(x), " " + t]))));
 }
 function chaveCalor() {
   const K = estado.leg.calor;
   return h("div", {class: "chave-calor", role: "group", "aria-label": K.titulo.replace(":", "")}, h("span", {text: K.titulo}), [1, 2, 3, 4, 5].map(n => h("span", {class: "item"}, barraCalor(n), K.niveis[n])), h("span", {text: K.nota}));
 }
 const pularCelulas = () => h("a", {class: "pular-cel", href: "#depois", text: estado.leg.quadro.pular});
-function legendas(...x) { return h("div", {class: "legendas", id: "depois", tabindex: "-1"}, x); }
+/* Depois da grade: a ordem em detalhe, as letras de controle, as cores (só no quadro inteiro) e a escala da barrinha. */
+function legendas(cores) {
+  const L = estado.leg, usadas = new Set(estado.r.celulas.map(c => letraControle(principal(c))));
+  return h("div", {class: "legendas", id: "depois", tabindex: "-1"}, h("p", {class: "sub", text: L.quadro.faixas}),
+    h("p", {class: "letras"}, L.quadro.controle, Object.entries(L.controles_curto).filter(([k]) => usadas.has(k)).map(([k, t], i) => [i ? " · " : " ", h("b", {text: k}), " " + t]), "."), cores, chaveCalor());
+}
 function vistaQuadro() {
   const L = estado.leg, r = estado.r, grade = {}, bloco = {};
   for (const s of r.setores) { grade[s] = Q.sequencia(r, s); bloco[s] = Q.sequenciaBloco(r, s); }
@@ -377,17 +392,16 @@ function vistaQuadro() {
   const C = larguraEmCelulas(), [g, b] = [grade, bloco].map(x => Q.arranjo(r.setores.map(s => x[s].length), C)), pg = prateleira(g.colunas, C), pb = prateleira(b.colunas, C), n = Math.max(pg.n, pb.n), k = Math.max(pg.k, pb.k);
   estado.colunas = C;
   const nb = r.setores.reduce((x, s) => x + bloco[s].length, 0);
-  return [h("p", {class: "sub", text: preencher(L.quadro.resumo, {grade: r.celulas.length - nb, bloco: nb})}), chaveMini(), pularCelulas(), periodica(grade, L.quadro.titulo, g, n, k),
-    legendas(h("p", {class: "sub", text: L.quadro.ordem}), h("ul", {class: "legenda-setores", "aria-label": "Cores dos setores"}, r.setores.map(s => h("li", {class: "s-" + s}, h("span", {class: "amostra", "aria-hidden": "true"}), `${L.setores[s].nome} (${grade[s].length})`))), chaveCalor()),
-    licao(), estado.treino,
-    h("div", {class: "titulo"}, h("h2", {text: L.bloco.titulo}), ajuda("bloco", "o bloco à parte")), h("p", {class: "sub", text: L.bloco.texto}), periodica(bloco, L.bloco.titulo, b, n, k)];
+  return [...abertura(preencher(L.quadro.resumo, {bloco: nb})), chaveMini(), pularCelulas(), periodica(grade, L.quadro.titulo, g, n, k),
+    legendas(h("ul", {class: "legenda-setores", "aria-label": L.quadro.setores}, r.setores.map(s => h("li", {class: "s-" + s}, h("span", {class: "amostra", "aria-hidden": "true"}), `${L.setores[s].nome} (${grade[s].length})`)))),
+    licao(), estado.treino, h("h2", {text: L.bloco.titulo}), h("p", {class: "sub", text: L.bloco.texto}), periodica(bloco, L.bloco.titulo, b, n, k)];
 }
 function vistaSetores() {
   const L = estado.leg, r = estado.r;
-  return [h("p", {class: "sub", text: L.quadro.resumo_setores}), chaveMini(), pularCelulas(), h("div", {class: "setores"}, r.setores.map(s => {
+  return [...abertura(L.quadro.resumo_setores), chaveMini(), pularCelulas(), h("div", {class: "setores"}, r.setores.map(s => {
     const g = Q.sequencia(r, s), b = Q.sequenciaBloco(r, s);
     return h("div", {class: `setor s-${s}`, role: "group", "aria-labelledby": "t-" + s}, h("h3", {id: "t-" + s, text: `${L.setores[s].nome} · ${quantas(g.length + b.length)}`}), g.length ? celulas(g) : null, b.length ? [h("h4", {text: L.bloco.titulo_setor}), celulas(b)] : null);
-  })), legendas(h("p", {class: "sub", text: L.quadro.ordem}), chaveCalor()), licao(), estado.treino];
+  })), legendas(null), licao(), estado.treino];
 }
 function foraDoQuadro() {
   const f = estado.r.foraDoQuadro; if (!f.length) return null;
@@ -399,7 +413,7 @@ function licao() {
   const conta = !a || !estado.dataPreco ? "" : " " + preencher(g.length === 1 ? K.conta_uma : a === 1 ? K.conta_a1 : K.conta, {a, b: g.length, data: dataBR(estado.dataPreco)});
   return h("p", {class: "licao"}, h("b", {text: K.titulo}), K.texto + conta);
 }
-/* Três perguntas com empresas inventadas; sem nota, e nada fica guardado. O mesmo nó volta a cada redesenho. */
+/* Quatro perguntas com empresas inventadas; sem nota, e nada fica guardado. O mesmo nó volta a cada redesenho. */
 function treino() {
   const T = estado.leg.treino;
   return h("details", {class: "painel", id: "treino"}, h("summary", {text: T.titulo}), h("p", {class: "sub", text: T.nota}),
@@ -440,14 +454,14 @@ function graficoAnos(p, naGrade) {
       h("span", {class: "ano", text: b.ano}), h("span", {class: "mk", "aria-hidden": "true", text: b.marca ? F.marcas[b.marca] : ""}), sr(": " + fala));
   }));
 }
-function itemConta(c, p, ctx) {
+function itemConta(p, ctx) {
   const F = estado.leg.ficha, comp = estado.modo === "completo", g = graficoAnos(p, ctx.naGrade), n = ctx.naGrade ? ctx.calor : 0;
   if (!g) return null;
-  const nota = (t) => h("p", {class: "nota", text: t}), conta = ctx.naGrade ? R.contaDoTeto(p, estado.anoRef) : null;
-  return [ctx.naGrade ? F.conta : F.anos, g,
+  const conta = ctx.naGrade ? R.contaDoTeto(p, estado.anoRef) : null, explica = R.explicaBarras(p, ctx);
+  return [ctx.naGrade ? F.conta : F.anos, g, explica.um_so ? h("p", {text: explica.um_so}) : null,
     comp && conta ? h("p", {text: preencher(F.conta_valores, {media: R.reais(p.dpa_robusto), teto: R.reais(p.preco_teto_robusto), margem: margemTexto(p)}) || ""}) : null,
     n ? h("p", null, barraCalor(n), " " + preencher(F.barrinha, {n})) : null,
-    nota((ctx.naGrade ? F.conta_legenda : c.lugar === "sem_teto" ? F.anos_legenda : F.anos_legenda_sem_cotacao) + (comp ? " " + F.unidade : ""))];
+    h("p", {class: "nota", text: explica.nota + (comp ? " " + F.unidade : "")})];
 }
 function montarFicha(i) {
   const L = estado.leg, F = L.ficha, c = estado.r.celulas[i], p = principal(c), comp = estado.modo === "completo", f = estado.fund[c.codigo] || null, naGrade = !noBloco(c);
@@ -463,7 +477,7 @@ function montarFicha(i) {
   add(F.alertas, h("p", {class: "nivel"}, nivel === "atencao" || nivel === "grave" ? triangulo(nivel) : null, R.nivelAlerta(p, al.length, L)),
     al.length ? h("ul", null, al.map(a => h("li", {text: a.texto}))) : null,
     comp && p.situacao_especial && typeof p.situacao_especial.descricao === "string" ? h("p", {class: "nota", text: p.situacao_especial.descricao}) : null, nota(L.niveis_alerta.onde));
-  const conta = itemConta(c, p, ctx); if (conta) add(...conta);
+  const conta = itemConta(p, ctx); if (conta) add(...conta);
   add(F.dy, h("p", {text: dy.texto}), dy.ressalvas.length ? h("ul", null, dy.ressalvas.map(t => h("li", {text: t}))) : null);
   add(F.criterios, h("ul", null, R.criterios(p, Q.selos(p, f, estado.limLiq), f, ctx).map(x => h("li", null, `${x.nome}: `, h("b", {text: x.valor})))), nota(L.criterios.aviso));
   if (c.classes.length > 1) add(F.classes, h("ul", null, c.classes.map(t => {
@@ -492,7 +506,8 @@ function devolverFoco() {
   /* se a tela mudou de largura com a ficha aberta, refaz o arranjo antes de devolver o foco */
   if (estado.r && estado.vista === "quadro" && larguraEmCelulas() !== estado.colunas) desenhar();
   const b = i === null ? null : document.querySelector(`#area button.el[data-i="${i}"]`);
-  if (b) b.focus();
+  /* depois de girar a tela, o botão já tem o foco e focus() não rola até ele */
+  if (b) { b.focus(); if (typeof b.scrollIntoView === "function") b.scrollIntoView({block: "nearest"}); }
 }
 $("ficha").addEventListener("close", devolverFoco);
 $("ficha-fechar").addEventListener("click", fecharFicha);

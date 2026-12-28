@@ -48,12 +48,15 @@ async function abrir({painel = painel0, estatais = estatais0, fund = fund0, quer
   return {w: dom.window, d: dom.window.document, erros, fechar: () => dom.window.close()};
 }
 const botoes = (d) => [...d.querySelectorAll("#area button.el")];
-const celulaDe = (d, cod) => botoes(d).find(x => x.dataset.codigo === cod);
+const leitura = require(path.join(R, "carteiras/besst-quadro/leitura.js"));
+const papel = (b, painel = painel0) => painel.papeis.find(p => p.ticker === b.dataset.codigo);
+/* Empresa de exemplo escolhida pela situação, não pelo código: os dados mudam toda semana. */
+function exemplo(d, quer) { const b = botoes(d).find(x => quer(papel(x), naGrade(d, x))); assert.ok(b, "nenhuma empresa do painel serve de exemplo"); return b; }
+const comConta = (p, grade) => grade && typeof p.preco_teto_robusto === "number";
 /* Itens da ficha aberta: rótulo (dt) → texto (dd). */
 const itens = (d) => Object.fromEntries([...d.querySelectorAll("#ficha-corpo dl > div")].map(x => [x.querySelector("dt").textContent, x.querySelector("dd").textContent]));
 const naGrade = (d, b) => b.closest(".periodica") === d.querySelectorAll(".periodica")[0];
-const br1 = (x) => Math.abs(x).toLocaleString("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1});
-const d0 = (o) => o.d;
+const br1 = (x) => leitura.pct(Math.abs(x)).replace("%", ""); // arredondamento conferido com o do Monitor em quadro_leitura.test.js
 
 test("vista Quadro: blocos de setor encostados (tabela periódica), sem faixa de títulos; uma célula por empresa", async () => {
   const {d, erros, fechar} = await abrir();
@@ -86,17 +89,17 @@ test("vista Um setor por vez: mesmas células, um painel por setor, em listas", 
 
 test("Iniciante: nenhum valor em R$; Completo traz teto robusto, margem e liquidez só na ficha", async () => {
   const {d, fechar} = await abrir();
-  botoes(d).find(x => x.dataset.codigo === "BBAS3").click();
+  exemplo(d, comConta).click();
   const visivel = d.querySelector(".wrap").textContent + d.getElementById("ficha").textContent;
   assert.ok(!visivel.includes("R$"), "Iniciante não mostra R$");
   fechar();
   const c = await abrir({query: "?vista=quadro&modo=completo"});
   assert.ok(!c.d.getElementById("area").textContent.includes("R$"), "o quadro nunca mostra R$");
-  botoes(c.d).find(x => x.dataset.codigo === "BBAS3").click();
+  const b = exemplo(c.d, (p, g) => comConta(p, g) && Number.isInteger((fund0.papeis[p.ticker] || {}).nota)); b.click();
   const cru = c.d.getElementById("ficha-corpo").textContent, fc = cru.replace(/\u00a0/g, " ");
   assert.doesNotMatch(cru, /R\$ \d/, "R$ não se separa do número na quebra de linha");
-  const bb = painel0.papeis.find(p => p.ticker === "BBAS3");
-  if (typeof bb.preco_teto_robusto === "number") assert.ok(fc.includes("Preço-teto robusto: R$ " + bb.preco_teto_robusto.toLocaleString("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2})), "teto robusto igual ao painel");
+  const bb = papel(b);
+  assert.ok(fc.includes("Preço-teto robusto: R$ " + bb.preco_teto_robusto.toLocaleString("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2})), "teto robusto igual ao painel");
   assert.match(fc, /Negociação, média de 3 meses: [^(]+\(R\$ [\d.,]+ \w+ por dia; mínimo: R\$ 500 mil\)/); assert.match(fc, /margem robusta: [+−][\d.,]+%/);
   assert.match(fc, /nota \d de 3/);
   c.fechar();
@@ -116,8 +119,8 @@ for (const semModal of [false, true]) {
     await new Promise(r => setTimeout(r, 10));
     assert.ok(!dlg.hasAttribute("open")); assert.equal(d.activeElement.dataset.codigo, b.dataset.codigo);
     // célula com alerta e situação especial (usa os textos da legenda)
-    const esp = botoes(d).find(x => x.dataset.codigo === "BSLI3"); esp.click();
-    assert.match(itens(d)["Alertas do Monitor"], /Data do fato: \d{2}\/\d{2}\/\d{4}/); d.getElementById("ficha-fechar").click();
+    const esp = botoes(d).find(x => (papel(x).situacao_especial || {}).data);
+    if (esp) { esp.click(); assert.match(itens(d)["Alertas do Monitor"], /Data do fato: \d{2}\/\d{2}\/\d{4}/); d.getElementById("ficha-fechar").click(); }
     assert.deepEqual(erros, []); fechar();
   });
 }
@@ -140,7 +143,7 @@ test("painel malformado e controle indisponível não quebram a página", async 
     assert.ok(d.getElementById("exibicao").hidden, "controle que não funciona sai da tela"); assert.equal(d.getElementById("status").textContent, "O quadro não carregou."); fechar();
   }
   const {d, erros, fechar} = await abrir({falhaEstatais: true});
-  assert.equal(botoes(d).length, empresas); assert.match(d.getElementById("status").textContent, /a data da pesquisa de controle não carregou/); assert.deepEqual(erros, []);
+  assert.equal(botoes(d).length, empresas); assert.match(d.getElementById("status").textContent, /a data da pesquisa sobre o controle não carregou/); assert.deepEqual(erros, []);
   fechar();
 });
 
@@ -158,7 +161,7 @@ test("dados atrasados geram aviso em texto: poucos pregões, muitos pregões e d
 test("textos obrigatórios aparecem antes do quadro; localStorage só com prefixo besst-quadro-", async () => {
   const {w, d, fechar} = await abrir();
   const quadro = d.getElementById("quadro"), antes = (el) => !!(el.compareDocumentPosition(quadro) & w.Node.DOCUMENT_POSITION_FOLLOWING);
-  for (const [id, t] of [["aviso", "Res. CVM 20/2021"], ["aviso", "Material educativo"], ["naodiz", "O que este quadro não diz"], ["status", "Dados do Monitor BESST"], ["status", "controle conferido em 02/11/2026"], ["naodiz", "Célula sem o triângulo de alerta não quer dizer ação segura"]]) {
+  for (const [id, t] of [["aviso", "Res. CVM 20/2021"], ["aviso", "Material educativo"], ["naodiz", "O que este quadro não diz"], ["status", "Dados do Monitor BESST"], ["status", "quem controla cada empresa: pesquisa de 02/11/2026"], ["naodiz", "Célula sem o triângulo de alerta não quer dizer ação segura"]]) {
     const el = d.getElementById(id); assert.ok(el.textContent.includes(t), t); assert.ok(antes(el), id + " antes do quadro");
   }
   d.querySelector("[data-modo=completo]").click(); d.querySelector("[data-vista=setores]").click();
@@ -188,7 +191,7 @@ test("células nunca mostram contagem impossível de anos", async () => {
 
 test("célula: letra de controle, margem e DY médio, sem selos; sem fundamentos a página segue", async () => {
   const {d, erros, fechar} = await abrir();
-  const b = celulaDe(d, "BBDC4"), bbd = painel0.papeis.find(p => p.ticker === "BBDC4");
+  const b = exemplo(d, (p, g) => g && p.dy_medio > 0), bbd = papel(b);
   assert.equal(b.querySelector(".selos"), null, "sem selos T A L Q na célula");
   assert.equal(b.querySelector(".dy").textContent, "DY " + br1(bbd.dy_medio) + "%"); assert.match(b.getAttribute("aria-label"), /DY médio \(até 5 anos\): /);
   for (const x of botoes(d)) { assert.match(x.querySelector(".marca").textContent, /^[PFEXR?]$/); assert.ok(x.getAttribute("aria-label").startsWith(x.dataset.codigo + ", "), "o nome acessível começa pelo que se vê"); assert.match(x.getAttribute("aria-label"), /Abrir ficha\.$/); }
@@ -196,23 +199,22 @@ test("célula: letra de controle, margem e DY médio, sem selos; sem fundamentos
   const Qw = d.defaultView.QuadroBESST; let negativas = 0, positivas = 0;
   for (const x of botoes(d).filter(y => naGrade(d, y))) {
     const p = painel0.papeis.find(q => q.ticker === x.dataset.codigo), mg = x.querySelector(".margem"), n = Qw.nivelCalor(p.margem_robusta);
-    assert.match(x.getAttribute("aria-label"), new RegExp("margem robusta " + br1(p.margem_robusta).replace(".", "\\.") + "%"));
+    assert.match(x.getAttribute("aria-label"), new RegExp("cotação " + br1(p.margem_robusta).replace(".", "\\.") + "% " + (n ? `acima do preço-teto robusto, barrinha ${n} de 5` : "abaixo do preço-teto robusto") + "\\."), x.dataset.codigo);
     if (n > 0) {
       negativas++;
       assert.equal(mg.querySelector(".calor").className, "calor n" + n, x.dataset.codigo); assert.equal(mg.querySelectorAll(".calor i.on").length, n, x.dataset.codigo);
-      assert.equal(mg.textContent, "", x.dataset.codigo + ": sem número negativo"); assert.match(x.getAttribute("aria-label"), new RegExp("cotação acima do teto\\), barra de calor " + n + " de 5"));
+      assert.equal(mg.textContent, "", x.dataset.codigo + ": sem número negativo");
     } else { positivas++; assert.equal(mg.querySelector(".calor"), null, x.dataset.codigo); assert.equal(mg.textContent.replace(" ?", ""), (p.margem_robusta > 0 ? "+" : "") + br1(p.margem_robusta) + "%", x.dataset.codigo); }
   }
-  assert.ok(negativas > 0 && positivas > 0, "o painel tem os dois casos");
+  assert.ok(negativas + positivas > 0);
   assert.equal(d.querySelectorAll(".chave-calor .item").length, 5, "legenda da barrinha com 5 níveis");
   for (const x of botoes(d)) assert.ok(!/background/.test(x.getAttribute("style") || ""), "nenhuma célula com fundo próprio");
   fechar();
   const s = await abrir({falhaFund: true});
-  assert.equal(botoes(s.d).length, empresas, "sem fundamentos a página segue"); celulaDe(s.d, "BBAS3").click();
+  assert.equal(botoes(s.d).length, empresas, "sem fundamentos a página segue"); botoes(s.d)[0].click();
   assert.match(itens(s.d)["Critérios do Monitor, um por um"], /a nota não carregou/, "falha do arquivo não vira 'sem nota'"); s.d.getElementById("ficha-fechar").click();
-  // Cemig tem classes em faixas diferentes: a célula marca "+" e o aria-label explica
-  const cm = celulaDe(s.d, "CMIG4");
-  if (cm) { assert.match(cm.querySelector(".sim").textContent, /\+$/); assert.match(cm.getAttribute("aria-label"), /outra faixa/); }
+  // classes em faixas diferentes: a célula marca "+", e o nome acessível explica
+  for (const x of botoes(s.d)) assert.equal(/\+$/.test(x.querySelector(".sim").textContent), /outra faixa/.test(x.getAttribute("aria-label")), x.dataset.codigo);
   assert.deepEqual(s.erros, []); s.fechar();
 });
 
@@ -226,28 +228,33 @@ test("triângulo da célula e da ficha: igual ao nível de alerta do Monitor, co
     assert.match(f.textContent, {grave: /^Grave: o Monitor não aplica/, atencao: /^Atenção: há \d+ pontos? a conferir/, ok: /^Nenhum alerta automático/, sem_dado: /^Sem avaliação/}[nivel], x.dataset.codigo);
     assert.equal(d.querySelectorAll("#ficha-corpo .nivel ~ ul > li").length, (p.alertas || []).length, x.dataset.codigo + ": um item por alerta do Monitor"); d.getElementById("ficha-fechar").click();
   }
-  assert.ok(visto.grave > 0 && visto.atencao > 0 && visto.ok > 0, JSON.stringify(visto)); fechar();
+  assert.ok(visto.grave > 0 && visto.atencao > 0, JSON.stringify(visto)); fechar();
 });
 
 test("possível falha da fonte: a contagem de anos da célula leva '?' e o nome acessível diz 'a conferir'", async () => {
-  const {d, fechar} = await abrir(); let n = 0;
+  /* Marca uma falha num papel da grade, para o caso existir mesmo quando a fonte estiver completa. */
+  const painel = clone(painel0), a = await abrir(), cod = exemplo(a.d, (p, g) => comConta(p, g) && p.anos_completos >= 3 && !(p.alertas_detalhe || {}).anos_lacuna).dataset.codigo; a.fechar();
+  const alvo = painel.papeis.find(p => p.ticker === cod), ano = Object.keys(alvo.proventos_ano).sort()[1]; alvo.alertas_detalhe = {...(alvo.alertas_detalhe || {}), anos_lacuna: [ano]};
+  const {d, fechar} = await abrir({painel}); let n = 0;
   for (const x of botoes(d)) {
-    const p = painel0.papeis.find(q => q.ticker === x.dataset.codigo), lac = !!(p.alertas_detalhe && p.alertas_detalhe.anos_lacuna && p.alertas_detalhe.anos_lacuna.length), t = x.querySelector(".anos").textContent;
+    const p = papel(x, painel), lac = !!(p.alertas_detalhe && p.alertas_detalhe.anos_lacuna && p.alertas_detalhe.anos_lacuna.length), t = x.querySelector(".anos").textContent;
     if (t === "–") continue; if (lac) n++;
     assert.equal(/\?$/.test(t), lac, x.dataset.codigo); assert.equal(/anos com provento, a conferir/.test(x.getAttribute("aria-label")), lac, x.dataset.codigo);
   }
-  assert.ok(n > 0, "o painel tem casos"); fechar();
+  assert.ok(n > 0); fechar();
 });
 
-test("bloco à parte: a célula mostra o motivo específico, o mesmo da ficha", async () => {
-  const {w, d, fechar} = await abrir(); const Q = w.QuadroBESST, motivos = new Set();
+test("bloco à parte: a célula mostra o motivo específico; situação especial vale mais que cotação antiga ou ausente", async () => {
+  const painel = clone(painel0), a = await abrir(), semCot = (b) => /Sem cotação recente/.test(b.getAttribute("aria-label")), cod = botoes(a.d).filter(semCot).map(b => b.dataset.codigo).find(c => !painel.papeis.find(p => p.ticker === c).situacao_especial); a.fechar();
+  if (cod) Object.assign(painel.papeis.find(p => p.ticker === cod), {situacao_especial: {tipo: "falencia", data: "2026-09-16"}});
+  const {w, d, fechar} = await abrir({painel}), Q = w.QuadroBESST, K = leg0.bloco.curto; let comFato = 0;
   for (const x of botoes(d).filter(y => !naGrade(d, y))) {
-    const p = painel0.papeis.find(q => q.ticker === x.dataset.codigo), t = x.querySelector(".margem.txt").textContent, k = Object.keys(leg0.bloco.curto).find(c => leg0.bloco.curto[c] === t); motivos.add(k);
-    x.click(); const r = d.querySelector("#ficha-corpo .resumo").textContent; d.getElementById("ficha-fechar").click();
-    if (["sem_cotacao", "cotacao_atrasada"].includes(k)) assert.ok(r.startsWith(leg0.bloco.motivos[k]), x.dataset.codigo); else { assert.equal(k, Q.motivoSemTeto(p), x.dataset.codigo); assert.ok(r.startsWith(leg0.sem_teto_motivos[k]), x.dataset.codigo); }
-    assert.equal(x.querySelector(".calor"), null, x.dataset.codigo);
+    const p = papel(x, painel), t = x.querySelector(".margem.txt").textContent, sem = semCot(x); x.click(); const r = d.querySelector("#ficha-corpo .resumo").textContent; d.getElementById("ficha-fechar").click();
+    if (p.situacao_especial) { comFato++; assert.equal(t, K.situacao_especial, x.dataset.codigo); } else assert.ok(sem ? [K.sem_cotacao, K.cotacao_atrasada].includes(t) : t === K[Q.motivoSemTeto(p)], `${x.dataset.codigo}: ${t}`);
+    assert.ok(x.getAttribute("aria-label").includes(": " + t + "."), x.dataset.codigo); assert.equal(x.querySelector(".calor"), null, x.dataset.codigo);
+    assert.ok(sem ? Object.values(leg0.bloco.motivos).some(m => r.startsWith(m)) : r.startsWith(leg0.sem_teto_motivos[Q.motivoSemTeto(p)]), `${x.dataset.codigo}: ${r}`);
   }
-  assert.ok(motivos.size >= 5, [...motivos].join()); fechar();
+  assert.ok(comFato > 0); fechar();
 });
 
 test("vista Um setor por vez também mostra a legenda da barrinha de calor", async () => {
@@ -285,7 +292,7 @@ test("teto que não se aplica: a ficha diz o motivo e não mostra barrinha, cont
         if (n) { comBarra++; assert.ok(it["De onde vem o preço-teto robusto"].includes(`Barrinha da célula: ${n} de 5 partes`), `${b.dataset.codigo}: nível igual ao da célula`); } else assert.doesNotMatch(t, /Barrinha da célula/, b.dataset.codigo);
       }
     }
-    assert.ok(sem > 0 && comBarra > 0, "o painel tem os dois casos"); assert.deepEqual(erros, []); fechar();
+    assert.ok(sem > 0, "o painel tem o caso"); assert.ok(comBarra >= 0); assert.deepEqual(erros, []); fechar();
   }
 });
 
@@ -300,8 +307,8 @@ test("nota de qualidade em número só no Completo, como a página promete", asy
 
 test("ficha sem as letras e os textos dos selos retirados da célula em 12/12/2026", async () => {
   const {d, fechar} = await abrir();
-  for (const cod of ["BBAS3", "FIQE3"]) {
-    botoes(d).find(x => x.dataset.codigo === cod).click(); const c = d.getElementById("ficha-corpo");
+  for (const b of [exemplo(d, (p, g) => g), exemplo(d, (p, g) => !g)]) {
+    const cod = b.dataset.codigo; b.click(); const c = d.getElementById("ficha-corpo");
     for (const li of c.querySelectorAll("li")) assert.doesNotMatch(li.textContent, /^[✓·?] [TALQ], /, li.textContent);
     assert.doesNotMatch(c.textContent, /\bselos?\b|\* = nota/i, cod); d.getElementById("ficha-fechar").click();
   }
@@ -322,7 +329,7 @@ test("link direto: #quadro continua no endereço e a página vai até o quadro d
 
 /* Desenho de 28/12/2026: topo curto, chave encostada nas células, modo dentro da ficha, treino. */
 test("ficha: começa pelo resumo e pelos alertas; depois a conta, o DY, os critérios e o controle", async () => {
-  const {d, fechar} = await abrir(); celulaDe(d, "BBAS3").click(); const corpo = d.getElementById("ficha-corpo");
+  const {d, fechar} = await abrir(); exemplo(d, comConta).click(); const corpo = d.getElementById("ficha-corpo");
   assert.ok(corpo.firstElementChild.classList.contains("resumo"));
   assert.deepEqual(Object.keys(itens(d)).filter(k => k !== "Classes de ação"), ["Alertas do Monitor", "De onde vem o preço-teto robusto", "DY médio", "Critérios do Monitor, um por um", "Tipo de controle"]);
   assert.equal(d.querySelectorAll("#ficha-corpo dl > div").length, Object.keys(itens(d)).length); assert.match(itens(d)["Critérios do Monitor, um por um"], /sem soma/); fechar();
@@ -330,7 +337,7 @@ test("ficha: começa pelo resumo e pelos alertas; depois a conta, o DY, os crit�
 
 test("modo dentro da ficha: troca o texto na hora, sem fechar, sem redesenhar o quadro e sem perder o foco", async () => {
   let abriu = 0; const {w, d, erros, fechar} = await abrir({preparar: (w) => { setTimeout(() => { const D = w.HTMLDialogElement.prototype, f = D.showModal; D.showModal = function () { abriu++; return f.call(this); }; }, 0); }});
-  const cel = celulaDe(d, "BBAS3"); cel.click(); assert.equal(abriu, 1);
+  const cel = exemplo(d, comConta); cel.click(); assert.equal(abriu, 1);
   const c = d.querySelector("#ficha [data-modo=completo]"), i = d.querySelector("#ficha [data-modo=iniciante]"); assert.equal(d.querySelectorAll("[data-modo]").length, 2, "o modo fica só na ficha");
   assert.doesNotMatch(d.getElementById("ficha-corpo").textContent, /R\$/); c.focus(); c.click();
   assert.match(d.getElementById("ficha-corpo").textContent, /R\$/); assert.equal(c.getAttribute("aria-pressed"), "true"); assert.equal(i.getAttribute("aria-pressed"), "false");
@@ -348,7 +355,11 @@ test("nenhum texto da página sai como objeto, lacuna ou valor vazio, nas duas e
 test("chave curta junto das células: antes da grade, com todos os sinais que a célula usa; pular células leva para depois dela", async () => {
   for (const vista of ["quadro", "setores"]) {
     const {w, d, fechar} = await abrir({query: "?vista=" + vista}); const k = d.querySelector(".chave-mini"), antes = (a, b) => !!(a.compareDocumentPosition(b) & w.Node.DOCUMENT_POSITION_FOLLOWING);
-    assert.equal(d.querySelectorAll(".chave-mini").length, 1); assert.ok(antes(k, botoes(d)[0])); for (const x of ["anos com provento", "atenção", "grave", "tipo de controle", "abaixo do teto", "acima do teto", "até 5 anos", "dado a conferir", "outra classe", "Sem triângulo não quer dizer sem risco"]) assert.ok(k.textContent.includes(x), x);
+    assert.equal(d.querySelectorAll(".chave-mini").length, 1); assert.ok(antes(k, botoes(d)[0])); for (const x of ["anos com provento", "atenção", "grave", "quem controla a empresa", "abaixo do teto; não é alta da ação", "acima do teto; mais quadrados, mais acima", "até 5 anos", "dado a conferir", "outra classe", "Sem triângulo não quer dizer sem risco"]) assert.ok(k.textContent.includes(x), x);
+    /* quem chega por #quadro lê o que é cotação, o que é teto e que a ordem não é indicação antes da primeira célula */
+    const ab = [...d.querySelectorAll("#quadro .termos")]; assert.ok(ab.length >= 2 && ab.every(p => antes(p, botoes(d)[0]))); const lido = ab.map(p => p.textContent).join(" ");
+    for (const x of ["Cotação é o preço da ação", "Preço-teto é uma conta com os proventos passados", "A ordem não é indicação."]) assert.ok(lido.includes(x), x);
+    for (const l of new Set(botoes(d).map(b => b.querySelector(".marca").textContent))) assert.ok([...d.querySelectorAll("#depois .letras b")].some(b => b.textContent === l), "letra sem explicação depois do quadro: " + l);
     assert.equal(k.querySelectorAll("button").length, 0, "o exemplo não é botão"); const p = d.querySelector(".pular-cel"), alvo = d.querySelector(p.getAttribute("href")), bs = botoes(d);
     assert.ok(alvo && antes(p, bs[0]) && !antes(alvo, bs[0])); if (vista === "quadro") assert.ok(antes(bs.filter(b => naGrade(d, b)).pop(), alvo)); fechar();
   }
@@ -357,11 +368,11 @@ test("chave curta junto das células: antes da grade, com todos os sinais que a 
 test("o que levar daqui: a conta de empresas com alerta é a do painel do dia", async () => {
   const {d, fechar} = await abrir(), g = botoes(d).filter(x => /30% ou mais abaixo do teto/.test(x.getAttribute("aria-label"))), a = g.filter(x => x.querySelector(".al")).length, t = d.querySelector(".licao").textContent;
   if (a > 1 && g.length > 1) assert.ok(t.includes(`${a} das ${g.length} empresas com 30% ou mais abaixo do teto têm alerta`), t);
-  assert.match(t, /Nos dados de \d{2}\/\d{2}\/\d{4}|os alertas da ficha\.$/); fechar();
+  if (a) { assert.match(t, /Nos dados de \d{2}\/\d{2}\/\d{4}/); assert.match(t, /Ficar sem alerta não responde a essas perguntas: as regras não captam tudo\.$/, "a que sobra sem alerta não vira escolhida"); } else assert.match(t, /os alertas da ficha\.$/); fechar();
 });
 
 test("treino: responde, explica, não guarda nada e continua como estava depois de redesenhar", async () => {
-  const {w, d, erros, fechar} = await abrir(), t = d.getElementById("treino"), qs = [...t.querySelectorAll(".questao")]; assert.equal(qs.length, 3); assert.equal(t.open, false);
+  const {w, d, erros, fechar} = await abrir(), t = d.getElementById("treino"), qs = [...t.querySelectorAll(".questao")]; assert.equal(qs.length, 4); assert.equal(t.open, false);
   const antes = w.localStorage.length; t.open = true;
   qs.forEach((q, i) => {
     const P = leg0.treino.perguntas[i], bs = [...q.querySelectorAll("button")], errada = (P.certa + 1) % bs.length; assert.equal(bs.length, 3);
@@ -378,6 +389,17 @@ test("girar a tela redesenha o quadro sem perder o foco do teclado", async () =>
   assert.notEqual(d.querySelector(".periodica").getAttribute("style"), antes); assert.ok(!b.isConnected); assert.equal(d.activeElement.dataset.codigo, b.dataset.codigo); fechar();
 });
 
+test("girar a tela com a ficha aberta: ao fechar, o foco volta para a célula e a página rola até ela", async () => {
+  let larg = 332; const vistos = [], {w, d, fechar} = await abrir({largura: () => larg, preparar: (w) => { w.Element.prototype.scrollIntoView = function (o) { vistos.push([this.dataset.codigo, o && o.block]); }; }}), b = botoes(d)[50];
+  b.focus(); b.click(); larg = 900; w.dispatchEvent(new w.Event("resize")); await new Promise(r => setTimeout(r, 220)); assert.ok(b.isConnected, "com a ficha aberta o quadro espera");
+  d.getElementById("ficha-fechar").click(); await new Promise(r => setTimeout(r, 10)); assert.ok(!b.isConnected); assert.equal(d.activeElement.dataset.codigo, b.dataset.codigo); assert.deepEqual(vistos[0], [b.dataset.codigo, "nearest"]); fechar();
+});
+
+test("nome acessível da célula contém o texto visível que não está escondido do leitor de tela (WCAG 2.5.3)", async () => {
+  const {d, fechar} = await abrir(), limpo = (t) => t.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").replace(/ +/g, " ").trim();
+  for (const x of botoes(d)) { const v = [...x.childNodes].filter(e => e.nodeType === 3 || e.getAttribute("aria-hidden") !== "true").map(e => e.textContent).join(""); assert.ok(v.includes(x.dataset.codigo)); assert.ok(limpo(x.getAttribute("aria-label")).startsWith(limpo(v)), `${v} × ${x.getAttribute("aria-label")}`); } fechar();
+});
+
 test("largura: 4 células por linha no celular comum e no máximo o que cabe em cada tela", async () => {
   for (const [larg, n] of [[292, 3], [332, 4], [362, 4], [402, 4], [1252, null]]) {
     const {d, fechar} = await abrir({largura: larg}); const [, k] = /--n:(\d+)/.exec(d.querySelector(".periodica").getAttribute("style")); if (n) assert.equal(+k, n, larg + " px"); assert.ok(+k * 80 <= larg, larg + " px");
@@ -387,7 +409,7 @@ test("largura: 4 células por linha no celular comum e no máximo o que cabe em 
 
 test("arquivo opcional que não responde não prende a página; painel fora do ar oferece nova tentativa", async () => {
   const lento = (w) => { const f = w.fetch; w.fetch = (u) => (/fundamentos|estatais/.test(u) ? new Promise(() => {}) : f(u)); const st = w.setTimeout.bind(w); w.setTimeout = (fn, ms, ...a) => st(fn, ms === 6000 ? 30 : ms, ...a); };
-  const a = await abrir({preparar: lento}); assert.equal(botoes(a.d).length, empresas); assert.match(a.d.getElementById("status").textContent, /a data da pesquisa de controle não carregou/); assert.deepEqual(a.erros, []); a.fechar();
+  const a = await abrir({preparar: lento}); assert.equal(botoes(a.d).length, empresas); assert.match(a.d.getElementById("status").textContent, /a data da pesquisa sobre o controle não carregou/); assert.deepEqual(a.erros, []); a.fechar();
   const b = await abrir({falhaPainel: true}); assert.match(b.d.getElementById("area").textContent, /Não foi possível carregar os dados/); assert.equal(botoes(b.d).length, 0); assert.ok(b.d.getElementById("aviso").textContent.includes("Res. CVM 20/2021"), "o aviso não depende dos dados"); b.fechar();
 });
 

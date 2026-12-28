@@ -46,10 +46,10 @@
     "fechamento": "fechamento",
     "intradiario": "preços de durante o pregão",
     "hora": " (às {h})",
-    "controle": " · controle conferido em {data}{pendentes}.",
-    "pendentes": " ({n} empresas a confirmar)",
-    "pendente_um": " (1 empresa a confirmar)",
-    "controle_falhou": " · a data da pesquisa de controle não carregou.",
+    "controle": " · quem controla cada empresa: pesquisa de {data}{pendentes}.",
+    "pendentes": " ({n} a confirmar)",
+    "pendente_um": " (1 a confirmar)",
+    "controle_falhou": " · a data da pesquisa sobre o controle não carregou.",
     "invalido": " Atenção: a data dos preços não pôde ser lida.",
     "atraso_um": " Atenção: os preços estão atrasados em 1 pregão (dia de bolsa aberta). A distância até o teto pode ter mudado.",
     "atraso": " Atenção: os preços estão atrasados em {n} pregões (dias de bolsa aberta). A distância até o teto pode ter mudado.",
@@ -65,18 +65,36 @@
     "anos": "{n} de {t} anos com provento",
     "anos_conferir": ", a conferir",
     "anos_sem_dado": "Anos com provento: sem dado",
-    "margem_abaixo": "margem robusta {m} (cotação abaixo do teto)",
-    "margem_acima": "margem robusta {m} (cotação acima do teto), barra de calor {n} de 5",
+    "margem_abaixo": "cotação {m} abaixo do preço-teto robusto",
+    "margem_acima": "cotação {m} acima do preço-teto robusto, barrinha {n} de 5",
     "dy": "DY médio (até 5 anos): {dy}",
     "dy_sem_dado": "DY médio: sem dado",
     "abrir": "Abrir ficha"
   },
   "quadro": {
-    "resumo": "{grade} empresas no quadro; outras {bloco} estão no bloco à parte, abaixo. Toque numa célula para abrir a ficha.",
-    "resumo_setores": "Depois do tracejado de cada setor fica o bloco à parte: o Monitor não aplica o preço-teto ou não há cotação recente. Toque numa célula para abrir a ficha.",
-    "ordem": "Ordem em cada bloco: 30% ou mais abaixo do teto, 10% a 30%, até 10%, acima do teto e, por último, cálculo a conferir. Na mesma faixa, a ação mais negociada vem antes; por isso os números não caem em sequência.",
     "titulo": "Empresas por setor",
-    "pular": "Pular as células"
+    "termos": [
+      [
+        "Cotação",
+        "é o preço da ação na bolsa."
+      ],
+      [
+        "Preço-teto",
+        "é uma conta com os proventos passados, o dinheiro que a empresa já pagou a quem tem a ação."
+      ]
+    ],
+    "ordem": [
+      "A ordem não é indicação.",
+      "Segue faixas de distância até o teto e, em cada faixa, a ação mais negociada."
+    ],
+    "toque": "Toque numa célula para abrir a ficha.",
+    "resumo": "Outras {bloco} empresas estão no bloco à parte, abaixo.",
+    "resumo_setores": "Depois do tracejado de cada setor fica o bloco à parte: o Monitor não aplica o preço-teto ou não há cotação recente.",
+    "glossario": "Ver o glossário",
+    "pular": "Pular as células",
+    "faixas": "Faixas, na ordem: 30% ou mais abaixo do teto, 10% a 30%, até 10%, acima do teto e, por último, cálculo a conferir. Por isso os números não caem em sequência.",
+    "setores": "Cores dos setores",
+    "controle": "Letra no canto, quem controla a empresa:"
   },
   "chave": {
     "rotulo": "Como ler uma célula (empresa fictícia)",
@@ -89,12 +107,19 @@
       "dy": "DY 8,4%"
     },
     "anos": "anos com provento na fonte",
-    "atencao": "atenção",
-    "grave": "grave: alerta do Monitor, explicado na ficha",
-    "controle": "tipo de controle (P é privada)",
-    "abaixo": "cotação abaixo do teto",
-    "acima": "cotação acima do teto",
-    "dy": "média de até 5 anos",
+    "alerta": [
+      "atenção",
+      "grave: alerta do Monitor, explicado na ficha. Sem triângulo não quer dizer sem risco."
+    ],
+    "fala": [
+      "triângulo vazado:",
+      "triângulo cheio:"
+    ],
+    "controle": "quem controla a empresa (letras abaixo do quadro)",
+    "abaixo": "cotação 35% abaixo do teto; não é alta da ação",
+    "acima": "cotação acima do teto; mais quadrados, mais acima",
+    "barrinha": "barrinha:",
+    "dy": "proventos por ano, em média (até 5 anos), sobre o preço",
     "sinais": [
       [
         "?",
@@ -104,10 +129,7 @@
         "+ depois do código",
         "outra classe em outra faixa"
       ]
-    ],
-    "limite": "Sem triângulo não quer dizer sem risco.",
-    "vazado": "triângulo vazado:",
-    "cheio": "triângulo cheio:"
+    ]
   },
   "calor": {
     "titulo": "Quanto a cotação passa do teto:",
@@ -144,8 +166,8 @@
   "sem_teto_motivos": {
     "situacao_especial": "O Monitor BESST não aplica o preço-teto a esta ação: a empresa está em situação especial, e os proventos passados não servem de referência.",
     "sem_negociacao": "O Monitor BESST não aplica o preço-teto a esta ação: quase não há negócios, e a cotação da fonte pode não refletir negócios reais.",
-    "margem_extrema": "O Monitor BESST não aplica o preço-teto a esta ação: a conta deu um teto muito acima da cotação, o que costuma vir de erro na fonte ou de pagamento fora do comum.",
-    "sem_proventos": "O Monitor BESST não aplica o preço-teto a esta ação: a fonte não mostra proventos nos anos completos da conta.",
+    "margem_extrema": "O Monitor BESST não aplica o preço-teto a esta ação: a conta deu um teto muito acima da cotação, fora do que o Monitor aceita.",
+    "sem_proventos": "O Monitor BESST não aplica o preço-teto a esta ação: a fonte não mostra proventos nos anos completos da conta. Não pagar proventos não diz, sozinho, se a empresa vai bem ou mal.",
     "historico_curto": "O Monitor BESST não aplica o preço-teto a esta ação: há menos de 3 anos completos de histórico na fonte.",
     "outro": "O Monitor BESST não aplica o preço-teto a esta ação."
   },
@@ -163,6 +185,7 @@
     "conferir": "A cotação aparece {margem} abaixo do preço-teto robusto, mas a conta está a conferir: a fonte mostra zero ou quase zero em {lacunas}, e pode faltar dado.",
     "conferir_reserva": "A cotação aparece abaixo do preço-teto robusto, mas a conta está a conferir: pode faltar dado na fonte.",
     "pagou": "A fonte registra proventos em {n} de {t} anos completos, com DY médio de {dy} ao ano.",
+    "pagou_extra": "A fonte registra proventos em {n} de {t} anos completos, com DY médio de {dy} ao ano, que inclui pagamento fora do comum em {extras}.",
     "pagou_sem_dy": "A fonte registra proventos em {n} de {t} anos completos.",
     "nao_pagou": "A fonte não registra proventos em nenhum dos {t} anos completos."
   },
@@ -172,7 +195,7 @@
     "atencao_um": "Atenção: há 1 ponto a conferir.",
     "ok": "Nenhum alerta automático: nenhuma regra do Monitor disparou. Isso não quer dizer ação segura; as regras não captam tudo.",
     "sem_dado": "Sem avaliação: faltam dados na fonte.",
-    "onde": "Para conferir: site de relações com investidores (RI) da empresa e CVM.",
+    "onde": "Para conferir: no site da empresa para investidores (RI) e na CVM, procure os avisos de proventos e os comunicados (“fatos relevantes”).",
     "sem_texto": "Alerta novo do Monitor, ainda sem explicação aqui; veja no Monitor BESST."
   },
   "alertas": {
@@ -187,13 +210,13 @@
       "reserva": "Quase não há negócios, ou o preço médio se repetiu em anos seguidos. A cotação da fonte pode ser antiga."
     },
     "margem_extrema": {
-      "iniciante": "A conta deu um preço-teto de {x_cotacao} vezes a cotação. Uma distância assim costuma vir de erro na fonte ou de pagamento fora do comum.",
-      "completo": "A conta deu um preço-teto de {x_cotacao} vezes a cotação (margem de {margem}; o Monitor aceita até 60%). Uma distância assim costuma vir de erro na fonte ou de pagamento fora do comum.",
-      "reserva": "Pela média simples dos proventos, a conta deu um preço-teto de mais de 2,5 vezes a cotação. Uma distância assim costuma vir de erro na fonte ou de pagamento fora do comum."
+      "iniciante": "A conta deu um preço-teto de {x_cotacao} vezes a cotação. Isso pode vir de queda forte da cotação, de erro na fonte ou de pagamento fora do comum; a regra não sabe qual.",
+      "completo": "A conta deu um preço-teto de {x_cotacao} vezes a cotação (margem robusta de {margem}; o Monitor aceita até 60%). Isso pode vir de queda forte da cotação, de erro na fonte ou de pagamento fora do comum; a regra não sabe qual.",
+      "reserva": "Pela média simples dos proventos, a conta deu um preço-teto de mais de 2,5 vezes a cotação. Isso pode vir de queda forte da cotação, de erro na fonte ou de pagamento fora do comum; a regra não sabe qual."
     },
     "historico_curto": {
-      "iniciante": "{n_anos} na fonte; a conta usa 5. Com poucos anos, um único pagamento pesa muito nas médias.",
-      "completo": "{n_anos} na fonte; a conta usa 5.{op_estreia} Com poucos anos, um único pagamento pesa muito nas médias.",
+      "iniciante": "{n_anos} na fonte; a conta usa 5.{op_poucos}",
+      "completo": "{n_anos} na fonte; a conta usa 5.{op_estreia}{op_poucos}",
       "reserva": "Menos de 5 anos completos na fonte. Com poucos anos, um único pagamento pesa muito nas médias."
     },
     "lacuna_proventos": {
@@ -207,17 +230,17 @@
       "reserva": "A fonte registra proventos em no máximo 2 anos completos. A média mistura anos com e sem pagamento."
     },
     "extraordinario": {
-      "iniciante": "Em {extras}, a empresa pagou bem mais do que nos outros anos. Isso puxa o DY médio para cima.{op_extra}",
-      "completo": "Pagou por ação {valores_extras}, mais que o dobro da mediana dos outros anos. Isso puxa o DY médio para cima.{op_extra}",
-      "reserva": "Em pelo menos um ano, a empresa pagou bem mais do que nos outros. Isso puxa o DY médio para cima."
+      "iniciante": "Em {extras}, a empresa pagou por ação mais que o dobro de um ano típico dela. Isso entra no DY médio e pode puxá-lo para cima.{op_extra}",
+      "completo": "Pagou por ação {valores_extras}, mais que o dobro da mediana dos outros anos. Isso entra no DY médio e pode puxá-lo para cima.{op_extra}",
+      "reserva": "Em pelo menos um ano, a empresa pagou por ação mais que o dobro de um ano típico dela. Isso entra no DY médio e pode puxá-lo para cima."
     },
     "dy12m_atipico": {
-      "iniciante": "Nos últimos 12 meses, a empresa pagou por ação {vezes} vezes o provento anual usado na conta do preço-teto. Pode ter sido um pagamento único, que não se repete.",
-      "completo": "Nos últimos 12 meses, pagou por ação {vezes} vezes o provento anual usado na conta do preço-teto (R$ {robusto}); o alerta começa em 1,75. DY de 12 meses: {dy12}. DY médio: {dym}. Pode ter sido um pagamento único, que não se repete.",
-      "reserva": "Nos últimos 12 meses, a empresa pagou por ação bem mais do que num ano comum. Pode ter sido um pagamento único, que não se repete.",
+      "iniciante": "Nos últimos 12 meses, cada ação recebeu {vezes} vezes o valor por ano que a conta do preço-teto usa. Pode ter sido um pagamento único, que não se repete.",
+      "completo": "Nos últimos 12 meses, cada ação recebeu {vezes} vezes o valor por ano que a conta do preço-teto usa (R$ {robusto}); o alerta começa em 1,75. DY de 12 meses: {dy12}. DY médio: {dym}. Pode ter sido um pagamento único, que não se repete.",
+      "reserva": "Nos últimos 12 meses, cada ação recebeu bem mais do que num ano comum. Pode ter sido um pagamento único, que não se repete.",
       "fora": {
-        "iniciante": "Nos últimos 12 meses, a empresa pagou por ação {vezes} vezes a média dos anos anteriores (sem o maior e o menor). Pode ter sido um pagamento único, que não se repete.",
-        "completo": "Nos últimos 12 meses, pagou por ação {vezes} vezes a média dos anos anteriores, sem o maior e o menor (R$ {robusto}); o alerta começa em 1,75. DY de 12 meses: {dy12}. DY médio: {dym}. Pode ter sido um pagamento único, que não se repete."
+        "iniciante": "Nos últimos 12 meses, cada ação recebeu {vezes} vezes a média dos anos anteriores (sem o maior e o menor). Pode ter sido um pagamento único, que não se repete.",
+        "completo": "Nos últimos 12 meses, cada ação recebeu {vezes} vezes a média dos anos anteriores (sem o maior e o menor; R$ {robusto}); o alerta começa em 1,75. DY de 12 meses: {dy12}. DY médio: {dym}. Pode ter sido um pagamento único, que não se repete."
       }
     },
     "baixa_liquidez": {
@@ -239,13 +262,13 @@
       }
     },
     "divergencia_classes": {
-      "iniciante": "{classe} e {outras}, da mesma empresa, têm proventos por ação bem diferentes na fonte {quando}. Pode ser regra do estatuto ou falha da fonte.",
-      "completo": "{classe} e {outras} têm proventos por ação bem diferentes na fonte {quando}{op_valores}. Pode ser regra do estatuto ou falha da fonte.",
+      "iniciante": "{classes}, da mesma empresa, têm proventos por ação bem diferentes na fonte {quando}. Pode ser regra do estatuto ou falha da fonte.",
+      "completo": "{classes} têm proventos por ação bem diferentes na fonte {quando}{op_valores}. Pode ser regra do estatuto ou falha da fonte.",
       "reserva": "As classes de ação desta empresa têm proventos por ação bem diferentes na fonte. Pode ser regra do estatuto ou falha da fonte."
     },
     "margem_negativa_extrema": {
       "iniciante": "A cotação é {x_teto} vezes o preço-teto robusto. Os proventos são pequenos perto do preço, e a conta do teto diz pouco sobre esta ação.",
-      "completo": "A cotação é {x_teto} vezes o preço-teto robusto (margem de {margem}; o alerta começa em −100%). Os proventos são pequenos perto do preço, e a conta do teto diz pouco sobre esta ação.",
+      "completo": "A cotação é {x_teto} vezes o preço-teto robusto (margem robusta de {margem}; o alerta começa em −100%). Os proventos são pequenos perto do preço, e a conta do teto diz pouco sobre esta ação.",
       "reserva": "Pela média simples dos proventos, sem tirar o maior e o menor ano, a cotação passa do dobro do preço-teto. Os proventos são pequenos perto do preço, e a conta do teto diz pouco sobre esta ação.",
       "fora": {
         "iniciante": "Os proventos são pequenos perto do preço: uma conta baseada só neles diz pouco sobre esta ação.",
@@ -258,17 +281,17 @@
       "reserva": "No último ano completo, a empresa pagou por ação bem menos do que a média dos últimos anos."
     },
     "dy12m_baixo": {
-      "iniciante": "Nos últimos 12 meses, os proventos renderam {dy12} da cotação atual, menos da metade do DY médio ({dym}). Por ação, a empresa pagou {parte} do provento anual usado na conta do preço-teto.",
-      "completo": "Nos últimos 12 meses, os proventos renderam {dy12} da cotação atual, menos da metade do DY médio ({dym}). Por ação, a empresa pagou {parte} do provento anual usado na conta do preço-teto (R$ {robusto}).",
+      "iniciante": "Nos últimos 12 meses, os proventos renderam {dy12} da última cotação, menos da metade do DY médio ({dym}). Cada ação recebeu {parte} do valor por ano que a conta do preço-teto usa.",
+      "completo": "Nos últimos 12 meses, os proventos renderam {dy12} da última cotação, menos da metade do DY médio ({dym}). Cada ação recebeu {parte} do valor por ano que a conta do preço-teto usa (R$ {robusto}).",
       "reserva": "Nos últimos 12 meses, os proventos renderam menos da metade do DY médio.",
       "fora": {
-        "iniciante": "Nos últimos 12 meses, os proventos renderam {dy12} da cotação atual, menos da metade do DY médio ({dym}). Por ação, a empresa pagou {parte} da média dos anos anteriores (sem o maior e o menor).",
-        "completo": "Nos últimos 12 meses, os proventos renderam {dy12} da cotação atual, menos da metade do DY médio ({dym}). Por ação, a empresa pagou {parte} da média dos anos anteriores, sem o maior e o menor (R$ {robusto})."
+        "iniciante": "Nos últimos 12 meses, os proventos renderam {dy12} da última cotação, menos da metade do DY médio ({dym}). Cada ação recebeu {parte} da média dos anos anteriores (sem o maior e o menor).",
+        "completo": "Nos últimos 12 meses, os proventos renderam {dy12} da última cotação, menos da metade do DY médio ({dym}). Cada ação recebeu {parte} da média dos anos anteriores (sem o maior e o menor; R$ {robusto})."
       }
     },
     "preco_desabou": {
-      "iniciante": "A cotação está abaixo da metade do preço médio de {ultimo}. Uma queda assim costuma ter um motivo que a conta de proventos não vê.",
-      "completo": "A cotação está abaixo da metade do preço médio de {ultimo}. Uma queda assim costuma ter um motivo que a conta de proventos não vê. Também pode ser um desdobramento ainda sem ajuste na fonte.",
+      "iniciante": "A cotação está abaixo da metade do preço médio de {ultimo}.{op_motivo}",
+      "completo": "A cotação está abaixo da metade do preço médio de {ultimo}.{op_motivo}",
       "reserva": "A cotação está abaixo da metade do preço médio do último ano completo. Uma queda assim costuma ter um motivo que a conta de proventos não vê."
     },
     "sem_proventos_12m": {
@@ -283,7 +306,7 @@
     "estreia": " {ano}, o primeiro ano, está incompleto: fica fora do preço-teto, mas entra no DY médio.",
     "lacuna": " A conta do preço-teto deixa {anos} de fora.",
     "extra": " A conta do preço-teto deixa {anos} de fora.",
-    "extra_dentro": " A conta do preço-teto descarta só o maior ano e ainda inclui {anos}.",
+    "extra_dentro": " A conta do preço-teto deixa {fora} de fora, mas ainda inclui {anos}.",
     "queda_fora": " A conta do preço-teto descarta o menor ano, justamente {ano}: a queda não aparece nela.",
     "queda_dentro": " Esse ano já entra na conta do preço-teto.",
     "um_ano": "Só 1 ano completo",
@@ -292,7 +315,14 @@
     "em_anos": "em {anos}",
     "na_soma": "na soma dos anos",
     "em_12m": "nos últimos 12 meses",
-    "estreia_fora": " {ano}, o primeiro ano, está incompleto, mas entra no DY médio."
+    "estreia_fora": " {ano}, o primeiro ano, está incompleto, mas entra no DY médio.",
+    "extra_so_dentro": " A conta do preço-teto inclui {anos}.",
+    "de_anos": "de {anos}",
+    "poucos": " Com poucos anos, um único pagamento pesa muito nas médias.",
+    "sem_media": " Sem ano completo, não há média para calcular.",
+    "motivo_queda": " Uma queda assim costuma ter um motivo que a conta de proventos não vê.",
+    "motivo_fato": " Veja primeiro o fato registrado acima.",
+    "opa": " OPA é uma oferta pública para adquirir as ações dos outros sócios."
   },
   "situacoes": {
     "crise_negociacao_restrita": "Crise com negociação restrita.",
@@ -313,10 +343,7 @@
     "criterios": "Critérios do Monitor, um por um",
     "classes": "Classes de ação",
     "controle": "Tipo de controle",
-    "conta_legenda": "Barras cheias entram na conta: a média delas dividida por 6% dá o preço-teto. As vazadas ficam fora. Não é previsão nem preço justo.",
     "conta_valores": "Média das barras cheias: R$ {media} por ação ao ano. Preço-teto robusto: R$ {teto}; margem robusta: {margem}.",
-    "anos_legenda": "Altura da barra: proventos por ação de cada ano, na fonte. O Monitor não aplica o preço-teto a esta ação.",
-    "anos_legenda_sem_cotacao": "Altura da barra: proventos por ação de cada ano, na fonte.",
     "unidade": "Valores em R$ por ação, como estão na fonte.",
     "marcas": {
       "maior": "maior",
@@ -336,15 +363,26 @@
     "fora": "fora da conta",
     "parte": "{pct} do maior valor",
     "barrinha": "Barrinha da célula: {n} de 5 partes.",
-    "a_conferir": "A conferir"
+    "a_conferir": "A conferir",
+    "altura": "Altura da barra: proventos por ação em cada ano, na fonte.",
+    "sem_teto": "O Monitor não aplica o preço-teto a esta ação.",
+    "entram": "Barras cheias entram na conta: {anos}.",
+    "ficam_fora": "Ficam fora: {lista}.",
+    "fora_extremos": "{maior} (o maior) e {menor} (o menor{com_dado}), para um ano fora do comum pesar menos",
+    "com_dado": " com dado",
+    "fora_lacuna": "{anos} (possível falha da fonte)",
+    "fora_estreia": "{anos} (primeiro ano, incompleto)",
+    "fora_curso": "{anos} (ainda não acabou)",
+    "um_so": "Aqui, um único ano ({ano}) decide o preço-teto inteiro.",
+    "seis": "A média das barras cheias, dividida por 6%, é o preço-teto. Os 6% são uma escolha do Monitor: com outro número, o teto muda. Não é previsão nem preço justo."
   },
   "dy": {
     "media": "{dy} ao ano, em média, de {periodo}: em cada ano, proventos por ação divididos pelo preço médio do ano.",
     "zero": "0,0%: a fonte não registra proventos de {periodo}.",
-    "cima": "{anos}, pagamento fora do comum: puxa a média para cima.",
+    "cima": "{anos}, pagamento fora do comum: pode puxar a média para cima.",
     "lacuna": "{anos}, zero ou quase zero na fonte: puxa a média para baixo.",
-    "estreia": "{anos}, primeiro ano, incompleto: puxa a média para baixo.",
-    "doze": "Últimos 12 meses: {dy12} da cotação atual.",
+    "estreia": "{anos}, primeiro ano, incompleto: pode puxar a média para baixo.",
+    "doze": "Últimos 12 meses: {dy12} da última cotação.",
     "sem_dado": "Sem dado na fonte usada."
   },
   "criterios": {
@@ -371,7 +409,7 @@
       "valor": " ({liq} por dia; mínimo: {limite})"
     },
     "Q": {
-      "nome": "Qualidade financeira (em teste)",
+      "nome": "Qualidade financeira, só pelo balanço (em teste)",
       "notas": [
         "indicadores muito fracos",
         "indicadores fracos",
@@ -384,7 +422,7 @@
       "valor": " (nota {nota} de 3)",
       "base": ", com dados até {data}"
     },
-    "aviso": "São informações separadas, sem soma. O conjunto não transforma a ação em recomendação nem quer dizer que ela deva ser evitada."
+    "aviso": "São informações separadas, sem soma. O conjunto não transforma a ação em recomendação nem diz se a empresa é boa ou ruim."
   },
   "classes": {
     "no_quadro": " (no quadro)",
@@ -400,17 +438,25 @@
     "a_conferir": "a conferir",
     "data": " Pesquisa própria, conferida em {data}.",
     "sem_data": " A data da pesquisa não carregou.",
-    "pendente": " Falta confirmar em documento oficial."
+    "pendente": " Falta confirmar em documento oficial.",
+    "principais": " · principais acionistas: {nome}",
+    "sem_dono": " · {nome}",
+    "termos": {
+      "golden share": " Golden share: ação especial que dá ao governo poder de veto em alguns temas.",
+      "(corporation)": " Corporation: empresa sem dono único.",
+      "acionista de referência": " Acionista de referência: sócio com mais influência, sem controlar.",
+      "credores convertidos": " Credores convertidos: antigos credores que viraram sócios."
+    }
   },
   "licao": {
     "titulo": "O que levar daqui",
-    "texto": "Margem grande é uma pergunta, não uma resposta. O preço caiu por algum motivo? Os proventos do passado podem se repetir? Comece pelos alertas da ficha.",
-    "conta": "Nos dados de {data}, {a} das {b} empresas com 30% ou mais abaixo do teto têm alerta do Monitor.",
-    "conta_uma": "Nos dados de {data}, a única empresa com 30% ou mais abaixo do teto tem alerta do Monitor.",
-    "conta_a1": "Nos dados de {data}, 1 das {b} empresas com 30% ou mais abaixo do teto tem alerta do Monitor."
+    "texto": "Estar muito abaixo do teto é uma pergunta, não uma resposta. O preço caiu por algum motivo? Os proventos do passado podem se repetir? Comece pelos alertas da ficha.",
+    "conta": "Nos dados de {data}, {a} das {b} empresas com 30% ou mais abaixo do teto têm alerta do Monitor. Ficar sem alerta não responde a essas perguntas: as regras não captam tudo.",
+    "conta_uma": "Nos dados de {data}, a única empresa com 30% ou mais abaixo do teto tem alerta do Monitor. Ficar sem alerta não responde a essas perguntas: as regras não captam tudo.",
+    "conta_a1": "Nos dados de {data}, 1 das {b} empresas com 30% ou mais abaixo do teto tem alerta do Monitor. Ficar sem alerta não responde a essas perguntas: as regras não captam tudo."
   },
   "treino": {
-    "titulo": "Treine a leitura em 3 perguntas",
+    "titulo": "Treine a leitura em 4 perguntas",
     "nota": "Empresas inventadas. Sem nota, e nada fica guardado.",
     "certo": "Isso mesmo.",
     "errado": "Não é essa. A resposta é “{certa}”",
@@ -435,45 +481,59 @@
     ],
     "perguntas": [
       {
-        "pergunta": "ZZZZ3 é a primeira célula do setor e mostra +40,0%. O que isso quer dizer?",
+        "pergunta": "ZZZZ3 mostra +40,0%. O que esse número quer dizer?",
         "opcoes": [
-          "A ação subiu 40%.",
-          "A cotação está 40% abaixo do preço-teto robusto.",
-          "É a ação mais indicada do setor."
+          "A ação subiu 40% nos últimos meses.",
+          "A cotação está 40% abaixo do preço-teto.",
+          "A ação paga 40% ao ano em proventos."
         ],
         "certa": 1,
-        "explica": "O número compara a cotação com uma conta feita com proventos passados. Vir primeiro é resultado dessa conta, não indicação: a cotação pode ter caído por um problema que a conta não vê."
+        "explica": "O número compara a cotação com uma conta feita com proventos passados. Não é alta da ação nem rendimento."
       },
       {
-        "pergunta": "ZZZZ3 mostra DY 9,0% e não tem triângulo de alerta. Quanto ela vai render em proventos no ano que vem?",
+        "pergunta": "ZZZZ3 é a primeira célula do setor. O que dá para concluir?",
         "opcoes": [
-          "Não dá para saber.",
-          "9%, porque não há alerta.",
-          "Mais de 9%, porque a cotação está abaixo do teto."
+          "É a ação mais indicada do setor.",
+          "A cotação tende a subir até o teto.",
+          "Está na faixa mais abaixo do teto, e só."
+        ],
+        "certa": 2,
+        "explica": "A ordem sai da conta e do volume de negócios; não é indicação. A cotação pode ter caído porque se esperam pagamentos menores. Abra a ficha e comece pelos alertas."
+      },
+      {
+        "pergunta": "ZZZZ3 mostra DY 9,0% e não tem triângulo. Quanto vai pagar em proventos no ano que vem?",
+        "opcoes": [
+          "Não dá para saber por este quadro.",
+          "Perto de 9%, porque é a média dela.",
+          "Pelo menos 9%, porque não há alerta."
         ],
         "certa": 0,
-        "explica": "Os 9,0% são a média do que já foi pago. A empresa pode pagar menos, ou nada. A falta do triângulo só diz que nenhuma regra automática disparou."
+        "explica": "Os 9,0% são a média do que já foi pago. A empresa pode pagar menos, ou nada. Sem triângulo quer dizer só que nenhuma regra automática disparou."
       },
       {
         "pergunta": "WWWW3 mostra a barrinha cheia. O que isso quer dizer?",
         "opcoes": [
-          "A empresa vai mal.",
           "A empresa tirou a nota máxima.",
-          "A cotação está mais de 100% acima do preço-teto robusto."
+          "A cotação passa do dobro do preço-teto.",
+          "A empresa vai mal e paga pouco."
         ],
-        "certa": 2,
-        "explica": "A barrinha só mede a distância entre a cotação e a conta. Uma empresa que paga pouco porque reinveste o lucro também pode ficar com a barrinha cheia. Ela não diz se a empresa vai bem ou mal."
+        "certa": 1,
+        "explica": "A barrinha só mede a distância entre a cotação e a conta. Uma empresa que guarda o lucro para investir nela mesma paga menos e também pode ficar com a barrinha cheia. A barrinha não diz se a empresa vai bem ou mal."
       }
     ]
   },
   "glossario": {
+    "cotacao": {
+      "termo": "Cotação",
+      "definicao": "Preço da ação na bolsa. Muda durante o pregão (o dia de negócios). Esta página não mostra a cotação, só a distância dela até o preço-teto."
+    },
     "proventos": {
       "termo": "Proventos",
       "definicao": "Dinheiro que a empresa distribui a quem tem a ação: dividendos e juros sobre capital próprio (JCP). O valor muda de ano para ano, e a empresa pode não pagar. O Monitor conta cada provento no ano da data-ex, o primeiro dia em que a ação é negociada sem direito a ele; o dinheiro pode cair na conta depois."
     },
     "teto": {
       "termo": "Preço-teto robusto",
-      "definicao": "Conta do Monitor BESST: a média dos proventos por ação dos últimos anos completos (até 5), sem o maior e o menor, dividida por 6%. Nesse preço, os proventos do passado equivaleriam a 6% ao ano. “Robusto” quer dizer só que um ano fora do comum pesa menos. Não é previsão nem preço justo."
+      "definicao": "Conta do Monitor BESST: a média dos proventos por ação dos últimos anos completos (até 5), sem o maior e o menor e sem os anos com possível falha da fonte, dividida por 6%. Nesse preço, os proventos do passado equivaleriam a 6% ao ano. Os 6% são uma escolha do Monitor: com outro número, o teto muda. “Robusto” quer dizer só que um ano fora do comum pesa menos. Uma queda recente nos pagamentos pode não aparecer nele. Não é previsão nem preço justo."
     },
     "margem": {
       "termo": "Margem robusta",
@@ -529,5 +589,12 @@
     }
   },
   "transparencia": "Página sem anúncios, patrocínio, links de afiliado ou remuneração de empresas listadas ou intermediários.",
-  "fonte_texto": "Preços e proventos: Yahoo Finance, uma vez por dia útil. Nota de qualidade: balanços entregues à CVM. Controle: pesquisa própria em páginas da B3, da CVM, das empresas e da imprensa; em algumas empresas falta confirmar. Dado público pode ter erro."
+  "fonte_texto": "Preços e proventos: Yahoo Finance, uma vez por dia útil. Nota de qualidade: balanços entregues à CVM. Controle: pesquisa própria em páginas da B3, da CVM, das empresas e da imprensa; em algumas empresas falta confirmar. Dado público pode ter erro.",
+  "controles_curto": {
+    "P": "privada",
+    "F": "governo federal",
+    "E": "governo estadual",
+    "X": "governo de outro país",
+    "R": "governo com parte relevante, sem controlar"
+  }
 }

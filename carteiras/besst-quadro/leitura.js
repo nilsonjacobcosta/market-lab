@@ -12,7 +12,12 @@
   const tem = (o, k) => o !== null && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, k);
   const objeto = (x) => (x !== null && typeof x === "object" && !Array.isArray(x) ? x : {});
   const lista = (x) => (Array.isArray(x) ? x : []);
-  const br = (x, casas) => x.toLocaleString("pt-BR", {minimumFractionDigits: casas, maximumFractionDigits: casas}).replace("-", "−");
+  /* Arredonda como o Python do Monitor: valor binário exato e, no empate (4,25), algarismo par. Assim o número da ficha é o mesmo do alerta. */
+  function arredondar(x, casas) {
+    const y = Math.abs(x) * 10 ** casas, n = Math.floor(y), empate = y - n === 0.5 && (x * 2 ** (casas + 1)) % 1 === 0;
+    return empate ? Math.sign(x) * (n + n % 2) / 10 ** casas : Number(x.toFixed(casas));
+  }
+  const br = (x, casas) => arredondar(x, casas).toLocaleString("pt-BR", {minimumFractionDigits: casas, maximumFractionDigits: casas}).replace("-", "−");
   const pct = (x) => (num(x) ? br(x, 1) + "%" : null);
   /* Centavos; abaixo de 10 centavos, até 3 algarismos que contam (0,057; 0,0041). */
   const reais = (x) => (!num(x) ? null : x > 0 && x < 0.1 ? x.toLocaleString("pt-BR", {maximumSignificantDigits: 3}) : br(x, 2));
@@ -66,20 +71,30 @@
     const marca = (x) => (x === atual ? "curso" : x === a.estreia ? "estreia" : a.lacunas.includes(x) ? "lacuna" : c && x === c.maior ? "maior" : c && x === c.menor ? "menor" : null);
     return todos.map(x => ({ano: x, valor: a.valor[x], parte: a.valor[x] / topo, entra: !!c && c.usados.includes(x), marca: marca(x)}));
   }
+  /* Legenda das barras com os anos desta empresa: quais entram na conta, quais ficam fora e por quê. */
+  function explicaBarras(p, ctx) {
+    const F = ctx.legenda.ficha, a = anos(p, ctx.anoRef), c = ctx.naGrade ? contaDoTeto(p, ctx.anoRef) : null, atual = String(ctx.anoRef);
+    if (!c) return {um_so: null, nota: [F.altura, ctx.lugar === "sem_teto" ? F.sem_teto : null].filter(Boolean).join(" ")};
+    const lacunas = a.lacunas.filter(x => !c.validos.includes(x)), fora = [preencher(F.fora_extremos, {maior: c.maior, menor: c.menor, com_dado: lacunas.length ? F.com_dado : ""}),
+      lacunas.length ? preencher(F.fora_lacuna, {anos: juntar(lacunas)}) : null, a.estreia ? preencher(F.fora_estreia, {anos: a.estreia}) : null, num(a.valor[atual]) ? preencher(F.fora_curso, {anos: atual}) : null].filter(Boolean);
+    return {um_so: c.usados.length === 1 ? preencher(F.um_so, {ano: c.usados[0]}) : null,
+      nota: [F.altura, preencher(F.entram, {anos: juntar(c.usados)}), preencher(F.ficam_fora, {lista: fora.join("; ")}), F.seis].join(" ")};
+  }
 
   /* ---------- alertas ---------- */
   function textoDoMonitor(p, codigo) { const t = lista(p.alertas_texto)[lista(p.alertas).indexOf(codigo)]; return typeof t === "string" ? t : ""; }
 
-  /* Em que anos as classes divergem, pela regra do Monitor: mais de 30% num ano, soma fora de 80% a 125% ou o dobro em 12 meses. */
+  /* Em que anos as classes divergem: mais de 30%, como na regra do Monitor, ou uma paga e a outra tem zero na fonte.
+     Se nenhum ano diverge, o alerta veio da soma dos anos (fora de 80% a 125%) ou dos últimos 12 meses. */
   function divergencia(p, ctx, a) {
     const P = ctx.legenda.alertas_partes, codigos = ((/\(([A-Z0-9, ]+)\)/.exec(textoDoMonitor(p, "divergencia_classes")) || [])[1] || "").split(", ").filter(Boolean);
-    if (!codigos.length) return {outras: null, quando: null, valores: ""};
+    if (!codigos.length) return {classes: null, quando: null, valores: ""};
     const outras = lista(ctx.classes).filter(q => q && codigos.includes(q.ticker)), v = (q, x) => { const n = objeto(q.proventos_ano)[x]; return num(n) ? n : 0; };
-    const difere = a.precos.filter(x => outras.some(q => Math.min(v(p, x), v(q, x)) > 0 && Math.max(v(p, x), v(q, x)) / Math.min(v(p, x), v(q, x)) > 1.3));
+    const difere = a.precos.filter(x => outras.some(q => { const [menor, maior] = [v(p, x), v(q, x)].sort((m, n) => m - n); return maior > 0 && (menor === 0 || maior / menor > 1.3); }));
     const soma = (q) => a.precos.reduce((s, x) => s + v(q, x), 0), somaFora = outras.some(q => { const r = soma(q) ? soma(p) / soma(q) : 99; return r < 0.8 || r > 1.25; });
-    const ult = difere[difere.length - 1];
+    const ult = difere[difere.length - 1], quais = periodo(difere);
     return {
-      outras: juntar(codigos), quando: difere.length ? preencher(P.em_anos, {anos: juntar(difere)}) : somaFora ? P.na_soma : P.em_12m,
+      classes: juntar([p.ticker, ...codigos]), quando: difere.length ? preencher(quais.includes(" a ") ? P.de_anos : P.em_anos, {anos: quais}) : somaFora ? P.na_soma : P.em_12m,
       valores: ult ? `${difere.length > 1 ? "; em " + ult : ""}: ${juntar([p, ...outras].map(q => `${q.ticker} R$ ${reais(v(q, ult))}`))}` : "",
     };
   }
@@ -97,7 +112,7 @@
     const vezes = num(p.dy_12m) && num(m) ? p.dy_12m * (1 - m / 100) / TAXA : null;
     const pagos = a.completos.filter(x => a.valor[x] > 0), comPagamento = Object.keys(a.valor).filter(x => /^\d{4}$/.test(x) && num(a.valor[x]) && a.valor[x] > 0).sort();
     const valores = (xs) => (xs.length ? juntar(xs.map(x => `R$ ${reais(a.valor[x])} em ${x}`)) : null), algum = (xs) => (xs.length ? juntar(xs) : null);
-    const fato = dataBR(objeto(p.situacao_especial).data), revisao = dataBR(ctx.revisaoSituacoes), dentro = c ? a.extras.filter(x => c.usados.includes(x)) : [];
+    const fato = dataBR(objeto(p.situacao_especial).data), revisao = dataBR(ctx.revisaoSituacoes), oque = situacao(p, ctx.legenda), dentro = c ? a.extras.filter(x => c.usados.includes(x)) : [], deFora = a.extras.filter(x => !dentro.includes(x));
     const ajuste = /\d{4}-\d{2}-\d{2}/.exec(textoDoMonitor(p, "ajuste_suspeito")), poucos = num(p.liquidez_mil) && p.liquidez_mil < LIQ_SEM_NEGOCIO;
     return {
       ultimo: a.precos.includes(ultimo) ? ultimo : null, pago_ultimo: reais(a.valor[ultimo]), media: reais(p.dpa_medio), n_media: num(p.anos_historico) ? String(p.anos_historico) : null,
@@ -107,17 +122,18 @@
       dy12: pct(p.dy_12m), dym: pct(p.dy_medio), robusto: reais(p.dpa_robusto),
       vezes: vezes === null ? null : vezes > 10 ? "mais de 10" : br(vezes, 1), parte: vezes === null ? null : vezes < 0.01 ? "menos de 1%" : br(vezes * 100, 0) + "%",
       n_anos: !Number.isInteger(n) ? null : n === 0 ? P.nenhum_ano : n === 1 ? P.um_ano : preencher(P.n_anos, {n}),
+      op_poucos: n === 0 ? P.sem_media : P.poucos, op_motivo: objeto(p.situacao_especial).tipo ? P.motivo_fato : P.motivo_queda,
       op_estreia: a.estreia && num(p.dy_medio) ? preencher(c ? P.estreia : P.estreia_fora, {ano: a.estreia}) : "",
       /* O Monitor também dá "sem negociação" quando o preço médio se repete em anos seguidos: aí vale o texto reserva. */
       liq: liquidez(p.liquidez_mil), liq_sn: poucos ? liquidez(p.liquidez_mil) : null, se_poucos_negocios: poucos ? "" : null,
       lacunas: algum(a.lacunas), valores_lacunas: valores(a.lacunas),
       op_lacuna: c && a.lacunas.length && !a.lacunas.some(x => c.validos.includes(x)) ? preencher(P.lacuna, {anos: juntar(a.lacunas)}) : "",
       extras: algum(a.extras), valores_extras: valores(a.extras),
-      op_extra: !c || !a.extras.length ? "" : dentro.length ? preencher(P.extra_dentro, {anos: juntar(dentro)}) : preencher(P.extra, {anos: juntar(a.extras)}),
+      op_extra: !c || !a.extras.length ? "" : !dentro.length ? preencher(P.extra, {anos: juntar(a.extras)}) : deFora.length ? preencher(P.extra_dentro, {fora: juntar(deFora), anos: juntar(dentro)}) : preencher(P.extra_so_dentro, {anos: juntar(dentro)}),
       pagos: String(pagos.length), total: a.completos.length ? String(a.completos.length) : null, anos_pagos: algum(pagos),
       x_teto: num(m) && m < MARGEM_MIN ? br(1 - m / 100, 1) : null, x_cotacao: num(m) && m > MARGEM_MAX && m < 100 ? br(1 / (1 - m / 100), 1) : null, margem: pct(m),
-      classe: p.ticker, outras: div.outras, quando: div.quando, op_valores: div.valores, data_ajuste: ajuste ? dataBR(ajuste[0]) : null,
-      situacao: situacao(p, ctx.legenda), op_fato: fato ? preencher(P.fato, {data: fato}) : "", op_revisao: revisao ? preencher(P.revisao, {data: revisao}) : "",
+      classes: div.classes, quando: div.quando, op_valores: div.valores, data_ajuste: ajuste ? dataBR(ajuste[0]) : null,
+      situacao: oque && /\bOPA\b/.test(oque) ? oque + P.opa : oque, op_fato: fato ? preencher(P.fato, {data: fato}) : "", op_revisao: revisao ? preencher(P.revisao, {data: revisao}) : "",
     };
   }
   /* ctx: {legenda, anoRef, modo, naGrade, classes: papéis da empresa, revisaoSituacoes}. Os graves vêm primeiro; o resto, na ordem do Monitor. */
@@ -151,8 +167,8 @@
     else if (c.lugar === "acima") f.push(preencher(R.acima, {quanto: R.quanto[ctx.calor]}));
     else f.push(preencher(R.abaixo, {margem: pct(p.margem_robusta)}));
     if (a && ctx.motivo !== "sem_proventos") {
-      const dy = pct(p.dy_medio);
-      f.push(a.n === 0 ? preencher(R.nao_pagou, a) : dy ? preencher(R.pagou, {n: a.n, t: a.t, dy}) : preencher(R.pagou_sem_dy, a));
+      const dy = pct(p.dy_medio), extras = juntar(anos(p, ctx.anoRef).extras);
+      f.push(a.n === 0 ? preencher(R.nao_pagou, a) : !dy ? preencher(R.pagou_sem_dy, a) : preencher(extras ? R.pagou_extra : R.pagou, {n: a.n, t: a.t, dy, extras}));
     }
     return f.filter(Boolean);
   }
@@ -184,10 +200,12 @@
   const controlePendente = (p) => /\bPENDENTE\b/.test(String((p && p.controle_nota) || ""));
   function controle(p, letra, ctx) {
     const C = ctx.legenda.controle, nome = typeof p.controlador === "string" ? p.controlador.trim() : "", data = dataBR(ctx.controleEm);
-    const quem = `${ctx.legenda.controles_letra[letra]} (${letra})` + (nome ? preencher(C.controlador, {nome: /^verificar/i.test(nome) ? C.a_conferir : nome}) : "");
-    return quem.replace(/\.?$/, ".") + (data ? preencher(C.data, {data}) : C.sem_data) + (controlePendente(p) ? C.pendente : "");
+    const semDono = /^sem controlador/i.test(nome), modelo = semDono ? C.sem_dono : letra === "R" ? C.principais : C.controlador;
+    const quem = `${ctx.legenda.controles_letra[letra]} (${letra})` + (nome ? preencher(modelo, {nome: /^verificar/i.test(nome) ? C.a_conferir : semDono ? nome[0].toLowerCase() + nome.slice(1) : nome}) : "");
+    const termos = Object.keys(C.termos).filter(t => quem.toLowerCase().includes(t)).map(t => C.termos[t]).join(""); // só explica o termo que está escrito na ficha
+    return quem.replace(/\.?$/, ".") + termos + (data ? preencher(C.data, {data}) : C.sem_data) + (controlePendente(p) ? C.pendente : "");
   }
 
-  const API = {TAXA, MARGEM_MIN, MARGEM_MAX, LIQ_SEM_NEGOCIO, GRAVES, num, tem, pct, reais, juntar, dataBR, liquidez, preencher, anos, contaDoTeto, barras, alertas, nivelAlerta, resumo, dyMedio, criterios, controle, controlePendente};
+  const API = {TAXA, MARGEM_MIN, MARGEM_MAX, LIQ_SEM_NEGOCIO, GRAVES, num, tem, pct, reais, juntar, dataBR, liquidez, preencher, anos, contaDoTeto, barras, explicaBarras, alertas, nivelAlerta, resumo, dyMedio, criterios, controle, controlePendente};
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.LeituraBESST = API;
 })(typeof self !== "undefined" ? self : this);

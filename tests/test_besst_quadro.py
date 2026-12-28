@@ -129,7 +129,8 @@ class TestTextos(unittest.TestCase):
         cartao = re.search(r'<a href="carteiras/besst-quadro/">.*?</li>', home, flags=re.S).group(0)
         for fonte in (visivel(HTML), re.search(r'name="description" content="([^"]+)"', HTML).group(1), json.dumps(LEG, ensure_ascii=False), cartao):
             self.assertNotRegex(fonte, r"na ordem da distância|organiza as empresas pela distância")
-        self.assertIn("os números não caem em sequência", LEG["quadro"]["ordem"])
+        self.assertIn("os números não caem em sequência", LEG["quadro"]["faixas"])
+        self.assertEqual("A ordem não é indicação.", LEG["quadro"]["ordem"][0])
 
     def test_sem_restos_do_desenho_antigo(self):
         """Selos T/A/L/Q e casas da grade saíram da página em 12/12/2026; os textos também."""
