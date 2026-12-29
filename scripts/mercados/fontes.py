@@ -335,27 +335,29 @@ def ler_bce(texto: str) -> list[tuple[str, float]]:
 
 
 def ler_bis(conteudo: bytes, codigo: str, documentados: list | None = None) -> list[tuple[str, float]]:
-    """Zip com o CSV "flat" de um conjunto do BIS; lê a série `codigo`, escrita como FREQUÊNCIA.PAÍS ("D.JP").
+    """Zip com o CSV "flat" de um conjunto do BIS; lê a série `codigo`, escrita como FREQUÊNCIA.PAÍS ("D.JP") ou, no conjunto
+    que traz mais de uma unidade por país, FREQUÊNCIA.PAÍS.UNIDADE ("M.CN.771": variação em 12 meses, e não o índice).
 
     O arquivo traz todos os países e passa de 400 MB descompactado: é lido em fluxo, e só as linhas que podem ser da
     série são interpretadas. As colunas vêm como "FREQ:Frequency", e os valores delas como "D: Daily".
 
     `documentados`: [[data, valor], ...] do catálogo, lidos em documento do banco central, para as épocas em que ele não fixou
     um juro e o BIS não traz valor. Cada um entra como um ponto e vale até o próximo; data que o BIS já tem não é trocada."""
-    frequencia, pais = codigo.split(".")
-    marcas, pontos = (f",{frequencia}: ".encode(), f",{pais}: ".encode()), []
+    partes = dict(zip(("FREQ", "REF_AREA", "UNIT_MEASURE"), codigo.split(".")))
+    # filtro rápido por frequência e país; a unidade fica de fora dele porque o nome dela pode ter vírgula e vir entre aspas
+    marcas, pontos = [f",{partes[c]}: ".encode() for c in ("FREQ", "REF_AREA")], []
     with zipfile.ZipFile(io.BytesIO(conteudo)) as z, z.open(z.namelist()[0]) as f:
         cabecalho = [c.split(":")[0] for c in next(csv.reader([f.readline().decode("utf-8-sig")]), [])]
-        campos = ("FREQ", "REF_AREA", "TIME_PERIOD", "OBS_VALUE")
+        campos = (*partes, "TIME_PERIOD", "OBS_VALUE")
         if any(c not in cabecalho for c in campos):
             raise ValueError("BIS: cabeçalho inesperado")
-        i_freq, i_pais, i_data, i_valor = map(cabecalho.index, campos)
+        *i_partes, i_data, i_valor = map(cabecalho.index, campos)
         for bruta in f:
-            if marcas[0] not in bruta or marcas[1] not in bruta:
+            if any(m not in bruta for m in marcas):
                 continue
             lin = next(csv.reader([bruta.decode("utf-8")]))
             v = _numero(lin[i_valor])
-            if v is not None and lin[i_freq].startswith(frequencia + ":") and lin[i_pais].startswith(pais + ":"):
+            if v is not None and all(lin[i].startswith(p + ":") for i, p in zip(i_partes, partes.values())):
                 pontos.append((data_do_periodo(lin[i_data]), v))
     if not pontos:
         raise ValueError(f"BIS: série {codigo} sem valores")
