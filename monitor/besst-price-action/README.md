@@ -52,7 +52,7 @@ Rótulo da mira sem arredondar para inteiro, eixo sem `toPrecision(3)`, janela p
 - **Ajuste:** o texto de ajuste da classe fica em `indice.json` (`ajuste_texto`) e aparece na gaveta.
 - **Barras com campo nulo** são descartadas pela página (e pelo coletor); nunca há preenchimento nem interpolação.
 - **iOS/Safari:** `<option hidden>` não filtra select nativo; por isso Buscar reconstrói as `<option>`.
-- **Universo:** vem da lista do Monitor BESST, que tem 109 papéis desde 28/12/2026 (eram 141; os que saíram da bolsa foram retirados). Os sem cotação no painel (COCE6 e RIOS3 naquela data) ficam desabilitados como "sem dados".
+- **Universo:** vem da lista do Monitor BESST, que tem 116 papéis desde 28/12/2026 (eram 141; 32 saíram da lista e 7 entraram). Os sem cotação no painel (COCE6 e RIOS3 naquela data) ficam desabilitados como "sem dados".
 - **Lista do painel (A):** vem da ordem calculada pelo painel Cotações do BESST na coleta (42 papéis hoje), exibida em ordem alfabética. A participação depende de critérios de proventos e de liquidez e pode mudar entre coletas.
 - **Liquidez:** o aviso de poucos negócios aparece em cerca de metade dos papéis com preço (57 de 107, 53%), o que é frequente. `dias_sem_negocio_pct` é a fração das últimas 252 barras com abertura, máxima, mínima e fechamento iguais: inferência não verificada (o Yahoo pode omitir dias sem negócio).
 - **Situação especial:** o tipo vindo do painel nunca é exibido cru; a página mostra só o texto genérico da tabela (revisão de 03/11/2026, possivelmente desatualizada). Listagem cancelada pela B3 desabilita o papel.

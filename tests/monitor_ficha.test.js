@@ -26,3 +26,11 @@ test("a explicação da média robusta refaz a média, papel a papel", () => {
 test("a legenda do gráfico e o resumo usam a mesma explicação", () => {
   assert.equal(html.match(/\$\{semAnos\(p\)/g).length, 3);
 });
+
+test("sem nota, a ficha não fala em nota provisória", () => {
+  const nomes = ["QUAL", "esc", "fmt", "brl", "dbr", "SEM", "SEMP", "payTxt", "qPill", "NOTA_EMP"], txt = String;
+  const qualBox = new Function(...nomes, html.match(/function qualBox\(p\)\{[\s\S]*?\n\}/)[0] + "\nreturn qualBox;")(true, txt, txt, txt, txt, {}, {}, txt, () => "NOTA", {});
+  const ficha = (nota) => qualBox({ticker: "XXXX3", setor: "Seguros", _f: {nota, nota_provisoria: true, motivo_sem_nota: "faltam indicadores", flags: ["verificar:variacao_lucro=-195%"]}});
+  assert.match(ficha(null), /Sem nota:<\/b> faltam indicadores\./); assert.match(ficha(null), /O lucro acumulado mudou -195%/); assert.doesNotMatch(ficha(null), /provisória/);
+  assert.match(ficha(2), /não recorrente\. A nota é provisória\./); assert.doesNotMatch(ficha(2), /Sem nota/);
+});

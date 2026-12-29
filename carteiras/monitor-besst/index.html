@@ -524,7 +524,7 @@ function qualBox(p){
   if(!fin)rows+=`<div><b>Dívida líquida/EBITDA</b><span class="n">${x(f.div_liq_ebitda)}</span><span class="c">${f.semaforo&&f.semaforo.div_liq_ebitda&&!stale?SEM[f.semaforo.div_liq_ebitda]:""}</span></div>`;
   const avisos=[];
   (f.flags||[]).forEach(g=>{
-    if(g.startsWith("verificar:variacao_lucro"))avisos.push(`O lucro acumulado mudou ${esc(g.split("=")[1])} contra o mesmo período do ano anterior: pode haver efeito não recorrente. A nota é provisória.`);
+    if(g.startsWith("verificar:variacao_lucro"))avisos.push(`O lucro acumulado mudou ${esc(g.split("=")[1])} contra o mesmo período do ano anterior: pode haver efeito não recorrente.${f.nota==null?"":" A nota é provisória."}`);
     else if(g.startsWith("verificar:payout_igual"))avisos.push("A empresa declarou praticamente todo o lucro como proventos.");
     else if(g.startsWith("verificar:")){const [k,v]=g.slice(10).split("=");const nm={roe:"ROE",payout:"payout",div_liq_ebitda:"dívida líquida/EBITDA"}[k]||k;avisos.push(`O ${nm} (${esc(v)}${k==="div_liq_ebitda"?"x":"%"}) está fora do intervalo usual; vale conferir no balanço da empresa.`)}
     else if(g.startsWith("ltm_recusado")||g.startsWith("sem ITR")||g.startsWith("ltm_incompleto"))avisos.push("Não foi possível montar 12 meses coerentes; usamos o último exercício fechado.");

@@ -1,6 +1,6 @@
 # Monitor BESST
 
-Painel com 109 papéis da B3 nos cinco setores perenes (Bancos, Energia, Seguros, Saneamento e Telecomunicações).
+Painel com 116 papéis da B3 nos cinco setores perenes (Bancos, Energia, Seguros, Saneamento e Telecomunicações).
 
 **Abrir:** https://nilsonjacobcosta.github.io/market-lab/carteiras/monitor-besst/
 
@@ -38,6 +38,7 @@ A rotina `.github/workflows/monitor-besst.yml` roda uma vez por dia útil, depoi
 - Proventos brutos (JCP antes do IR), pela data-ex; extraordinários elevam a média.
 - Em 28/12/2026, dois papéis da lista não têm cotação na fonte pública: COCE6 (Coelce), em que dois sócios têm 99,94% das ações da classe, e RIOS3 (Rio Alto), em que dois sócios têm 50% cada e nenhuma ação está em circulação (Formulários de Referência de 2026, CVM).
 - OIBR3 e OIBR4 (Oi) continuam na lista, com alerta grave, embora a B3 tenha cancelado a listagem a partir de 17/09/2026. Tirá-las é decisão do dono (`manutencao/runbooks/03-universo-papeis.md`, §5.4).
+- O setor é escolha do Monitor: distribuidoras de gás canalizado contam como Energia, e planos de saúde não contam como Seguros. A Itaúsa está em Bancos porque o principal ativo dela é o Itaú Unibanco, que também está na lista.
 - A classificação de controle deve ser revisada periodicamente (privatizações e OPAs).
 
 Material educativo. Não é recomendação de investimento.

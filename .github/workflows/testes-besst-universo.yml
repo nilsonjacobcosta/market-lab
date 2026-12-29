@@ -40,4 +40,4 @@ jobs:
         run: |
           npm install --no-save --no-audit --no-fund jsdom@26.1.0
           python3 -m unittest tests/test_besst_cotacoes.py tests/test_besst_quadro.py
-          node --test tests/ordem.test.js tests/quadro.test.js tests/pagina.test.js tests/quadro_pagina.test.js
+          node --test tests/ordem.test.js tests/quadro.test.js tests/pagina.test.js tests/quadro_pagina.test.js tests/quadro_leitura.test.js tests/monitor_ficha.test.js

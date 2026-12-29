@@ -51,6 +51,14 @@ test("Iniciante: até 6 linhas, uma empresa por linha, corte explicado", async (
   const emp = [...d.querySelectorAll("tbody tr td:first-of-type")].map(t => t.textContent); assert.equal(new Set(emp).size, emp.length);
   assert.match(d.getElementById("painel").textContent, /não aparecer aqui não significa pior nem melhor/); fechar();
 });
+test("Fora dos critérios: conta no singular e no plural", async () => {
+  for (const [n, conta] of [[1, "1 papel"], [2, "2 papéis"]]) {
+    const p = clone(painel0), base = p.papeis.find(a => a.setor === "Seguros" && a.liquidez_mil > 500);
+    p.papeis = p.papeis.filter(a => a.setor !== "Seguros").concat([0, 1, 2].map(i => Object.assign(clone(base), {ticker: `SEG${i}3`, baixa_liquidez: i < n})));
+    const {d, erros, fechar} = await abrir({painel: p, query: "?setor=seguros&modo=avancado"});
+    assert.equal(erros.length, 0); assert.equal(d.querySelector("details.fora summary").textContent, `Fora dos critérios (${conta})`); fechar();
+  }
+});
 test("XSS: dados com HTML não viram elementos", async () => {
   const p = clone(painel0), x = '<img src=x onerror="window.__pwn=1">';
   p.papeis.filter(a => a.setor === "Energia").forEach(a => { a.empresa = x; a.alertas_texto = [x]; a.controle = x; a.motivo_sem_teto = x; });
