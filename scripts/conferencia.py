@@ -1,73 +1,52 @@
-"""Conferência temporária (só leitura): coletor de verdade com a China e documentos oficiais. Não vai para o main."""
-import base64, datetime as dt, html, json, os, re, sys, time, urllib.request, zlib
+"""Conferência temporária (só leitura): inflação da China em outras fontes oficiais, H.10 em XML, LPR e documentos. Não vai para o main."""
+import csv, datetime as dt, html, io, json, re, sys, os, time, urllib.request, zipfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "mercados"))
-import aceite, fontes
-import coletar_mercados as col
-AGORA = dt.datetime.now(dt.timezone.utc); HOJE = AGORA.date(); CAT = col.carregar_catalogo(); PUB = json.load(open("_dados/mercados.json", encoding="utf-8"))
-def pegar(u, t=60, n=2):
-    for i in range(n):
-        try:
-            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) market-lab"}), timeout=t) as r: return r.read()
-        except Exception as e: err = e; time.sleep(2)
-    print("ERRO", u, repr(err)); return b""
+import fontes, coletar_mercados as col
+def pegar(u, t=90, h={}):
+    try:
+        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) market-lab", **h}), timeout=t) as r: b = r.read(); print("OK", r.status, len(b), u[:190]); return b
+    except Exception as e: print("ERRO", repr(e), (e.read()[:300] if hasattr(e, "read") else b""), u[:190]); return b""
 limpo = lambda b: re.sub(r"\s+", " ", html.unescape(re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", b.decode("utf-8", "replace"), flags=re.S)))
-tempos = {}
-def buscar(u):
-    a = time.time(); r = col.baixar(u); tempos[u[:90]] = (round(time.time() - a, 1), len(r)); return r
-a = time.time(); novo = col.coletar(CAT, buscar, PUB, AGORA, 0.4); print("COLETA", round(time.time() - a, 1), "s")
-print("ACEITE", aceite.isolar_opcionais(novo, CAT, HOJE), aceite.validar(novo, CAT, HOJE, PUB)); print("STATUS", {i: (b["status"], b.get("motivo")) for i, b in novo["series"].items() if b["status"] != "ok"}, len(novo["series"]))
-br = {}
-for i in ("juros_cn_1a", "infl_cn_12m", "fx_usdcny"):
-    s = next(x for x in CAT if x["id"] == i); b = novo["series"][i]
-    if b["status"] != "ok": print("FALHOU", i, b); continue
-    br[i] = col.ler(s, buscar(col.enderecos(s, HOJE)[0])); print("SERIE", i, b["fonte"], "| brutos", len(br[i]), br[i][0], br[i][-1], "| pontos", len(b["pontos"]), b["pontos"][0], b["pontos"][-1])
-# 1. juro: tabela oficial do banco central até 2015 e cada anúncio da LPR em que houve mudança
-j = [q for k, q in enumerate(br["juros_cn_1a"]) if q[0] >= "2000" and (not k or q[1] != br["juros_cn_1a"][k - 1][1])]; print("MUDANCAS", len(j), j)
-t = limpo(pegar("http://www.pbc.gov.cn/zhengcehuobisi/125207/125213/125440/125838/125888/2943018/index.html"))
-of = {d.replace(".", "-"): float(v) for d, v in re.findall(r"(\d{4}\.\d\d\.\d\d)\s+[\d.]+\s+([\d.]+)", t)}; print("TABELA PBC", len(of), sorted(of.items())); print("ANTES DA TABELA/CAUDA", t[-1500:][:900])
-print("JURO ATE 2015 x PBC:", [(d, v, of.get(d)) for d, v in j if d < "2019" and of.get(d) != v] or "iguais", "| na tabela e não no BIS:", [x for x in of.items() if x[0] >= "2000" and x[0] not in dict(j)])
-B = "http://www.pbc.gov.cn"; L = {}; base = "/zhengcehuobisi/125207/125213/125440/3876551/"
-p0 = pegar(B + base + "index.html").decode("utf-8", "replace"); pags = set(re.findall(r'(?:href|tagname)="([^"]*3876551[^"]*index\d+\.html)"', p0)); print("PAGINAS", pags)
-pref = next(iter(pags), "").rsplit("index", 1)[0]
-for k in range(1, 6):
-    h = p0 if k == 1 else pegar(B + pref + f"index{k}.html").decode("utf-8", "replace")
-    for u, tt in re.findall(r'<a href="([^"]+)"[^>]*title="([^"]*贷款市场报价利率[^"]*)"', h) + re.findall(r'<a href="([^"]+)"[^>]*>([^<]*受权公布贷款市场报价利率[^<]*)</a>', h):
-        m = re.search(r"(\d{4})年(\d+)月(\d+)日", tt)
-        if m: L[f"{m[1]}-{int(m[2]):02d}-{int(m[3]):02d}"] = u
-print("LPR anúncios achados", len(L), sorted(L)[:3], sorted(L)[-3:])
-seg = {}
-for d in sorted(L):
-    x = limpo(pegar(L[d] if L[d].startswith("http") else B + L[d])); m = re.search(r"1年期LPR为\s*([\d.]+)\s*%", x); seg[d] = float(m[1]) if m else None
-    time.sleep(.2)
-s = sorted(seg.items()); print("LPR NIVEIS", s); print("LPR MUDANCAS", [q for k, q in enumerate(s) if not k or q[1] != s[k - 1][1]])
-def nivel(d): r = [v for a, v in br["juros_cn_1a"] if a <= d]; return r[-1]
-print("LPR x BIS no dia do anúncio:", [(d, v, nivel(d)) for d, v in s if v is not None and nivel(d) != v] or "iguais em todos", len([1 for _, v in s if v is not None]))
-# 2. inflação
-for u in ("https://www.stats.gov.cn/english/PressRelease/",):
-    h = pegar(u).decode("utf-8", "replace"); m = re.findall(r'href="([^"]+)"[^>]*>\s*(?:\d+\.)?\s*(Consumer Price[^<]*)', h); print("NBS", m[:4])
-    for x, tt in m[:1]:
-        x = x if x.startswith("http") else u + x.lstrip("./"); print("NBS PAGINA", x, limpo(pegar(x))[:2500])
-print("INFL", [q for q in novo["series"]["infl_cn_12m"]["pontos"]])
-# 3. câmbio: Federal Reserve H.10 contra a série semanal
-h = limpo(pegar("https://www.federalreserve.gov/releases/h10/hist/dat00_ch.htm")); M = {x: k for k, x in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(), 1)}
-H = {}
-for d, m, y, v in re.findall(r"(\d{1,2})-([A-Z]{3})-(\d\d)\s+([\d.]+)", h): H[dt.date(2000 + int(y), M[m], int(d))] = float(v)
-print("H10", len(H), min(H), max(H)); dif = []
-for d, v in novo["series"]["fx_usdcny"]["pontos"][:-1]:
-    a = dt.date.fromisoformat(d); a -= dt.timedelta(days=a.weekday()); c = [H[a + dt.timedelta(days=k)] for k in range(4, -1, -1) if a + dt.timedelta(days=k) in H]
-    if c: dif.append((round(100 * (v / c[0] - 1), 3), d, v, c[0]))
-dif.sort(key=lambda x: -abs(x[0])); print("FX dif% maiores", dif[:12], "n", len(dif), "acima de 0,5%:", sum(abs(x[0]) > .5 for x in dif))
-for a, b in (("2004-10-22", "2007-12-21"), ("2010-10-15", "2011-07-08"), ("2012-06-01", max(H).isoformat())): A, Z = H.get(dt.date.fromisoformat(a)), H.get(dt.date.fromisoformat(b)); print("H10 ciclo", a, b, A, Z, 100 * (Z / A - 1) if A and Z else None)
-print("H10 preso", [(str(min(x)), str(max(x)), min(H[d] for d in x), max(H[d] for d in x)) for x in ([d for d in H if d < dt.date(2005, 7, 21)], [d for d in H if dt.date(2008, 8, 1) <= d < dt.date(2010, 6, 19)])])
-# 4. bolsa: fechamentos diários do Yahoo nas pontas
-r = json.loads(col.baixar(f"https://query1.finance.yahoo.com/v8/finance/chart/000001.SS?period1=946684800&period2={int(time.time())}&interval=1d"))["chart"]["result"][0]; S = {dt.datetime.fromtimestamp(t + 8 * 3600, dt.timezone.utc).date().isoformat(): v for t, v in zip(r["timestamp"], r["indicators"]["quote"][0]["close"]) if v}
-def ult(d): k = max(x for x in S if x <= d); return k, round(S[k], 2)
-print("SSE", {d: ult(d) for d in ("2004-10-22", "2007-12-21", "2010-10-15", "2011-07-08", "2012-06-01", "2025-12-26")}, "maior", max(S.items(), key=lambda x: x[1]), "ultimo", max(S.items()))
-# 5. referências e documentos
-for doi in ("10.1257/mac.20150074", "10.1111/jofi.13178", "10.1111/jofi.13312"):
-    m = json.loads(pegar("https://api.crossref.org/works/" + doi) or b'{"message":{}}')["message"]; print("CROSSREF", doi, m.get("title"), m.get("container-title"), m.get("volume"), m.get("issue"), m.get("page"), [a.get("family") for a in m.get("author", [])], m.get("published"), m.get("published-print"))
-for u in ("https://nanjing.pbc.gov.cn/english/130724/2025080815071230234/index.html", "http://www.pbc.gov.cn/en/3688110/3688181/index.html", "http://www.pbc.gov.cn/zhengcehuobisi/125207/125213/125431/index.html", "https://www.chinamoney.com.cn/english/bmklpr/", "https://english.sse.com.cn/markets/indices/overview/", "https://data.bis.org/topics/CPI/BIS,WS_LONG_CPI,1.0/M.CN.771", "https://data.bis.org/topics/CBPOL/BIS,WS_CBPOL,1.0/D.CN"):
-    x = limpo(pegar(u)); k = [m.start() for m in re.finditer(r"8\.28|July 2008|June 19, 2010|20 banks|SSE Composite Index|隔夜|2026-10-30", x)][:8]; print("DOC", u, len(x), [x[max(0, i - 250):i + 350] for i in k[:6]] or x[:300])
-print("TEMPOS", sorted(tempos.items(), key=lambda x: -x[1][0])[:4])
-b64 = base64.b64encode(zlib.compress(json.dumps(novo, ensure_ascii=False, separators=(",", ":")).encode(), 9)).decode()
-for i in range(0, len(b64), 3000): print("DADOS|" + b64[i:i + 3000])
+bis = dict(fontes.ler_bis(col.baixar("https://data.bis.org/static/bulk/WS_LONG_CPI_csv_flat.zip"), "M.CN.771"))
+oc = {}
+for u in ("https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_G20_PRICES@DF_G20_PRICES,1.0/CHN.M.......?startPeriod=2000-01&format=csvfilewithlabels",
+          "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_G20_PRICES@DF_G20_PRICES/CHN.M.N.CPI.PA._T.N.GY?startPeriod=2000-01&format=csvfile",
+          "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL/CHN.M.N.CPI.PA._T.N.GY?startPeriod=2000-01&format=csvfile"):
+    b = pegar(u); L = list(csv.DictReader(io.StringIO(b.decode("utf-8-sig", "replace")))) if b else []
+    if L:
+        print("  colunas", list(L[0])[:40]); print("  1a", dict(list(L[0].items())[:40])); g = {}
+        for x in L: g.setdefault(tuple(x.get(k, "") for k in ("MEASURE", "UNIT_MEASURE", "EXPENDITURE", "TRANSFORMATION", "METHODOLOGY")), {})[x["TIME_PERIOD"]] = x["OBS_VALUE"]
+        for k, v in g.items(): s = sorted(v.items()); print("  ", k, len(s), s[:2], s[-3:]); 
+        y = [v for k, v in g.items() if "GY" in k and "PA" in k]
+        if y and not oc: oc = {d + "-01": float(v) for d, v in y[0].items() if v}
+if oc:
+    print("OCDE", json.dumps(sorted(oc.items())))
+    dif = sorted(((round(bis[d] - v, 2), d, round(bis[d], 2), round(v, 2)) for d, v in oc.items() if d in bis), key=lambda x: -abs(x[0])); print("BIS-OCDE", len(dif), dif[:40], "acima de 0,1:", sum(abs(x[0]) > .1 for x in dif), "desde 2010:", [x for x in dif if x[1] >= "2010" and abs(x[0]) > .1])
+# comunicados oficiais do órgão de estatística, um a um
+of, B = {}, "https://www.stats.gov.cn/english/PressRelease/"; M = {m: k for k, m in enumerate("January February March April May June July August September October November December".split(), 1)}
+for k in range(0, 45):
+    h = pegar(B + (f"index_{k}.html" if k else ""), 40).decode("utf-8", "replace")
+    if not h: break
+    for x, tt in re.findall(r'href="([^"]+)"[^>]*>\s*(?:\d+\.)?\s*([^<]*Consumer Price[^<]*)', h):
+        m = re.search(r"(January|February|March|April|May|June|July|August|September|October|November|December),?\s+(\d{4})", tt)
+        if m and f"{m[2]}-{M[m[1]]:02d}-01" not in of:
+            t = limpo(pegar(x if x.startswith("http") else B + x.lstrip("./"), 40)); v = re.search(r"(?:CPI\)?|consumer price index[^.]{0,40}?)[^.]{0,60}?(increased|decreased|rose|went up|grew|up|declined|dropped|fell|went down)(?: by)? ([\d.]+) ?(?:%|percent)[^.]{0,30}?year[- ]on[- ]year", t, re.I) or re.search(r"(increased|decreased|rose|went up|grew|up|declined|dropped|fell|went down)(?: by)? ([\d.]+) ?(?:%|percent)", t); f = re.search(r"unchanged|remained at the same|flat", t[300:900])
+            of[f"{m[2]}-{M[m[1]]:02d}-01"] = (-1 if v and v[1] in ("decreased", "declined", "dropped", "fell", "went down") else 1) * float(v[2]) if v else None; print("  NBS", tt.strip(), of[f"{m[2]}-{M[m[1]]:02d}-01"], t[600:760] if not v else "")
+print("NBS", len(of), sorted(of.items())); print("NBS x OCDE x BIS", [(d, v, oc.get(d), round(bis.get(d, 99), 2)) for d, v in sorted(of.items()) if v is None or abs(v - bis.get(d, 99)) > .05 or abs(v - oc.get(d, v)) > .001])
+# H.10 em XML, como as outras séries do Federal Reserve
+z = pegar("https://www.federalreserve.gov/datadownload/Output.aspx?rel=H10&filetype=zip")
+if z[:2] == b"PK":
+    Z = zipfile.ZipFile(io.BytesIO(z)); print("H10 zip", [(i.filename, i.file_size) for i in Z.infolist()]); x = Z.read(next(n for n in Z.namelist() if "data" in n.lower())).decode("utf-8", "replace"); print("  CNY:", [x[m.start() - 700:m.start() + 500] for m in re.finditer(r"RXI_N\.B\.CH", x)][:1])
+    try: s = fontes.ler_frb(z, "RXI_N.B.CH", "1"); print("  lido", len(s), s[:2], s[-3:])
+    except Exception as e: print("  leitor", repr(e))
+# LPR
+b = pegar("https://www.chinamoney.com.cn/ags/ms/cm-u-bk-currency/LprHis?lang=EN&startDate=2019-08-01&endDate=2026-12-29"); print("LPRHIS", b[:300]); 
+try:
+    r = json.loads(b)["records"]; s = sorted((x["showDateEN"], x["1Y"]) for x in r); print("LPR oficial", s)
+except Exception as e: print(repr(e))
+t = limpo(pegar("http://www.pbc.gov.cn/zhengcehuobisi/125207/125213/125440/125838/125888/2943018/index.html")); i = t.find("2012.07.06"); print("PBC cauda", t[i:i + 700])
+h = pegar("http://www.pbc.gov.cn/zhengcehuobisi/125207/125213/125431/index.html").decode("utf-8", "replace"); x = re.search(r'href="([^"]+)"[^>]*>[^<]*2026］第13号', h); print("AVISO 13", x and x[1])
+if x: u = x[1] if x[1].startswith("http") else "http://www.pbc.gov.cn" + x[1]; t = limpo(pegar(u)); i = t.find("第13号"); print(u, t[i:i + 900])
+h = pegar("http://www.pbc.gov.cn/en/3688110/3688172/index.html").decode("utf-8", "replace"); print("EN", [(a, c.strip()) for a, c in re.findall(r'href="([^"]+)"[^>]*>([^<]*(?:vernight|LPR|Loan Prime|everse)[^<]*)<', h)][:12])
+for u in ("https://nanjing.pbc.gov.cn/english/130724/2025080815071230234/index.html", "http://www.pbc.gov.cn/en/3688110/3688181/3688255/index.html", "http://www.pbc.gov.cn/en/3688229/3688335/3730276/index.html"):
+    t = limpo(pegar(u)); print("DOC", [t[max(0, m.start() - 300):m.start() + 300] for m in re.finditer(r"8\.3 yuan|8\.28|pegged", t)][:3])
