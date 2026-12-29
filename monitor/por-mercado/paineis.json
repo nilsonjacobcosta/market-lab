@@ -739,7 +739,7 @@
    "nome": "China",
    "onde": "na China",
    "moeda_local": "yuan",
-   "abertura": "A China tem duas diferenças. O câmbio não flutua livre: o banco central o administra. E o juro daqui é o dos empréstimos de um ano, e não o de um dia, como nos outros mercados.",
+   "abertura": "A China tem duas diferenças. O câmbio não flutua livre: o banco central o administra. E o juro deste painel é o dos empréstimos de um ano, e não o de um dia, como nos outros mercados.",
    "bolsa": {
     "serie": "idx_xangai",
     "nome": "Xangai Composto",
@@ -751,7 +751,7 @@
     "rotulo": "Juro: empréstimos de um ano",
     "eixo": "Juro dos empréstimos de um ano, % ao ano",
     "nota_comparar": "é juro de empréstimo, não de um dia",
-    "o_que_e": "Aqui não é o juro de um dia, como nos outros mercados, e sim o de referência dos empréstimos de um ano: até ago/2019, uma taxa fixada pelo Banco Popular da China, que é o banco central; desde então, a média do que os bancos dizem cobrar dos clientes de menor risco."
+    "o_que_e": "Não é o juro de um dia, como nos outros mercados, e sim o de referência dos empréstimos de um ano: até ago/2019, uma taxa fixada pelo Banco Popular da China, que é o banco central; desde então, a média do que os bancos dizem cobrar dos clientes de menor risco."
    },
    "inflacao": {
     "serie": "infl_cn_12m",
@@ -774,6 +774,7 @@
      "tipo": "inflacao",
      "titulo": "Juro e inflação: empréstimos e CPI",
      "pergunta": "O juro dos empréstimos está acima ou abaixo da inflação?",
+     "como_ler": "A linha laranja é o juro dos empréstimos e a rosa é a inflação dos últimos 12 meses. O fundo colorido marca os meses em que a inflação ficou acima do juro. A faixa de baixo mostra a diferença: abaixo de 0, a inflação foi maior.",
      "nao_diz": "Quanto rendeu o dinheiro guardado: este é o juro de quem toma emprestado, e quem poupa costuma receber menos. Por isso a faixa de baixo não se compara com a dos outros mercados. A conta usa a inflação que já passou, não a futura.",
      "regra": "Em ago/2019, a taxa fixada pelo banco central deu lugar à média informada pelos bancos, a LPR. Desde nov/2026, o juro que o banco central usa para guiar os outros é o de um dia; ele não aparece aqui porque ainda tem pouca história.",
      "rapida": {
@@ -851,7 +852,7 @@
      },
      "pesquisa": {
       "nivel": "B",
-      "texto": "de 2000 a 2018, as ações das empresas chinesas listadas na China renderam menos do que as das chinesas listadas fora e do que as de outros países, ricos e emergentes.",
+      "texto": "de 2000 a 2018, as ações das empresas chinesas listadas na China renderam menos do que as das chinesas listadas fora e do que as de outros países, ricos e emergentes. O atraso foi das empresas grandes; as pequenas não ficaram para trás.",
       "refs": [
        {
         "texto": "Allen, Qian, Shan e Zhu (2024), The Journal of Finance, 79(2), 993–1054",

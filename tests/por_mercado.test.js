@@ -321,8 +321,10 @@ const comJuroNoJapao = (nivel, dolar) => K.montar(CFG, {...DADOS, series: {...DA
 test("Comparar: o que não tem a mesma régua é dito na própria resposta, e só nela", () => {
   const {linhas, muda} = PAGINA.comparar, notas = linhas.map((l) => l.celulas.map((c) => (c[1].match(/; (é juro de empréstimo, não de um dia|câmbio administrado)$/) || [])[1] || ""));
   const juro = ["", "", "", "", "é juro de empréstimo, não de um dia"], nada = ["", "", "", "", ""];
-  assert.deepEqual(notas, [nada, juro, juro, ["", "", "", "", "câmbio administrado"], nada, nada]);
-  assert.match(muda, /Na China, é juro de empréstimo, não de um dia\./);
+  assert.deepEqual(notas, [juro, juro, juro, ["", "", "", "", "câmbio administrado"], nada, nada]);
+  assert.match(cartao("cn2").comoLer, /^A linha laranja é o juro dos empréstimos e .* Não é o juro de um dia/);
+  assert.match(cartao("jp2").comoLer, /^A linha laranja é o juro básico e /);
+  assert.match(muda, /Na China, a conta usa um juro de empréstimo, que costuma ser mais alto que o de um dia\./);
 });
 
 test("alta encerrada de uma decisão só: aparece no gráfico, sem número e fora da conta", () => {
