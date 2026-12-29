@@ -156,7 +156,7 @@
    "id": "bancos",
    "nome": "Bancos",
    "setor": "Bancos",
-   "o_que_e": "Bancos listados na B3, vários com mais de uma classe de ação (ON, PN, units).",
+   "o_que_e": "Bancos e holdings de bancos listados na B3, vários com mais de uma classe de ação (ON, PN, units).",
    "como_ler": "Compare a faixa de margem com a liquidez: pouca liquidez pode dificultar comprar ou vender pelo preço mostrado. Empresas com várias classes aparecem uma vez no modo Iniciante.",
    "nao_diz": "Não diz nada sobre a qualidade do crédito, o capital ou os resultados do banco."
   },
@@ -164,7 +164,7 @@
    "id": "energia",
    "nome": "Energia",
    "setor": "Energia",
-   "o_que_e": "Energia, incluindo empresas de geração, transmissão e distribuição de energia elétrica e uma distribuidora de combustíveis. É o maior setor do Monitor BESST.",
+   "o_que_e": "Empresas de geração, transmissão e distribuição de energia elétrica, distribuidoras de gás canalizado e uma distribuidora de combustíveis. É o maior setor do Monitor BESST.",
    "como_ler": "Os proventos do setor variam com ciclos de investimento, regulação e eventos extraordinários; leia os alertas de cada papel.",
    "nao_diz": "Não diz nada sobre concessões, tarifas, dívida ou investimentos da empresa."
   },
@@ -172,7 +172,7 @@
    "id": "seguros",
    "nome": "Seguros",
    "setor": "Seguros",
-   "o_que_e": "Seguradoras e corretoras de seguros listadas na B3. São poucos papéis com cotação.",
+   "o_que_e": "Seguradoras, corretoras de seguros e uma resseguradora, que faz o seguro das seguradoras, listadas na B3. São poucos papéis com cotação.",
    "como_ler": "Com poucos papéis, a lista é curta; isso não é erro da página.",
    "nao_diz": "Não diz nada sobre sinistralidade, reservas ou resultado das empresas."
   },

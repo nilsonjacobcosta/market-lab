@@ -5,8 +5,8 @@
 ## 1. Objetivo
 Manter a lista dos papéis acompanhados fiel ao que **existe e negocia** na B3: incluir listagens novas, tirar quem saiu
 e trocar tickers que mudaram. Papel que não existe mais aparece como `sem_cotacao`, polui as contagens e reduz o
-indicador `universo_inteiro_com_nota_pct` da qualidade financeira. Em 28/12/2026 a lista passou de 141 para 109 papéis
-(§5.4). Para a contagem de hoje, rode o §6.
+indicador `universo_inteiro_com_nota_pct` da qualidade financeira. Em 28/12/2026 a lista passou de 141 para 109 papéis, com
+as saídas (§5.4), e para 116, com as inclusões (§5.5). Para a contagem de hoje, rode o §6.
 
 ## 2. Quando fazer (gatilhos)
 - **Revisão completa:** anual, em abril (junto com a DFP), e na conferência trimestral (RB 08).
@@ -23,6 +23,7 @@ indicador `universo_inteiro_com_nota_pct` da qualidade financeira. Em 28/12/2026
 | `dados/besst/situacoes_especiais.json` | `tickers` dos casos | RB 02 |
 | `dados/besst/mapa_ticker_cvm.csv` | a linha da raiz, quando houver | RB 05 |
 | `carteiras/monitor-besst/README.md` | a quantidade de papéis | — |
+| `carteiras/besst-cotacoes/conjuntos.json` | `o_que_e`: a descrição do setor, quando entra um tipo de empresa que ele não tinha | página Cotações do BESST |
 
 **Cuidado:** `setor` tem de ser exatamente um de `Bancos`, `Energia`, `Seguros`, `Saneamento`, `Telecomunicações`
 (com acento). A qualidade financeira usa esse texto como chave de `FAIXAS` em `scripts/fase2/fundamentos_cvm.py`;
@@ -153,13 +154,27 @@ e LIPR3).
 28/09/2026. Recomendação: tirar os dois da lista e encerrar o caso no RB 02. Enquanto ficam, o Monitor mostra alerta grave.
 
 ### 5.5 Incluir um papel
-1. Confirme no FCA que o código existe e está ativo (§5.1) e que a empresa é dos 5 setores.
-2. Acrescente em `papeis`: `{"ticker": "XXXX3", "empresa": "Mesmo nome das outras classes", "setor": "Energia"}`.
-3. Raiz nova? Crie o registro de controle (RB 01). Em situação especial? RB 02.
-4. Teste o código na fonte de preços (§5.3). Depois do commit, dispare a coleta (RB 06 §5.3): o papel só ganha
-   preço quando `--coletar` roda.
+**Critério** (decisão do dono, 28/12/2026). O papel pode entrar quando **todas** valem:
+1. A atividade principal da empresa é de um dos cinco setores. Numa holding, vale a empresa que é o principal ativo dela: a
+   Itaúsa fica em Bancos por causa do Itaú.
+2. O registro está ativo na categoria A, e o código está ativo em bolsa no FCA mais novo (§5.1).
+3. Há ações com o público no FRE mais novo. Serem poucas não impede: o Monitor avisa quando quase não há negócios.
+4. A empresa não está em liquidação.
 
-Para achar candidatas (revisão anual): empresas ativas dos cinco setores com ação em bolsa no FCA e fora da lista.
+Gás canalizado conta como Energia. Plano de saúde e administração de benefícios de saúde não contam como Seguros.
+
+**Passo a passo**
+1. Confira o critério com o §5.1 e leve a recomendação ao dono. Cumprir o critério não basta: incluir é decisão dele.
+2. Acrescente em `papeis`: `{"ticker": "XXXX3", "empresa": "Mesmo nome das outras classes", "setor": "Energia"}`, e acerte
+   `atualizado`.
+3. Raiz nova? Crie o registro de controle (RB 01). Em situação especial? RB 02. Tipo de empresa que o setor não tinha? Acerte
+   a descrição do setor em `carteiras/besst-cotacoes/conjuntos.json`.
+4. Acerte a quantidade em `carteiras/monitor-besst/README.md` e rode o §6. Não envie `painel.json`: a coleta refaz o arquivo.
+5. Depois de juntar, teste o código na fonte de preços (§5.3) e dispare a coleta (RB 06 §5.3): o papel só ganha preço quando
+   `--coletar` roda. A nota de qualidade vem na rotina seguinte (RB 07). Em Cotações, o papel fica "sem teste no widget" até o
+   dono testar o símbolo (RB 12).
+
+**Achar candidatas** (revisão anual): empresas ativas dos cinco setores, com ação em bolsa no FCA e fora da lista.
 ```python
 import csv, io, json, re, urllib.request, zipfile
 from datetime import date
@@ -171,20 +186,39 @@ lista, saiu = {p["ticker"][:4] for p in u["papeis"]}, {p["ticker"] for p in u["r
 z, codigos = zipfile.ZipFile(io.BytesIO(baixa(f"DOC/FCA/DADOS/fca_cia_aberta_{ANO}.zip"))), {}
 for r in linhas(z.read(f"fca_cia_aberta_valor_mobiliario_{ANO}.csv")):
     c = (r["Codigo_Negociacao"] or "").strip().upper()
-    if re.fullmatch(r"[A-Z]{4}\d{1,2}", c) and r["Mercado"] == "Bolsa" and not r["Data_Fim_Negociacao"]:
+    if re.fullmatch(r"[A-Z][A-Z0-9]{3}\d{1,2}", c) and r["Mercado"] == "Bolsa" and not r["Data_Fim_Negociacao"]:
         codigos.setdefault(r["CNPJ_Companhia"], set()).add(c)
-SETOR, achadas = re.compile(r"banc|intermedia|energia|segur|saneamento|telecom", re.I), set()
+SETOR, achadas = re.compile(r"banc|intermedia|energia|segur|saneamento|telecom|sem setor", re.I), set()
 for r in linhas(baixa("CAD/DADOS/cad_cia_aberta.csv")):
     c = codigos.get(r["CNPJ_CIA"], set())
     if r["SIT"].startswith("ATIVO") and SETOR.search(r["SETOR_ATIV"]) and c and not {x[:4] for x in c} & lista:
-        achadas.add(" | ".join((r["DENOM_SOCIAL"], r["SETOR_ATIV"], " ".join(sorted(c)), "já saiu da lista" if c & saiu else "")))
+        achadas.add(" | ".join((r["SETOR_ATIV"], r["DENOM_SOCIAL"], " ".join(sorted(c)), "já saiu da lista" if c & saiu else "")))
 print(*sorted(achadas), sep="\n")
 ```
-Resultado de 28/12/2026, sem nenhuma inclusão (a decisão é do dono): IRBR3 (IRB), QUAL3 (Qualicorp), ITSA3/4 (Itaúsa),
-FIGE3/4 (Investimentos Bemge), PDTC3 (Padtec), DTCY3 (Dtcom), OPTS3 (Sul 116, em liquidação) e três de gás canalizado, que
-o cadastro põe em saneamento: CGAS3/5 (Comgás), CEGR3 (CEG) e PASS3 (Compass). Também aparecem a Equatorial Pará, pelos
-códigos da antiga Celpa, e a Auren Operações (AESO3), que já saiu da lista. Fora do filtro de setor: PEAB3/4, a holding da
-Aliança da Bahia, sem setor no cadastro.
+As holdings "Sem Setor Principal" vêm junto para olhar uma a uma, porque o cadastro não diz em que setor elas investem.
+O roteiro não acha empresa que o cadastro põe em outro setor, como a Bradsaúde, em serviços médicos.
+
+**Avaliadas em 28/12/2026** (17 papéis de 13 empresas; decisão do dono na mesma data). Fontes: cadastro, FCA de 2026 e FRE de
+2026 da CVM, consultados nesse dia. "Público" é a parte do capital em circulação, declarada no FRE da última coluna.
+| Papel | Decisão | Motivo | Público | FRE de 2026 |
+|---|---|---|---|---|
+| IRBR3 (IRB) | Entra, em Seguros | Resseguradora: faz o seguro das seguradoras | 99,04% | versão 10, 17/12/2026, doc. 163176 |
+| ITSA3 e ITSA4 (Itaúsa) | Entram, em Bancos | Holding. Cerca de 97% do resultado das participações em 2025 veio do Itaú (conta com a DFP de 2025 das duas) | 65,73% | versão 2, 03/07/2026, doc. 159348 |
+| PASS3 (Compass) | Entra, em Energia | Holding de gás; controla a Comgás | 23,43% | versão 8, 15/12/2026, doc. 163115 |
+| CGAS3 e CGAS5 (Comgás) | Entram, em Energia | Distribui gás canalizado | 0,86% | versão 3, 02/12/2026, doc. 162948 |
+| CEGR3 (CEG) | Entra, em Energia | Distribui gás canalizado | 0,16% | versão 3, 28/08/2026, doc. 161124 |
+| QUAL3 (Qualicorp) | Não entra | Administra benefícios de saúde (FCA) | 97,73% | versão 10, 03/11/2026, doc. 161949 |
+| SAUD3 (Bradsaúde, antiga Odontoprev) | Não entra | Planos de saúde e odontologia, hospitais e clínicas (FCA). O teto usaria proventos da antiga Odontoprev | 8,61% | versão 9, 03/12/2026, doc. 162960 |
+| FIGE3 e FIGE4 (Investimentos Bemge) | Não entram | Não têm banco: 98% do ativo são títulos (DFP de 2025) | 1,80% | versão 1, 27/05/2026, doc. 158038 |
+| PEAB3 e PEAB4 (Participações Aliança da Bahia) | Não entram | A maior receita de 2025 foi aluguel, com 43%; a de seguros foi 40% (DFP de 2025) | 35,40% | versão 1, 01/06/2026, doc. 158858 |
+| PDTC3 (Padtec) | Não entra | Holding de tecnologia (FCA); a lista de Telecomunicações só tem operadoras | 44,73% | versão 1, 28/05/2026, doc. 158147 |
+| DTCY3 (Dtcom) | Não entra | Faz treinamento profissional (FCA), embora o cadastro a ponha em telecomunicações | 2,03% | versão 2, 10/08/2026, doc. 160365 |
+| OPTS3 (Sul 116) | Não entra | Em liquidação extrajudicial desde 30/04/2025 (cadastro), com cinco acionistas | nenhuma ação | versão 1, 01/06/2026, doc. 158825 |
+| B1003 (B100) | Não entra | Holding de administração de fundos e gestão de recursos (FCA); não é banco | 0,12% | versão 6, 23/12/2026, doc. 163283 |
+
+O roteiro mostra ainda a Equatorial Pará, já na lista com outros códigos; a Auren Operações (AESO3), que já saiu; e 11 holdings
+sem setor que não são de nenhum dos cinco (DFP de 2025 e FRE de 2026): CSU Digital, Dexxos, GPS, HMOBI, OSX, Polpar, São
+Carlos e Sudeste, e 524, Gama e Prompt, que só têm dinheiro em caixa.
 
 ### 5.6 Mudança de ticker (mesma empresa)
 1. Fonte primária: fato relevante/comunicado (IPE/RAD) ou ofício da B3 com a data efetiva.
@@ -220,7 +254,7 @@ continua passando.
 ## 7. Como publicar (commit)
 ```bash
 git switch -c universo-AAAA-MM-DD
-git add dados/besst/universo.json dados/besst/estatais.json dados/besst/situacoes_especiais.json dados/besst/mapa_ticker_cvm.csv carteiras/monitor-besst/README.md manutencao/registro.md
+git add dados/besst/universo.json dados/besst/estatais.json dados/besst/situacoes_especiais.json dados/besst/mapa_ticker_cvm.csv carteiras/besst-cotacoes/conjuntos.json carteiras/monitor-besst/README.md manutencao/registro.md
 git commit -m "Manutenção: universo — remove <tickers> (<motivo>, fonte: cadastro CVM <data>)"
 git push -u origin HEAD
 ```

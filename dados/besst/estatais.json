@@ -247,6 +247,19 @@
   },
   {
    "tickers": [
+    "ITSA3",
+    "ITSA4"
+   ],
+   "nome": "Itaúsa",
+   "setor": "Bancos",
+   "categoria": "privada",
+   "controlador": "Famílias Villela, Setubal e Marino",
+   "nota": "Os 31 acionistas marcados como controladores, ligados por acordo, têm juntos 63,66% das ações com voto (ON) e 33,55% do total. A Itaúsa é uma holding e tem, direta e indiretamente, 37,52% do Itaú Unibanco, que também está no Monitor BESST. Dados do Formulário de Referência 2026 (versão 2), enviado à CVM em 03/07/2026.",
+   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=159348&CodigoTipoInstituicao=1",
+   "confianca": "alta"
+  },
+  {
+   "tickers": [
     "CMIG3",
     "CMIG4"
    ],
@@ -618,6 +631,43 @@
   },
   {
    "tickers": [
+    "CGAS3",
+    "CGAS5"
+   ],
+   "nome": "Comgás",
+   "setor": "Energia",
+   "categoria": "privada",
+   "controlador": "Compass (grupo Cosan)",
+   "nota": "A Compass, que também está no Monitor BESST, tem 99,84% das ações com voto (ON) e 99,14% do total. Dados do Formulário de Referência 2026 (versão 3), enviado à CVM em 02/12/2026.",
+   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=162948&CodigoTipoInstituicao=1",
+   "confianca": "alta"
+  },
+  {
+   "tickers": [
+    "CEGR3"
+   ],
+   "nome": "CEG",
+   "setor": "Energia",
+   "categoria": "participacao_estatal_relevante",
+   "controlador": "Naturgy, da Espanha; BNDESPar (União) é sócia, com 34,56% das ações",
+   "nota": "A Naturgy tem 54,16% das ações, e a BNDESPar, 34,56%, ligadas por acordo de acionistas. O fundo Dinâmica Energia tem 8,86%. Dados do Formulário de Referência 2026 (versão 3), enviado à CVM em 28/08/2026.",
+   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=161124&CodigoTipoInstituicao=1",
+   "confianca": "alta"
+  },
+  {
+   "tickers": [
+    "PASS3"
+   ],
+   "nome": "Compass Gás e Energia",
+   "setor": "Energia",
+   "categoria": "privada",
+   "controlador": "Cosan (grupo de Rubens Ometto)",
+   "nota": "A Cosan tem 76,18% das ações: 68,00% pela Cosan Dez, em que o Bradesco BBI e o BTG Pactual também são sócios, e 8,18% em nome próprio. A Compass é uma holding e controla a Comgás, que também está no Monitor BESST. Dados do Formulário de Referência 2026 (versão 8), enviado à CVM em 15/12/2026.",
+   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=163115&CodigoTipoInstituicao=1",
+   "confianca": "alta"
+  },
+  {
+   "tickers": [
     "BBSE3"
    ],
    "nome": "BB Seguridade",
@@ -662,6 +712,18 @@
    "controlador": "Integra Participações (Fenae)",
    "nota": "A Integra tem 51,88% das ações. A Fenae, federação das associações de pessoal da Caixa, tem 65,78% da Integra. Dados do Formulário de Referência 2026 (versão 2), enviado à CVM em 07/07/2026.",
    "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=159401&CodigoTipoInstituicao=1",
+   "confianca": "alta"
+  },
+  {
+   "tickers": [
+    "IRBR3"
+   ],
+   "nome": "IRB Brasil Resseguros",
+   "setor": "Seguros",
+   "categoria": "participacao_estatal_relevante",
+   "controlador": "Sem controlador; Bradesco Seguros é o maior acionista, com 15,93% das ações, e a União tem golden share",
+   "nota": "O formulário não aponta controlador. Depois da Bradesco Seguros vêm a Itaú Seguros, com 11,62%, e a Bonsucex, com 5,07%. A União tem a única ação preferencial da empresa, uma ação especial (golden share), e com ela indicou, em dezembro de 2026, um membro suplente do conselho de administração. Dados do Formulário de Referência 2026 (versão 10), enviado à CVM em 17/12/2026.",
+   "fonte": "https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?NumeroSequencialDocumento=163176&CodigoTipoInstituicao=1",
    "confianca": "alta"
   },
   {
