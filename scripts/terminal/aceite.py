@@ -7,6 +7,8 @@ Critérios:
 - os 20 indicadores do catálogo, com valor, posição e séries do tamanho certo, dentro da faixa plausível e com no máximo 1% de
   dias sem valor;
 - cada referência em dólares da escada bate com o indicador dela (preço ÷ referência), com folga de 0,5%;
+- as linhas de referência do catálogo, cada uma dentro da faixa dela em relação ao preço, com a contagem de dias coerente, e ao
+  menos um ciclo entre recordes, em ordem;
 - último dia completo com no máximo 3 dias de atraso;
 - nenhum salto fora do comum no último dia: mais de 3 vezes a maior mudança diária dos 12 meses anteriores. Em 12 anos de dados
   isso aconteceu 4 vezes nas 20 séries. A publicação espera um dia, e a fonte tem tempo de corrigir; no dia seguinte, se o valor
@@ -36,20 +38,21 @@ SALTO = 3
 LIMITE_PRECO, LIMITE_CUSTO = 10, 5      # % de diferença na última semana em comum com a segunda fonte
 MUDOU, PARTE_QUE_MUDOU = 0.02, 0.02
 CAMPOS = ("gerado_utc", "gerado_brt", "ultimo_dia", "fonte", "halvings", "preco", "niveis", "indicadores", "no_quarto_mais_baixo",
-          "correlacao", "conferencia", "semanal", "diario")
+          "correlacao", "conferencia", "semanal", "diario", "referencias", "ciclos")
 
 
 def _numero(x) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
-def _serie(nome: str, v, tamanho: int, faixa: tuple[float, float], pode_comecar_vazia: bool) -> list[str]:
+def _serie(nome: str, v, tamanho: int, faixa: tuple[float, float], pode_comecar_vazia: bool, termina_com_valor: bool) -> list[str]:
+    """Um furo isolado passa em qualquer ponto, menos no último dia: um domingo sem valor não pode segurar a semana inteira."""
     if not isinstance(v, list) or len(v) != tamanho:
         return [f"{nome}: {len(v) if isinstance(v, list) else 'sem'} pontos, esperava {tamanho}"]
     inicio = next((i for i, x in enumerate(v) if x is not None), tamanho)
-    if inicio == tamanho or (inicio and not pode_comecar_vazia):
+    if inicio == tamanho or (inicio > SEM_VALOR * tamanho and not pode_comecar_vazia):
         return [f"{nome}: sem dado no começo"]
-    if v[-1] is None:
+    if v[-1] is None and termina_com_valor:
         return [f"{nome}: sem dado no último ponto"]
     furos = [i for i, x in enumerate(v[inicio:], inicio) if x is None]
     if len(furos) > SEM_VALOR * (tamanho - inicio):
@@ -62,11 +65,11 @@ def _serie(nome: str, v, tamanho: int, faixa: tuple[float, float], pode_comecar_
     return []
 
 
-def salto_no_ultimo_dia(d: dict, faixas: dict) -> list[str]:
+def salto_no_ultimo_dia(diario: dict, faixas: dict) -> list[str]:
     """Séries em que a mudança do último dia foge do que ela mesma fez nos 12 meses anteriores. Razão para as que só têm valor
     positivo; diferença para as que passam por zero."""
     erros = []
-    for k, v in d["diario"]["valores"].items():
+    for k, v in diario["valores"].items():
         x = [y for y in v if y is not None]
         mudou = [abs(math.log(b / a)) if faixas[k][0] > 0 else abs(b - a) for a, b in zip(x, x[1:])]
         if mudou[-1] > SALTO * max(mudou[:-1]):
@@ -86,6 +89,59 @@ def _niveis(d: dict, itens: dict) -> list[str]:
         if abs(preco / n["valor"] / esperado - 1) > FOLGA_NIVEL:
             erros.append(f"escada: preço ÷ {k} dá {preco / n['valor']:.4f}, e o indicador diz {esperado:.4f}")
     return erros
+
+
+def _referencias(d: dict, cat: dict, tamanhos: dict[str, int], faixas: dict) -> list[str]:
+    """As linhas em dólares da sala Preço e custos: valor, contagem de dias e séries, sempre em relação ao preço do mesmo dia."""
+    erros, r = [], d["referencias"]
+    itens = {i["id"]: i for i in cat["referencias"]["itens"]}
+    if set(r["linhas"]) != set(itens):
+        return [f"referências diferentes do catálogo: {sorted(set(r['linhas']) ^ set(itens))}"]
+    for k, x in r["linhas"].items():
+        minimo, maximo = itens[k].get("faixa") or faixas[k]
+        if not _numero(x.get("valor")) or x["valor"] <= 0 or not minimo <= d["preco"] / x["valor"] <= maximo:
+            erros.append(f"referência {k}: preço ÷ {x.get('valor')} fora da faixa [{minimo}, {maximo}]")
+            continue
+        if not 0 <= x["abaixo"] <= x["dias"] or (x["abaixo"] > 0) != (x["menor"] < 1) or not x["desde"] <= x["menor_em"] <= d["ultimo_dia"]:
+            erros.append(f"referência {k}: contagem de dias incoerente")
+        total = (dt.date.fromisoformat(d["ultimo_dia"]) - dt.date.fromisoformat(x["desde"])).days + 1
+        if not (1 - SEM_VALOR) * total <= x["dias"] <= total:
+            erros.append(f"referência {k}: {x['dias']} dias com dado, em {total} desde {x['desde']}")
+        if "indicador" not in itens[k] and sum(p[3] for p in x.get("periodos", [])) != x["abaixo"]:
+            erros.append(f"referência {k}: os períodos não somam os dias abaixo")
+        if k in d["niveis"] and abs(x["valor"] / d["niveis"][k]["valor"] - 1) > FOLGA_NIVEL:
+            erros.append(f"referência {k}: valor diferente do da escada")
+    novas = {k for k, i in itens.items() if "indicador" not in i}
+    for parte, tamanho in tamanhos.items():
+        if set(r[parte]["valores"]) != novas or (r[parte]["de"], r[parte]["passo"]) != (d[parte]["de"], d[parte]["passo"]):
+            erros.append(f"referências, {parte}: séries, começo ou passo diferentes do esperado")
+            continue
+        for k, v in r[parte]["valores"].items():
+            ruim = _serie(f"referências, {parte}, {k}", v, tamanho, (1e-6, 1e9), False, parte == "diario")
+            minimo, maximo = itens[k]["faixa"]
+            if not ruim:
+                fora = [i for i, (p, x) in enumerate(zip(d[parte]["valores"]["preco"], v)) if None not in (p, x) and not minimo <= p / x <= maximo]
+                ruim = [f"referências, {parte}, {k}: preço ÷ linha fora da faixa no ponto {fora[0]}"] if fora else []
+            erros += ruim
+    return erros
+
+
+def _ciclos(d: dict) -> list[str]:
+    cic = d["ciclos"]
+    if not cic:
+        return ["ciclos: nenhum"]
+    if [x["topo"] for x in cic] != sorted({x["topo"] for x in cic}) or any(x["volta"] is None for x in cic[:-1]):
+        return ["ciclos: fora de ordem ou com um recorde em aberto no meio"]
+    if any(not x["topo"] < x["menor"] <= d["ultimo_dia"] or x["dias"] <= 0 or not -100 < x["queda"] < 0 or (x["volta"] is not None and x["volta"] <= x["dias"]) for x in cic):
+        return ["ciclos: topo, menor fechamento e novo recorde incoerentes"]
+    data = dt.date.fromisoformat
+    for x in cic:
+        idade = (data(d["ultimo_dia"]) - data(x["topo"])).days
+        if (data(x["menor"]) - data(x["topo"])).days != x["dias"] or (x["volta"] or 0) > idade or (x["no_dia"] is not None and not -100 < x["no_dia"] <= 0):
+            return [f"ciclos: datas e dias do topo de {x['topo']} não batem"]
+    if cic[-1]["volta"] is None and cic[-1]["no_dia"] is None:
+        return ["ciclos: sem a queda de hoje no ciclo atual"]
+    return []
 
 
 def validar(d: dict, cat: dict, hoje: dt.date, anterior: dict | None = None, amostra: bool = False,
@@ -116,14 +172,18 @@ def validar(d: dict, cat: dict, hoje: dt.date, anterior: dict | None = None, amo
     if not erros:
         erros += _niveis(d, itens)
     faixas = {k: tuple(i["faixa"]) for k, i in itens.items()} | {"preco": (0.01, 1e8)}
-    for parte, tamanho in (("semanal", (fim - dt.date.fromisoformat(d["semanal"]["de"])).days // 7 + 1),
-                           ("diario", (fim - dt.date.fromisoformat(d["diario"]["de"])).days + 1)):
+    tamanhos = {"semanal": (fim - dt.date.fromisoformat(d["semanal"]["de"])).days // 7 + 1,
+                "diario": (fim - dt.date.fromisoformat(d["diario"]["de"])).days + 1}
+    for parte, tamanho in tamanhos.items():
         valores = d[parte]["valores"]
         if set(valores) != set(faixas):
             erros.append(f"{parte}: séries diferentes do catálogo")
             continue
         for k, v in valores.items():
-            erros += _serie(f"{parte}, {k}", v, tamanho, faixas[k], k == "p200w" and parte == "semanal")
+            erros += _serie(f"{parte}, {k}", v, tamanho, faixas[k], k == "p200w" and parte == "semanal", parte == "diario")
+    if not erros:
+        erros += _referencias(d, cat, tamanhos, faixas)
+    erros += _ciclos(d)
     n = len(itens)
     corr = d["correlacao"]
     if sorted(corr["ordem"]) != sorted(itens) or sorted(x for g in corr["grupos"] for x in g) != sorted(itens):
@@ -141,7 +201,8 @@ def validar(d: dict, cat: dict, hoje: dt.date, anterior: dict | None = None, amo
         if not aceitar_revisao:
             erros += passado_mudou(d, anterior)
     if not erros and not aceitar_revisao:
-        erros += salto_no_ultimo_dia(d, faixas)
+        erros += salto_no_ultimo_dia(d["diario"], faixas)
+        erros += salto_no_ultimo_dia(d["referencias"]["diario"], {k: (1e-6, 1e9) for k in d["referencias"]["diario"]["valores"]})
     return erros
 
 
@@ -154,8 +215,10 @@ def passado_mudou(d: dict, anterior: dict) -> list[str]:
     """Séries em que boa parte dos pontos já publicados mudou: nas semanas desde 2012 e nos dias dos últimos 12 meses, que
     pegam um erro recente."""
     erros = []
-    for nome, unidade in (("semanal", "semanas já publicadas"), ("diario", "dias já publicados")):
-        antes, agora = anterior.get(nome) or {}, d[nome]
+    partes = [(nome, unidade, anterior.get(nome) or {}, d[nome], False) for nome, unidade in (("semanal", "semanas já publicadas"), ("diario", "dias já publicados"))]
+    if anterior.get("referencias"):   # o arquivo publicado antes das linhas de referência não as tem
+        partes += [(nome, unidade, anterior["referencias"][nome], d["referencias"][nome], True) for nome, unidade, *_ in partes[:2]]
+    for nome, unidade, antes, agora, em_dolares in partes:
         if antes.get("passo") != agora["passo"] or (nome == "semanal" and antes.get("de") != agora["de"]):
             erros.append(f"{nome}: as séries mudaram de começo ou de passo")
             continue
@@ -165,7 +228,8 @@ def passado_mudou(d: dict, anterior: dict) -> list[str]:
             if not pares:
                 continue
             # perto de zero (lucro no papel) a diferença relativa explode; aí vale a escala típica da própria série
-            escala = sorted(abs(x) for x, _ in pares)[len(pares) // 2]
+            # (em dólares, o preço de 2012 é mil vezes menor que o de hoje, e cada ponto se compara com ele mesmo)
+            escala = 0 if em_dolares else sorted(abs(x) for x, _ in pares)[len(pares) // 2]
             mudaram = sum(abs(x - y) > MUDOU * max(abs(x), escala) for x, y in pares)
             if mudaram > PARTE_QUE_MUDOU * len(pares):
                 erros.append(f"{k}: {mudaram} de {len(pares)} {unidade} mudaram mais de {MUDOU:.0%}")

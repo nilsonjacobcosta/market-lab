@@ -293,5 +293,185 @@
   "falta": "Só o custo médio e o preço têm segunda fonte. As outras séries vêm só do Bitview, que tem o código aberto.",
   "sem": "Nesta coleta, a segunda fonte não veio. Preço e custo médio não foram conferidos hoje.",
   "parou": "ATENÇÃO: a segunda fonte parou em {ate}. Depois disso, preço e custo médio não foram conferidos."
+ },
+ "referencias": {
+  "oque": {
+   "mvrv": "O que se pagou, em média, por todas as moedas.",
+   "sth_mvrv": "O que pagou, em média, quem comprou nos últimos 150 dias.",
+   "lth_mvrv": "O que pagou, em média, quem guarda há mais de 150 dias.",
+   "p200w": "Média dos últimos 1.400 fechamentos, quase quatro anos.",
+   "p200d": "Média dos últimos 200 fechamentos."
+  },
+  "sem_estudo": "medida criada por analistas do setor. Em busca de 29/12/2026, não localizamos estudo revisado por pares que a teste.",
+  "origens": {
+   "ark": {
+    "texto": "Puell e Check (2023), “Cointime Economics”, ARK Invest e Glassnode",
+    "url": "https://www.ark-invest.com/white-papers/cointime-economics"
+   },
+   "woo": {
+    "texto": "Woo e Puell (2019), “Experiments on Cumulative Destruction”",
+    "url": "https://woobull.com/experiments-on-cumulative-destruction/"
+   },
+   "glassnode": {
+    "texto": "Glassnode, definição e autoria dos modelos",
+    "url": "https://studio.glassnode.com/charts/btc-onchain-originals"
+   }
+  },
+  "fichas": {
+   "tmm": {
+    "nome": "Custo médio das moedas mais ativas",
+    "termo": "True Market Mean",
+    "busca": "media verdadeira mercado ativo investidor custo",
+    "pergunta": "O preço está acima ou abaixo do custo médio estimado das moedas mais ativas?",
+    "oque": "Custo médio estimado das moedas que circulam no mercado, sem as paradas há muito tempo e sem o que os mineradores receberam.",
+    "como": "É parecido com o custo médio de todos, mas tira da conta as moedas que quase não se movem. Por isso costuma ficar acima dele. A rede não mostra quem negocia: é uma estimativa.",
+    "regra": "Valor realizado menos o que os mineradores receberam, dividido pela oferta ativa.",
+    "rapida": {
+     "pergunta": "Ele costuma ficar acima do custo médio de todos porque:",
+     "opcoes": [
+      "tira as moedas paradas há muitos anos",
+      "soma as taxas pagas"
+     ],
+     "certa": 0,
+     "explica": "Essas moedas foram compradas a preços muito menores e puxam o custo de todos para baixo."
+    },
+    "nao": {
+     "nunca": "Que o preço volta a este valor.",
+     "ja": "Que o preço volta a este valor. Desde 2012, o período mais longo abaixo dele durou {maior}, contando as pausas."
+    },
+    "origens": [
+     "ark"
+    ],
+    "pesquisa": {
+     "nivel": "C"
+    }
+   },
+   "cvdd": {
+    "nome": "Valor das moedas antigas que se moveram",
+    "termo": "CVDD",
+    "busca": "cumulative value days destroyed dias destruidos piso",
+    "pergunta": "O preço está acima da linha que acumula o valor das moedas antigas que se moveram?",
+    "oque": "Soma, desde o começo, o valor das moedas movidas vezes o tempo em que ficaram paradas, dividida pela idade do mercado.",
+    "como": "A linha só sobe quando moedas paradas há tempo se movem a preços altos. Ela é usada como referência de fundo de ciclo.",
+    "regra": "Soma diária de (dias destruídos × preço) ÷ (idade do mercado em dias × 6 milhões). O autor diz que os 6 milhões são um ajuste arbitrário.",
+    "rapida": {
+     "pergunta": "Uma linha que nunca tinha sido furada foi furada. Isso mostra que:",
+     "opcoes": [
+      "a conta estava errada",
+      "o passado não garante a regra"
+     ],
+     "certa": 1,
+     "explica": "Com três ou quatro ciclos, uma regra pode valer em todos e falhar no seguinte. O próprio autor avisou que ela podia não funcionar em ciclos futuros."
+    },
+    "nao": {
+     "nunca": "Que ela segura o preço. Nunca ter sido furada é uma descrição do passado.",
+     "ja": "Que ela segura o preço. De 2012 a {vespera}, nenhum fechamento diário ficou abaixo dela; desde então, {ficaram}."
+    },
+    "origens": [
+     "woo",
+     "glassnode"
+    ],
+    "pesquisa": {
+     "nivel": "B",
+     "texto": "um estudo com dados de dezembro de 2013 a abril de 2025 testou a regra de comprar com o preço a até 1% desta linha. Foram três entradas, em janeiro de 2015, dezembro de 2018 e novembro de 2022, com resultado maior, considerando o risco, do que guardar o bitcoin o tempo todo. Mas a saída era no topo de cada ciclo, que só se conhece depois, e não houve teste em dados novos. A amostra termina antes de dezembro de 2026, quando a linha foi furada. Isso não diz o que fazer hoje.",
+     "refs": [
+      "grobys"
+     ]
+    }
+   },
+   "vaulted": {
+    "nome": "Custo médio ajustado pelas moedas paradas",
+    "termo": "Vaulted Price",
+    "busca": "cofre guardado teto longo prazo",
+    "pergunta": "Onde ficaria o custo médio se ele fosse dividido só pela parte parada da rede?",
+    "oque": "O custo médio de todos dividido pela fração da rede que está parada.",
+    "como": "Quanto mais moedas antigas se movem, menor a parte parada e mais alta a linha. Alguns painéis a chamam de teto.",
+    "regra": "Custo médio de todos ÷ (1 − Liveliness).",
+    "rapida": {
+     "pergunta": "Se muitas moedas antigas se movem, esta linha:",
+     "opcoes": [
+      "sobe",
+      "desce"
+     ],
+     "certa": 0,
+     "explica": "A parte parada diminui, e dividir por um número menor dá um resultado maior."
+    },
+    "nao": {
+     "nunca": "Que o preço chega até ela.",
+     "ja": "Que o preço chega até ela. Desde 2012, ele ficou abaixo dela em {parte} dos dias."
+    },
+    "origens": [
+     "ark",
+     "glassnode"
+    ],
+    "pesquisa": {
+     "nivel": "C"
+    }
+   },
+   "balanced": {
+    "nome": "Custo médio menos o valor já transferido",
+    "termo": "Balanced Price",
+    "busca": "balanceado equilibrio fundo piso",
+    "pergunta": "O preço está acima da diferença entre o que se pagou e o que já foi gasto?",
+    "oque": "O custo médio de todos menos uma média histórica do valor das moedas movidas.",
+    "como": "Fica bem abaixo do custo médio. Poucas quedas chegaram até ela.",
+    "regra": "Custo médio de todos − preço transferido. O preço transferido é a soma de (dias destruídos × preço) ÷ (oferta × idade do mercado em dias).",
+    "rapida": {
+     "pergunta": "Se o preço chegou à linha em só três quedas, elas são:",
+     "opcoes": [
+      "prova de que ela funciona",
+      "poucas para virar regra"
+     ],
+     "certa": 1,
+     "explica": "Com três casos, a coincidência ainda é uma explicação possível."
+    },
+    "nao": {
+     "nunca": "Que o preço precisa chegar até ela em toda queda.",
+     "ja": "Que o preço precisa chegar até ela em toda queda. Desde 2012, ele passou {abaixo} abaixo dela, em {casos}."
+    },
+    "origens": [
+     "woo",
+     "glassnode"
+    ],
+    "pesquisa": {
+     "nivel": "C"
+    }
+   },
+   "delta": {
+    "nome": "Custo médio menos a média histórica do valor de mercado",
+    "termo": "Delta Price",
+    "busca": "delta cap fundo piso minimo",
+    "pergunta": "O preço está acima do custo médio, descontada a média histórica do valor de mercado?",
+    "oque": "O custo médio de todos menos a média do valor de mercado desde o começo, por moeda.",
+    "como": "Compara o que se pagou com a média do valor de mercado em toda a história. Ela e o CVDD se revezam como a referência mais baixa da lista.",
+    "regra": "(Valor realizado − média do valor de mercado desde o primeiro dia com preço) ÷ oferta de hoje.",
+    "rapida": {
+     "pergunta": "Uma linha nunca furada desde 2012 é:",
+     "opcoes": [
+      "um limite para o preço",
+      "uma descrição do passado"
+     ],
+     "certa": 1,
+     "explica": "Ela resume poucos ciclos. O CVDD também nunca tinha sido furado, até ser."
+    },
+    "nao": {
+     "nunca": "Que ela é o limite da queda. Nenhum fechamento desde 2012 ficou abaixo dela, mas o CVDD também já teve esse histórico, até ser furado.",
+     "ja": "Que ela é o limite da queda. De 2012 a {vespera}, nenhum fechamento diário ficou abaixo dela; desde então, {ficaram}."
+    },
+    "origens": [
+     "glassnode"
+    ],
+    "pesquisa": {
+     "nivel": "C"
+    }
+   }
+  },
+  "termos": {
+   "mvrv": "Realized Price",
+   "sth_mvrv": "STH Realized Price",
+   "lth_mvrv": "LTH Realized Price",
+   "p200w": "200W MA",
+   "p200d": "200D MA"
+  }
  }
 }

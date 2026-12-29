@@ -228,7 +228,7 @@ test("nível de evidência sempre com o significado, na ficha e na lista", () =>
 test("busca: palavras comuns, sem acento, sinônimos e termo técnico", () => {
   const primeiro = (q) => R.achar(q)[0];
   assert.deepEqual(["custo", "mineração", "MINERACAO", "caro", "barato", "moedas antigas", "quem comprou há pouco", "MVRV", "halving", "liveliness", "lucro", "dinheiro"].map(primeiro),
-    ["mvrv", "puell", "puell", "mvrv", "mvrv", "liveliness", "sth_mvrv", "mvrv", "puell", "liveliness", "nupl", "rhodl"]);
+    ["mvrv", "puell", "puell", "mvrv", "mvrv", "cvdd", "sth_mvrv", "mvrv", "puell", "liveliness", "nupl", "rhodl"]);
   assert.deepEqual(new Set(R.achar("200")), new Set(["p200w", "p200d"]));
   assert.deepEqual(R.achar("xyz"), []); assert.deepEqual(R.achar("que é a"), []);
   assert.ok(R.achar("lucro").length <= 6);

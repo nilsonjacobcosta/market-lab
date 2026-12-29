@@ -56,7 +56,23 @@ def brutas(agora: dt.datetime = AGORA) -> dict[str, list]:
     mvrv, sth, lth = div(preco, custo), div(preco, novo), div(preco, antigo)
     fatia = [None if a is None else min(0.94, max(0.08, 0.35 * a ** 0.7)) for a in mvrv]
     media_ano = _media(preco, 365)
+    minerado = [None if a is None else a / (4 + 3 * b) for a, b in zip(custo, fatia)]
+    oferta = nada + [2e7 * (1 - math.exp(-(i + 200) / 1100)) for i in range(n - inicio)]   # cresce depressa no começo, como a real
+    em_caixa = lambda v: [None if a is None else a * b for a, b in zip(v, oferta)]  # noqa: E731
+    transferido, soma = [], 0.0
+    for a, b in zip(custo, antigo):
+        soma = None if a is None else max(soma or 0, 0.3 * min(a, b))
+        transferido.append(soma)
+    media_tudo, soma, dias = [], 0.0, 0
+    for a, q in zip(preco, oferta):
+        soma, dias = soma + (0 if a is None else a * q), dias + (a is not None)
+        media_tudo.append(None if a is None else soma / dias / q)
+    conta = lambda f, *v: [None if None in x else f(*x) for x in zip(*v)]  # noqa: E731
     return {
+        "true_market_mean": conta(lambda a, b, e: (a - b) / e, custo, minerado, velho), "transferred_price": transferido,
+        "cvdd": conta(lambda a, q: a * q / 6e6, transferido, oferta), "vaulted_price": conta(lambda a, b: a / (1 - b), custo, velho),
+        "balanced_price": conta(lambda a, b: a - b, custo, transferido), "delta_price": conta(lambda a, b: a - b, custo, media_tudo),
+        "price_sma_350d": _media(preco, 350),
         "price_close": preco, "realized_price": custo, "sth_realized_price": novo, "lth_realized_price": antigo,
         "price_sma_200w": _media(preco, 1400), "price_sma_200d": _media(preco, 200),
         "mvrv": mvrv, "sth_mvrv": sth, "lth_mvrv": lth, "nupl": c.lucro(mvrv), "sth_nupl": c.lucro(sth), "lth_nupl": c.lucro(lth),
@@ -64,8 +80,8 @@ def brutas(agora: dt.datetime = AGORA) -> dict[str, list]:
         "price_drawdown": [None if a is None else 100 * (a / b - 1) for a, b in zip(preco, topo)],
         "reserve_risk": [None if a is None else min(0.09, 0.0011 * a * (1 + 9 * math.exp(-i / 1500))) for i, a in enumerate(lth)],
         "rhodl_ratio": ruido([None if a is None else 420 * a ** 2 for a in mvrv], 0.25),
-        "realized_cap": custo, "sth_realized_cap": [None if a is None else a * b for a, b in zip(custo, fatia)],
-        "market_cap": preco, "thermo_cap": [None if a is None else a / (4 + 3 * b) for a, b in zip(custo, fatia)],
+        "realized_cap": em_caixa(custo), "sth_realized_cap": em_caixa([None if a is None else a * b for a, b in zip(custo, fatia)]),
+        "market_cap": em_caixa(preco), "thermo_cap": em_caixa(minerado),
         "liveliness": velho, "puell_multiple": ruido(div(preco, media_ano), 0.08),
         "sopr_1w": ruido([None if a is None else 1 + 0.03 * math.log(a) for a in sth], 0.012),
         "sth_sopr_1w": ruido([None if a is None else 1 + 0.02 * math.log(a) for a in sth], 0.01),

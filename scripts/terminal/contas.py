@@ -94,6 +94,35 @@ def domingos(de: int, ate: int) -> list[int]:
     return [i for i in range(de, ate + 1) if (EPOCA + dt.timedelta(days=i)).weekday() == 6]
 
 
+def abaixo(razao: list, de: int) -> dict:
+    """Quantos dias a série (preço ÷ linha) passou abaixo de 1 a partir da posição `de`, em quantos dias com dado, e o menor
+    valor com a posição dele. Quem está em cima da linha não está abaixo."""
+    x = [(v, i) for i, v in enumerate(razao[de:], de) if v is not None]
+    menor, onde = min(x)
+    return {"desde": x[0][1], "dias": len(x), "abaixo": sum(v < 1 for v, _ in x), "menor": menor, "menor_em": onde}
+
+
+def ciclos(preco: list, maximos: list, de: int, espera: int = 365) -> list[dict]:
+    """Ciclos entre recordes: cada maior preço, a partir da posição `de`, que ficou mais de `espera` dias sem ser superado.
+    `maximos` é o maior preço já visto até cada dia. Devolve posições: topo, menor fechamento depois dele e o novo recorde
+    (None se ainda não veio)."""
+    out, topo = [], None
+    validos = [(i, m) for i, m in enumerate(maximos) if m is not None and preco[i] is not None]
+    fim = validos[-1][0] + 1
+    recordes = []
+    for i, m in validos:
+        if topo is None or m > topo * 1.0001:   # a folga cobre o arredondamento da fonte
+            topo = m
+            recordes.append(i)
+    for a, b in zip(recordes, recordes[1:] + [None]):
+        ate = fim if b is None else b
+        if a < de or ate - 1 - a < espera:
+            continue
+        menor = min((preco[i], i) for i in range(a + 1, ate) if preco[i] is not None)[1]
+        out.append({"topo": a, "menor": menor, "volta": b})
+    return out
+
+
 # ---------------------------------------------------------------- correlação e grupos
 
 

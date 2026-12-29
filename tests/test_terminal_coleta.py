@@ -89,6 +89,24 @@ class ContasTests(unittest.TestCase):
         self.assertEqual(c.periodos_abaixo([2, 0.9, 0.9] + [2] * 90 + [0.9], 1), [(1, 93, 3)], "93 dias de duração, só 3 abaixo")
         self.assertEqual(c.periodos_abaixo([1, 1.2], 1), [], "em cima da linha não é abaixo")
 
+    def test_dias_abaixo_da_linha(self):
+        self.assertEqual(c.abaixo([0.1, None, 2, 1, 0.8, None, 0.9], 1), {"desde": 2, "dias": 4, "abaixo": 2, "menor": 0.8, "menor_em": 4}, "em cima da linha não é abaixo, e o que veio antes de `de` não conta")
+        self.assertEqual(c.abaixo([2, 3], 0)["abaixo"], 0)
+
+    def test_ciclos_entre_recordes(self):
+        def maximos(v):
+            out, m = [], 0
+            for x in v:
+                m = max(m, x); out.append(m)
+            return out
+
+        v = [1, 5] + [3] * 50 + [6] + [4] * 200 + [2] + [4] * 200 + [7, 10] + [8] * 364 + [5]
+        self.assertEqual(c.ciclos(v, maximos(v), 0), [{"topo": 52, "menor": 253, "volta": 454}, {"topo": 455, "menor": 820, "volta": None}], "o recorde superado em 51 dias não abre ciclo, e o de 365 dias abre")
+        self.assertEqual([x["topo"] for x in c.ciclos(v[:-1], maximos(v[:-1]), 0)], [52], "com 364 dias, ainda não se sabe")
+        self.assertEqual([x["topo"] for x in c.ciclos(v, maximos(v), 100)], [455])
+        folga = [10] + [9] * 100 + [9] * 300
+        self.assertEqual(c.ciclos(folga, [10] * 101 + [10.0005] * 300, 0), [{"topo": 0, "menor": 1, "volta": None}], "arredondamento da fonte não é recorde")
+
     def test_postos_dividem_os_empates(self):
         self.assertEqual(c.postos([10, 30, 20, 20]), [1, 4, 2.5, 2.5])
 
@@ -148,7 +166,8 @@ class LeituraTests(unittest.TestCase):
             return json.dumps([{"index": "day1", "start": 0, "end": 1, "data": [1]} for _ in pedidos[-1]])
 
         s = t.coletar(CAT, buscar)
-        self.assertEqual({len(p) for p in pedidos}, {2})
+        self.assertEqual({len(p) for p in pedidos[:-1]}, {2})
+        self.assertIn(len(pedidos[-1]), (1, 2))
         self.assertEqual(sorted(x for p in pedidos for x in p), sorted(s))
         self.assertEqual(set(s), set(BRUTAS), "a amostra tem as mesmas séries que a coleta pede")
 
@@ -230,6 +249,11 @@ class MontagemTests(unittest.TestCase):
         queda[c.indice("2019-05-08")] += 1   # o maior preço implícito cairia cerca de 1% naquele dia
         with self.assertRaisesRegex(ValueError, "maior preço já visto caiu em 2019-05-08"):
             com(price_drawdown=queda)
+        for serie, nome in (("true_market_mean", "tmm"), ("cvdd", "cvdd"), ("vaulted_price", "vaulted"), ("balanced_price", "balanced"), ("delta_price", "delta"), ("price_sma_350d", "p50w")):
+            torta = BRUTAS[serie][:]
+            torta[c.indice("2019-05-08")] *= 1.03
+            with self.assertRaisesRegex(ValueError, f"^{nome} não bate com a conta refeita em 2019-05-08"):
+                com(**{serie: torta})
         with self.assertRaisesRegex(ValueError, "sth_nupl não bate"):
             com(sth_nupl=[None if x is None else x + 0.01 for x in BRUTAS["sth_nupl"]])
 
@@ -302,6 +326,45 @@ class MontagemTests(unittest.TestCase):
         topo = AMOSTRA["niveis"]["drawdown"]["valor"]
         self.assertAlmostEqual((AMOSTRA["preco"] / topo - 1) * 100, AMOSTRA["indicadores"]["drawdown"]["valor"], places=1)
 
+    def test_referencias_saem_das_series(self):
+        s, r = t.dias_completos(BRUTAS, HOJE), AMOSTRA["referencias"]
+        de, itens = c.indice(t.DESDE_GRAFICO), {i["id"]: i for i in CAT["referencias"]["itens"]}
+        self.assertEqual(list(r["linhas"]), list(itens))
+        for k, x in r["linhas"].items():
+            pares = [(p, v) for p, v in zip(s["price_close"][de:], s[itens[k]["serie"]][de:]) if v is not None]
+            self.assertEqual((x["dias"], x["abaixo"]), (len(pares), sum(p < v for p, v in pares)), k)
+            self.assertAlmostEqual(x["menor"], min(p / v for p, v in pares), places=5, msg=k)
+            self.assertEqual("periodos" in x, "indicador" not in itens[k], k)
+            if "periodos" in x:
+                self.assertEqual(sum(y[3] for y in x["periodos"]), x["abaixo"], k)
+                self.assertEqual(r["diario"]["valores"][k][-1], c.arredondar(x["valor"]), k)
+        self.assertEqual(r["linhas"]["p200w"]["desde"], "2014-06-15")
+
+    def test_periodo_que_comecou_antes_de_2012_conta_so_desde_2012(self):
+        s, de = t.dias_completos(BRUTAS, HOJE), c.indice(t.DESDE_GRAFICO)
+        s["cvdd"] = [v if i < de - 40 or i >= de + 10 or v is None else 2 * p for i, (v, p) in enumerate(zip(s["cvdd"], s["price_close"]))]
+        ind = {i["id"]: t.calcular(i, s) for i in CAT["indicadores"]}
+        x = t.referencias(CAT, s, ind, [de], [len(s["cvdd"]) - 1])["linhas"]["cvdd"]
+        self.assertEqual(x["periodos"][0][0], "2012-01-01")
+        self.assertEqual(sum(p[3] for p in x["periodos"]), x["abaixo"])
+
+    def test_ciclos_da_amostra(self):
+        s, cic = t.dias_completos(BRUTAS, HOJE), AMOSTRA["ciclos"]
+        self.assertGreaterEqual(len(cic), 2)
+        hoje = (dt.date.fromisoformat(AMOSTRA["ultimo_dia"]) - dt.date.fromisoformat(cic[-1]["topo"])).days
+        for x in cic:
+            topo = c.indice(x["topo"])
+            self.assertEqual(c.dia(topo + x["dias"]), x["menor"])
+            self.assertAlmostEqual(x["queda"], s["price_drawdown"][topo + x["dias"]], places=2)
+            if x["volta"] is not None and hoje >= x["volta"]:
+                self.assertIsNone(x["no_dia"], "depois do novo recorde, a queda já é de outro topo")
+            else:
+                self.assertAlmostEqual(x["no_dia"], s["price_drawdown"][topo + hoje], places=2)
+        self.assertIn(None, [x["no_dia"] for x in cic], "a amostra passa por esse caso")
+        furo = BRUTAS["price_drawdown"][:]
+        furo[c.indice(cic[0]["menor"])] = None
+        self.assertEqual(t.montar(CAT, {**BRUTAS, "price_drawdown": furo}, AGORA)["ciclos"][1:], cic[1:], "um dia sem valor não para a coleta")
+
     def test_correlacao_cobre_os_vinte(self):
         corr, ids = AMOSTRA["correlacao"], [i["id"] for i in CAT["indicadores"]]
         self.assertEqual(len(ids), 20)
@@ -367,7 +430,9 @@ class AceiteTests(unittest.TestCase):
         self.reprova(d, "diario: séries diferentes")
         d = publicavel(); d["semanal"]["valores"]["mvrv"].pop()
         self.reprova(d, "semanal, mvrv: 781 pontos, esperava 782")
-        d = publicavel(); d["semanal"]["valores"]["mvrv"][0] = None
+        d = publicavel(); d["semanal"]["valores"]["mvrv"][0] = d["semanal"]["valores"]["mvrv"][-1] = d["diario"]["valores"]["mvrv"][0] = None
+        self.assertEqual(aceite.validar(d, CAT, HOJE), [], "um furo isolado na ponta não segura a publicação")
+        d["semanal"]["valores"]["mvrv"][:8] = [None] * 8
         self.reprova(d, "semanal, mvrv: sem dado no começo")
         self.assertIsNone(publicavel()["semanal"]["valores"]["p200w"][0], "só a média de 200 semanas começa depois")
 
@@ -380,6 +445,39 @@ class AceiteTests(unittest.TestCase):
         self.reprova(d, "escada: preço ÷ drawdown dá")
         d = publicavel(); d["niveis"]["p200d"]["valor"] = 0
         self.reprova(d, "escada: preço ou referência sem número")
+
+    def test_referencias_e_ciclos_incoerentes(self):
+        def com(mudar):
+            d = publicavel(); mudar(d["referencias"], d)
+            return d
+
+        def linha(k, **v):
+            return com(lambda r, d: r["linhas"][k].update(v))
+
+        self.reprova(linha("cvdd", valor=0), "referência cvdd: preço ÷ 0 fora")
+        self.reprova(linha("tmm", valor=1), "referência tmm: preço ÷ 1 fora")
+        self.reprova(linha("vaulted", abaixo=999999), "referência vaulted: contagem")
+        self.reprova(linha("mvrv", valor=AMOSTRA["niveis"]["mvrv"]["valor"] * 1.02), "referência mvrv: valor diferente do da escada")
+        self.reprova(com(lambda r, d: r["linhas"].pop("delta")), "referências diferentes do catálogo: ['delta']")
+        self.reprova(com(lambda r, d: r["diario"]["valores"].pop("p50w")), "referências, diario: séries")
+        self.reprova(com(lambda r, d: r["diario"]["valores"]["cvdd"].__setitem__(-1, None)), "referências, diario, cvdd: sem dado no último ponto")
+        self.reprova(com(lambda r, d: r["semanal"]["valores"]["tmm"].__setitem__(300, 1e8)), "referências, semanal, tmm: preço ÷ linha fora da faixa no ponto 300")
+        self.reprova(com(lambda r, d: r["diario"]["valores"]["cvdd"].__setitem__(-1, r["diario"]["valores"]["cvdd"][-2] * 1.4)), "cvdd: salto fora do comum")
+        self.reprova(com(lambda r, d: d["ciclos"].reverse()), "ciclos: fora de ordem")
+        self.reprova(com(lambda r, d: d["ciclos"].clear()), "ciclos: nenhum")
+        self.reprova(com(lambda r, d: d["ciclos"][0].update(volta=1)), "ciclos: topo, menor")
+        for errado in ({"dias": 10}, {"volta": 9999}, {"no_dia": 50}):
+            self.reprova(com(lambda r, d: d["ciclos"][0].update(errado)), "ciclos: datas e dias")
+        self.reprova(linha("tmm", dias=3, abaixo=1), "referência tmm: 3 dias com dado")
+        self.reprova(linha("tmm", periodos=[]), "referência tmm: os períodos não somam")
+
+    def test_referencias_ja_publicadas_que_mudam(self):
+        antes, d = publicavel(), publicavel()
+        v = d["referencias"]["semanal"]["valores"]["balanced"]
+        v[200:240] = [x * 1.05 for x in v[200:240]]
+        self.reprova(d, "balanced: 40 de 782 semanas já publicadas", anterior=antes)
+        del antes["referencias"], antes["ciclos"]
+        self.assertEqual(aceite.validar(publicavel(), CAT, HOJE, anterior=antes), [], "o arquivo publicado antes das referências não trava a primeira coleta")
 
     def test_segunda_fonte_longe_demais(self):
         d = publicavel(); d["conferencia"]["preco"]["ultima"] = 11

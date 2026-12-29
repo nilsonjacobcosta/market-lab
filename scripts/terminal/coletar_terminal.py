@@ -13,6 +13,8 @@ Regras:
 - As identidades são conferidas na própria coleta: MVRV = preço ÷ custo (de todos, de quem comprou há pouco e de quem guarda há
   mais tempo), NUPL = 1 − 1 ÷ MVRV, as duas médias refeitas com os fechamentos e maior preço que nunca cai. Elas pegam uma troca
   de unidade ou de definição na fonte.
+- As linhas de referência em dólares que não vêm de um indicador (True Market Mean, CVDD, Vaulted, Balanced, Delta e média de 50
+  semanas) são refeitas com séries mais simples e comparadas com as da fonte, dia a dia.
 - Um dia isolado sem valor na fonte não para a coleta: ele fica sem ponto no gráfico e fora da correlação. O aceite limita
   quantos podem faltar.
 """
@@ -49,6 +51,7 @@ OUTROS_COMECOS = ("2018-01-01", "2020-01-01")
 SEM_VALOR = 0.02               # parte dos domingos que pode faltar na correlação
 QUARTO = 25                    # quarto mais baixo do histórico, em %
 MEDIAS = {"price_sma_200d": 200, "price_sma_200w": 1400}   # dias de cada média, para refazer e conferir
+FOLGA_REFERENCIA = 0.015       # as linhas refeitas; em 2012 o preço de centavos arredondado explica até 1,1%
 FICHA = 7                      # algarismos dos números que a página arredonda de novo; nas séries dos gráficos bastam 5
 
 
@@ -71,6 +74,7 @@ def series_do_catalogo(cat: dict) -> list[str]:
     nomes = [cat["preco"], cat["custo"], *cat["niveis"].values()]
     for i in cat["indicadores"]:
         nomes += i["series"] + ([i["confere_com"]] if "confere_com" in i else [])
+    nomes += [r["serie"] for r in cat["referencias"]["itens"]] + cat["referencias"]["apoio"]
     return list(dict.fromkeys(nomes))
 
 
@@ -155,6 +159,76 @@ def conferir_identidades(cat: dict, s: dict[str, list], ind: dict[str, list]) ->
         if x < maior * 0.999:
             raise ValueError(f"o maior preço já visto caiu em {c.dia(i)}: a distância do maior preço mudou de unidade?")
         maior = max(maior, x)
+
+
+def refazer_referencias(s: dict[str, list]) -> dict[str, list]:
+    """As linhas de referência sem indicador próprio, refeitas a partir de séries mais simples, em dólares por moeda."""
+    preco, custo, valor = s["price_close"], s["realized_price"], s["market_cap"]
+    media, soma, n = [], 0.0, 0   # média de todos os valores de mercado desde o primeiro dia com preço
+    for p, v in zip(preco, valor):
+        if p and v is not None:
+            soma, n = soma + v, n + 1
+        media.append(soma / n if n else None)
+
+    def dia_a_dia(conta, *nomes: str) -> list:
+        colunas = [s[k] for k in nomes]
+        return [None if not p or not v or None in x else conta(v / p, *x) for p, v, *x in zip(preco, valor, *colunas)]
+
+    return {
+        "tmm": dia_a_dia(lambda oferta, real, minerado, viva: (real - minerado) / (oferta * viva) if viva else None, "realized_cap", "thermo_cap", "liveliness"),
+        "cvdd": dia_a_dia(lambda oferta, transferido: transferido * oferta / 6e6, "transferred_price"),
+        "vaulted": dia_a_dia(lambda oferta, c_, viva: c_ / (1 - viva) if viva < 1 else None, "realized_price", "liveliness"),
+        "balanced": dia_a_dia(lambda oferta, c_, transferido: c_ - transferido, "realized_price", "transferred_price"),
+        "delta": [None if not p or not v or r is None else r - m * p / v for p, v, r, m in zip(preco, valor, custo, media)],
+        "p50w": c.media(preco, 350),
+    }
+
+
+def conferir_referencias(cat: dict, s: dict[str, list]) -> None:
+    """Levanta erro se uma linha refeita se afastar da série da fonte em qualquer dia desde 2012."""
+    refeitas, de = refazer_referencias(s), c.indice(DESDE_GRAFICO)
+    sem_conta = {r["id"] for r in cat["referencias"]["itens"] if "indicador" not in r} ^ set(refeitas)
+    if sem_conta:
+        raise ValueError(f"linha de referência sem conferência: {sorted(sem_conta)}")
+    for r in cat["referencias"]["itens"]:
+        for i, (nossa, deles) in enumerate(zip(refeitas.get(r["id"], []), s[r["serie"]])):
+            if i >= de and None not in (nossa, deles) and abs(nossa - deles) > FOLGA_REFERENCIA * abs(deles):
+                raise ValueError(f"{r['id']} não bate com a conta refeita em {c.dia(i)}")
+
+
+def referencias(cat: dict, s: dict[str, list], ind: dict[str, list], semanas: list[int], recentes: list[int]) -> dict:
+    """Cada linha em dólares: valor, dias com o preço abaixo dela, maior distância e as séries do gráfico. As séries das
+    que têm indicador saem dele, na página (preço ÷ razão), e não se repetem aqui."""
+    preco, de = s[cat["preco"]], c.indice(DESDE_GRAFICO)
+    linhas, novas = {}, {}
+    for r in cat["referencias"]["itens"]:
+        v = s[r["serie"]]
+        razao = ind[r["indicador"]] if "indicador" in r else c.razao(preco, v)
+        a = c.abaixo(razao, de)
+        linhas[r["id"]] = {"valor": c.arredondar(v[-1], FICHA), "desde": c.dia(a["desde"]), "dias": a["dias"], "abaixo": a["abaixo"],
+                           "menor": c.arredondar(a["menor"], FICHA), "menor_em": c.dia(a["menor_em"])}
+        if "indicador" not in r:
+            novas[r["id"]] = v
+            linhas[r["id"]]["periodos"] = [[c.dia(x), c.dia(y), y - x + 1, n] for x, y, n in c.periodos_abaixo([None] * de + razao[de:], 1)]   # só desde 2012, como a contagem de dias
+    curto = lambda dias: {k: [None if v[i] is None else c.arredondar(v[i]) for i in dias] for k, v in novas.items()}  # noqa: E731
+    return {"linhas": linhas, "semanal": {"de": DESDE_GRAFICO, "passo": 7, "valores": curto(semanas)},
+            "diario": {"de": c.dia(recentes[0]), "passo": 1, "valores": curto(recentes)}}
+
+
+def ciclos(cat: dict, s: dict[str, list]) -> list[dict]:
+    """Os ciclos entre recordes desde 2012, com a queda no mesmo dia em que o atual está hoje."""
+    preco, maximos = s[cat["preco"]], topos(s)
+    fim, cic = len(preco) - 1, c.ciclos(preco, maximos, c.indice(DESDE_GRAFICO))
+    if not cic:
+        raise ValueError("nenhum recorde ficou mais de um ano sem ser superado: a página não tem ciclo a mostrar")
+    hoje, out = fim - cic[-1]["topo"], []
+    for x in cic:
+        # a queda é sempre contra o topo do próprio ciclo; depois do novo recorde, ela já seria a de outro
+        queda = lambda i: None if preco[i] is None else c.arredondar((preco[i] / maximos[x["topo"]] - 1) * 100)  # noqa: B023, E731
+        igual = x["topo"] + hoje
+        out.append({"topo": c.dia(x["topo"]), "menor": c.dia(x["menor"]), "dias": x["menor"] - x["topo"], "queda": queda(x["menor"]),
+                    "volta": None if x["volta"] is None else x["volta"] - x["topo"], "no_dia": queda(igual) if igual <= fim and (x["volta"] is None or igual < x["volta"]) else None})
+    return out
 
 
 def epocas(v: list, halvings: list[str]) -> list[list]:
@@ -248,6 +322,7 @@ def montar(cat: dict, brutas: dict[str, list], agora_utc: dt.datetime, mercados:
     halvings = [h["data"] for h in ler_json(EVENTOS)["halvings"] if c.indice(h["data"]) <= fim]   # um halving futuro ainda não abriu época
     ind = {i["id"]: calcular(i, s) for i in cat["indicadores"]}
     conferir_identidades(cat, s, ind)
+    conferir_referencias(cat, s)
     ordem = [i["id"] for i in cat["indicadores"]]
     resumos = {i["id"]: resumo(i, ind[i["id"]], halvings) for i in cat["indicadores"]}
     corr, raro = correlacao(ordem, ind)
@@ -271,6 +346,8 @@ def montar(cat: dict, brutas: dict[str, list], agora_utc: dt.datetime, mercados:
         "conferencia": segunda_fonte(cat, s, mercados),
         "semanal": {"de": DESDE_GRAFICO, "passo": 7, "valores": curto(semanas)},
         "diario": {"de": c.dia(recentes[0]), "passo": 1, "valores": curto(recentes)},
+        "referencias": referencias(cat, s, ind, semanas, recentes),
+        "ciclos": ciclos(cat, s),
     }
 
 

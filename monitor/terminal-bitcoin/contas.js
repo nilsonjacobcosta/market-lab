@@ -200,8 +200,8 @@
   const SINONIMOS = {barato: "caro", barata: "caro", cara: "caro", minerador: "mineracao", mineradores: "mineracao", minerar: "mineracao", velhas: "antigas", maximo: "topo", ganho: "lucro", ganhos: "lucro", perda: "prejuizo"};
   const VAZIAS = new Set("que quem como para com uma dos das por nao esta estao tem mais".split(" "));
   function achar(t, consulta, quantos = 6) {
-    const ids = t.familias.flatMap((x) => x.indicadores), primeiros = new Set(t.familias.map((x) => x.indicadores[0]));
-    const textos = ids.map((id) => { const f = t.indicadores[id]; return [semAcento(`${f.nome} ${f.termo}`), semAcento(`${f.busca} ${f.pergunta}`)]; });
+    const niveis = t.referencias ? t.referencias.fichas : {}, ids = [...t.familias.flatMap((x) => x.indicadores), ...Object.keys(niveis)], primeiros = new Set(t.familias.map((x) => x.indicadores[0]));
+    const textos = ids.map((id) => { const f = t.indicadores[id] || niveis[id]; return [semAcento(`${f.nome} ${f.termo}`), semAcento(`${f.busca} ${f.pergunta}`)]; });
     const palavras = semAcento(consulta).split(/[^a-z0-9]+/).filter((x) => x.length > 1 && !VAZIAS.has(x)).map((x) => SINONIMOS[x] || x);
     return ids.map((id, i) => {
       let nota = 0;

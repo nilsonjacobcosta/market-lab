@@ -55,8 +55,8 @@ test("modo Avançado: os 30 dias antes na marca vazada, e o endereço guarda o m
   assert.deepEqual([antes.className, parseFloat(antes.style.left), parseFloat(hoje.style.left)], ["antes", r.posicao_30d, r.posicao]);
   assert.equal(p.$$(".familia details").length, 0);
   await p.tocar(p.$('[data-modo="iniciante"]'));
-  assert.ok(!p.w.location.search); assert.equal(p.$$(".familia details").length, 2);
-  await p.tocar(p.$('[data-modo="avancado"]')); assert.equal(p.w.location.search, "?modo=avancado");
+  assert.equal(p.w.location.search, "?sala=rede"); assert.equal(p.$$(".familia details").length, 2);
+  await p.tocar(p.$('[data-modo="avancado"]')); assert.equal(p.w.location.search, "?sala=rede&modo=avancado");
 });
 
 test("ficha: abre pelo toque, troca, e o voltar do celular fecha sem sair da página", async () => {
@@ -88,7 +88,7 @@ test("caminho das perguntas termina no mapa", async () => {
 
 test("busca: anuncia quantas achou, orienta quando não acha e não interpreta o que foi digitado", async () => {
   const p = await abrir();
-  await p.buscar("mineracao"); assert.match(p.$("#achou").textContent, /^\d+ fichas encontradas\.$/); assert.ok(p.$$("#achados button").length >= 2);
+  await p.buscar("mineracao"); assert.match(p.$("#achou").textContent, /^\d+ resultados\.$/); assert.ok(p.$$("#achados button").length >= 2);
   await p.buscar("<img src=x onerror=1>"); assert.equal(p.$$("#achados img").length, 0); assert.match(p.$("#achados").textContent, /Nada com essa palavra/);
   await p.buscar("puell"); assert.equal(p.$("#achados button").textContent, "Receita dos mineradoresPuell Multiple"); await p.tocar(p.$("#achados button")); assert.equal(p.titulo(), "Puell Multiple"); assert.ok(p.$("#achados").hidden);
   await p.tocar(p.$("#f-fechar")); await p.esperar(60); assert.equal(p.d.activeElement.id, "abrir", "o foco volta para perto da busca, e não some");
@@ -114,4 +114,86 @@ test("sem dados, com dado a menos ou com a segunda fonte parada, a página diz o
   assert.match((await abrir("", {dados: d})).$("#terminal").textContent, /sem dado de Puell Multiple/);
   const v = structuredClone(DADOS); v.conferencia.custo.ate = "2026-06-28"; v.semanal.valores.sopr[300] = null;
   const q = await abrir("#sopr", {dados: v}); assert.deepEqual(q.erros, []); assert.match(q.$("#terminal").textContent, /ATENÇÃO: a segunda fonte parou em 28\/06\/2026/);
+});
+
+const sala = (p) => p.$("[data-sala][aria-current]").dataset.sala, visiveis = (p) => p.$$(".sala").filter((x) => !x.hidden).map((x) => x.dataset.de);
+
+test("salas: a primeira visita abre Preço e custos, os endereços antigos abrem Rede, e só uma aparece por vez", async () => {
+  for (const [endereco, esperada] of [["", "preco"], ["?modo=avancado", "rede"], ["#mvrv", "rede"], ["?sala=rede", "rede"], ["?sala=laboratorio", "laboratorio"], ["?sala=__proto__", "preco"]]) {
+    const p = await abrir(endereco); assert.deepEqual([sala(p), visiveis(p), p.erros], [esperada, [esperada], []], endereco);
+  }
+  const p = await abrir(); assert.ok(!p.w.location.search, "a visita comum tem o endereço limpo");
+  await p.tocar(p.$('[data-sala="rede"]')); assert.equal(p.w.location.search, "?sala=rede");
+  p.d.dispatchEvent(new p.w.KeyboardEvent("keydown", {key: "4", bubbles: true})); assert.equal(sala(p), "mineracao");
+  p.$("#q").dispatchEvent(new p.w.KeyboardEvent("keydown", {key: "2", bubbles: true})); assert.equal(sala(p), "mineracao", "número digitado na busca não troca de sala");
+});
+
+test("Preço e custos: a tabela traz os dez níveis em ordem, com os números da coleta", async () => {
+  const p = await abrir("?sala=preco&modo=mesa"), ref = DADOS.referencias.linhas, num = (t) => +t.replace(/[^\d,]/g, "").replace(",", ".");
+  const l = p.$$(".lin-nivel"); assert.equal(l.length, 11);
+  const valores = l.map((x) => num(x.children[1].textContent)); assert.deepEqual(valores, [...valores].sort((a, b) => b - a));
+  for (const x of l.filter((x) => x.dataset.ficha)) {
+    const r = ref[x.dataset.ficha]; assert.equal(num(x.children[1].textContent), Math.round(r.valor), x.dataset.ficha);
+    assert.equal(x.querySelector("em").textContent.split(" ")[0].replace(".", ""), String(r.abaixo), x.dataset.ficha);
+    assert.ok(x.querySelector("button"), "o nome é um botão, para o teclado e o leitor de tela");
+  }
+  const atual = DADOS.ciclos.at(-1), hoje = Math.round((Date.parse(DADOS.ultimo_dia) - Date.parse(atual.topo)) / 864e5);
+  assert.equal(p.$(".grande strong").textContent, `Dia ${hoje}`); assert.equal(p.$$(".relogio li").length, Math.min(4, DADOS.ciclos.length));
+});
+
+test("ficha de nível: abre pelo endereço, pela tabela e pela busca, com as lacunas preenchidas", async () => {
+  for (const [id, f] of Object.entries(TEXTOS.referencias.fichas)) {
+    const p = await abrir("#" + id), t = p.$("#f-corpo").textContent;
+    assert.ok(p.aberta(), id); assert.equal(p.titulo(), f.termo); assert.doesNotMatch(t, /[{}]|undefined|NaN/, id); assert.match(t, /Nível [A-D] \(/, id); assert.deepEqual(p.erros, [], id);
+  }
+  const p = await abrir("?sala=preco&modo=avancado"); await p.tocar(p.$('.lin-nivel[data-ficha="cvdd"] button')); assert.equal(p.titulo(), "CVDD");
+  await p.tocar(p.$("#f-fechar")); await p.esperar(60); await p.buscar("balanced"); await p.tocar(p.$("#achados button")); assert.equal(p.titulo(), "Balanced Price");
+  await p.tocar(p.$("#f-fechar")); await p.esperar(60); await p.buscar("rede"); await p.tocar(p.$('#achados [data-ir="rede"]')); assert.equal(sala(p), "rede");
+});
+
+test("modo Mesa: os 20 em uma grade, e o filtro mostra só os extremos", async () => {
+  const p = await abrir("?sala=rede&modo=mesa"); assert.equal(p.$$(".celula").length, 20);
+  await p.tocar(p.$('[data-extremos="1"]'));
+  assert.equal(p.$$(".celula").length, Object.values(DADOS.indicadores).filter((r) => r.posicao <= 20 || r.posicao >= 80).length);
+});
+
+test("arquivo de antes das linhas de referência: a escada segue e o resto da sala espera a coleta", async () => {
+  const d = structuredClone(DADOS); delete d.referencias; delete d.ciclos;
+  const p = await abrir("", {dados: d}); assert.deepEqual(p.erros, []);
+  assert.match(p.$("#frase-preco").textContent, /chegam na próxima coleta/); assert.equal(p.$$(".p-graf, .p-tab, .p-rel, .p-que").length, 0); assert.equal(p.$$(".degrau").length, 7);
+  await p.tocar(p.$('[data-modo="mesa"]')); await p.tocar(p.$('[data-sala="rede"]')); assert.equal(p.$$(".celula").length, 20); assert.deepEqual(p.erros, []);
+});
+
+test("nunca abaixo, e ciclo que já fez novo recorde: as frases acompanham", async () => {
+  const d = structuredClone(DADOS); Object.assign(d.referencias.linhas.cvdd, {abaixo: 0, menor: 1.2, periodos: []}); d.ciclos.at(-1).volta = d.ciclos.at(-1).dias + 5;
+  const p = await abrir("#cvdd", {dados: d}); assert.match(p.$("#f-corpo").textContent, /nunca fechou abaixo dela/); assert.match(p.$("#f-corpo").textContent, /Nunca ter sido furada/);
+  assert.match(p.$(".onde-rel").textContent, /o preço já passou do topo no dia/); assert.deepEqual(p.erros, []);
+});
+
+test("busca: as fichas de nível entram na mesma conta das outras", async () => {
+  const p = await abrir(), primeira = async (t) => { await p.buscar(t); return p.$("#achados .termo").textContent; };
+  assert.equal(await primeira("média de 200 semanas"), "200W MA"); assert.equal(await primeira("custo médio"), "MVRV"); assert.equal(await primeira("cvdd"), "CVDD"); assert.equal(await primeira("vaulted"), "Vaulted Price");
+});
+
+test("a leitura do gráfico só mostra fechamentos que existem", async () => {
+  const p = await abrir(), {lido} = p.w.LinhasDoTerminal, pts = [[0, 10], [7, 20], [14, 40], [21, 5]];
+  assert.deepEqual([lido(pts, 3), lido(pts, 4), lido(pts, 21), lido(pts, 24), lido(pts, 40), lido(pts, -20)], [10, 20, 5, 5, null, null]);
+  assert.equal(lido([[0, 10], [10, 10]], 5), 10, "a reta do valor de hoje se lê no meio");
+});
+
+test("cartão ampliado: tira o resto do alcance, e trocar de sala ou Esc devolve tudo", async () => {
+  const p = await abrir("?sala=preco&modo=avancado"), b = p.$(".p-tab .ampliar"), tecla = (key) => p.d.dispatchEvent(new p.w.KeyboardEvent("keydown", {key, bubbles: true}));
+  assert.equal(b.getAttribute("aria-label"), "Ampliar: Os níveis, do mais alto ao mais baixo");
+  await p.tocar(b); assert.equal(p.$(".p-tab").getAttribute("role"), "dialog"); assert.ok(p.$(".alto").inert && p.$(".barra-salas").inert && !p.$(".p-tab").inert && !p.$("#ficha").inert);
+  tecla("2"); assert.equal(sala(p), "preco", "com o cartão ampliado, os atalhos esperam");
+  await p.tocar(p.$('.lin-nivel[data-ficha="mvrv"] button')); tecla("Escape"); assert.ok(p.$(".cheia"), "o Esc fecha só a ficha");
+  await p.tocar(p.$(".seguinte")); while (p.$(".seguinte[data-ficha]")) await p.tocar(p.$(".seguinte"));
+  await p.tocar(p.$(".seguinte")); await p.esperar(150);
+  assert.ok(!p.$(".cheia") && !p.d.body.classList.contains("tem-cheia") && !p.$(".alto").inert); assert.equal(sala(p), "rede"); assert.match(p.w.location.search, /sala=rede/);
+  await p.tocar(p.$("[data-atalhos]")); tecla("1"); assert.equal(sala(p), "rede", "atalhos desligados"); assert.deepEqual(p.erros, []);
+});
+
+test("um dia só abaixo: singular e porcentagem que não vira zero", async () => {
+  const d = structuredClone(DADOS); Object.assign(d.referencias.linhas.delta, {abaixo: 1, menor: 0.99, periodos: [["2026-12-24", "2026-12-24", 1, 1]]});
+  const p = await abrir("#delta", {dados: d}); assert.match(p.$("#f-corpo").textContent, /desde então, 1 ficou\./); assert.match(p.$('.lin-nivel[data-ficha="delta"] em').textContent, /^1 \(menos de 0,1%\)$/);
 });

@@ -5,12 +5,14 @@
   --bg:#f4f4f4;--card:#ffffff;--card-2:#ececec;--line:#d0d0d0;--txt:#1f1f1f;--txt-2:#4d4d4d;--mut:#616161;--acc:#944700;--on-acc:#ffffff;
   --btc:#f7931a;--tinta:#1f1f1f;--tinta-2:#3a2300;--caixa:#1f1f1f;--na-caixa:#f4f4f4;--marca:#d06a00;--faixa:rgba(247,147,26,.20);
   --grid:#e3e3e3;--eixo:#616161;--pop-bg:#ffffff;--pop-bd:#b5b5b5;--sombra:rgba(31,31,31,.22);--fundo-modal:rgba(31,31,31,.6);
-  --q0:#efebe6;--q1:#fbd6a8;--q2:#f7a84d;--q3:#cf6b06;--q4:#763800}
+  --q0:#efebe6;--q1:#fbd6a8;--q2:#f7a84d;--q3:#cf6b06;--q4:#763800;
+  --l1:#b85600;--l2:#1b6aa5;--l3:#8a3d83;--c1:#8b8b8b;--c2:#6d6d6d;--c3:#4b4b4b}
 @media (prefers-color-scheme: dark){:root{
   --bg:#161616;--card:#202020;--card-2:#2b2b2b;--line:#3d3d3d;--txt:#f2f2f2;--txt-2:#c6c6c6;--mut:#a3a3a3;--acc:#ffa940;--on-acc:#1f1f1f;
   --btc:#f7931a;--tinta:#1f1f1f;--tinta-2:#3a2300;--caixa:#1f1f1f;--na-caixa:#f4f4f4;--marca:#f7931a;--faixa:rgba(247,147,26,.18);
   --grid:#333333;--eixo:#a3a3a3;--pop-bg:#2b2b2b;--pop-bd:#555555;--sombra:rgba(0,0,0,.55);--fundo-modal:rgba(0,0,0,.72);
-  --q0:#2c2722;--q1:#5e3710;--q2:#a86012;--q3:#f7931a;--q4:#ffdcae}}
+  --q0:#2c2722;--q1:#5e3710;--q2:#a86012;--q3:#f7931a;--q4:#ffdcae;
+  --l1:#ffa940;--l2:#6db8f2;--l3:#dd97d6;--c1:#8a8a8a;--c2:#adadad;--c3:#d6d6d6}}
 
 body{font-size:1rem}   /* acompanha o tamanho de letra que a pessoa escolheu no navegador */
 

@@ -9,6 +9,7 @@ on:
       - "manutencao/**"
       - "monitor/terminal-bitcoin/**"
       - "monitor/por-mercado/**"
+      - "monitor/mercados/calculos.js"
       - "scripts/terminal/**"
       - "scripts/mercados/eventos.json"
       - "tests/test_terminal_coleta.py"
@@ -47,3 +48,42 @@ jobs:
         run: |
           npm install --no-save --no-audit --no-fund jsdom@26.1.0
           node --test tests/terminal_pagina.test.js
+
+  # coleta de verdade, sem publicar nada: mostra antes do merge se a fonte ainda responde e se as contas fecham.
+  # Fica separada dos testes: a fonte fora do ar aparece aqui, sem esconder um erro do código.
+  coleta-de-prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Segunda fonte e último arquivo publicado (só leitura)
+        run: |
+          base="https://raw.githubusercontent.com/${{ github.repository }}"
+          curl -fsSL "$base/dados-mercados/mercados.json" -o mercados.json || echo "::warning::sem a segunda fonte"
+          curl -fsSL "$base/dados-terminal/terminal.json" -o anterior.json || echo "::warning::sem o arquivo anterior"
+      - name: Coleta
+        env:
+          TERMINAL_SAIDA: ${{ github.workspace }}/_prova/terminal.json
+          TERMINAL_MERCADOS: ${{ github.workspace }}/mercados.json
+        run: python3 scripts/terminal/coletar_terminal.py
+      - name: Aceite
+        run: python3 scripts/terminal/aceite.py _prova/terminal.json --anterior anterior.json
+      - name: Resumo da coleta, para quem revisa
+        run: |
+          python3 - <<'PY'
+          import json
+          d = json.load(open("_prova/terminal.json", encoding="utf-8"))
+          linhas = "; ".join(f"{k} {x['valor']} ({x['abaixo']} de {x['dias']} dias abaixo, menor {x['menor']} em {x['menor_em']})" for k, x in d["referencias"]["linhas"].items())
+          ciclos = "; ".join(f"topo {x['topo']}, menor no dia {x['dias']} ({x['queda']}%), recorde no dia {x['volta']}, hoje {x['no_dia']}%" for x in d["ciclos"])
+          print(f"::notice title=Referencias ate {d['ultimo_dia']}, preco {d['preco']}::{linhas}")
+          print(f"::notice title=Ciclos::{ciclos}")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: terminal-de-prova
+          path: _prova/terminal.json
+          retention-days: 7
