@@ -144,3 +144,8 @@ footer p{font-size:.8rem;color:var(--mut);max-width:90ch}
   .abas button{padding:7px 4px;font-size:.84rem}
   .lado tr{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@media (max-width:374px){
+  /* os preços do Bitcoin, até com seis dígitos, cabem em duas colunas desde 320 px */
+  #paineis .numeros div{padding:12px 8px}
+  #paineis .numeros dd b{font-size:1.2rem}
+}

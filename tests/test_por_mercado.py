@@ -282,6 +282,16 @@ class PaginaTests(unittest.TestCase):
         self.assertEqual(len(PAISES), 5)
         self.assertIn("#abas button:nth-child(n+6){grid-column:span 15}", celular)
 
+    def test_numeros_cabem_na_tela_mais_estreita(self):
+        # em 320 px, "US$ 48.280" passava 10 px da coluna; conferido em navegador de 320 a 1180 px, também com US$ 188.888
+        estreita = (PASTA / "estilo.css").read_text(encoding="utf-8").split("@media (max-width:374px){")[1]
+        self.assertIn("#paineis .numeros div{padding:12px 8px}", estreita)
+        self.assertIn("#paineis .numeros dd b{font-size:1.2rem}", estreita)
+
+    def test_a_pagina_declara_o_icone(self):
+        # sem isto, o navegador pede /favicon.ico, que não existe, e registra um erro 404 no console
+        self.assertIn('<link rel="icon" href="data:,">', HTML)
+
     def test_cartao_sem_grafico_em_outra_pagina_nao_quebra_a_escrita(self):
         self.assertRegex(SCRIPTS["pagina.js"], r"\$\{c\.completas \? `.*c\.completas\.map\(.*` : \"\"\}")
 
