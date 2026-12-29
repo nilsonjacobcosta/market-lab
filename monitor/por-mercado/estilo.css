@@ -126,7 +126,7 @@ footer p{font-size:.8rem;color:var(--mut);max-width:90ch}
   /* Comparar: cada pergunta vira um bloco, com o nome do mercado em cima de cada resposta (no celular, de dois em dois) */
   .lado,.lado tbody{display:block}
   .lado thead{display:none}
-  .lado tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;border-top:1px solid var(--line);padding:12px 0}
+  .lado tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;border-top:1px solid var(--line);padding:12px 0}
   .lado th,.lado td{border-top:0;padding:0}
   .lado tbody th{grid-column:1/-1;color:var(--txt)}
   .lado .qual{display:block;font-size:.82rem;color:var(--mut)}
@@ -137,6 +137,10 @@ footer p{font-size:.8rem;color:var(--mut);max-width:90ch}
   .cartao{padding:12px}
   .plot{height:380px}
   .abas{gap:4px}
-  .abas button{padding:7px 8px;font-size:.84rem}   /* a última aba precisa aparecer, ainda que cortada, em 360 px */
+  /* sete abas em 360 px: uma linha para os países, na ordem Américas, Europa e Ásia, e outra para Bitcoin e Comparar */
+  #abas{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));overflow:visible}
+  #abas button{grid-column:span 6}
+  #abas button:nth-child(n+6){grid-column:span 15}
+  .abas button{padding:7px 4px;font-size:.84rem}
   .lado tr{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

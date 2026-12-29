@@ -44,7 +44,7 @@ def visivel(html):
 class EstruturaTests(unittest.TestCase):
     def test_tetos_da_secao(self):
         # A seção existe para enxugar: um cartão novo entra no lugar de outro, que desce para Mercados e ciclos.
-        self.assertEqual([p["id"] for p in CFG["paineis"]], ["brasil", "eua", "europa", "japao", "bitcoin"])
+        self.assertEqual([p["id"] for p in CFG["paineis"]], ["brasil", "eua", "europa", "japao", "china", "bitcoin"])
         for p in CFG["paineis"]:
             self.assertLessEqual(len(p["cartoes"]), 3, p["id"])
             self.assertLessEqual(len(p["aprofundar"]), 5, p["id"])
@@ -53,10 +53,10 @@ class EstruturaTests(unittest.TestCase):
 
     def test_as_mesmas_perguntas_em_todos_os_paises(self):
         formato = [[(c["tipo"], c.get("tema"), c["titulo"].split(":")[0]) for c in p["cartoes"]] for p in PAISES]
-        self.assertEqual(len(formato), 4)
+        self.assertEqual(len(formato), 5)
         # a inflação vem primeiro porque é o motivo do juro
         self.assertEqual(formato[0], [("inflacao", None, "Juro e inflação"), ("ciclos", "moeda", "Juro e moeda"), ("ciclos", "bolsa", "Juro e bolsa")])
-        self.assertEqual(formato[1:], [formato[0]] * 3)
+        self.assertEqual(formato[1:], [formato[0]] * 4)
 
     def test_todo_cartao_tem_os_textos(self):
         comuns = CFG["comuns"]
@@ -64,7 +64,7 @@ class EstruturaTests(unittest.TestCase):
             comum = comuns.get(c["tipo"], {})
             self.assertTrue(c.get("titulo"), c["id"])
             # só fica sem "completas" o cartão cujas séries não têm gráfico em outra página
-            self.assertEqual(bool(c.get("completas")), c["id"] != "jp2", c["id"])
+            self.assertEqual(bool(c.get("completas")), c["id"] not in ("jp2", "cn2", "cn3"), c["id"])
             for campo in ("pergunta", "como_ler", "nao_diz", "regra"):
                 self.assertTrue(c.get(campo) or comum.get(campo), f"{c['id']}: {campo}")
             self.assertTrue((c.get("pergunta") or comum["pergunta"]).endswith("?"), c["id"])
@@ -231,7 +231,7 @@ class PaginaTests(unittest.TestCase):
     def test_avisos_das_fontes_junto_dos_dados(self):
         for trecho in ("Effective Federal Funds Rate (EFFR) data is subject to the Terms of Use posted at newyorkfed.org", "market-lab is not affiliated with the New York Fed",
                        "BLS.gov cannot vouch for the data", "Source: Eurostat", "Source: ECB statistics", "CC BY-NC 4.0",
-                       "Source: BIS", 'href="https://data.bis.org/help/legal"', "não uma tradução oficial do BIS", "Source: Statistics Dashboard",
+                       "Source: BIS", "Banco do Japão e do Banco Popular da China", "Source: OECD", "Source: Board of Governors of the Federal Reserve System", 'href="https://data.bis.org/help/legal"', "não uma tradução oficial do BIS", "Source: Statistics Dashboard",
                        "This service uses the API feature of Statistics Dashboard, but the contents of this service are not guaranteed by the Statistics Bureau of Japan.", "Não é recomendação de investimento",
                        "Rentabilidade passada não garante resultado futuro"):
             self.assertIn(trecho, HTML)
@@ -259,6 +259,28 @@ class PaginaTests(unittest.TestCase):
         self.assertIn(".lado .qual{display:none}", antes)
         self.assertIn(".lado thead{display:none}", celular)
         self.assertIn(".lado .qual{display:block", celular)
+
+    def test_juro_que_nao_e_de_um_dia_avisa_em_todo_lugar_em_que_e_comparado(self):
+        china = next(p for p in PAISES if p["id"] == "china")
+        self.assertEqual([p["id"] for p in PAISES if "nota_comparar" in p["juro"]], ["china"])
+        for t in (china["abertura"], china["juro"]["rotulo"], china["juro"]["o_que_e"], china["juro"]["nota_comparar"], china["cartoes"][0]["pergunta"], CFG["comuns"]["comparar"]["nao_diz"]):
+            self.assertRegex(t, r"empréstimos?\b")
+        self.assertIn("quem poupa costuma receber menos", china["cartoes"][0]["nao_diz"])
+
+    def test_textos_que_contam_os_mercados_a_mao(self):
+        n = {4: "quatro", 5: "cinco", 6: "seis"}[len(PAISES)]
+        for trecho in (f"Nos {n}, laranja é juro", f"as respostas dos {n} mercados lado a lado"):
+            self.assertIn(trecho, HTML)
+        self.assertIn(f"as respostas dos {n} mercados na mesma tabela", (PASTA / "README.md").read_text(encoding="utf-8"))
+        for p in PAISES:   # todo mercado é citado na abertura da página e no "O que mostra"
+            self.assertGreaterEqual(visivel(HTML).count(p["nome"]), 2, p["id"])
+
+    def test_no_celular_as_abas_cabem_em_duas_linhas(self):
+        # cinco países em uma linha e Bitcoin e Comparar na outra: 5 × 6 = 30 colunas e 2 × 15 = 30
+        celular = (PASTA / "estilo.css").read_text(encoding="utf-8").split("@media (max-width:640px){")[1]
+        self.assertIn("#abas{display:grid;grid-template-columns:repeat(30,minmax(0,1fr))", celular)
+        self.assertEqual(len(PAISES), 5)
+        self.assertIn("#abas button:nth-child(n+6){grid-column:span 15}", celular)
 
     def test_cartao_sem_grafico_em_outra_pagina_nao_quebra_a_escrita(self):
         self.assertRegex(SCRIPTS["pagina.js"], r"\$\{c\.completas \? `.*c\.completas\.map\(.*` : \"\"\}")

@@ -31,7 +31,7 @@
   "comparar": {
    "titulo": "As mesmas perguntas, lado a lado",
    "pergunta": "O que se repete entre os mercados, e o que muda?",
-   "nao_diz": "Que um mercado seja melhor do que outro. São poucos ciclos, e vários correram ao mesmo tempo em mais de um mercado. O Ibovespa inclui dividendos; os outros índices, não. Quem está fora do país ainda ganha ou perde com o câmbio.",
+   "nao_diz": "Que um mercado seja melhor do que outro. São poucos ciclos, e vários correram ao mesmo tempo em mais de um mercado. O Ibovespa inclui dividendos; os outros índices, não. Quem está fora do país ainda ganha ou perde com o câmbio. O juro da China é o dos empréstimos de um ano, e não o de um dia. No mesmo país, o dos empréstimos costuma ser mais alto: as linhas que o comparam com a inflação não têm a mesma régua.",
    "aprofundar": [["Antes e depois da alta do juro", "monitor/alta-do-juro/", "O que o juro de mercado, a bolsa e a inflação fizeram em cada alta, no Brasil, nos EUA e na zona do euro. Em três passos, com o seu palpite antes da resposta."],
     ["Quanto rendeu de verdade?", "monitor/quanto-rendeu/", "O mesmo dinheiro no Ibovespa medido em reais, sem a inflação, em dólares e ao lado da Selic."],
     ["Crises no mundo", "monitor/crises/", "Quanto caíram as bolsas das Américas, da Europa, da Ásia e do Oriente Médio em seis crises e nos últimos 12 meses, e quando voltaram ao topo."]]
@@ -731,6 +731,152 @@
      "Brasil, Portugal e Ásia",
      "monitor/mercados/?conjunto=brasil-portugal-asia",
      "O Nikkei 225 ao lado das bolsas de Hong Kong e de Xangai."
+    ]
+   ]
+  },
+  {
+   "id": "china",
+   "nome": "China",
+   "onde": "na China",
+   "moeda_local": "yuan",
+   "abertura": "A China tem duas diferenças. O câmbio não flutua livre: o banco central o administra. E o juro daqui é o dos empréstimos de um ano, e não o de um dia, como nos outros mercados.",
+   "bolsa": {
+    "serie": "idx_xangai",
+    "nome": "Xangai Composto",
+    "rotulo": "Bolsa: Xangai Composto"
+   },
+   "juro": {
+    "serie": "juros_cn_1a",
+    "nome": "Juro dos empréstimos",
+    "rotulo": "Juro: empréstimos de um ano",
+    "eixo": "Juro dos empréstimos de um ano, % ao ano",
+    "nota_comparar": "é juro de empréstimo, não de um dia",
+    "o_que_e": "Aqui não é o juro de um dia, como nos outros mercados, e sim o de referência dos empréstimos de um ano: até ago/2019, uma taxa fixada pelo Banco Popular da China, que é o banco central; desde então, a média do que os bancos dizem cobrar dos clientes de menor risco."
+   },
+   "inflacao": {
+    "serie": "infl_cn_12m",
+    "nome": "CPI",
+    "rotulo": "Inflação: CPI em 12 meses"
+   },
+   "moeda": {
+    "serie": "fx_usdcny",
+    "nome": "Dólar",
+    "rotulo": "Moeda: dólar em yuans",
+    "prefixo": "CN¥ ",
+    "casas": 2,
+    "casas_eixo": 1,
+    "sobe_quando_a_moeda_local_perde": true,
+    "nota_comparar": "câmbio administrado"
+   },
+   "cartoes": [
+    {
+     "id": "cn2",
+     "tipo": "inflacao",
+     "titulo": "Juro e inflação: empréstimos e CPI",
+     "pergunta": "O juro dos empréstimos está acima ou abaixo da inflação?",
+     "nao_diz": "Quanto rendeu o dinheiro guardado: este é o juro de quem toma emprestado, e quem poupa costuma receber menos. Por isso a faixa de baixo não se compara com a dos outros mercados. A conta usa a inflação que já passou, não a futura.",
+     "regra": "Em ago/2019, a taxa fixada pelo banco central deu lugar à média informada pelos bancos, a LPR. Desde nov/2026, o juro que o banco central usa para guiar os outros é o de um dia; ele não aparece aqui porque ainda tem pouca história.",
+     "rapida": {
+      "pergunta": "Neste gráfico, a linha laranja quase sempre fica acima da rosa. Isso quer dizer que a poupança dos chineses ganhou da inflação?",
+      "opcoes": [
+       "Não quer dizer",
+       "Quer dizer"
+      ],
+      "certa": 0,
+      "explica": "A linha laranja é o que o banco cobra de quem toma emprestado. Quem guarda dinheiro costuma receber menos do que isso, e o gráfico não mostra quanto."
+     },
+     "pesquisa": {
+      "nivel": "B",
+      "texto": "os números oficiais mostram uma inflação mais estável do que a estimada pelos autores a partir do que as famílias compravam: nos anos 2000, ela teria sido maior do que a oficial; nos anos 1990, menor.",
+      "refs": [
+       {
+        "texto": "Nakamura, Steinsson e Liu (2016), American Economic Journal: Macroeconomics, 8(3), 113–144",
+        "doi": "10.1257/mac.20150074"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cn3",
+     "tipo": "ciclos",
+     "tema": "moeda",
+     "titulo": "Juro e moeda: dólar nos ciclos do juro chinês",
+     "pergunta": "O dólar caiu enquanto o banco central da China subia os juros?",
+     "legenda": "Dólar em yuans",
+     "escala": "linear",
+     "como_ler": "A linha azul é quanto custa um dólar em yuans: quando ela sobe, o yuan perde valor. Os trechos quase retos, até jul/2005 e de meados de 2008 a jun/2010, são épocas em que o banco central manteve o câmbio parado. O fundo colorido marca quando o juro estava subindo, e o número no alto é quanto o dólar variou nesse período. A faixa de baixo é o próprio juro.",
+     "nota_quadro": "Parte da alta de 2004 a 2007 foi com o câmbio parado.",
+     "nao_diz": "Que o juro comandou o câmbio: quem decide quanto o yuan pode andar é o banco central, e só há duas altas para olhar.",
+     "regra": "A alta iniciada em out/2004 pegou nove meses de câmbio parado, que entram na conta. Em jul/2005, a China deixou de prender o yuan ao dólar e passou a administrar a cotação; de meados de 2008 a jun/2010, na crise mundial, voltou a segurá-la. A cotação é a do Federal Reserve, o banco central americano, e pode ter mais de uma semana.",
+     "rapida": {
+      "pergunta": "Até jul/2005, a linha azul é quase uma reta. O que isso mostra?",
+      "opcoes": [
+       "Que o juro da China não mudou",
+       "Que o câmbio era mantido parado",
+       "Que ninguém comprava dólar"
+      ],
+      "certa": 1,
+      "explica": "O banco central mantinha o dólar quase no mesmo preço, comprando ou vendendo quanto fosse preciso. Uma linha reta, aqui, é escolha de política, e não calma do mercado."
+     },
+     "pesquisa": {
+      "nivel": "B",
+      "texto": "a política recente para o yuan equilibra duas coisas: deixar a cotação acompanhar o mercado e manter estável o valor dele diante de um conjunto de moedas.",
+      "refs": [
+       {
+        "texto": "Jermann, Wei e Yue (2022), The Journal of Finance, 77(6), 3093–3140",
+        "doi": "10.1111/jofi.13178"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cn1",
+     "tipo": "ciclos",
+     "tema": "bolsa",
+     "normal": true,
+     "titulo": "Juro e bolsa: Xangai Composto nos ciclos do juro chinês",
+     "pergunta": "O que a bolsa chinesa fez enquanto o banco central subia os juros?",
+     "legenda": "Xangai Composto, em pontos (escala log)",
+     "escala": "log",
+     "como_ler": "Mesma leitura do cartão anterior, com o Xangai Composto, que reúne quase todas as ações da bolsa de Xangai, na linha azul. A linha tracejada é o normal: quanto a bolsa costuma variar em um período do mesmo tamanho. A escala é logarítmica: a mesma altura vale a mesma variação em %.",
+     "regra": "O Xangai Composto não inclui dividendos, nem as bolsas de Shenzhen e de Hong Kong. Nas semanas de feriado longo a bolsa de Xangai não abre, e a semana fica sem ponto.",
+     "rapida": {
+      "pergunta": "A economia da China cresceu em todos os anos de 2008 a 2025. A bolsa de Xangai terminou 2025 acima do pico de 2007?",
+      "opcoes": [
+       "Terminou abaixo",
+       "Terminou acima"
+      ],
+      "certa": 0,
+      "explica": "No fim de 2025, o índice estava cerca de um terço abaixo do pico de out/2007. Economia que cresce não garante bolsa que sobe: contam também o preço de partida, os lucros e as empresas novas que entram."
+     },
+     "pesquisa": {
+      "nivel": "B",
+      "texto": "de 2000 a 2018, as ações das empresas chinesas listadas na China renderam menos do que as das chinesas listadas fora e do que as de outros países, ricos e emergentes.",
+      "refs": [
+       {
+        "texto": "Allen, Qian, Shan e Zhu (2024), The Journal of Finance, 79(2), 993–1054",
+        "doi": "10.1111/jofi.13312"
+       }
+      ]
+     },
+     "completas": [
+      [
+       "Xangai Composto",
+       "monitor/mercados/?conjunto=brasil-portugal-asia"
+      ]
+     ]
+    }
+   ],
+   "aprofundar": [
+    [
+     "Crises no mundo",
+     "monitor/crises/",
+     "Quanto o Xangai Composto e outras bolsas da Ásia caíram em seis crises, e quando voltaram ao topo."
+    ],
+    [
+     "Brasil, Portugal e Ásia",
+     "monitor/mercados/?conjunto=brasil-portugal-asia",
+     "O Xangai Composto ao lado das bolsas de Hong Kong e de Tóquio."
     ]
    ]
   },
