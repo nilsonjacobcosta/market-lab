@@ -18,6 +18,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coletar_terminal as t  # noqa: E402
 import contas as c  # noqa: E402
+import mineracao  # noqa: E402
 
 SAIDA_PADRAO = os.path.join(t.RAIZ, "monitor", "terminal-bitcoin", "_amostra", "terminal.json")
 AGORA = dt.datetime(2026, 12, 25, 4, 37, tzinfo=dt.timezone.utc)
@@ -67,8 +68,33 @@ def brutas(agora: dt.datetime = AGORA) -> dict[str, list]:
     for a, q in zip(preco, oferta):
         soma, dias = soma + (0 if a is None else a * q), dias + (a is not None)
         media_tudo.append(None if a is None else soma / dias / q)
+    # mineração: a força cresce com solavancos, os blocos saem conforme ela, e a dificuldade se ajusta a cada 2.016 blocos
+    blocos, dificuldade, forca, por_dia, novas, taxas, contagem, dif, h = [], [], [], [], [], [], 74_000.0, 5e5, 5e5 * mineracao.POR_BLOCO / 600
+    desde, ritmo = [74_000.0, 0], []
+    for i in range(n - inicio):
+        h *= math.exp(r.gauss(0.0024 + 0.004 * math.sin(i / 90), 0.01))
+        do_dia = round(max(60, r.gauss(144 * h * 600 / (dif * mineracao.POR_BLOCO), 11)))
+        contagem += do_dia
+        if contagem // 2016 > desde[0] // 2016:
+            dif *= min(4, max(0.25, (contagem - desde[0]) / 144 / max(1, i - desde[1])))
+            desde = [contagem, i]
+        ritmo.append(do_dia * dif * mineracao.POR_BLOCO / 86_400)
+        moedas, parte = do_dia * mineracao.moedas_por_bloco(int(contagem)), 0.03 * math.exp(r.gauss(0, 0.4))
+        for lista, v in ((blocos, int(contagem)), (dificuldade, dif), (por_dia, do_dia), (novas, moedas * (1 + parte)), (taxas, moedas * parte)):
+            lista.append(v)
+    forca = nada + ritmo
+    blocos, dificuldade, novas, taxas = nada + blocos, nada + dificuldade, nada + novas, nada + taxas
+    vezes = lambda a, b: [None if None in x else x[0] * x[1] for x in zip(a, b)]  # noqa: E731
+    novas_usd, taxas_usd = vezes(novas, preco), vezes(taxas, preco)
+    minas = {
+        "hashrate": forca, "hashrate_sma_1w": _media(forca, 7), "hashrate_sma_1m": _media(forca, 30), "hashrate_sma_2m": _media(forca, 60),
+        "difficulty": dificuldade, "block_count_cumulative": blocos, "coinbase_sum_24h": novas, "coinbase_sum_24h_usd": novas_usd,
+        "fees_sum_24h": taxas, "fees_sum_24h_usd": taxas_usd, "fee_share_1m": div(_media(taxas, 30), _media(novas, 30), 100),
+        "hash_price": div(novas_usd, forca, mineracao.PH), "block_fullness_avg_1w": nada + [min(100, 60 + 39 * i / (n - inicio)) for i in range(n - inicio)],
+        "tx_count_sum_24h": nada + [int(400_000 * (0.2 + i / (n - inicio))) for i in range(n - inicio)],
+    }
     conta = lambda f, *v: [None if None in x else f(*x) for x in zip(*v)]  # noqa: E731
-    return {
+    return {**minas,
         "true_market_mean": conta(lambda a, b, e: (a - b) / e, custo, minerado, velho), "transferred_price": transferido,
         "cvdd": conta(lambda a, q: a * q / 6e6, transferido, oferta), "vaulted_price": conta(lambda a, b: a / (1 - b), custo, velho),
         "balanced_price": conta(lambda a, b: a - b, custo, transferido), "delta_price": conta(lambda a, b: a - b, custo, media_tudo),

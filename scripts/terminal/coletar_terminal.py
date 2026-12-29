@@ -30,6 +30,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import contas as c  # noqa: E402
+import mineracao  # noqa: E402
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(os.path.dirname(AQUI))
@@ -75,6 +76,7 @@ def series_do_catalogo(cat: dict) -> list[str]:
     for i in cat["indicadores"]:
         nomes += i["series"] + ([i["confere_com"]] if "confere_com" in i else [])
     nomes += [r["serie"] for r in cat["referencias"]["itens"]] + cat["referencias"]["apoio"]
+    nomes += cat["mineracao"]["series"]
     return list(dict.fromkeys(nomes))
 
 
@@ -348,6 +350,7 @@ def montar(cat: dict, brutas: dict[str, list], agora_utc: dt.datetime, mercados:
         "diario": {"de": c.dia(recentes[0]), "passo": 1, "valores": curto(recentes)},
         "referencias": referencias(cat, s, ind, semanas, recentes),
         "ciclos": ciclos(cat, s),
+        "mineracao": mineracao.montar(s, c.indice(DESDE_GRAFICO), semanas, recentes, DESDE_GRAFICO),
     }
 
 
