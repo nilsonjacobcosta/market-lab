@@ -859,7 +859,7 @@ def juros_do_bis():
     dias = [(d, nivel(d)) for d in dias_uteis_desde(dt.date(2000, 8, 11))]
     china = [(dt.date(2000, 1, 1) + dt.timedelta(days=i)).isoformat() for i in range((HOJE - dt.date(2000, 1, 1)).days)]
     return bis_zip(*(("D: Daily", "JP: Japan", d.isoformat(), v) for d, v in dias if v is not None),
-                   *(("D: Daily", "CN: China", d, 5.85 if d < "2010-10-20" else 5.56 if d < "2025-05-20" else 3) for d in china))
+                   *(("D: Daily", "CN: China", d, 5.85 if d < "2010-10-20" else 5.56 if d < "2015-10-24" else 4.4 if d < "2020-02-20" else 3.4 if d < "2025-05-20" else 3) for d in china))
 
 
 INICIO_CM = dt.date(2014, 9, 15)
@@ -944,9 +944,32 @@ class ColetaTests(unittest.TestCase):
                           "infl_cn_12m": ("ok", "OCDE (Consumer price indices, G20, CHN.M.N.CPI.PA._T.N.GY)"),
                           "fx_usdcny": ("ok", "Federal Reserve Board (H.10, RXI_N.B.CH)")})
         juro, cambio = (s[i]["pontos"] for i in ("juros_cn_1a", "fx_usdcny"))
-        self.assertEqual([q for p, q in zip(juro, juro[1:]) if q[1] != p[1]], [["2010-10-20", 5.56], ["2025-05-20", 3]])
+        self.assertEqual([q for p, q in zip(juro, juro[1:]) if q[1] != p[1]], [["2010-10-20", 5.56], ["2015-10-24", 4.4], ["2020-02-20", 3.4], ["2025-05-20", 3]])
         semanas = [dt.date.fromisoformat(d).isocalendar()[:2] for d, _ in cambio]
         self.assertEqual(len(semanas), len(set(semanas)), "o câmbio diário vira um ponto por semana")
+
+    def test_salto_maior_que_qualquer_decisao_segura_so_o_juro_da_china(self):
+        """Se o BIS trocar o juro de empréstimo (3%) pelo de um dia (1,25%), a página não pode dar o segundo pelo primeiro."""
+        juros = [s for s in CATALOGO if s["id"] in ("juros_cn_1a", "juros_jp_boj")]
+
+        def com(ultimo):
+            original = juros_do_bis()
+            with zipfile.ZipFile(io.BytesIO(original)) as z:
+                texto = z.read(z.namelist()[0]).decode()
+            dia = (HOJE - dt.timedelta(days=1)).isoformat()
+            texto = re.sub(rf"(D: Daily,CN: China,{dia}),3,", rf"\g<1>,{ultimo},", texto)
+            saida = io.BytesIO()
+            with zipfile.ZipFile(saida, "w") as z:
+                z.writestr("x.csv", texto)
+            falsa = busca_falsa()
+            novo = col.coletar(juros, lambda u: saida.getvalue() if "WS_CBPOL" in u else falsa(u), self.completa, AGORA)
+            self.assertEqual(novo["series"]["juros_jp_boj"]["status"], "ok", "o Japão, no mesmo arquivo, segue")
+            return novo["series"]["juros_cn_1a"]
+
+        b = com("1.25")
+        self.assertEqual((b["status"], b["pontos"]), ("anterior", self.completa["series"]["juros_cn_1a"]["pontos"]))
+        self.assertIn("salto maior que 1.2", b["motivo"])
+        self.assertEqual(com("2.75")["status"], "ok", "um corte comum passa")
 
     def test_selic_esperada_e_sempre_a_de_um_ano_depois(self):
         b = self.completa["series"]["juros_br_focus"]
