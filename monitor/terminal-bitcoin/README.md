@@ -6,15 +6,26 @@
 
 Os terminais de Bitcoin mostram dezenas de indicadores lado a lado, sem dizer quais repetem a mesma informação, quais já foram testados por alguém e o que cada um não diz. Esta página faz o caminho de quem estuda:
 
-- **Onde o preço está, em dólares:** o preço diante de seis referências (o maior preço já visto, duas médias e três custos), em uma escada com a distância real à esquerda.
-- **Os indicadores, por pergunta:** 20 indicadores em seis famílias. Cada linha traz a resposta em palavras, e não só o número. No modo Iniciante, um indicador por família; no Avançado, todos, com a posição de 30 dias antes e o que a pesquisa achou.
+A página tem oito salas, uma por pergunta. Duas estão prontas; as outras aparecem em itálico, com a lista do que está planejado.
+
+**Sala Preço e custos**
+
+- **Preço e linhas de referência:** até 11 linhas em dólares que se ligam e desligam (quatro custos, três médias e quatro modelos), em 12 meses, 5 anos ou tudo.
+- **Os níveis, do mais alto ao mais baixo:** dez deles, com a distância até o preço, em quantos dias desde 2012 o preço fechou abaixo e a maior distância. No modo Iniciante, no lugar da tabela, a escada com seis referências.
+- **Relógio do ciclo:** há quantos dias foi o topo, e em que dia vieram o menor fechamento e o novo recorde nos ciclos anteriores.
+- **As quedas, uma sobre a outra:** a distância do maior preço, dia a dia depois de cada topo.
+- **Ficha das cinco linhas que não vêm de um indicador:** True Market Mean, CVDD, Vaulted, Balanced e Delta.
+
+**Sala Rede**
+
+- **Os indicadores, por pergunta:** 20 indicadores em seis famílias. Cada linha traz a resposta em palavras, e não só o número. No modo Iniciante, um indicador por família; no Avançado, todos, com a posição de 30 dias antes e o que a pesquisa achou; no Mesa, os 20 em uma grade, com os últimos 12 meses e um filtro para os que estão nos extremos.
 - **Ficha de cada indicador:** pergunta, valor, resposta em palavras, lugar no próprio histórico, como ler, o que não diz, gráfico, pesquisa com nível de evidência, quem conta história parecida, pergunta rápida, períodos abaixo da linha, menor e maior de cada época, regra e fonte. O botão do fim leva à pergunta seguinte, até o mapa.
 - **20 indicadores não são 20 informações:** o mapa de correlação entre eles.
 - **O que já foi conferido com uma segunda fonte.**
 
-Endereços diretos: `?modo=avancado` abre o modo Avançado, e `#mvrv` abre a ficha do MVRV (os nomes estão em `textos.json`).
+Endereços diretos: `?sala=rede` abre uma sala, `?modo=avancado` e `?modo=mesa` abrem um modo, e `#mvrv` abre a ficha do MVRV (os nomes estão em `textos.json`). Os endereços de antes das salas continuam valendo: `?modo=avancado` sem sala abre a Rede. No teclado, 1 a 8 trocam de sala, e `/` leva à busca.
 
-**Regra para crescer:** indicador sem ficha completa não entra (há teste).
+**Regra para crescer:** nível ou indicador sem ficha completa não entra (há teste).
 
 ## Arquivos
 
@@ -22,8 +33,10 @@ Endereços diretos: `?modo=avancado` abre o modo Avançado, e `#mvrv` abre a fic
 |---|---|
 | `textos.json` | Famílias, fichas, pesquisas e frases. É aqui que se muda um texto |
 | `contas.js` | Junta textos e dados e monta a escada, as famílias, o mapa, a conferência, as fichas e a busca. Sem DOM e sem rede |
-| `pagina.js` | Escreve a página, cuida do modo, da busca e das fichas |
-| `estilo.css` | Os tons do laranja do Bitcoin e as peças próprias |
+| `precos.js` | A sala Preço e custos: tabela, relógio, quedas e fichas das linhas de referência |
+| `linhas.js` | Gráfico de várias linhas em SVG, com o nome na ponta e leitura pelo teclado |
+| `pagina.js` | Escreve a página, cuida das salas, do modo, da busca e das fichas |
+| `estilo.css` e `salas.css` | Os tons do laranja do Bitcoin e as peças próprias; as salas e os modos |
 | `../por-mercado/` | Peças comuns: `grafico.js`, `cartoes.js`, `calculos.js`, `perguntas.js`, `comum.js`, `estilo.css` e os nomes dos níveis de evidência |
 | `../../scripts/terminal/` | A coleta: `catalogo.json` (de que séries sai cada indicador), `contas.py`, `coletar_terminal.py`, `aceite.py` e `gerar_amostra.py` |
 
@@ -42,7 +55,15 @@ Uma mudança nas peças de `../por-mercado/` pede os testes das cinco páginas q
 - **Correlação.** De postos (Spearman), nos domingos desde 15/06/2014. Os grupos saem de um agrupamento por ligação média, que olha só o tamanho da correlação, positiva ou negativa. As famílias da página são uma forma de organizar perguntas e não mudam com a conta do dia; se o bloco grande se dividir, a página avisa.
 - **Cerca de 2 indicadores.** Razão de participação: a soma dos autovalores da matriz de correlação, ao quadrado, dividida pela soma dos quadrados. Outras fórmulas dão números maiores. A correlação é entre níveis; entre variações de uma semana para a outra ela é menor.
 - **Quarto mais baixo.** Usa o histórico inteiro da amostra, inclusive o que ainda não existia em cada data. A comparação com o acaso supõe 20 indicadores independentes, cada um com 25% de chance (binomial).
-- **Quase igual.** Na escada, a referência que está a uma distância menor que a diferença entre as duas fontes de preço em 95% das semanas. Na ficha do MVRV e na do NUPL, a mesma margem evita dizer de que lado do empate o preço está.
+- **Linhas de referência.** A coleta refaz cada uma com séries mais simples da mesma fonte e só publica se a diferença ficar abaixo de 1,5% em todos os dias desde 2012 (a partir de 2014, ela não passou de 0,21% em 28/12/2026):
+  - True Market Mean = (valor realizado − o que os mineradores receberam) ÷ (oferta × Liveliness);
+  - CVDD = preço transferido × oferta ÷ 6 milhões, e preço transferido = soma de (dias destruídos × preço) ÷ (oferta × idade do mercado). Os 6 milhões são um ajuste escolhido pelo autor;
+  - Vaulted = custo médio ÷ (1 − Liveliness); Balanced = custo médio − preço transferido;
+  - Delta = (valor realizado − média do valor de mercado desde o primeiro dia com preço) ÷ oferta;
+  - média de 50 semanas = média dos últimos 350 fechamentos.
+- **Dias abaixo de um nível.** Fechamentos diários desde 01/01/2012 com preço ÷ nível menor que 1, sobre os dias em que o nível existe.
+- **Topo de um ciclo.** O maior preço já visto, dentro do dia, que ficou mais de 365 dias sem ser superado, de 2012 em diante. O menor é o menor fechamento diário depois dele. Por essa regra, um recorde novo só vira topo de ciclo um ano depois.
+- **Quase igual.** Na escada e na tabela de níveis, a referência que está a uma distância menor que a diferença entre as duas fontes de preço em 95% das semanas. Na ficha do MVRV e na do NUPL, a mesma margem evita dizer de que lado do empate o preço está.
 
 ## Fontes e licenças
 
@@ -52,7 +73,7 @@ Uma mudança nas peças de `../por-mercado/` pede os testes das cinco páginas q
 | Coin Metrics | custo médio, para a conferência; série já publicada em [Mercados e ciclos](../mercados/README.md) | [CC BY-NC 4.0](https://raw.githubusercontent.com/coinmetrics/data/master/LICENSE), uso não comercial |
 | Yahoo Finance | preço, para a conferência; idem | não é a fonte oficial das bolsas; ver o README de Mercados e ciclos |
 
-As pesquisas citadas têm autor, ano, periódico e DOI em `textos.json`, com o nível de evidência por extenso. Os números delas vieram do texto ou do resumo de cada artigo, em 25/12/2026, em parte por ferramenta que resume páginas; não foram recalculados.
+As pesquisas citadas têm autor, ano, periódico e DOI em `textos.json`, com o nível de evidência por extenso. Os números delas vieram do texto ou do resumo de cada artigo, em 25/12/2026 (os do CVDD, em 29/12/2026), em parte por ferramenta que resume páginas; não foram recalculados.
 
 ## Conferência com a segunda fonte
 
@@ -67,7 +88,8 @@ A coleta também confere as contas que têm de fechar, dia a dia desde 2012: MVR
 
 ## Limites
 
-- Só o preço e o custo médio têm segunda fonte. As outras séries vêm só do Bitview.
+- Só o preço e o custo médio têm segunda fonte. As outras séries vêm só do Bitview. Refazer as linhas de referência confere a conta, não os dados de origem.
+- CVDD, Vaulted, Balanced e Delta são modelos: ninguém pagou esses preços. Dos cinco níveis com ficha própria, só o CVDD aparece em estudo revisado por pares que localizamos (busca de 29/12/2026), com três entradas.
 - O Bitview estima o preço pela própria rede desde 2015, em vez de usar o de uma corretora. A maior diferença semanal contra o Yahoo passou de 16%, em maio de 2017.
 - “Quem comprou há pouco” são moedas movidas há menos de 150 dias, não pessoas. Outros sites usam cortes diferentes, e os números deles podem não bater com estes.
 - A rede não vê negócio dentro de corretora, e transferência entre carteiras do mesmo dono parece negócio.
@@ -81,6 +103,12 @@ A coleta também confere as contas que têm de fechar, dia a dia desde 2012: MVR
 1. Em `scripts/terminal/catalogo.json`, a série do Bitview, a conta, a linha de referência e a faixa de valores aceitos.
 2. Em `textos.json`, a ficha completa e a família. A pesquisa pede busca de verdade: o estudo com autor, ano e DOI conferidos na fonte, ou a data da busca em que nada foi achado.
 3. Rode os testes. Eles recusam ficha incompleta, palavra vetada no site, valor de hoje escrito à mão, nível de evidência sem o significado e cor fora das variáveis.
+
+## Como acrescentar uma linha de referência
+
+1. Em `scripts/terminal/catalogo.json`, em `referencias`, a série e a faixa de preço ÷ linha.
+2. Em `coletar_terminal.py`, a conta que a refaz (`refazer_referencias`). Sem ela, a coleta para.
+3. Em `textos.json`, em `referencias`, a ficha completa; em `precos.js`, a linha do gráfico e o lugar na tabela.
 
 ## Como testar
 

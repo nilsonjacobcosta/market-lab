@@ -33,11 +33,14 @@ Descrição de cada série: `https://bitview.space/api/series/NOME`.
    - Erro de rede ou HTTP: aguarde a próxima execução. Se durar mais de 2 dias, abra o site do Bitview e veja se ele está no ar.
    - "séries com fins diferentes" ou "sem valor no último dia": a fonte está recalculando. Aguarde.
    - "não bate com preço ÷", "não bate com a média", "não bate com a série da fonte" ou "mudou de unidade": a fonte mudou uma definição. Leia a descrição da série, corrija a conta em `coletar_terminal.py` e a regra na ficha, em `textos.json`. Não afrouxe a conferência para passar.
+   - "não bate com a conta refeita" ou "linha de referência sem conferência": o mesmo caso, para True Market Mean, CVDD, Vaulted, Balanced, Delta e média de 50 semanas. A conta está em `refazer_referencias`, e a regra na ficha, em `referencias` de `textos.json`.
+   - "nenhum recorde ficou mais de um ano": a série de maior preço mudou. Compare `price_drawdown` com o site do Bitview.
    - "domingos sem valor em algum indicador": a fonte está com muitos furos. Alguns dias sem valor passam (até 2% dos domingos). Se durar mais de uma semana, veja na descrição da série se ela mudou de começo e avise na página antes de aumentar `SEM_VALOR`.
 3. **Aceite ("REPROVADO")**
    - "semanas já publicadas mudaram" ou "dias já publicados mudaram": a fonte recalculou o histórico, ou errou nos últimos meses. Compare o `terminal.json` publicado com o novo e procure o motivo na descrição da série ou nas notas de versão do Bitview. Se fizer sentido, rode o workflow à mão com "aceitar revisão" e registre em `registro.md`.
    - "% de diferença contra Yahoo Finance" ou "Coin Metrics": veja qual das duas fontes errou. Não publique com "aceitar revisão": essa opção não vale para esta conferência, de propósito.
    - "escada: preço ÷ … dá": uma referência em dólares não bate com o indicador dela. É erro de unidade ou de série trocada, na fonte ou em `catalogo.json`.
+   - "referência … fora da faixa", "contagem de dias incoerente" ou "ciclos: …": erro na conta das linhas da sala Preço e custos. "Aceitar revisão" não libera, de propósito.
    - "pontos sem valor" ou "sem dado no último ponto": furos demais na fonte. "Aceitar revisão" não libera este caso, de propósito. Aguarde; se durar mais de uma semana, siga a mesma regra dos domingos sem valor.
    - "salto fora do comum no último dia": compare com o site do Bitview. Se o valor se confirmar, ele sai sozinho no dia seguinte; para publicar antes, rode à mão com "aceitar revisão".
    - "fora da faixa": valor absurdo ou recorde de verdade. Só mude a faixa do catálogo depois de conferir o valor em outra fonte.

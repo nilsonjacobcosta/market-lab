@@ -77,6 +77,7 @@
 
     /* ---------- modo ---------- */
     const p = S.montar(textos, base, dados), estado = {anos: 5, log: true, fixo: false, ligadas: new Set(["mvrv", "sth_mvrv", "lth_mvrv", "tmm", "p200w"]), linhas: () => modo === "iniciante" ? ["mvrv", "p200w"] : [...estado.ligadas]};
+    if (p && !pedido.get("sala") && Object.hasOwn(p.fichas, location.hash.slice(1))) sala = "preco";   // a ficha de um nível abre sobre a sala dele
     const guardar = () => {
       const u = new URL(location.href), v = u.searchParams;
       if (sala === INICIAL && modo === "iniciante") v.delete("sala"); else v.set("sala", sala);
