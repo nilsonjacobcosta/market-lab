@@ -326,7 +326,7 @@ test("controle: avisa que falta documento quando o Monitor marca a nota como pen
 test("critérios: quatro, separados, sem soma; número da nota só no Completo; falha do arquivo é dita", () => {
   for (const {c, modo, x} of TODAS) {
     assert.equal(x.criterios.length, 4, c.codigo); const q = x.criterios[3].valor;
-    assert.equal(/nota \d de 3/.test(q), modo === "completo" && FUND[c.codigo] && Number.isInteger(FUND[c.codigo].nota), c.codigo);
+    assert.equal(/nota \d de 3/.test(q), modo === "completo" && Number.isInteger((FUND[c.codigo] || {}).nota), c.codigo);  // papel novo ainda não está no arquivo da nota
     if (c.lugar === "sem_teto") assert.equal(x.criterios[0].valor, "não se aplica", c.codigo);
     if (["mais30", "10a30", "ate10"].includes(c.lugar)) assert.equal(x.criterios[0].valor, "sim", c.codigo);
     if (c.lugar === "acima") assert.equal(x.criterios[0].valor, "não", c.codigo);
