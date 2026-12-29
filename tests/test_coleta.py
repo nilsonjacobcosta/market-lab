@@ -52,9 +52,11 @@ class Base(unittest.TestCase):
             p.start()
             self.addCleanup(p.stop)
 
-    def rodar(self, resp):
-        with mock.patch.object(bp.urllib.request, "urlopen", return_value=resp), contextlib.redirect_stdout(io.StringIO()):
-            return bp.coletar(["TESTE3"])["TESTE3"]
+    def rodar(self, resp, outros_ate="2026-12-28"):
+        """coletar() de TESTE3 com nove papéis que negociam todo dia até a data dada: são eles que mostram se o volume do dia já saiu."""
+        outros = [resposta(todo_dia(outros_ate)) for _ in range(9)]
+        with mock.patch.object(bp.urllib.request, "urlopen", side_effect=[resp, *outros]), contextlib.redirect_stdout(io.StringIO()):
+            return bp.coletar(["TESTE3", *(f"L{i}3" for i in range(9))])["TESTE3"]
 
     def regredir(self, gravado, novos, *barras):
         """sem_regressao com o arquivo anterior numa pasta temporária. Devolve os dados e o que saiu no log."""
@@ -140,16 +142,16 @@ class DataDoUltimoNegocio(Base):
                 self.assertEqual((r[0], r[1]), (180.0, "2026-12-22"))
 
     def test_meta_com_o_mesmo_preco_nao_prova_negocio(self):
-        # a série parou em 23/12 e o meta traz hora de 28/12 com o preço do último negócio ou da última barra: num papel que não
-        # negocia todo dia, isso não prova nada
+        # de madrugada, a série de todos para em 23/12 e o meta traz hora de 28/12 com o preço do último negócio ou da última barra:
+        # num papel que não negocia todo dia, isso não prova nada
         for hora, (ultima, meta) in itertools.product(("2026-12-28T21:00:00", "2026-12-29T02:00:00"),
                                                       ((180.0, 180.0), (181.0, 180.0), (181.0, 181.0))):
             with self.subTest(hora=hora, ultima=ultima, meta=meta):
                 barras = [("2026-12-21T13:00:00", 180.0), ("2026-12-22T13:00:00", 180.0, 0), ("2026-12-23T13:00:00", ultima, 0)]
-                r = self.rodar(resposta(barras, meta, hora))
+                r = self.rodar(resposta(barras, meta, hora), outros_ate="2026-12-23")
                 self.assertEqual((r[0], r[1]), (180.0, "2026-12-21"))
         r = self.rodar(resposta([("2026-12-21T13:00:00", 180.0), ("2026-12-22T13:00:00", 180.0, 0), ("2026-12-23T13:00:00", 180.0)],
-                                180.0, "2026-12-28T21:00:00"))
+                                180.0, "2026-12-28T21:00:00"), outros_ate="2026-12-23")
         self.assertEqual((r[0], r[1]), (180.0, "2026-12-23"))
 
     def test_nenhuma_barra_com_volume_fica_sem_data(self):
@@ -166,14 +168,15 @@ class DataDoUltimoNegocio(Base):
 
 
 class PapelQueNegociaTodoDia(Base):
-    """Perto das 23h a fonte zera o volume do dia de todos os papéis (12 noites entre 03/11 e 22/12/2026) e, de madrugada, tira a
-    barra do dia. O papel líquido não pode voltar um pregão por causa disso, nem ganhar data de dia em que não negociou."""
+    """Perto das 23h a fonte zera o volume do dia de quase todos os papéis (12 noites entre 03/11 e 22/12/2026) e, de madrugada, tira
+    a barra do dia. O papel líquido não pode voltar um pregão por causa disso, nem ganhar data de dia em que não negociou."""
 
     def test_volume_do_dia_zerado_a_noite(self):
-        for volume, natal in itertools.product((0, None), ([], [("2026-12-25T13:00:00", 10.0, 0)])):    # barra de feriado não conta contra
-            with self.subTest(volume=volume, natal=bool(natal)):
+        # zerado para todos ou só para ele; barra de feriado não conta contra
+        for volume, natal, outros_ate in itertools.product((0, None), ([], [("2026-12-25T13:00:00", 10.0, 0)]), ("2026-12-23", "2026-12-28")):
+            with self.subTest(volume=volume, natal=bool(natal), outros_ate=outros_ate):
                 barras = todo_dia("2026-12-23") + natal + [("2026-12-28T13:00:00", 10.5, volume)]
-                r = self.rodar(resposta(barras, 10.5, "2026-12-28T21:00:00"))
+                r = self.rodar(resposta(barras, 10.5, "2026-12-28T21:00:00"), outros_ate)
                 self.assertEqual((r[0], r[1]), (10.5, "2026-12-28"))
 
     def test_barra_do_dia_sumiu_e_o_preco_e_o_mesmo(self):
@@ -202,17 +205,26 @@ def serie(ate, parou=None, preco=10.0, zerar=()):
 
 
 class PertoDas23h(Base):
-    """Com o volume do dia zerado para todos, um papel que quase não negocia só ganha a data do dia se o preço for novo: diferente do
-    preço do último negócio e do preço da véspera."""
+    """Com o volume do dia zerado para quase todos, um papel que quase não negocia só ganha a data do dia se o preço for novo:
+    diferente do preço do último negócio e do preço da véspera."""
 
     def test_preco_novo(self):
         dia = "2026-12-28"
-        liquidos = {f"L{i}3": serie(dia, zerar=[dia]) for i in range(9)}
+        liquidos = {f"L{i}3": serie(dia, zerar=[dia] if i else []) for i in range(9)}     # um deles continua com volume
         for vespera, hoje, esperado in ((10.0, 10.5, (10.5, dia)), (10.0, 10.0, (10.0, "2026-12-22")),
                                         (10.5, 10.5, (10.0, "2026-12-22")), (10.5, 10.0, (10.0, "2026-12-22"))):
             with self.subTest(vespera=vespera, hoje=hoje):
                 x = {"2026-12-22": (10.0, 300), "2026-12-23": (vespera, 0), dia: (hoje, 0)}
                 self.assertEqual(bp.ultimo_negocio({**liquidos, "X3": x}, "X3", None, None), esperado)
+
+    def test_volume_do_dia_informado(self):
+        # com volume em mais da metade dos papéis, o do dia já saiu: preço novo sem volume deixa de contar
+        dia = "2026-12-28"
+        x = {"2026-12-22": (10.0, 300), "2026-12-23": (10.0, 0), dia: (10.5, 0)}
+        for n, esperado in ((0, (10.5, dia)), (5, (10.5, dia)), (6, (10.0, "2026-12-22")), (10, (10.0, "2026-12-22"))):
+            with self.subTest(com_volume=n):
+                outros = {f"L{i}3": serie(dia, zerar=[] if i < n else [dia]) for i in range(10)}
+                self.assertEqual(bp.ultimo_negocio({**outros, "X3": x}, "X3", None, None), esperado)
 
 
 class DataGravada(Base):
@@ -333,6 +345,38 @@ class RotinaCompleta(Base):
 
     def test_de_madrugada(self):
         self.conferir(None)
+
+
+class VolumeQueNaoVem(Base):
+    """A fonte passa dias sem informar o volume de ninguém, ou perde para sempre o de um pregão. Isso não foi visto no histórico, mas
+    o painel não pode voltar no tempo se acontecer: vale o preço que mudou, e o que já foi publicado fica."""
+
+    def test_o_painel_nao_volta(self):
+        dias = pregoes("2026-11-03", "2026-12-28")
+        dois = ("L003", "L013")     # papéis que continuam com volume: a fonte zera o de quase todos, e não o de todos
+        casos = {
+            "um pregão ficou sem volume": ({"2026-12-22"}, dois),
+            "um pregão ficou sem volume, e a coleta de hoje é perto das 23h": ({"2026-12-22", "2026-12-28"}, dois),
+            "a fonte parou de informar o volume": ({"2026-12-22", "2026-12-23", "2026-12-28"}, dois),
+            "a fonte parou há duas semanas": ({d for d in dias if d > "2026-12-11"}, dois),
+            "a fonte parou há mais de 30 dias": ({d for d in dias if d > "2026-11-23"}, ()),
+            "a fonte não informa o volume de dia nenhum": (set(dias), ()),
+        }
+        # L..3 muda de preço todo dia; UMA3 mudou pela última vez em 22/12; PAR3 repete o preço e parou em 21/12
+        preco = {**{f"L{i:02}3": lambda d: round(10 + dias.index(d) / 100, 2) for i in range(58)},
+                 "UMA3": lambda d: 11.0 if d >= "2026-12-22" else 10.0, "PAR3": lambda d: 10.0}
+        fim = {"UMA3": "2026-12-22", "PAR3": "2026-12-21"}
+        for nome, (perdidos, salvos) in casos.items():
+            brutos = {}
+            for hoje in ("2026-12-22", "2026-12-23", "2026-12-28"):
+                volume = lambda t, d: 0 if (d in perdidos and t not in salvos) or d > fim.get(t, d) else 1000
+                fonte = {t: ([(d + "T13:00:00", p(d), volume(t, d)) for d in dias if d <= hoje], p(hoje), hoje + "T21:00:00")
+                         for t, p in preco.items()}
+                _, brutos, _ = self.rotina(fonte, brutos)
+                with self.subTest(nome, hoje=hoje):
+                    self.assertEqual({tuple(r[:2]) for t, r in brutos.items() if t[0] == "L"}, {(preco["L003"](hoje), hoje)})
+                    self.assertEqual(brutos["UMA3"][:2], [11.0, "2026-12-22"])
+                    self.assertEqual(brutos["PAR3"][:2], [10.0, max({d for d in dias if d <= fim["PAR3"]} - perdidos, default=None)])
 
 
 class FonteEmTodosOsEstados(Base):

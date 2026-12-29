@@ -123,10 +123,12 @@ def negocia_todo_dia(b):
 
 
 def volume_informado(barras, dia):
-    """A fonte já informou o volume deste dia? Perto das 23h ela zera o volume do dia de todos os papéis; de madrugada, tira a
-    barra; de manhã, devolve. Por isso a resposta vem dos papéis que negociam todo dia: a maioria precisa ter volume."""
-    ref = [bool(b.get(dia, (0, 0))[1]) for b in barras.values() if negocia_todo_dia(b)]
-    return not ref or 2 * sum(ref) > len(ref)
+    """A fonte já informou o volume deste dia? Perto das 23h ela zera o volume do dia de quase todos os papéis; de madrugada, tira
+    a barra; de manhã, devolve. Por isso a resposta vem do conjunto: mais da metade dos papéis que tiveram volume no melhor dos 30
+    dias anteriores. Se a fonte parar de informar o volume, a resposta é sempre não, e o painel não volta no tempo."""
+    com_volume = lambda d: sum(1 for b in barras.values() if b.get(d, (0, 0))[1])
+    antes = [(date.fromisoformat(dia) - timedelta(days=n)).isoformat() for n in range(1, 31)]
+    return 2 * com_volume(dia) > max(map(com_volume, antes))
 
 
 def pregao_mais_recente(barras):
@@ -163,7 +165,8 @@ def ultimo_negocio(barras, t, preco_meta, hora_meta):
     novo = lambda p, *outros: all(round(p, 2) != round(o, 2) for o in outros)
     # Último dia sem volume, mas sem dar para saber se houve negócio (perto das 23h): vale o preço novo. Se a fonte o retirar
     # depois, sem_regressao corrige na coleta seguinte.
-    if len(dias) > 1 and novo(b[fim][0], b[dias[-2]][0], preco) and not sem_negocio(barras, t, fim):
+    antes = [b[d][0] for d in (*dias[-2:-1], dia) if d]     # preço da véspera e do último negócio, quando houver
+    if antes and novo(b[fim][0], *antes) and not sem_negocio(barras, t, fim):
         preco, dia = b[fim][0], fim
     # De madrugada, o pregão mais recente some da série e fica só em meta.regularMarketPrice/Time. A hora do meta também avança
     # sem negócio (para 21h ou mais): só vale com preço novo ou, com o mesmo preço, se o papel negocia todo dia e a hora é de pregão.

@@ -48,12 +48,17 @@ nova, às vezes de domingo, e volume zero ou nulo. Até 28/12/2026 essa data era
 
 - **Preço novo:** diferente, em centavos, do preço do último negócio e do preço da barra anterior.
 - **Papel que negocia todo dia:** teve volume em cada um dos 20 pregões anteriores à última barra.
-- **Volume do dia informado:** mais da metade dos papéis que negociam todo dia tem volume naquele dia.
+- **Volume do dia informado:** o número de papéis com volume naquele dia passa da metade do melhor dos 30 dias anteriores. Nas 12
+  noites da tabela abaixo, no máximo 10 dos 40 papéis com mais de R$ 5 milhões por dia ainda tinham volume.
 - **Dia de pregão:** de segunda a sexta, fora da lista de feriados do RB 04, que o script agora também usa.
 - **Preço sem data:** nenhuma data é inventada. A ficha do Monitor diz que a fonte não mostra nenhum dia com negócio. No Quadro,
   a classe aparece como "sem negócio na fonte", e a empresa sem nenhuma classe com data vai para "sem cotação recente". Pelo
   histórico, o caso provável é CASN4 (preço de R$ 5,01 e liquidez zero em todas as coletas).
 - O preço médio do ano, os proventos e a liquidez são calculados como antes, com todas as barras.
+
+**Conferência com dados reais da mesma fonte.** A coleta do Monitor Portugal guarda o volume de cada dia. Nas 124 versões dela
+publicadas de 04/11 a 29/12/2026, com 30 papéis de Lisboa, houve 1.473 dias sem volume, e em todos o preço foi igual ao do dia
+anterior. É o esperado de um dia sem negócio.
 
 **Por que existe a exceção do preço novo.** A fonte muda ao longo da noite. Isto foi deduzido das 91 versões do `ultimo.json`
 de 02/11 a 28/12/2026 (horários de Brasília). Não consultamos documentação do Yahoo sobre isso: **[referência não verificada]**.
@@ -118,7 +123,7 @@ print(p["gerado_em"], p["pregao_referencia"], p["fase"], p["coletado_em_utc"],
      | `! [rejected] main -> main (fetch first)` | outro commit chegou antes do push (aconteceu em 03/11/2026 21:36 UTC, antes de existir o `git pull --rebase`) | só rodar de novo (§5.3); a rotina atual já faz `git pull --rebase` |
      | `CONFLICT` no `git pull --rebase` | alguém editou `painel.json`/`ultimo.json` à mão ao mesmo tempo | rodar de novo; se persistir, ver §10 |
      | `última barra sem volume: N papéis (dia da barra -> data do último negócio): …` | ninguém negociou esses papéis no dia da barra, ou são quase 23h (linha seguinte) | nenhuma. Estranhe só se um papel que negocia todo dia aparecer aqui por mais de uma coleta |
-     | `aviso: a fonte ainda não informou o volume de AAAA-MM-DD…` | a fonte zerou o volume do dia para quase todos (§3.1) | nenhuma: quem fechou no mesmo preço do pregão anterior pode ficar com a data desse pregão até a coleta seguinte (§10) |
+     | `aviso: a fonte ainda não informou o volume de AAAA-MM-DD…` | a fonte zerou o volume do dia para quase todos (§3.1) | nenhuma, se for perto das 23h: quem fechou no mesmo preço do pregão anterior pode ficar com a data desse pregão até a coleta seguinte (§10). Se aparecer em coletas das 18h às 22h, §8.2 |
      | `sem_regressao: N papéis mantiveram o preço anterior…` | a fonte falhou ou devolveu data mais antiga (§3.1) | nenhuma, se for à noite ou de madrugada. Se os mesmos papéis aparecerem em coletas da tarde seguinte, §8.2 |
      | `sem_regressao: N datas publicadas eram de dia sem negócio e foram corrigidas: T antiga -> nova (preço X -> Y)` | a data publicada era de dia sem negócio; o preço só aparece se também mudou | nenhuma. Esperado na primeira coleta depois de 29/12/2026 e, com um ou dois papéis pouco líquidos, depois de uma coleta perto das 23h ou de madrugada |
      | `This scheduled workflow is disabled…` (aviso no topo da página da rotina) | o GitHub desativa agendamentos em repositório público sem atividade por 60 dias | botão **Enable workflow** |
@@ -218,8 +223,9 @@ Em `manutencao/registro.md` (inclua o link da execução do Actions).
   igual não prova negócio (§3.1).
 - No sentido contrário, uma coleta nesses horários pode mostrar, num papel pouco líquido, um preço que a fonte retira depois. Ele
   fica no painel até a coleta seguinte.
-- Se a fonte parar de informar o volume, as datas param de avançar a partir do segundo dia, o log lista quase todos os papéis em
-  "última barra sem volume" e o selo avisa o atraso: tratar como mudança de formato (§8.2).
+- Se a fonte parar de informar o volume de todos os papéis, o painel não volta no tempo: cada papel avança no dia em que o preço
+  muda, e quem repete o preço fica com a data anterior. O log avisa em toda coleta que a fonte ainda não informou o volume: tratar
+  como mudança de formato (§8.2).
 - Proventos entram pela **data-ex** (não pelo anúncio): um provento anunciado hoje só aparece na data-ex.
 - O agendamento do GitHub não é garantido: em 03/11/2026 só 1 de 9 horários rodou (ver `docs/monitor-besst/primeiro-pregao-dados.md`).
   O commit 65a84c4 registrou a decisão de **não** usar agendador externo (que exigiria token): o plano de contingência
