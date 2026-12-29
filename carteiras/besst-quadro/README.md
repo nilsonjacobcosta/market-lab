@@ -36,7 +36,7 @@ Um mapa das empresas do Monitor BESST que pega emprestada da tabela periódica a
 - **Triângulo de alerta** em cima, à direita: vazado para atenção, cheio para grave, igual ao `nivel_alerta` do Monitor.
 - **Letra do tipo de controle** ao lado do triângulo (P privada, F estatal federal, E estatal estadual, X estatal estrangeira, R participação estatal relevante).
 
-**Bloco à parte**, como as duas linhas soltas da tabela periódica, com as células também encostadas: em cada setor, primeiro "teto não se aplica" (alerta grave, sem proventos ou histórico curto) e depois "sem cotação recente" (nenhuma classe cotada, ou última cotação mais de 5 pregões atrás da data predominante do painel; hoje, a Oi).
+**Bloco à parte**, como as duas linhas soltas da tabela periódica, com as células também encostadas: em cada setor, primeiro "teto não se aplica" (alerta grave, sem proventos ou histórico curto) e depois "sem cotação recente" (nenhuma classe com negócio na fonte, ou último negócio mais de 5 pregões atrás da data predominante do painel). Desde 29/12/2026, a data de cada papel é a do último dia com negócio (RB 06 §3.1): entram aqui também as ações suspensas, como as do BRB e a da Ambipar, e as que passam mais de uma semana sem negócio.
 
 **Ficha** (toque ou Enter na célula), nesta ordem:
 - **resumo**: distância até o teto, anos com provento e DY médio, com ressalva quando um ano fora do comum entra na média. No bloco à parte, o motivo de o teto não se aplicar (`motivoSemTeto`, com a mesma prioridade do Monitor), sem barrinha, teto nem margem: o Monitor calcula esses números, mas não os aplica;
@@ -62,7 +62,7 @@ Nos modos, trocados dentro da própria ficha:
 - **Sem filtro nem ordenação escolhida pelo leitor.**
 - **Posição limitada.** A posição só lê `CAMPOS_POSICAO`: ticker, empresa, setor, preco, data, liquidez_mil, status_robusto, margem_robusta e preco_teto_robusto. Alerta, nota, DY, proventos e controle não mudam a posição; um teste de mutação confere isso.
 - **Aviso visível.** "O que este quadro não diz" fica acima da dobra a 360×640 (termina em 580 px): as primeiras células não são indicação; o teto é conta com proventos passados, a cotação pode cair mais ou subir, e dá para perder dinheiro; os números não são nota, e célula sem triângulo não é ação segura; as cores mostram o setor e, na barrinha, quanto a cotação passa do teto.
-- **O que a página não sabe, ela não afirma.** O painel não publica o preço médio de cada ano; por isso um pagamento fora do comum "pode puxar" o DY médio. Um pagamento alto "pode ter sido único ou uma mudança no valor". Sem cotação, "pode ser falha da fonte, ou a ação pode ter saído da bolsa".
+- **O que a página não sabe, ela não afirma.** O painel não publica o preço médio de cada ano; por isso um pagamento fora do comum "pode puxar" o DY médio. Um pagamento alto "pode ter sido único ou uma mudança no valor". Sem cotação recente, talvez ninguém tenha negociado a ação, a negociação esteja suspensa, a ação tenha saído da bolsa ou a fonte tenha falhado: a ficha diz as quatro possibilidades.
 - **Sem previsão.** Do texto do Monitor sobre situação especial, a ficha mostra só o fato, antes do travessão. O que vem depois costuma ser previsão e não aparece.
 
 ## Como funciona

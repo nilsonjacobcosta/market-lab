@@ -146,7 +146,7 @@
   "bloco": {
     "titulo": "Bloco à parte: teto não se aplica ou sem cotação recente",
     "titulo_setor": "Bloco à parte",
-    "texto": "Estas empresas ficam fora da ordem do quadro, e a célula diz por quê: ou o Monitor não aplica o preço-teto a elas, ou não há cotação recente na fonte. Sem cotação, pode ser falha da fonte, ou a ação pode ter saído da bolsa. Um DY alto neste bloco pode vir de um ano fora do comum: leia os alertas na ficha.",
+    "texto": "Estas empresas ficam fora da ordem do quadro, e a célula diz por quê: ou o Monitor não aplica o preço-teto a elas, ou não há cotação recente na fonte. Sem cotação recente, talvez ninguém tenha negociado a ação nos últimos dias, a negociação esteja suspensa, a ação tenha saído da bolsa ou a fonte tenha falhado. Um DY alto neste bloco pode vir de um ano fora do comum: leia os alertas na ficha.",
     "curto": {
       "situacao_especial": "situação especial",
       "sem_negociacao": "quase sem negócios",
@@ -158,12 +158,12 @@
       "cotacao_atrasada": "cotação antiga"
     },
     "motivos": {
-      "sem_cotacao": "A fonte não traz cotação desta ação",
-      "cotacao_atrasada": "A última cotação na fonte tem mais de 5 pregões de atraso"
+      "sem_cotacao": "A fonte não mostra nenhum negócio com esta ação",
+      "cotacao_atrasada": "Na fonte, o último negócio com esta ação foi há mais de 5 pregões"
     },
     "sem_comparar": "; sem cotação recente, não dá para comparar com o preço-teto.",
     "situacao": "Esta empresa está em situação especial, explicada no primeiro alerta, e os proventos passados não servem de referência.",
-    "ficha": "Pode ser falha da fonte, ou a ação pode ter saído da bolsa: no site da CVM, veja a situação do registro da empresa."
+    "ficha": "Talvez ninguém tenha negociado a ação, a negociação esteja suspensa, a ação tenha saído da bolsa ou a fonte tenha falhado: no site da CVM, veja a situação do registro da empresa."
   },
   "sem_teto_motivos": {
     "situacao_especial": "O Monitor BESST não aplica o preço-teto a esta ação: a empresa está em situação especial, e a conta do teto só olha proventos passados.",
@@ -447,10 +447,11 @@
   "classes": {
     "no_quadro": " (no quadro)",
     "sem_cotacao": "sem cotação na fonte",
+    "sem_negocio": "sem negócio na fonte",
     "valor": " · {liq} por dia",
     "nota": "O quadro mostra a classe mais negociada nos últimos 3 meses. Isso não a torna preferível às outras.",
     "nota_sem_negocio": "Nenhuma classe tem negócios suficientes para comparar. O quadro mostra a primeira em ordem alfabética.",
-    "nota_sem_cotacao": "Nenhuma classe tem cotação na fonte. O quadro mostra a primeira em ordem alfabética.",
+    "nota_sem_cotacao": "A fonte não mostra negócio com nenhuma classe. O quadro mostra a primeira em ordem alfabética.",
     "outras_faixas": "Outra classe desta empresa está em outra faixa; veja a ficha",
     "divergencia": "As classes desta empresa estão em setores diferentes no Monitor; o quadro usa o da classe exibida."
   },

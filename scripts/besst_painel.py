@@ -30,7 +30,7 @@ import statistics
 import sys
 import time
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 BASE = Path(os.environ.get("BESST_BASE") or Path(__file__).resolve().parent.parent / "dados" / "besst")
@@ -51,6 +51,14 @@ FATOR_DY12M_BAIXO = 0.5       # DY 12m < ½ DY médio = rendimento atual bem aba
 QUEDA_PRECO = 0.5             # preço atual < 50% do preço médio do último ano completo
 DIVERG_CLASSES = (0.8, 1.25)  # razão da soma de proventos entre classes (ON/PN) fora desta faixa
 DIVERG_ANO = 1.3              # ou um ano específico com diferença > 30% entre classes
+
+# --- data do último negócio ---
+PREGOES_LIQUIDO = 20          # teve volume em cada um dos 20 pregões anteriores = papel que negocia todo dia
+# Dias de semana sem pregão na B3: mesma lista das páginas (manual 04). tests/ordem.test.js compara as três.
+FERIADOS = {"2026-01-01", "2026-02-16", "2026-02-17", "2026-04-03", "2026-04-21", "2026-05-01", "2026-06-04", "2026-09-07",
+            "2026-10-12", "2026-11-02", "2026-11-20", "2026-12-24", "2026-12-25", "2026-12-31",
+            "2027-01-01", "2027-02-08", "2027-02-09", "2027-03-26", "2027-04-21", "2027-05-27", "2027-09-07", "2027-10-12",
+            "2027-11-02", "2027-11-15", "2027-12-24", "2027-12-31"}
 
 # Cada frase diz só o que a regra mede. Se a regra não conhece a causa, a frase diz "pode"; nenhuma prevê preço ou provento.
 # Outras páginas leem pedaços destes textos: a data AAAA-MM-DD de ajuste_suspeito, os códigos entre parênteses de
@@ -101,7 +109,76 @@ def _e(itens):
     return ", ".join(itens[:-1]) + " e " + itens[-1] if len(itens) > 1 else "".join(itens)
 
 
-def coletar(tickers):
+# Data do último negócio (correção de 29/12/2026; critério e casos vistos no manual 06, §3.1). Em dia sem negócio, a fonte repete o
+# último preço com data nova e volume zero ou nulo: quem diz se houve negócio é o volume.
+# `barras` guarda, por papel, {dia: (fechamento, volume)}, em ordem e só com dias de pregão.
+def dia_de_pregao(dia):
+    return date.fromisoformat(dia).weekday() < 5 and dia not in FERIADOS
+
+
+def negocia_todo_dia(b):
+    """Teve volume em cada um dos PREGOES_LIQUIDO pregões anteriores à última barra?"""
+    v = [v for _, v in list(b.values())[-PREGOES_LIQUIDO - 1:-1]]
+    return len(v) == PREGOES_LIQUIDO and all(v)
+
+
+def volume_informado(barras, dia):
+    """A fonte já informou o volume deste dia? Perto das 23h ela zera o volume do dia de todos os papéis; de madrugada, tira a
+    barra; de manhã, devolve. Por isso a resposta vem dos papéis que negociam todo dia: a maioria precisa ter volume."""
+    ref = [bool(b.get(dia, (0, 0))[1]) for b in barras.values() if negocia_todo_dia(b)]
+    return not ref or 2 * sum(ref) > len(ref)
+
+
+def pregao_mais_recente(barras):
+    return max(max(b) for b in barras.values() if b)
+
+
+def sem_negocio(barras, t, dia):
+    """A fonte mostra que ninguém negociou o papel neste dia? Falso também quando ainda não dá para saber: no pregão mais recente,
+    a barra que falta ou o volume zerado de um papel que negocia todo dia podem ser falha passageira."""
+    b = barras.get(t)
+    if not b or b.get(dia, (0, 0))[1] or not volume_informado(barras, dia):
+        return False
+    return dia < pregao_mais_recente(barras) or (dia in b and not negocia_todo_dia(b))
+
+
+def desmentida(barras, t, preco, dia, preco_novo):
+    """A fonte desmente o preço e a data publicados? Com o mesmo preço, basta mostrar que ninguém negociou naquele dia. Com outro,
+    ela precisa ter trocado o preço daquele dia ou já ter um pregão mais novo: até lá, pode faltar só o volume."""
+    if not sem_negocio(barras, t, dia):
+        return False
+    b = barras[t]
+    return preco == preco_novo or (dia in b and (round(b[dia][0], 2) != preco or dia < pregao_mais_recente(barras)))
+
+
+def ultimo_negocio(barras, t, preco_meta, hora_meta):
+    """Preço e dia do último negócio. Se a série não tem nenhum dia com volume, devolve o preço sem data."""
+    b = barras[t]
+    dias = list(b)
+    if not dias:
+        return preco_meta, None
+    fim = dias[-1]
+    dia = next((d for d in reversed(dias) if b[d][1]), None)
+    preco = b[dia or fim][0]
+    novo = lambda p, *outros: all(round(p, 2) != round(o, 2) for o in outros)
+    # Último dia sem volume, mas sem dar para saber se houve negócio (perto das 23h): vale o preço novo. Se a fonte o retirar
+    # depois, sem_regressao corrige na coleta seguinte.
+    if len(dias) > 1 and novo(b[fim][0], b[dias[-2]][0], preco) and not sem_negocio(barras, t, fim):
+        preco, dia = b[fim][0], fim
+    # De madrugada, o pregão mais recente some da série e fica só em meta.regularMarketPrice/Time. A hora do meta também avança
+    # sem negócio (para 21h ou mais): só vale com preço novo ou, com o mesmo preço, se o papel negocia todo dia e a hora é de pregão.
+    if preco_meta and hora_meta:
+        dm = hora_meta.strftime("%Y-%m-%d")
+        if dm > fim and dia_de_pregao(dm) and hora_meta.hour >= 10 and (
+                novo(preco_meta, b[fim][0], preco) or (b[fim][1] and negocia_todo_dia(b) and hora_meta.hour < 21)):
+            preco, dia = preco_meta, dm
+    return preco, dia
+
+
+def coletar(tickers, barras=None):
+    """Baixa e resume cada papel. `barras`, se vier, é preenchido com as barras de cada um (usadas por sem_regressao)."""
+    barras = {} if barras is None else barras
+    meta_de, sem_volume = {}, {}
     p1 = int(datetime(2019, 1, 1, tzinfo=timezone.utc).timestamp())
     p2 = int(time.time())
     corte = (datetime.now(timezone.utc) - timedelta(days=365)).strftime("%Y-%m-%d")
@@ -125,22 +202,21 @@ def coletar(tickers):
         meta = res.get("meta") or {}
         off = int(meta.get("gmtoffset", -10800) or -10800)
         cl, vol = q["close"], q["volume"]
-        soma, n, last, last_d = {}, {}, None, None
-        for x, c in zip(ts, cl):
+        soma, n, b = {}, {}, {}
+        for x, c, v in zip(ts, cl, vol):
             if c is None:
                 continue
             d = datetime.fromtimestamp(x + off, timezone.utc)
-            y = str(d.year)
+            y, dia = str(d.year), d.strftime("%Y-%m-%d")
             soma[y] = soma.get(y, 0) + c
             n[y] = n.get(y, 0) + 1
-            last, last_d = c, d.strftime("%Y-%m-%d")
-        # O Yahoo às vezes tira da série diária o pregão mais recente durante a madrugada (consolidação) e o
-        # mantém só em meta.regularMarketPrice/Time; usamos o meta quando ele é mais novo que a última barra.
-        rmp, rmt = meta.get("regularMarketPrice"), meta.get("regularMarketTime")
-        if rmp and rmt:
-            dm = datetime.fromtimestamp(int(rmt) + off, timezone.utc).strftime("%Y-%m-%d")
-            if last_d is None or dm > last_d:
-                last, last_d = rmp, dm
+            sem_volume[t] = None if v else dia
+            v = v if v and d.weekday() < 5 else 0
+            if v or (dia_de_pregao(dia) and not b.get(dia, (0, 0))[1]):   # barra repetida às 21h não apaga o negócio do dia
+                b[dia] = (c, v)
+        rmt = meta.get("regularMarketTime")
+        barras[t] = b
+        meta_de[t] = meta.get("regularMarketPrice"), datetime.fromtimestamp(int(rmt) + off, timezone.utc) if rmt else None
         pm = {y: round(soma[y] / n[y], 2) for y in soma}
         ev = res.get("events", {}) or {}
         dy, d12 = {}, 0.0
@@ -152,31 +228,49 @@ def coletar(tickers):
         spl = "|".join(f'{datetime.fromtimestamp(e["date"], timezone.utc):%Y-%m-%d}@{e["numerator"]}:{e["denominator"]}'
                        for e in sorted((ev.get("splits") or {}).values(), key=lambda e: e["date"]))
         fin = [c * v for c, v in zip(cl[-63:], vol[-63:]) if c is not None and v is not None]
-        out[t] = [round(last, 2) if last is not None else None, last_d, pm,
+        out[t] = [None, None, pm,
                   {k: round(v, 4) for k, v in dy.items()}, round(d12, 4), spl,
                   round(sum(fin) / len(fin) / 1000) if fin else 0]
         time.sleep(0.4)
+    for t, r in out.items():   # só depois de baixar todos: saber se o volume do dia já saiu depende dos outros papéis
+        preco, r[1] = ultimo_negocio(barras, t, *meta_de[t])
+        r[0] = round(preco, 2) if preco is not None else None
+    sem = {t: d for t, d in sorted(sem_volume.items()) if d}
+    if sem:
+        print(f"última barra sem volume: {len(sem)} papéis (dia da barra -> data do último negócio): "
+              + ", ".join(f"{t} {d} -> {out[t][1] or 'sem data'}" for t, d in sem.items()))
+    for d in sorted(set(sem.values())):
+        if dia_de_pregao(d) and not volume_informado(barras, d):
+            print(f"aviso: a fonte ainda não informou o volume de {d}; nesse dia só vale como negócio o preço que mudou")
     return out
 
 
-def sem_regressao(novos, arq_anterior):
-    """Nunca voltar no tempo (correção de 20/11/2026): se a coleta trouxer, para um papel, preço de data anterior
-    à que já estava publicada (falha temporária da fonte), mantém o preço e a data anteriores."""
+def sem_regressao(novos, arq_anterior, barras=None):
+    """Nunca voltar no tempo por falha temporária da fonte (correção de 20/11/2026): se a coleta trouxer data anterior à já
+    publicada, ficam o preço e a data publicados. Exceção (29/12/2026): a data publicada estava errada, por ser de dia sem
+    pregão ou porque a fonte mostra que ninguém negociou naquele dia (desmentida). Sem `barras`, basta o preço igual."""
     try:
         ant = json.loads(Path(arq_anterior).read_text())
     except Exception:
         return novos
-    mantidos = []
-    for t, r in novos.items():
-        a = ant.get(t)
-        if a and a[1] and r and (r[1] is None or a[1] > r[1]):
-            r[0], r[1] = a[0], a[1]
-            mantidos.append(t)
+    mantidos, corrigidos = [], []
     for t, a in ant.items():
-        if t not in novos and a:
-            novos[t] = a
+        if not a:
+            continue
+        data = a[1] if a[1] and dia_de_pregao(a[1]) else None
+        r = novos.setdefault(t, [a[0], data, *a[2:]])   # papel que faltou na coleta não some
+        voltou = data is not None and (r[1] is None or data > r[1])
+        if r[0] is None or (voltou and not (a[0] == r[0] if barras is None else desmentida(barras, t, a[0], data, r[0]))):
+            r[0], r[1] = a[0], data
+            mantidos.append(t)
+        if a[1] and (r[1] is None or r[1] < a[1]):
+            corrigidos.append(f"{t} {a[1]} -> {r[1] or 'sem data'}" + (f" (preço {a[0]} -> {r[0]})" if a[0] != r[0] else ""))
     if mantidos:
-        print(f"sem_regressao: {len(mantidos)} papéis mantiveram o preço anterior (fonte devolveu data mais antiga)")
+        print(f"sem_regressao: {len(mantidos)} papéis mantiveram o preço anterior (a fonte falhou ou devolveu data mais antiga): "
+              + ", ".join(sorted(mantidos)))
+    if corrigidos:
+        print(f"sem_regressao: {len(corrigidos)} datas publicadas eram de dia sem negócio e foram corrigidas: "
+              + ", ".join(sorted(corrigidos)))
     return novos
 
 
@@ -455,10 +549,11 @@ def main():
     univ = json.loads((BASE / "universo.json").read_text())
     tickers = [p["ticker"] for p in univ["papeis"]]
     if "--coletar" in sys.argv:
-        brutos = coletar(tickers)
+        barras = {}
+        brutos = coletar(tickers, barras)
         if len(brutos) < 50:
             sys.exit(f"Coleta incompleta ({len(brutos)} papéis); painel mantido.")
-        brutos = sem_regressao(brutos, BRUTOS / "ultimo.json")
+        brutos = sem_regressao(brutos, BRUTOS / "ultimo.json", barras)
         BRUTOS.mkdir(parents=True, exist_ok=True)
         (BRUTOS / "ultimo.json").write_text(json.dumps(brutos, ensure_ascii=False))
     else:

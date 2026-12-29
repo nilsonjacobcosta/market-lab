@@ -73,10 +73,10 @@ test("calendário de pregões", () => {
   assert.equal(O.situacao("2026-11-19", utc("2026-11-23", "12:00")).atraso, 0); /* 20/11 feriado e fim de semana não contam */
   assert.equal(O.situacao("2026-11-18", utc("2026-11-23", "12:00")).atraso, 1);
 });
-test("feriados iguais aos do Monitor BESST", () => {
-  const h = fs.readFileSync(path.join(__dirname, "..", "carteiras", "monitor-besst", "index.html"), "utf8");
-  const m = h.match(/const FERIADOS=new Set\(\[([^\]]*)\]/s), lista = m[1].match(/\d{4}-\d{2}-\d{2}/g);
-  assert.deepEqual([...O.FERIADOS].sort(), [...lista].sort());
+test("feriados iguais aos do Monitor BESST e aos da coleta de preços", () => {
+  const datas = (arquivo, trecho) => fs.readFileSync(path.join(__dirname, "..", ...arquivo), "utf8").match(trecho)[1].match(/\d{4}-\d{2}-\d{2}/g);
+  assert.deepEqual(datas(["carteiras", "monitor-besst", "index.html"], /const FERIADOS=new Set\(\[([^\]]*)\]/s).sort(), [...O.FERIADOS].sort());
+  assert.deepEqual(datas(["scripts", "besst_painel.py"], /^FERIADOS = \{([^}]*)\}/ms).sort(), [...O.FERIADOS].sort());
 });
 test("data predominante usa a data mais frequente, não a mais recente", () => {
   const l = [P({data: "2026-11-17"}), P({data: "2026-11-17"}), P({data: "2026-11-19"}), P({data: "2026-09-22"}), P({data: "2026-11-17", preco: null})];

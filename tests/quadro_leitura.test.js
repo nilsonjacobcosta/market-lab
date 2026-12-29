@@ -18,7 +18,7 @@ const MODOS = ["iniciante", "completo"];
 /* Ficha inteira de uma célula, como a página monta. */
 function ficha(c, modo, mudar) {
   const p = mudar ? mudar(clone(POR.get(c.codigo))) : POR.get(c.codigo), naGrade = !Q.BLOCOS.includes(c.lugar);
-  const ctx = {legenda: LEG, anoRef: ANO, modo, naGrade, lugar: c.lugar, classes: c.classes.map(t => POR.get(t)), revisaoSituacoes: PAINEL.metodo.situacoes_especiais_versao,
+  const ctx = {legenda: LEG, anoRef: ANO, modo, naGrade, lugar: c.lugar, classes: c.classes.map(t => POR.get(t)), revisaoSituacoes: PAINEL.metodo.situacoes_especiais_versao, dataPreco: REF,
     calor: Q.nivelCalor(p.margem_robusta), motivo: c.lugar === "sem_teto" ? Q.motivoSemTeto(p) : null, anos: Q.anosComProvento(p, ANO), limLiq: PAINEL.metodo.liquidez_minima_mil, controleEm: "2026-11-02"};
   const alertas = R.alertas(p, ctx); ctx.quantos = alertas.length;
   const dy = R.dyMedio(p, ctx), f = FUND[c.codigo] || null;
@@ -111,13 +111,25 @@ test("resumo: a distância até o teto e a contagem de anos conferem com os dado
   assert.ok(abaixo + acima >= 10, `${abaixo} abaixo, ${acima} acima`);
 });
 
-test("sem cotação recente: a ficha diz as duas causas possíveis e não tranquiliza", () => {
-  let n = 0;
-  for (const {c, x} of TODAS) {
-    if (c.lugar !== "sem_cotacao" || x.p.situacao_especial) continue;
-    n++; const t = x.resumo.join(" "); assert.match(t, /falha da fonte, ou a ação pode ter saído da bolsa/, c.codigo); assert.match(t, /CVM/, c.codigo); assert.doesNotMatch(t, /não quer dizer/, c.codigo);
+test("sem cotação recente: a ficha diz as causas possíveis e não tranquiliza", () => {
+  /* Desde 29/12/2026 a data é a do último negócio: a causa mais comum é ninguém ter negociado a ação, e o texto tem de dizer isso. */
+  const causas = [/ninguém tenha negociado a ação/, /negociação esteja suspensa/, /saído da bolsa/, /fonte tenha falhado/];
+  for (const r of causas) assert.match(LEG.bloco.texto, r); assert.doesNotMatch(LEG.bloco.texto, /não quer dizer/);
+  /* Uma empresa qualquer, montada nos dois motivos: o caso existe mesmo quando o painel do dia não tem nenhuma. */
+  for (const [motivo, inicio] of [["cotacao_atrasada", /^Na fonte, o último negócio com esta ação foi há mais de 5 pregões; /], ["sem_cotacao", /^A fonte não mostra nenhum negócio com esta ação; /]]) for (const modo of MODOS) {
+    const t = ficha({...NA_GRADE, lugar: "sem_cotacao", motivo}, modo).resumo.join(" ");
+    assert.match(t, inicio); for (const r of [...causas, /site da CVM/]) assert.match(t, r); assert.doesNotMatch(t, /não quer dizer/);
   }
-  assert.ok(n > 0 || !POS.celulas.some(c => c.lugar === "sem_cotacao" && !POR.get(c.codigo).situacao_especial)); assert.doesNotMatch(LEG.bloco.texto, /não quer dizer/);
+  assert.equal(O.ATRASO_MAX_PREGOES, 5, "o número escrito no texto");
+  for (const {c, x} of TODAS) if (c.lugar === "sem_cotacao" && !x.p.situacao_especial) for (const r of causas) assert.match(x.resumo.join(" "), r, c.codigo);
+});
+
+test("sem proventos em 12 meses: o prazo termina na data do painel, não no último negócio da ação", () => {
+  /* A conta do Monitor olha os 12 meses até a coleta. Se a ação está parada desde janeiro, "12 meses até janeiro" seria outra conta. */
+  const br = (s) => s.split("-").reverse().join("/"), alvo = (p) => Object.assign(p, {alertas: ["sem_proventos_12m"], dy_medio: 3, data: `${ANO}-01-15`});
+  const c = POS.celulas.find(k => Object.values(POR.get(k.codigo).proventos_ano || {}).some(v => v > 0));
+  assert.ok(ficha(c, "completo", alvo).alertas[0].texto.startsWith(`A fonte não registra proventos nos 12 meses até ${br(REF)}; `));
+  for (const {c: k, modo, x} of TODAS) for (const a of x.alertas) if (a.codigo === "sem_proventos_12m" && modo === "completo") assert.ok(a.texto.includes(`12 meses até ${br(REF)};`), `${k.codigo}: ${a.texto}`);
 });
 
 test("resumo: DY médio com ano fora do comum leva a ressalva na mesma frase", () => {

@@ -26,3 +26,15 @@ test("a explicação da média robusta refaz a média, papel a papel", () => {
 test("a legenda do gráfico e o resumo usam a mesma explicação", () => {
   assert.equal(html.match(/\$\{semAnos\(p\)/g).length, 3);
 });
+
+test("a data da cotação é a do último dia com negócio; sem nenhum, a ficha diz isso e não inventa data", () => {
+  const dbr = html.match(/const dbr=.*/)[0], corpo = html.match(/function dataCotacao\(p\)\{[\s\S]*?\n\}/);
+  assert.ok(corpo, "função dataCotacao na página"); assert.ok(html.includes("Data da cotação na fonte: ${dataCotacao(p)}."));
+  const data = new Function(`${dbr}\n${corpo[0]}\nreturn dataCotacao;`)();
+  assert.equal(data({preco: 1.89, data: "2026-11-19", status: "nao_se_aplica"}), "19/11/2026, último dia com negócio");
+  assert.match(data({preco: 5.01, data: null, status: "nao_se_aplica"}), /^não há; .*nenhum dia com negócio$/);
+  assert.equal(data({status: "sem_cotacao"}), "sem cotação");
+  for (const p of painel.papeis) assert.doesNotMatch(data(p), /undefined|null|–|NaN/, p.ticker);
+  /* A coleta não aceita mais o preço repetido com data nova: a explicação do preço não pode dizer que isso acontece. */
+  const preco = html.match(/preco:\["Preço","([^"]+)"\]/)[1]; assert.doesNotMatch(preco, /data nova/); assert.match(preco, /último dia em que houve negócio/);
+});
