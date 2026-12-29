@@ -91,6 +91,10 @@ def defeitos(item: dict, b: dict | None, hoje: dt.date, velho: dict | None = Non
     else:
         if b["ultimo_dado"] != pontos[-1][0]:
             erros.append(f"{sid}: ultimo_dado {b['ultimo_dado']} difere do último ponto {pontos[-1][0]}")
+        # salto maior que qualquer decisão já vista: a fonte pode ter trocado o que a série mede
+        salto = next((q[0] for p, q in zip(pontos, pontos[1:]) if abs(q[1] - p[1]) > item.get("salto_maximo", math.inf)), None)
+        if salto:
+            erros.append(f"{sid}: salto maior que {item['salto_maximo']} em {salto}")
     if b["status"] != "ok":
         return erros
     if len(pontos) < item.get("min_pontos", MIN_PONTOS):

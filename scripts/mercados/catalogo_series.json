@@ -479,6 +479,24 @@
       "observacao": "Barra semanal do Yahoo: a data é o início da semana e o valor é o último fechamento dela; a semana em curso traz a cotação mais recente e é parcial (campo ultimo_parcial). A coleta usa period1/period2 com interval=1wk, porque range=max devolve granularidade mensal ou trimestral (teste real de 16/11/2026)."
     },
     {
+      "id": "fx_usdcny",
+      "nome": "Dólar em yuans (USD/CNY)",
+      "fonte": "frb",
+      "codigo": "RXI_N.B.CH",
+      "url_fonte": "https://www.federalreserve.gov/releases/h10/hist/dat00_ch.htm",
+      "periodicidade": "semanal",
+      "unidade": "CN¥ por US$",
+      "ajuste_sazonal": false,
+      "verificado": "Chamada real em 29/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): XML da publicação H.10 (RXI_N.B.CH, yuans por dólar), 6.765 dias desde 03/01/2000, sem lacuna de mais de uma semana, que viram 1.408 pontos semanais até 24/12/2026 (último valor 6,678).",
+      "defasagem_max_dias": 21,
+      "inicio": "2000-01-01",
+      "release": "h10",
+      "unit_mult": 1,
+      "min_pontos": 1300,
+      "reduzir_semanal": true,
+      "observacao": "Cotação de compra ao meio-dia em Nova York, do yuan negociado na China (CNY). Série diária reduzida ao último dia de cada semana. A publicação H.10 sai uma vez por semana, com os dias da semana anterior. O Yahoo Finance, usado nas outras moedas, ficou de fora: em 45 de 1.301 semanas ele difere em mais de 0,5% desta fonte oficial, e não tem dados de 28/04 a 30/11/2003."
+    },
+    {
       "id": "fx_gbpusd",
       "nome": "Libra em dólares (GBP/USD)",
       "fonte": "yahoo",
@@ -780,6 +798,31 @@
       "observacao": "Juro de um dia que o Banco do Japão define. Série diária reduzida ao último dia de cada semana e de cada mês, mais o dia em que cada juro novo passou a valer; quando o banco define uma faixa de 0 a 0,1%, o BIS usa o meio dela. Em três épocas o Banco do Japão não fixou um juro, o BIS não traz valor e a série fica sem pontos. Nelas vale o último ponto: 0 até 10/08/2000 e de 19/03/2001 a 08/03/2006, quando o banco levou o juro para perto de zero; 0,05 desde 04/04/2013; e −0,1 de 16/02/2016 a 20/09/2016, a taxa negativa que ele passou a aplicar a parte dos depósitos dos bancos. Os pontos que marcam essas datas estão em pontos_documentados."
     },
     {
+      "id": "juros_cn_1a",
+      "nome": "Juro de referência dos empréstimos de 1 ano na China",
+      "fonte": "bis",
+      "codigo": "D.CN",
+      "conjunto": "WS_CBPOL",
+      "origem": "Banco Popular da China",
+      "url_fonte": "https://data.bis.org/topics/CBPOL/BIS,WS_CBPOL,1.0/D.CN",
+      "periodicidade": "semanal",
+      "unidade": "% a.a.",
+      "ajuste_sazonal": false,
+      "verificado": "Chamada real em 29/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): o arquivo do BIS trouxe 11.038 dias da China com valor, de 01/01/1996 a 19/12/2026 (último valor 3,00), que viram 1.708 pontos desde 2000. As 41 mudanças desde 2000 coincidem, em nível, com páginas do Banco Popular da China: 27 com a tabela de taxas de 1991 a 2015, a de 24/10/2015 com o comunicado e 13 com os anúncios da LPR. Em data há duas diferenças de um e dois dias (ago/2022 e ago/2023), e a de 22/07/2024 só foi vista no anúncio seguinte, que já traz 3,35.",
+      "defasagem_max_dias": 21,
+      "inicio": "2000-01-01",
+      "faixa": [
+        0,
+        15
+      ],
+      "salto_maximo": 1.2,
+      "min_pontos": 1300,
+      "reduzir_semanal": true,
+      "manter_fim_de_mes": true,
+      "manter_mudancas": true,
+      "observacao": "É um juro de empréstimo, e não o juro de um dia. Até 19/08/2019, a taxa oficial dos empréstimos de 1 ano, fixada pelo Banco Popular da China, o banco central; desde 20/08/2019, a LPR de 1 ano, a média do que um grupo de bancos diz cobrar dos melhores clientes. Série diária reduzida ao último dia de cada semana e de cada mês, mais o dia em que cada juro novo passou a valer. O BIS data duas mudanças em um dia 20 que caiu no fim de semana (ago/2022 e ago/2023); a LPR saiu na segunda-feira seguinte. A maior mudança desde 2000 foi de 1,08 ponto; se vier um salto maior que 1,2 (salto_maximo), a série fica com os dados da coleta anterior, porque o BIS pode ter trocado de juro."
+    },
+    {
       "id": "risco_hy",
       "nome": "Prêmio de risco de crédito de alto rendimento (EUA)",
       "fonte": "ice",
@@ -967,6 +1010,22 @@
       "inicio": "2000-01-01",
       "min_pontos": 300,
       "observacao": "Índice geral, sem ajuste sazonal, na base de 2025: a variação sobre o mesmo mês do ano anterior já vem calculada pelo órgão de estatística do Japão. O código muda quando muda a base, o que acontece a cada cinco anos."
+    },
+    {
+      "id": "infl_cn_12m",
+      "nome": "Inflação em 12 meses na China (CPI)",
+      "fonte": "ocde",
+      "codigo": "CHN.M.N.CPI.PA._T.N.GY",
+      "conjunto": "OECD.SDD.TPS,DSD_G20_PRICES@DF_G20_PRICES",
+      "url_fonte": "https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_G20_PRICES%40DF_G20_PRICES&df[ag]=OECD.SDD.TPS&dq=CHN.M.N.CPI.PA._T.N.GY",
+      "periodicidade": "mensal",
+      "unidade": "% em 12 meses",
+      "ajuste_sazonal": false,
+      "verificado": "Chamada real em 29/12/2026 (GitHub Actions, conferência só de leitura com o próprio coletor): 311 meses, de 01/2001 a 11/2026 (último valor 0,6). Os 28 meses de 07/2024 a 11/2026 lidos nos comunicados do órgão de estatística da China são iguais. O comunicado de 07/2025 não pôde ser lido.",
+      "defasagem_max_dias": 100,
+      "inicio": "2001-01-01",
+      "min_pontos": 290,
+      "observacao": "Índice geral, sem ajuste sazonal, com a variação sobre o mesmo mês do ano anterior já calculada. O dado é do órgão de estatística da China. O conjunto parecido do BIS (WS_LONG_CPI) ficou de fora: em 104 de 323 meses ele difere em mais de 0,1 ponto do número oficial, chegando a 1,8 ponto em 2001."
     },
     {
       "id": "liq_ea_m3",

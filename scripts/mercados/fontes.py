@@ -380,6 +380,20 @@ def ler_estat(texto: str) -> list[tuple[str, float]]:
     return _ordenar(pontos)
 
 
+def ler_ocde(texto: str, codigo: str) -> list[tuple[str, float]]:
+    """CSV (format=csvfile) da API da OCDE: uma série mensal, em ordem qualquer. `codigo` é a chave inteira da série, e linha de
+    outra série (o índice, a variação no mês) fica de fora mesmo que a resposta a traga."""
+    colunas = ("REF_AREA", "FREQ", "METHODOLOGY", "MEASURE", "UNIT_MEASURE", "EXPENDITURE", "ADJUSTMENT", "TRANSFORMATION")
+    pontos = []
+    for lin in csv.DictReader(io.StringIO(texto, newline="")):
+        v = _numero(lin.get("OBS_VALUE"))
+        if v is not None and ".".join(lin.get(c) or "" for c in colunas) == codigo:
+            pontos.append((data_do_periodo(lin["TIME_PERIOD"]), v))
+    if not pontos:
+        raise ValueError(f"OCDE: série {codigo} sem valores")
+    return _ordenar(pontos)
+
+
 def ler_coinmetrics(texto: str) -> tuple[list[tuple[str, float, float]], str | None]:
     """Uma página de /v4/timeseries/asset-metrics (PriceUSD e CapMVRVCur, diárias).
 
