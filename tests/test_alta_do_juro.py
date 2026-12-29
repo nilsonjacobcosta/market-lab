@@ -29,7 +29,7 @@ class TextosTests(unittest.TestCase):
 
     def test_todo_mercado_com_juro_tem_expectativa_coletada_e_explicada(self):
         com_juro = [p["id"] for p in BASE["paineis"] if p.get("juro")]
-        self.assertEqual(list(CFG["expectativa"]), [i for i in com_juro if i != "japao"], "o Japão fica de fora: a coleta não tem o juro esperado de lá")
+        self.assertEqual(list(CFG["expectativa"]), [i for i in com_juro if i not in ("japao", "china")], "Japão e China ficam de fora: a coleta não tem o juro esperado de lá")
         for nome, x in CFG["expectativa"].items():
             self.assertIn(x["serie"], CATALOGO, nome)
             self.assertTrue(x["nome"] and x["o_que_e"].startswith("A linha verde é "), nome)

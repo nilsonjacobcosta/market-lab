@@ -25,6 +25,9 @@ import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import selos_pt  # noqa: E402
+
 RAIZ = Path(__file__).resolve().parents[2]
 DADOS = RAIZ / "dados" / "portugal"
 BRUTOS = DADOS / "brutos"
@@ -98,7 +101,7 @@ def ler_proventos():
 
 # ---------------------------------------------------------------- coleta
 def coletar_precos(papeis):
-    p1 = int(datetime(2019, 1, 1, tzinfo=timezone.utc).timestamp())
+    p1 = int(datetime(2014, 1, 1, tzinfo=timezone.utc).timestamp())
     p2 = int(time.time())
     out = {}
     for t in papeis:
@@ -317,11 +320,11 @@ def calcular(universo, params, eventos, brutos, agora):
         def add(nivel, cod, texto):
             alertas.append({"nivel": nivel, "codigo": cod, "texto": texto})
         if not serie:
-            add("grave", "sem_preco", "Sem cotação na fonte: o painel não calcula margem.")
+            add("grave", "sem_preco", "Sem cotação na fonte: o painel não calcula o rendimento.")
         elif data_preco < fecho_esperado:
             add("atencao", "preco_atrasado", f"Último preço é de {data_preco}; esperado o fecho de {fecho_esperado}.")
         if anos_zero and cadastro_ok:  # com cadastro pendente, "zero" quer dizer "não conferido", não "não pagou"
-            add("atencao", "anos_sem_proventos", f"Sem proventos em {', '.join(anos_zero)}: a média de 5 anos fica mais baixa e o teto também.")
+            add("atencao", "anos_sem_proventos", f"Sem proventos em {', '.join(anos_zero)}.")
         if a_conferir:
             add("atencao", "proventos_a_conferir", f"Proventos de {', '.join(a_conferir)} ainda sem documento oficial no cadastro.")
         if especie:
@@ -339,7 +342,7 @@ def calcular(universo, params, eventos, brutos, agora):
         elif sem_neg is not None and sem_neg > universo["max_pct_dias_sem_negocio"]:
             add("atencao", "dias_sem_negocio", f"{sem_neg}% de dias sem negócio em 12 meses.")
         if not cadastro_ok:
-            add("info", "cadastro_pendente", "Proventos ainda não conferidos no cadastro oficial: sem preço-teto até estarem conferidos.")
+            add("info", "cadastro_pendente", "Proventos ainda não conferidos no cadastro oficial: a série usada no selo vem da fonte de cotações.")
         if vals[-1] > 0 and vals[-2] > 0 and vals[-1] < 0.7 * vals[-2]:
             add("atencao", "queda_proventos", f"Proventos de {anos[-1]} caíram mais de 30% face a {anos[-2]}.")
         # Fonte de cotações como detector: evento de provento na fonte sem evento no cadastro até 45 dias.
@@ -389,9 +392,10 @@ def atualizar_historico(linhas, agora):
     hist = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
     for l in linhas:
         h = hist.setdefault(l["papel"], [])
-        if not h or h[-1]["status"] != l["status"]:
+        selo = (l.get("dgi") or {}).get("selo")
+        if not h or h[-1]["status"] != l["status"] or h[-1].get("selo") != selo:
             h.append({"data": agora.strftime("%Y-%m-%d"), "status": l["status"], "rotulo": l["status_rotulo"],
-                      "preco": l["preco"], "teto": l["teto"]})
+                      "preco": l["preco"], "teto": l["teto"], "selo": selo})
     corte = (agora - timedelta(days=366)).strftime("%Y-%m-%d")
     for k in hist:
         antigos = [x for x in hist[k] if x["data"] < corte]
@@ -471,6 +475,10 @@ def main():
         if idade_ctrl is not None and idade_ctrl > 90:
             l["alertas"].append({"nivel": "info", "codigo": "controlo_antigo",
                                  "texto": f"A classificação do controlo acionista tem {idade_ctrl} dias; pode estar desatualizada."})
+    par = ler_json("dgi_parametros.json")
+    cx_arq = DADOS / "caixa_esef.json"
+    caixa = json.loads(cx_arq.read_text(encoding="utf-8")) if cx_arq.exists() else {}
+    selos_pt.aplicar(res["linhas"], brutos.get("precos", {}), caixa, par, agora.date().isoformat())
     hist = atualizar_historico(res["linhas"], agora)
     painel = {
         "gerado_em": agora.isoformat(timespec="minutes"),
@@ -478,6 +486,8 @@ def main():
         "autor": params["autor"],
         "aviso": "Material educativo, não é recomendação de investimento.",
         "parametros": params,
+        "criterios": {"skill": par["skill"], "residencia": par["residencia"], "horizonte": par["horizonte"],
+                      "caixa_gerado_em": caixa.get("gerado_em")},
         "universo": {k: universo[k] for k in ("revisado_em", "proxima_revisao", "criterio", "corte_liquidez_eur", "corte_media_eur",
                                              "corte_saida_eur", "max_pct_dias_sem_negocio", "regra_grupo")},
         "universo_alertas": universo_alertas,

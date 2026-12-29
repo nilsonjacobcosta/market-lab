@@ -88,6 +88,8 @@ URL_BIS = "https://data.bis.org/static/bulk/{}_csv_flat.zip"
 # Cycle=1: mensal. IsSeasonalAdjustment=1: sem ajuste. RegionCode=00000: o Japão inteiro.
 URL_ESTAT = ("https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=EN&IndicatorCode={}&RegionCode=00000"
              "&Cycle=1&IsSeasonalAdjustment=1&TimeFrom={}00")
+# A chave diz tudo: país, mensal, índice nacional, em %, todos os itens, sem ajuste, variação em um ano.
+URL_OCDE = "https://sdmx.oecd.org/public/rest/data/{}/{}?startPeriod={}&format=csvfile"
 BASE_COINMETRICS = "https://community-api.coinmetrics.io/"
 URL_COINMETRICS = (BASE_COINMETRICS + "v4/timeseries/asset-metrics?assets=btc&metrics=PriceUSD,CapMVRVCur"
                    "&frequency=1d&start_time={}&page_size=10000&paging_from=start")
@@ -106,6 +108,7 @@ NOME_FONTE = {
     "bce": "Banco Central Europeu ({codigo})",
     "bis": "BIS ({conjunto}, {codigo}), com dado do {origem}",
     "estat": "Statistics Bureau of Japan (Statistics Dashboard, {codigo})",
+    "ocde": "OCDE (Consumer price indices, G20, {codigo})",
     "tesouro": "U.S. Department of the Treasury (par yield curve, {codigo})",
     "bls": "U.S. Bureau of Labor Statistics ({codigo})",
     "frb": "Federal Reserve Board ({publicacao}, {codigo})",
@@ -117,7 +120,7 @@ NOME_FONTE = {
     "coinmetrics": "Coin Metrics (Community API)",
     "coinpaprika": "CoinPaprika (API gratuita, /global)",
 }
-PUBLICACOES_FRB = {"h6": "H.6", "h41": "H.4.1", "prates": "Policy Rates"}
+PUBLICACOES_FRB = {"h6": "H.6", "h41": "H.4.1", "prates": "Policy Rates", "h10": "H.10"}
 CAMPOS_BLOCO = ("nome", "url_fonte", "codigo", "periodicidade", "unidade", "ajuste_sazonal")
 
 
@@ -198,6 +201,8 @@ def enderecos(serie: dict, hoje: dt.date) -> list[str]:
         return [URL_BIS.format(serie["conjunto"])]
     if fonte == "estat":
         return [URL_ESTAT.format(codigo, serie["inicio"][:7].replace("-", ""))]
+    if fonte == "ocde":
+        return [URL_OCDE.format(serie["conjunto"], codigo, serie["inicio"][:7])]
     if fonte == "coinmetrics":  # só a primeira página; as seguintes vêm na resposta
         return [URL_COINMETRICS.format(serie["inicio"])]
     if fonte == "coinpaprika":
@@ -240,6 +245,8 @@ def ler(serie: dict, conteudo: str | bytes) -> list[tuple[str, float]]:
         return fontes.ler_shiller(conteudo, codigo)
     if fonte == "bis":
         return fontes.ler_bis(conteudo, codigo, serie.get("pontos_documentados"))
+    if fonte == "ocde":
+        return fontes.ler_ocde(conteudo, codigo)
     return fontes.LEITORES[fonte](conteudo)
 
 

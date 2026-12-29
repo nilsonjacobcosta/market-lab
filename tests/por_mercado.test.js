@@ -135,7 +135,7 @@ function textos(x, onde = "", out = []) {
 }
 
 test("todos os cartões são montados e nenhum texto sai com valor quebrado", () => {
-  assert.deepEqual(PAGINA.paineis.map((p) => [p.id, p.cartoes.filter((c) => c.grafico).length]), [["brasil", 3], ["eua", 3], ["europa", 3], ["japao", 3], ["bitcoin", 3]]);
+  assert.deepEqual(PAGINA.paineis.map((p) => [p.id, p.cartoes.filter((c) => c.grafico).length]), [["brasil", 3], ["eua", 3], ["europa", 3], ["japao", 3], ["china", 3], ["bitcoin", 3]]);
   assert.ok(PAGINA.paineis.every((p) => p.numeros.length === 4 && p.numeros.every((n) => n[1] !== "—")));
   for (const [onde, s] of textos(PAGINA)) assert.doesNotMatch(s, /undefined|NaN|Infinity|null|\[object/, onde);
 });
@@ -170,7 +170,7 @@ test("normal no cartão: contagem, rótulo e linha tracejada saem da mesma conta
 });
 
 test("o normal só aparece nos cartões que o pedem", () => {
-  assert.deepEqual(PAGINA.paineis.flatMap((p) => p.cartoes).filter((c) => c.grafico.nomeNormal).map((c) => c.id), ["br3", "br1", "us1", "eu1", "jp1"]);
+  assert.deepEqual(PAGINA.paineis.flatMap((p) => p.cartoes).filter((c) => c.grafico.nomeNormal).map((c) => c.id), ["br3", "br1", "us1", "eu1", "jp1", "cn1"]);
   const c = cartao("us3");
   assert.deepEqual([c.quadro.length, c.resumo.abaixo, c.grafico.faixas.every((f) => f.normal === null && !f.rotulo.includes("normal"))], [2, null, true]);
   assert.doesNotMatch(c.regra, /mediana/);
@@ -183,9 +183,9 @@ test("juro e inflação: conta os meses em que a inflação passou o juro", () =
   assert.equal(c.fontes[1].fonte, "cálculo do market-lab com o índice de Fonte inventada (X)");
 });
 
-test("moeda: quando a série é o preço do dólar, como no Brasil e no Japão, a queda dela é ganho da moeda local", () => {
+test("moeda: quando a série é o preço do dólar, como no Brasil, no Japão e na China, a queda dela é ganho da moeda local", () => {
   const linha = PAGINA.comparar.linhas.find((l) => l.pergunta.includes("moeda local"));
-  assert.deepEqual(linha.celulas.map((c) => c[0]), ["1 de 3", "2 de 3", "2 de 3", "1 de 3"]);
+  assert.deepEqual(linha.celulas.map((c) => c[0]), ["1 de 3", "2 de 3", "2 de 3", "1 de 3", "1 de 3"]);
 });
 
 // Os mesmos dados, cortados em uma data: é como a página estaria naquele dia.
@@ -227,7 +227,7 @@ test("BCE: a conta começa na semana da decisão, uma antes de o juro novo valer
 });
 
 test("tabela das altas: uma linha por alta, com os mesmos números do gráfico", () => {
-  for (const id of ["br1", "br3", "us1", "us3", "eu1", "eu3", "jp1", "jp3"]) {
+  for (const id of ["br1", "br3", "us1", "us3", "eu1", "eu3", "jp1", "jp3", "cn1", "cn3"]) {
     const c = cartao(id), comNormal = !!c.grafico.nomeNormal;
     assert.deepEqual(c.tabela.linhas.map((l) => l[2] + (comNormal ? ` (normal ${l[3]})` : "")), c.grafico.faixas.map((f) => f.rotulo), id);
     assert.ok(c.tabela.linhas.every((l) => l.length === c.tabela.colunas.length), id);
@@ -239,7 +239,7 @@ test("tabela das altas: uma linha por alta, com os mesmos números do gráfico",
 test("altas ao mesmo tempo contam como coincidentes, e encostar em um dia já basta", () => {
   assert.equal(C.quantosCoincidem([[0, 5], [5, 9], [10, 12]]), 2);
   assert.equal(C.quantosCoincidem([[0, 5], [6, 9]]), 0);
-  assert.match(PAGINA.comparar.muda, /Dessas 12 altas, 12 coincidiram no tempo com a de outro mercado, e por isso valem como menos casos\.$/);
+  assert.match(PAGINA.comparar.muda, /Dessas 15 altas, 15 coincidiram no tempo com a de outro mercado, e por isso valem como menos casos\.$/);
 });
 
 test("alta que começou nesta semana: uma semana, no singular", () => {
@@ -255,11 +255,11 @@ test("moeda na alta aberta: se o dólar sobe 100%, o real perde 50%", () => {
 });
 
 test("Comparar: o que é igual em todos vai para o que se repete, e não para o que muda", () => {
-  assert.match(PAGINA.comparar.repete, /^Nos quatro, o último movimento do juro foi de queda\. As quatro bolsas subiram em 12 meses\. Em nenhum dos quatro a moeda local /);
+  assert.match(PAGINA.comparar.repete, /^Nos cinco, o último movimento do juro foi de queda\. As cinco bolsas subiram em 12 meses\. Em nenhum dos cinco a moeda local /);
   assert.doesNotMatch(PAGINA.comparar.muda, /último movimento/);
-  assert.deepEqual(PAGINA.comparar.colunas, ["Brasil", "EUA", "Zona do euro", "Japão"]);
-  const n = ["br1", "us1", "eu1", "jp1"].map((id) => cartao(id).resumo);
-  assert.ok(PAGINA.comparar.muda.includes(`Somando os quatro mercados, ficou abaixo do normal em ${n.reduce((s, x) => s + x.abaixo, 0)} de ${n.reduce((s, x) => s + x.n, 0)}. Normal é `));
+  assert.deepEqual(PAGINA.comparar.colunas, ["Brasil", "EUA", "Zona do euro", "Japão", "China"]);
+  const n = ["br1", "us1", "eu1", "jp1", "cn1"].map((id) => cartao(id).resumo);
+  assert.ok(PAGINA.comparar.muda.includes(`Somando os cinco mercados, ficou abaixo do normal em ${n.reduce((s, x) => s + x.abaixo, 0)} de ${n.reduce((s, x) => s + x.n, 0)}. Normal é `));
 });
 
 test("Bitcoin: dias desde o halving, distância do topo e período abaixo do custo", () => {
@@ -318,6 +318,15 @@ test("Japão: a data da decisão sai do dia em que o juro novo passou a valer", 
 const comJuroNoJapao = (nivel, dolar) => K.montar(CFG, {...DADOS, series: {...DADOS.series, juros_jp_boj: {...DADOS.series.juros_jp_boj, pontos: DADOS.series.juros_jp_boj.pontos.map(([d]) => [d, nivel(d)])},
   ...(dolar && {fx_usdjpy: {...DADOS.series.fx_usdjpy, pontos: DADOS.series.fx_usdjpy.pontos.map(([d]) => [d, dolar(d)])}})}});
 
+test("Comparar: o que não tem a mesma régua é dito na própria resposta, e só nela", () => {
+  const {linhas, muda} = PAGINA.comparar, notas = linhas.map((l) => l.celulas.map((c) => (c[1].match(/; (é juro de empréstimo, não de um dia|câmbio administrado)$/) || [])[1] || ""));
+  const juro = ["", "", "", "", "é juro de empréstimo, não de um dia"], nada = ["", "", "", "", ""];
+  assert.deepEqual(notas, [juro, juro, juro, ["", "", "", "", "câmbio administrado"], nada, nada]);
+  assert.match(cartao("cn2").comoLer, /^A linha laranja é o juro dos empréstimos e .* Não é o juro de um dia/);
+  assert.match(cartao("jp2").comoLer, /^A linha laranja é o juro básico e /);
+  assert.match(muda, /Na China, a conta usa um juro de empréstimo, que costuma ser mais alto que o de um dia\./);
+});
+
 test("alta encerrada de uma decisão só: aparece no gráfico, sem número e fora da conta", () => {
   const p = comJuroNoJapao((d) => d < "2010-02-19" ? 0 : d < "2011-02-18" ? 0.25 : d < "2014-02-21" ? 0 : d < "2014-05-23" ? 0.25 : d < "2015-02-20" ? 0.5 : 0.25), c = doId(p, "jp1"), f = c.grafico.faixas;
   assert.deepEqual(c.tabela.linhas.map((l) => l.slice(0, 2)), [["fev/2010", "—"], ["fev/2014 a mai/2014", "14"]]);
@@ -360,7 +369,7 @@ test("série que não veio: só o cartão dela vira aviso, e a comparação espe
   assert.equal(painel(p, "eua").numeros[1][1], "—");
   assert.equal(painel(p, "eua").cartoes[0].falta, "falta a série “Juro do Fed”", "o aviso usa o nome, e não o código");
   assert.equal(p.comparar, null);
-  assert.equal(K.montar(CFG, {}).paineis.flatMap((x) => x.cartoes).filter((c) => c.falta).length, 15, "sem dado nenhum a página ainda abre");
+  assert.equal(K.montar(CFG, {}).paineis.flatMap((x) => x.cartoes).filter((c) => c.falta).length, 18, "sem dado nenhum a página ainda abre");
 });
 
 test("dado inesperado derruba só o próprio cartão", (t0) => {

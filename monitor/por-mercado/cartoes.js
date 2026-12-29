@@ -134,7 +134,7 @@
     const fim = ultimo(l), acima = l.filter((x) => x.dif < 0).length, dif = hoje - fim.inflacao;
     const juros = l.map((x) => [x.t, x.juro]);
     if (dados.hoje > fim.t) juros.push([dados.hoje, hoje]);   // o juro de hoje já é conhecido; a inflação do mês, não
-    return comTextos(cfg, {...c, como_ler: `${cfg.comuns.inflacao.como_ler} ${juro.o_que_e}`}, cfg.comuns.inflacao, {
+    return comTextos(cfg, {...c, como_ler: `${c.como_ler || cfg.comuns.inflacao.como_ler} ${juro.o_que_e}`}, cfg.comuns.inflacao, {
       quadro: [
         [`Juro de hoje menos a inflação de ${mesAno(fim.t)}, em pontos percentuais`, comSinal(dif, 1), `${juro.nome} de ${taxa(hoje)}; inflação de ${soMenos(fim.inflacao, 1)}% em 12 meses.`],
         [`Meses com a inflação acima do juro, desde ${ano(l[0].t)}`, `${Math.round(100 * acima / l.length)}%`, `${acima} de ${l.length} meses.`]],
@@ -256,6 +256,7 @@
 
   /* ---------- Comparar: a tabela e os textos saem dos cartões de cada país ---------- */
   const POR_EXTENSO = {3: "três", 4: "quatro", 5: "cinco", 6: "seis"};
+  const comNota = (texto, x) => texto + (x.nota_comparar ? `; ${x.nota_comparar}` : "");   // o que impede a comparação direta aparece na própria resposta
   function comparar(cfg, paises, dados) {
     const r = paises.map(({painel, cartoes}) => {
       const [inflacao, moeda, bolsa] = ["inflacao", "moeda", "bolsa"].map((x) => cartoes.find((c) => c.resumo.tema === x).resumo), p = dados.semanal(painel.bolsa.serie), inverte = painel.moeda.sobe_quando_a_moeda_local_perde;
@@ -266,10 +267,10 @@
     const quantos = POR_EXTENSO[r.length], soma = (f) => r.reduce((s, x) => s + f(x), 0), onde = (f) => lista(r.filter(f).map((x) => x.painel.onde)), todos = (f) => r.every(f), nenhum = (f) => !r.some(f), subindo = (x) => x.bolsa.atual.s > 0, acimaDoJuro = (x) => x.inflacao.parte >= 50;
     const juntas = C.quantosCoincidem(r.flatMap((x) => x.bolsa.periodos)), naAberta = (x, v) => subindo(x) ? `; na que começou em ${mesAno(x.bolsa.atual.ini)}, ${variou(v)} até a última mudança do juro` : "";
     const linhas = [
-      ["Último movimento do juro básico", (x) => [subindo(x) ? "alta" : "queda", `${taxa(x.bolsa.atual.de)} → ${taxa(x.bolsa.atual.para)}, ${quandoFoi(x.bolsa.atual.ini, x.bolsa.atual.fim)}`]],
-      ["Juro de hoje menos a última inflação, em pontos percentuais", (x) => [comSinal(x.inflacao.dif, 1), `inflação de ${soMenos(x.inflacao.inflacao, 1)}% em 12 meses`]],
-      ["Meses com a inflação acima do juro, desde 2001", (x) => [`${x.inflacao.parte}%`, `${x.inflacao.acima} de ${x.inflacao.total} meses`]],
-      ["Altas de juro encerradas em que a moeda local ganhou valor", (x) => [`${x.ganhou} de ${x.moeda.n}`, `${x.painel.moeda_local}, desde ${x.moeda.desde}${naAberta(x, x.moedaNaAlta)}`]],
+      ["Último movimento do juro básico", (x) => [subindo(x) ? "alta" : "queda", comNota(`${taxa(x.bolsa.atual.de)} → ${taxa(x.bolsa.atual.para)}, ${quandoFoi(x.bolsa.atual.ini, x.bolsa.atual.fim)}`, x.painel.juro)]],
+      ["Juro de hoje menos a última inflação, em pontos percentuais", (x) => [comSinal(x.inflacao.dif, 1), comNota(`inflação de ${soMenos(x.inflacao.inflacao, 1)}% em 12 meses`, x.painel.juro)]],
+      ["Meses com a inflação acima do juro, desde 2001", (x) => [`${x.inflacao.parte}%`, comNota(`${x.inflacao.acima} de ${x.inflacao.total} meses`, x.painel.juro)]],
+      ["Altas de juro encerradas em que a moeda local ganhou valor", (x) => [`${x.ganhou} de ${x.moeda.n}`, comNota(`${x.painel.moeda_local}, desde ${x.moeda.desde}${naAberta(x, x.moedaNaAlta)}`, x.painel.moeda)]],
       ["Altas de juro encerradas em que a bolsa subiu", (x) => [`${x.bolsa.subiu} de ${x.bolsa.n}`, `desde ${x.bolsa.desde}; ${contaDoNormal(x.bolsa.abaixo, x.bolsa.n)}${naAberta(x, x.bolsa.atual.variacao)}`]],
       ["Bolsa em 12 meses", (x) => [variou(x.em12), x.painel.bolsa.nome]]].map(([k, f]) => ({pergunta: k, celulas: r.map(f)}));
     const repete = [
@@ -279,6 +280,7 @@
     const muda = [
       !todos(subindo) && !nenhum(subindo) ? `O último movimento do juro foi de queda ${onde((x) => !subindo(x))} e de alta ${onde(subindo)}.` : "",
       !todos(acimaDoJuro) && !nenhum(acimaDoJuro) ? `${maiuscula(onde((x) => !acimaDoJuro(x)))}, o juro ficou acima da inflação na maior parte dos meses; ${onde(acimaDoJuro)}, ficou abaixo.` : "",
+      ...r.filter((x) => x.painel.juro.nota_comparar).map((x) => `${maiuscula(x.painel.onde)}, a conta usa um juro de empréstimo, que costuma ser mais alto que o de um dia.`),
       `Nas altas de juro já encerradas, a bolsa subiu em ${lista(r.map((x) => `${x.bolsa.subiu} de ${x.bolsa.n} ${x.painel.onde}`))}. Somando os ${quantos} mercados, ficou abaixo do normal em ${soma((x) => x.bolsa.abaixo)} de ${soma((x) => x.bolsa.n)}. Normal é o resultado do meio de todos os períodos com a mesma duração.`,
       juntas ? `Dessas ${soma((x) => x.bolsa.n)} altas, ${juntas} coincidiram no tempo com a de outro mercado, e por isso valem como menos casos.` : ""].filter(Boolean);
     const t = cfg.comuns.comparar;

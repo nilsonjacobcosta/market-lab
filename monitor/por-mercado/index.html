@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
 <script src="../../comum/tema.js"></script>
 <link rel="stylesheet" href="../../comum/paraque.css">
 <script src="../../comum/coleta.js" data-rotina="atualizar-mercados.yml" data-o-que="as séries"></script>
 <title>Um mercado por vez · market-lab</title>
-<meta name="description" content="Brasil, EUA, Europa, Japão e Bitcoin, um painel para cada: quatro números com data, três perguntas respondidas por gráficos e o que estudar depois. Material educativo, não é recomendação de investimento.">
+<meta name="description" content="Brasil, EUA, Europa, Japão, China e Bitcoin, um painel para cada: quatro números com data, três perguntas respondidas por gráficos e o que estudar depois. Material educativo, não é recomendação de investimento.">
 <link rel="stylesheet" href="./estilo.css">
 </head>
 <body>
@@ -15,8 +16,8 @@
   <header>
     <div class="eyebrow"><a href="../../">market-lab</a> · monitor · por mercado</div>
     <h1>Um mercado por vez</h1>
-    <p>Quatro números resumem cada mercado: inflação, juro, moeda e bolsa. Os três cartões ligam o juro a cada um dos outros, com as mesmas perguntas no Brasil, nos EUA, na Europa e no Japão.</p>
-    <p class="nota">Nos quatro, laranja é juro, rosa é inflação e azul é bolsa ou moeda.</p>
+    <p>Quatro números resumem cada mercado: inflação, juro, moeda e bolsa. Os três cartões ligam o juro a cada um dos outros, com as mesmas perguntas no Brasil, nos EUA, na Europa, no Japão e na China.</p>
+    <p class="nota">Nos cinco, laranja é juro, rosa é inflação e azul é bolsa ou moeda.</p>
     <p class="status" id="status" role="status" aria-live="polite">Carregando dados…</p>
   </header>
   <div id="selo-dados" data-painel="mercados"></div>
@@ -25,7 +26,7 @@
 <details>
 <summary>O que mostra, como ler e o que não mostra</summary>
 <dl>
-<dt>O que mostra</dt><dd>Brasil, EUA, Europa e Japão com os mesmos quatro números e os mesmos três cartões; Bitcoin com três perguntas próprias; e a aba Comparar, com as respostas dos quatro mercados lado a lado. As séries são semanais ou mensais.</dd>
+<dt>O que mostra</dt><dd>Brasil, EUA, Europa, Japão e China com os mesmos quatro números e os mesmos três cartões; Bitcoin com três perguntas próprias; e a aba Comparar, com as respostas dos cinco mercados lado a lado. As séries são semanais ou mensais.</dd>
 <dt>Como ler</dt><dd>Escolha um mercado e comece pelos quatro números, cada um com a sua data. Em cada cartão, leia a pergunta, olhe o gráfico e confira o resumo. Toque no gráfico, ou use as setas do teclado, para ver os valores de uma semana. A pergunta rápida no fim serve para conferir a leitura.</dd>
 <dt>O que não mostra</dt><dd>Causas: os cartões mostram o que aconteceu ao mesmo tempo, em poucos ciclos. Os valores vêm arredondados a quatro algarismos e podem diferir um pouco dos de outros painéis. Não prevê nem recomenda.</dd>
 </dl>
@@ -35,10 +36,10 @@
   <div class="abas" id="abas" role="tablist" aria-label="Mercados"></div>
   <main id="paineis"></main>
   <footer>
-    <p>Fora destes painéis: China, Hong Kong e emergentes, commodities, liquidez, risco e Reino Unido continuam em <a href="../mercados/">Mercados e ciclos</a>.</p>
+    <p>Fora destes painéis: Hong Kong e emergentes, commodities, liquidez, risco e Reino Unido continuam em <a href="../mercados/">Mercados e ciclos</a>.</p>
     <p><b>Avisos do <a href="https://www.newyorkfed.org/privacy/termsofuse" rel="noopener">Federal Reserve Bank of New York</a> (taxa efetiva EFFR, de onde sai a faixa de juro do Fed), no original em inglês:</b> <span lang="en">© <span id="ano-nyfed">2026</span> Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org. The Effective Federal Funds Rate (EFFR) data is subject to the Terms of Use posted at newyorkfed.org. The New York Fed is not responsible for publication of the Effective Federal Funds Rate (EFFR) data by market-lab, does not sanction or endorse any particular republication, and has no liability for your use. market-lab is not affiliated with the New York Fed. The New York Fed does not sanction, endorse, or recommend any products or services offered by market-lab.</span></p>
     <p><b>Aviso exigido pelos <a href="https://www.bls.gov/developers/termsOfService.htm" rel="noopener">termos da API do BLS</a></b> (CPI dos EUA; dados obtidos pela API em <span id="data-bls">data indicada no alto da página</span>): <span lang="en">BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.</span></p>
-    <p><b>Licenças.</b> Banco Central do Brasil: <a href="https://opendatacommons.org/licenses/odbl/summary/" rel="noopener">ODbL</a> (conferida na série da meta Selic). Eurostat: <span lang="en">Source: Eurostat</span>, <a href="https://ec.europa.eu/eurostat/help/copyright-notice" rel="noopener">CC BY 4.0</a>. Banco Central Europeu: <span lang="en">Source: ECB statistics</span>. Juro do Japão: <span lang="en">Source: BIS</span>, o Banco de Compensações Internacionais, com dado do Banco do Japão (<a href="https://data.bis.org/help/legal" rel="noopener">termos</a>); os textos em português são do market-lab, e não uma tradução oficial do BIS. Inflação do Japão: <span lang="en">Source: Statistics Dashboard (<a href="https://dashboard.e-stat.go.jp/en/" rel="noopener">https://dashboard.e-stat.go.jp/en/</a>). This service uses the API feature of Statistics Dashboard, but the contents of this service are not guaranteed by the Statistics Bureau of Japan.</span> Preço realizado do Bitcoin: Coin Metrics, <a href="https://raw.githubusercontent.com/coinmetrics/data/master/LICENSE" rel="noopener">CC BY-NC 4.0</a>, uso não comercial. A licença do código do market-lab não se estende aos dados.</p>
+    <p><b>Licenças.</b> Banco Central do Brasil: <a href="https://opendatacommons.org/licenses/odbl/summary/" rel="noopener">ODbL</a> (conferida na série da meta Selic). Eurostat: <span lang="en">Source: Eurostat</span>, <a href="https://ec.europa.eu/eurostat/help/copyright-notice" rel="noopener">CC BY 4.0</a>. Banco Central Europeu: <span lang="en">Source: ECB statistics</span>. Juro do Japão e da China: <span lang="en">Source: BIS</span>, o Banco de Compensações Internacionais, com dado do Banco do Japão e do Banco Popular da China (<a href="https://data.bis.org/help/legal" rel="noopener">termos</a>); os textos em português são do market-lab, e não uma tradução oficial do BIS. Inflação do Japão: <span lang="en">Source: Statistics Dashboard (<a href="https://dashboard.e-stat.go.jp/en/" rel="noopener">https://dashboard.e-stat.go.jp/en/</a>). This service uses the API feature of Statistics Dashboard, but the contents of this service are not guaranteed by the Statistics Bureau of Japan.</span> Inflação da China: <span lang="en">Source: OECD</span>, a OCDE, que não participa nem endossa este uso (<a href="https://www.oecd.org/en/about/terms-conditions.html" rel="noopener">termos</a>). Dólar em yuans: <span lang="en">Source: Board of Governors of the Federal Reserve System</span>, publicação H.10. Preço realizado do Bitcoin: Coin Metrics, <a href="https://raw.githubusercontent.com/coinmetrics/data/master/LICENSE" rel="noopener">CC BY-NC 4.0</a>, uso não comercial. A licença do código do market-lab não se estende aos dados.</p>
     <p>Regras das contas, fontes e limites: <a href="README.md">README deste painel</a> · código no <a href="https://github.com/nilsonjacobcosta/market-lab">GitHub</a>.</p>
     <p>Material educativo. Não é recomendação de investimento. Rentabilidade passada não garante resultado futuro.</p>
   </footer>
