@@ -340,6 +340,14 @@ class MontagemTests(unittest.TestCase):
                 self.assertEqual(r["diario"]["valores"][k][-1], c.arredondar(x["valor"]), k)
         self.assertEqual(r["linhas"]["p200w"]["desde"], "2014-06-15")
 
+    def test_periodo_que_comecou_antes_de_2012_conta_so_desde_2012(self):
+        s, de = t.dias_completos(BRUTAS, HOJE), c.indice(t.DESDE_GRAFICO)
+        s["cvdd"] = [v if i < de - 40 or i >= de + 10 or v is None else 2 * p for i, (v, p) in enumerate(zip(s["cvdd"], s["price_close"]))]
+        ind = {i["id"]: t.calcular(i, s) for i in CAT["indicadores"]}
+        x = t.referencias(CAT, s, ind, [de], [len(s["cvdd"]) - 1])["linhas"]["cvdd"]
+        self.assertEqual(x["periodos"][0][0], "2012-01-01")
+        self.assertEqual(sum(p[3] for p in x["periodos"]), x["abaixo"])
+
     def test_ciclos_da_amostra(self):
         s, cic = t.dias_completos(BRUTAS, HOJE), AMOSTRA["ciclos"]
         self.assertGreaterEqual(len(cic), 2)

@@ -209,7 +209,7 @@ def referencias(cat: dict, s: dict[str, list], ind: dict[str, list], semanas: li
                            "menor": c.arredondar(a["menor"], FICHA), "menor_em": c.dia(a["menor_em"])}
         if "indicador" not in r:
             novas[r["id"]] = v
-            linhas[r["id"]]["periodos"] = [[c.dia(x), c.dia(y), y - x + 1, n] for x, y, n in c.periodos_abaixo(razao, 1) if y >= de]
+            linhas[r["id"]]["periodos"] = [[c.dia(x), c.dia(y), y - x + 1, n] for x, y, n in c.periodos_abaixo([None] * de + razao[de:], 1)]   # só desde 2012, como a contagem de dias
     curto = lambda dias: {k: [None if v[i] is None else c.arredondar(v[i]) for i in dias] for k, v in novas.items()}  # noqa: E731
     return {"linhas": linhas, "semanal": {"de": DESDE_GRAFICO, "passo": 7, "valores": curto(semanas)},
             "diario": {"de": c.dia(recentes[0]), "passo": 1, "valores": curto(recentes)}}
