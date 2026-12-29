@@ -1,12 +1,24 @@
-/* Página do Terminal de estudo do Bitcoin: escreve a escada, as famílias, o mapa e a conferência, faz a busca e abre as fichas.
-   O endereço guarda o que está aberto (?modo=avancado e #indicador), e nada fica gravado no aparelho. */
+/* Página do Terminal de estudo do Bitcoin: escreve as salas, a escada, as famílias, o mapa e a conferência, faz a busca e abre
+   as fichas. O endereço guarda o que está aberto (?sala=rede&modo=mesa e #indicador), e nada fica gravado no aparelho.
+   Os números da sala Preço e custos vêm de precos.js; o gráfico de várias linhas, de linhas.js. */
 (() => {
   "use strict";
-  const {montar, par, faixa} = window.ContasDoTerminal, {esc, criar, redesenhar} = window.GraficoPorMercado, perguntas = window.PerguntasPorMercado, {tabela, carregar} = window.ComumPorMercado;
+  const {montar, par, faixa} = window.ContasDoTerminal, {esc, criar, redesenhar} = window.GraficoPorMercado, perguntas = window.PerguntasPorMercado, {tabela, carregar} = window.ComumPorMercado, S = window.SalaDePrecos;
   const $ = (id) => document.getElementById(id), principal = $("terminal"), ficha = $("ficha");
   const DADOS = ["localhost", "127.0.0.1"].includes(location.hostname) ? "./_amostra/terminal.json" : "https://raw.githubusercontent.com/nilsonjacobcosta/market-lab/dados-terminal/terminal.json";
   const TONS = ["quase nada em comum", "pouco", "parte", "muito", "quase a mesma história"];
-  let modo = new URLSearchParams(location.search).get("modo") === "avancado" ? "avancado" : "iniciante";
+  const pedido = new URLSearchParams(location.search), MODOS = ["iniciante", "avancado", "mesa"];
+  let modo = MODOS.includes(pedido.get("modo")) ? pedido.get("modo") : "iniciante";
+  const SALAS = [["hoje", "Hoje"], ["preco", "Preço e custos"], ["rede", "Rede"], ["mineracao", "Mineração e blocos"], ["volta", "Mercado em volta"], ["compra", "Quem compra"], ["derivativos", "Derivativos"], ["laboratorio", "Laboratório"]];
+  const BREVE = {hoje: [4, "O que mudou desde ontem?", ["Preço e relógio do ciclo em uma tela", "O que mudou de posição desde a véspera", "Agenda da semana, só com os eventos que importam"]],
+    mineracao: [2, "A rede está segura, cheia ou vazia?", ["Força de mineração e dificuldade", "Taxas agora e próximos blocos", "Dias até o próximo halving"]],
+    volta: [4, "Juros, dólar e outras moedas andam junto com o Bitcoin?", ["Bitcoin contra juros, dólar, ouro e bolsa", "Liquidez e inflação", "Dominância e ether"]],
+    compra: [5, "Fundos e empresas estão comprando?", ["Empresas com bitcoin em caixa e o custo médio delas", "Documentos oficiais", "Fluxo dos fundos, se a licença permitir"]],
+    derivativos: [5, "Quanto do movimento é aposta com dinheiro emprestado?", ["Taxa dos contratos perpétuos", "Contratos abertos e liquidações", "Opções e volatilidade, se a licença permitir"]],
+    laboratorio: [3, "Esta regra teria funcionado?", ["Teste de regras contra sorteios, com os alarmes falsos primeiro", "O que veio depois de quedas parecidas", "Aportes mensais, em reais"]]};
+  const INICIAL = "preco";
+  // endereços de antes das salas continuam valendo: ?modo=avancado e #mvrv abrem a sala Rede
+  let sala = SALAS.some((x) => x[0] === pedido.get("sala")) ? pedido.get("sala") : pedido.get("modo") || location.hash ? "rede" : INICIAL;
 
   const degrau = (l) => l.texto ? `<li><button type="button" class="degrau" data-ficha="${l.id}"><b>${esc(l.nome)}</b><span class="v"><strong>${esc(l.dolares)}</strong><small>preço ${esc(l.texto)}</small></span></button></li>`
     : `<li class="preco"><div class="degrau"><b>${esc(l.nome)}</b><span class="v"><strong>${esc(l.dolares)}</strong></span></div></li>`;
@@ -16,10 +28,24 @@
   const familia = ({pergunta, linhas: [primeira, ...demais], outras}) => `<section class="familia"><h3>${esc(pergunta)}</h3>${linha(primeira)}${!outras ? "" : modo === "avancado" ? demais.map(linha).join("")
     : `<details><summary>${esc(outras)}</summary>${demais.map(linha).join("")}</details>`}</section>`;
 
-  const pagina = (r) => `<section class="parte" aria-labelledby="h-niveis"><h2 id="h-niveis">${esc(r.niveis.titulo)}</h2><p>${esc(r.niveis.frase)}</p>
+  const pagina = (r) => `<div class="barra-salas"><nav class="salas" aria-label="Salas">${SALAS.map(([id, n], i) => `<button type="button" data-sala="${id}" ${BREVE[id] ? 'class="falta"' : ""} title="${BREVE[id] ? "Em breve. " : ""}Tecla ${i + 1}">${n}${BREVE[id] ? '<span class="sr"> (em breve)</span>' : ""}</button>`).join("")}</nav>
+      <div class="seg" role="group" aria-label="Modo"><button type="button" data-modo="iniciante">Iniciante</button><button type="button" data-modo="avancado">Avançado</button><button type="button" data-modo="mesa">Mesa</button></div></div>
+    <div class="sala" id="sala-preco" data-de="preco"><header class="cab-sala"><h2>O preço está longe de quê?</h2><p id="frase-preco"></p></header>
+      <div class="grade-preco">
+      <section class="parte p-graf" aria-labelledby="h-graf"><div class="tit"><h2 id="h-graf">Preço e linhas de referência</h2><button type="button" class="ampliar">Ampliar</button></div>
+        <div class="controles"><div class="seg" role="group" aria-label="Janela de tempo" data-c="anos"><button type="button" data-v="1">12 meses</button><button type="button" data-v="5">5 anos</button><button type="button" data-v="0">Tudo</button></div>
+        <div class="seg so-av2" role="group" aria-label="Escala" data-c="log"><button type="button" data-v="1">Log</button><button type="button" data-v="">Linear</button></div>
+        <div class="seg so-av2" role="group" aria-label="Linhas" data-c="fixo"><button type="button" data-v="">No tempo</button><button type="button" data-v="1">Só o valor de hoje</button></div></div>
+        <div class="chaves so-av2"></div><div class="graf-preco"></div><p class="nota so-texto">Cada linha é uma conta sobre o passado. Estar perto de uma delas não garante que o preço pare ali.</p></section>
+      <section class="parte p-tab" aria-labelledby="h-tab"><div class="tit"><h2 id="h-tab">Os níveis, do mais alto ao mais baixo</h2><button type="button" class="ampliar">Ampliar</button></div><p class="so-texto">Toque em um nível para abrir a ficha.</p><div class="onde-tab"></div></section>
+      <section class="parte p-esc" aria-labelledby="h-niveis"><h2 id="h-niveis">${esc(r.niveis.titulo)}</h2><p>${esc(r.niveis.frase)}</p>
       <div class="escada"><svg aria-hidden="true"></svg><ul>${r.niveis.linhas.map(degrau).join("")}</ul></div>
       <p class="nota">${esc(r.niveis.nota)} O traço à esquerda mostra a distância real entre os valores, em escala logarítmica.</p></section>
-    <div class="barra"><h2 id="h-familias">Os indicadores, por pergunta</h2><div class="seg" role="group" aria-label="Modo"><button type="button" data-modo="iniciante">Iniciante</button><button type="button" data-modo="avancado">Avançado</button></div><p id="modo-texto"></p><p class="ressalva">${esc(r.modos.cuidado)}</p></div>
+      <section class="parte p-rel" aria-labelledby="h-rel"><div class="tit"><h2 id="h-rel">Relógio do ciclo</h2><button type="button" class="ampliar">Ampliar</button></div><div class="onde-rel"></div></section>
+      <section class="parte p-que" aria-labelledby="h-que"><div class="tit"><h2 id="h-que">As quatro quedas, uma sobre a outra</h2><button type="button" class="ampliar">Ampliar</button></div><p class="frase-que"></p><div class="graf-queda"></div></section>
+      </div></div>
+    <div class="sala" id="sala-rede" data-de="rede">
+    <div class="barra"><h2 id="h-familias">Os indicadores, por pergunta</h2><p id="modo-texto"></p><p class="ressalva">${esc(r.modos.cuidado)}</p></div>
     <div class="familias" role="region" aria-labelledby="h-familias"></div>
     <section class="parte" aria-labelledby="h-mapa"><h2 id="h-mapa">${esc(r.mapa.titulo)}</h2>
       <p>${esc(r.mapa.colunas)}</p>
@@ -28,7 +54,7 @@
         <div class="lado-mapa"><div class="caixa"><strong>${esc(r.mapa.soma.numero)}</strong><p>${esc(r.mapa.soma.texto)}</p></div><p>${esc(r.mapa.quarto)}</p><p>${esc(r.mapa.texto)}</p>${r.mapa.dividiu ? `<p class="atraso">${esc(r.mapa.dividiu)}</p>` : ""}
         <details><summary>Regra da conta e limites</summary>${r.mapa.regra.map((x) => `<p>${esc(x)}</p>`).join("")}</details></div></div>
       <details><summary>Ver os números do mapa</summary><div class="rol" tabindex="0" role="region" aria-label="Correlação de cada par">${tabela(r.mapa.tabela.colunas, r.mapa.tabela.linhas)}</div></details></section>
-    <section class="parte" aria-labelledby="h-conf"><h2 id="h-conf">${esc(r.conferencia.titulo)}</h2>${r.conferencia.parou ? `<p class="atraso">${esc(r.conferencia.parou)}</p>` : ""}${r.conferencia.itens.length ? `<dl class="conf">${r.conferencia.itens.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}<p>${esc(r.conferencia.falta)}</p></section>`;
+    <section class="parte" aria-labelledby="h-conf"><h2 id="h-conf">${esc(r.conferencia.titulo)}</h2>${r.conferencia.parou ? `<p class="atraso">${esc(r.conferencia.parou)}</p>` : ""}${r.conferencia.itens.length ? `<dl class="conf">${r.conferencia.itens.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}<p>${esc(r.conferencia.falta)}</p></section></div>${Object.entries(BREVE).map(([id, [etapa, p, l]]) => `<div class="sala" data-de="${id}"><section class="parte breve"><p class="etapa">Etapa ${etapa}</p><h2>${p}</h2><ul>${l.map((x) => `<li>${x}</li>`).join("")}</ul><p class="nota">Esta sala ainda não foi construída. A lista mostra o que está planejado.</p></section></div>`).join("")}`;
 
   const referencia = (x) => `${esc(x.texto)}, ${x.doi ? `<a href="https://doi.org/${esc(x.doi)}" rel="noopener">DOI ${esc(x.doi)}</a>` : `<a href="${esc(x.url)}" rel="noopener">página do artigo</a>`}`;
   const corpo = (f) => `<p class="pergunta">${esc(f.pergunta)}</p>
@@ -50,19 +76,78 @@
     const $1 = (s) => principal.querySelector(s);
 
     /* ---------- modo ---------- */
-    function mudarModo(novo) {
-      modo = novo;
-      const u = new URL(location.href);
-      if (modo === "avancado") u.searchParams.set("modo", modo); else u.searchParams.delete("modo");
+    const p = S.montar(textos, base, dados), estado = {anos: 5, log: true, fixo: false, ligadas: new Set(["mvrv", "sth_mvrv", "lth_mvrv", "tmm", "p200w"]), linhas: () => modo === "iniciante" ? ["mvrv", "p200w"] : [...estado.ligadas]};
+    const guardar = () => {
+      const u = new URL(location.href), v = u.searchParams;
+      if (sala === INICIAL && modo === "iniciante") v.delete("sala"); else v.set("sala", sala);
+      if (modo === "iniciante") v.delete("modo"); else v.set("modo", modo);
       history.replaceState(history.state, "", u);
-      principal.querySelectorAll("[data-modo]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.modo === modo)));
-      $("modo-texto").textContent = r.modos[modo];
-      const f = $1(".familias");
-      f.classList.toggle("avancado", modo === "avancado");
-      f.innerHTML = r.familias.map(familia).join("");
+    };
+    const extremo = (x) => x <= 20 || x >= 80;
+    let soExtremos = false;
+    // Rede em modo Mesa: os 20 em uma grade, com os últimos 12 meses ao lado
+    const mini = (id) => { const v = dados.diario.valores[id].filter((x) => x != null), a = Math.min(...v), b = Math.max(...v); return `<svg class="mini" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><path d="${v.map((x, i) => (i ? "L" : "M") + (i / (v.length - 1) * 100).toFixed(1) + " " + (24 - (x - a) / (b - a || 1) * 22).toFixed(1)).join("")}" fill="none" stroke="var(--marca)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`; };
+    function mesaRede() {
+      const todas = r.familias.flatMap((x) => x.linhas), l = soExtremos ? todas.filter((x) => extremo(x.posicao)) : todas;
+      return `<div class="controles"><div class="seg" role="group" aria-label="Filtro"><button type="button" data-extremos="" aria-pressed="${!soExtremos}">Todos (${todas.length})</button><button type="button" data-extremos="1" aria-pressed="${soExtremos}">Nos extremos (${todas.filter((x) => extremo(x.posicao)).length})</button></div><p class="nota">Extremo: entre os 20% de dias mais baixos ou mais altos do próprio histórico. Vários no extremo ao mesmo tempo repetem, em boa parte, a mesma informação.</p></div>
+        <div class="grade-mesa">${l.map((x) => `<button type="button" class="celula" data-ficha="${x.id}"><span class="termo">${esc(x.termo)}</span><strong>${esc(x.valor)}</strong>${mini(x.id)}<span class="regua" aria-hidden="true"><i class="antes" style="left:${+x.antes}%"></i><i style="left:${+x.posicao}%"></i></span><small>${esc(x.nome)}</small></button>`).join("")}</div>`;
     }
-    mudarModo(modo);
-    $1(".barra").addEventListener("click", (e) => { const b = e.target.closest("[data-modo]"); if (b) mudarModo(b.dataset.modo); });
+    const TEXTO_MESA = "Os 20 indicadores de uma vez, com os últimos 12 meses. Na régua, a esquerda é o nível mais baixo do histórico, e a marca vazada é a posição de 30 dias antes.";
+    let desenharPreco = () => {};
+    function mudarModo(novo) {
+      modo = novo; guardar();
+      principal.dataset.modo = modo; document.body.dataset.modo = modo;
+      principal.querySelectorAll("[data-modo]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.modo === modo)));
+      $("modo-texto").textContent = modo === "mesa" ? TEXTO_MESA : r.modos[modo];
+      const f = $1(".familias");
+      f.classList.toggle("avancado", modo === "avancado"); f.classList.toggle("mesa", modo === "mesa");
+      f.innerHTML = modo === "mesa" ? mesaRede() : r.familias.map(familia).join("");
+      desenharPreco();
+    }
+    function mudarSala(nova, foco) {
+      sala = nova; guardar();
+      principal.querySelectorAll(".sala").forEach((x) => { x.hidden = x.dataset.de !== sala; });
+      principal.querySelectorAll("[data-sala]").forEach((b) => { if (b.dataset.sala === sala) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+      const b = $1(`[data-sala="${sala}"]`), nav = $1(".salas"); nav.scrollLeft = b.offsetLeft + b.offsetWidth > nav.clientWidth ? b.offsetLeft - 40 : 0;
+      if (foco) $1(".barra-salas").scrollIntoView({block: "start"});
+    }
+
+    /* ---------- sala Preço e custos ---------- */
+    const pintarChaves = () => {
+      principal.querySelectorAll("[data-linha]").forEach((b) => b.setAttribute("aria-pressed", String(estado.ligadas.has(b.dataset.linha))));
+      principal.querySelectorAll("[data-c]").forEach((g) => g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+estado[g.dataset.c] === +b.dataset.v))));
+    };
+    if (p) {
+      $("frase-preco").textContent = p.frase;
+      $1(".onde-tab").innerHTML = S.tabela(p);
+      $1(".onde-rel").innerHTML = S.relogio(p);
+      $1(".frase-que").textContent = S.fraseQuedas(p);
+      $1(".chaves").innerHTML = S.chaves();
+      pintarChaves();
+      desenharPreco = S.ligarGrafico($1(".graf-preco"), p, estado);
+      S.ligarQuedas($1(".graf-queda"), p);
+    } else {   // o arquivo publicado ainda é o de antes desta sala
+      $("frase-preco").textContent = "Os números desta sala chegam na próxima coleta. A escada abaixo já vale.";
+      principal.querySelectorAll(".p-graf, .p-tab, .p-rel, .p-que").forEach((x) => x.remove());
+      $1(".p-esc").classList.add("sozinha");
+    }
+    principal.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.modo) mudarModo(b.dataset.modo);
+      else if (b.dataset.sala) mudarSala(b.dataset.sala, true);
+      else if (b.dataset.linha) { const id = b.dataset.linha; if (!estado.ligadas.delete(id)) estado.ligadas.add(id); pintarChaves(); desenharPreco(); }
+      else if (b.closest("[data-c]")) { const c = b.closest("[data-c]").dataset.c; estado[c] = c === "anos" ? +b.dataset.v : !!b.dataset.v; pintarChaves(); desenharPreco(); }
+      else if (b.dataset.extremos !== undefined) { soExtremos = !!b.dataset.extremos; mudarModo(modo); }
+      else if (b.classList.contains("ampliar")) ampliar(b.closest(".parte"));
+    });
+    function ampliar(x) { const cheia = !x.classList.contains("cheia"); principal.querySelectorAll(".cheia").forEach((y) => { y.classList.remove("cheia"); y.querySelector(".ampliar").textContent = "Ampliar"; }); if (cheia) { x.classList.add("cheia"); x.querySelector(".ampliar").textContent = "Fechar"; } document.body.classList.toggle("tem-cheia", cheia); }
+    document.addEventListener("keydown", (e) => {
+      const cheia = $1(".cheia");
+      if (e.key === "Escape" && cheia) { ampliar(cheia); return; }
+      if (ficha.open || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (e.key === "/") { e.preventDefault(); $("q").focus(); } else if (/^[1-8]$/.test(e.key) && !cheia) mudarSala(SALAS[+e.key - 1][0], true);
+    });
+    mudarModo(modo); mudarSala(sala);
 
     /* ---------- escada: liga cada linha à altura de verdade do valor ---------- */
     const escada = $1(".escada");
@@ -104,9 +189,9 @@
     let comPasso = false;
     const comFicha = (id) => { const u = new URL(location.href); u.hash = id; return u; };
     function mostrar(id) {
-      const f = r.ficha(id);
+      const novo = p && Object.hasOwn(p.fichas, id), f = novo ? S.ficha(id, p) : r.ficha(id);
       $("f-nome").textContent = f.nome; $("f-termo").textContent = f.termo;
-      $("f-corpo").innerHTML = corpo(f);
+      $("f-corpo").innerHTML = novo ? f.html : corpo(f);
       $("achados").hidden = true;
       if (!ficha.open) ficha.showModal();
       ficha.scrollTop = 0; $("f-nome").focus({preventScroll: true});
@@ -119,13 +204,13 @@
     }
     function seguirEndereco() {
       const id = location.hash.slice(1);
-      if (Object.hasOwn(r.nomes, id)) mostrar(id); else if (ficha.open) { comPasso = false; ficha.close(); }
+      if (Object.hasOwn(r.nomes, id) || (p && Object.hasOwn(p.fichas, id))) mostrar(id); else if (ficha.open) { comPasso = false; ficha.close(); }
     }
     document.addEventListener("click", (e) => {
       const b = e.target.closest("[data-ficha], [data-mapa]");
       if (!b) return;
       if (b.dataset.ficha) { abrir(b.dataset.ficha); return; }
-      ficha.close();
+      ficha.close(); mudarSala("rede");
       setTimeout(() => $("h-mapa").scrollIntoView(), 80);   // depois que o "voltar" do fechamento devolve a posição da página
     });
     $("f-fechar").addEventListener("click", () => ficha.close());
@@ -144,15 +229,20 @@
     /* ---------- busca ---------- */
     const q = $("q"), achados = $("achados");
     function procurar() {
-      const texto = q.value.trim(), l = texto ? r.achar(texto) : [];
+      const texto = q.value.trim(), limpo = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), t = limpo(texto);
+      const salas = t.length > 2 ? SALAS.filter(([, n]) => limpo(n).includes(t)).map(([id, n]) => ({sala: id, nome: `Sala ${n}`, termo: BREVE[id] ? "em breve" : "abrir"})) : [];
+      const novos = t.length > 2 ? Object.entries(p ? p.fichas : {}).filter(([, f]) => t.split(/\s+/).some((w) => w.length > 2 && limpo(`${f.nome} ${f.termo} ${f.busca}`).includes(w))).map(([id, f]) => ({id, nome: f.nome, termo: f.termo})) : [];
+      const l = [...salas, ...novos, ...(texto ? r.achar(texto) : []).map((id) => ({id, nome: r.nomes[id][0], termo: r.nomes[id][1]}))].slice(0, 8);
       achados.hidden = !texto;
-      $("achou").textContent = !texto ? "" : l.length === 1 ? "1 ficha encontrada." : `${l.length} fichas encontradas.`;
-      achados.innerHTML = l.length ? l.map((id) => `<li><button type="button" data-ficha="${id}"><span>${esc(r.nomes[id][0])}</span><span class="termo">${esc(r.nomes[id][1])}</span></button></li>`).join("")
+      $("achou").textContent = !texto ? "" : l.length === 1 ? "1 resultado." : `${l.length} resultados.`;
+      achados.innerHTML = l.length ? l.map((x) => `<li><button type="button" ${x.sala ? `data-ir="${x.sala}"` : `data-ficha="${x.id}"`}><span>${esc(x.nome)}</span><span class="termo">${esc(x.termo)}</span></button></li>`).join("")
         : "<li><p>Nada com essa palavra. Tente custo, lucro, mineração ou moedas antigas.</p></li>";
       return l;
     }
     q.addEventListener("input", procurar);
-    $("cmd").addEventListener("submit", (e) => { e.preventDefault(); const l = procurar(); if (l.length) abrir(l[0]); else q.focus(); });
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redesenhar);
+    $("cmd").addEventListener("submit", (e) => { e.preventDefault(); const l = procurar(); if (!l.length) q.focus(); else if (l[0].sala) irPara(l[0].sala); else abrir(l[0].id); });
+    const irPara = (id) => { achados.hidden = true; q.value = ""; mudarSala(id, true); };
+    achados.addEventListener("click", (e) => { const b = e.target.closest("[data-ir]"); if (b) irPara(b.dataset.ir); });
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { redesenhar(); desenharPreco(); });
   }, DADOS);
 })();

@@ -7,19 +7,20 @@
 <link rel="stylesheet" href="../../comum/paraque.css">
 <script src="../../comum/coleta.js" data-rotina="atualizar-terminal.yml" data-o-que="os dados"></script>
 <title>Terminal de estudo do Bitcoin · market-lab</title>
-<meta name="description" content="20 indicadores do Bitcoin em 6 famílias, cada um com pergunta, leitura, limite, nível de evidência, gráfico e fonte. Material educativo, não é recomendação de investimento.">
+<meta name="description" content="O preço do Bitcoin diante de dez níveis e 20 indicadores em 6 famílias, cada um com pergunta, leitura, limite, nível de evidência, gráfico e fonte. Material educativo, não é recomendação de investimento.">
 <link rel="stylesheet" href="../por-mercado/estilo.css">
 <link rel="stylesheet" href="./estilo.css">
+<link rel="stylesheet" href="./salas.css">
 </head>
 <body>
 <header class="alto">
   <div class="dentro">
     <p class="volta"><a href="../../">market-lab</a></p>
     <h1>Terminal de estudo do Bitcoin</h1>
-    <p>20 indicadores do Bitcoin. Cada um tem uma ficha: o que pergunta, como ler, o que não diz e de onde vem.</p>
-    <form class="cmd" id="cmd" role="search" autocomplete="off"><span aria-hidden="true">&gt;</span><label class="sr" for="q">Buscar um indicador</label><input id="q" type="text" placeholder="custo, mineração, MVRV…" enterkeyhint="go" autocapitalize="none" spellcheck="false"><button id="abrir">Abrir</button></form>
+    <p>Uma sala para cada pergunta. Cada nível e cada indicador tem uma ficha: como ler, o que não diz e de onde vem.</p>
+    <form class="cmd" id="cmd" role="search" autocomplete="off"><span aria-hidden="true">&gt;</span><label class="sr" for="q">Buscar um nível, um indicador ou uma sala</label><input id="q" type="text" placeholder="CVDD, custo, MVRV…" enterkeyhint="go" autocapitalize="none" spellcheck="false"><button id="abrir">Abrir</button></form>
     <p class="sr" id="achou" role="status"></p>
-    <ul class="achados" id="achados" aria-label="Fichas encontradas" hidden></ul>
+    <ul class="achados" id="achados" aria-label="Resultados da busca" hidden></ul>
   </div>
 </header>
 <div class="wrap">
@@ -30,8 +31,8 @@
 <details>
 <summary>O que mostra, como ler e o que não mostra</summary>
 <dl>
-<dt>O que mostra</dt><dd>O preço diante de seis referências em dólares; 20 indicadores em seis famílias; um mapa de quais contam a mesma história; e o que já foi conferido com uma segunda fonte.</dd>
-<dt>Como ler</dt><dd>Comece no modo Iniciante, com um indicador por família. Toque em uma linha para abrir a ficha. A régua mostra onde o valor de hoje está no próprio histórico: à esquerda, o mais baixo; à direita, o mais alto.</dd>
+<dt>O que mostra</dt><dd>Na sala Preço e custos: o preço diante de dez níveis em dólares, há quantos dias foi o topo e as quedas de cada ciclo. Na sala Rede: 20 indicadores em seis famílias, um mapa de quais contam a mesma história e o que já foi conferido com uma segunda fonte. As salas em itálico ainda não foram construídas.</dd>
+<dt>Como ler</dt><dd>Comece no modo Iniciante. O Avançado abre as tabelas e todas as linhas, e o Mesa põe o máximo de números em uma tela. Toque em um nível ou indicador para abrir a ficha. A régua mostra onde o valor de hoje está no próprio histórico: à esquerda, o mais baixo; à direita, o mais alto.</dd>
 <dt>O que não mostra</dt><dd>O que o preço fará. Os indicadores descrevem o passado, são poucos ciclos e muitos repetem uns aos outros. Não prevê nem recomenda.</dd>
 </dl>
 </details>
@@ -42,7 +43,7 @@
     <p><b>Dados:</b> <a href="https://bitview.space" rel="noopener">Bitview (bitview.space)</a>, sob <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. As posições no histórico, os períodos, as comparações e o mapa de correlação são contas do market-lab sobre esses dados.</p>
     <p><b>Conferência:</b> custo médio da Coin Metrics, sob <a href="https://raw.githubusercontent.com/coinmetrics/data/master/LICENSE" rel="noopener">CC BY-NC 4.0</a>, uso não comercial, e preço do Yahoo Finance, com as séries já publicadas em <a href="../mercados/?conjunto=bitcoin-ciclos">Mercados e ciclos</a>. A licença do código do market-lab não se estende aos dados.</p>
     <p>Para ver o preço no tempo, com os halvings, o custo médio e a bolsa americana: <a href="../por-mercado/?painel=bitcoin">Um mercado por vez, painel Bitcoin</a>.</p>
-    <p><b>Regra para crescer:</b> indicador sem ficha completa não entra.</p>
+    <p><b>Regra para crescer:</b> nível ou indicador sem ficha completa não entra.</p>
     <p>Regras das contas, fontes e limites: <a href="README.md">README deste painel</a> · código no <a href="https://github.com/nilsonjacobcosta/market-lab">GitHub</a>.</p>
     <p>Material educativo. Não é recomendação de investimento. Rentabilidade passada não garante resultado futuro.</p>
   </footer>
@@ -58,6 +59,8 @@
 <script src="../por-mercado/perguntas.js"></script>
 <script src="../por-mercado/comum.js"></script>
 <script src="./contas.js"></script>
+<script src="./linhas.js"></script>
+<script src="./precos.js"></script>
 <script src="./pagina.js"></script>
 <script src="../../comum/selo.js"></script>
 </body>

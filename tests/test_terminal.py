@@ -14,7 +14,7 @@ from test_por_mercado import CFG as BASE, RAIZ, VETADAS, textos, visivel  # noqa
 
 PASTA = RAIZ / "monitor" / "terminal-bitcoin"
 HTML = (PASTA / "index.html").read_text(encoding="utf-8")
-CSS = (PASTA / "estilo.css").read_text(encoding="utf-8")
+CSS = "\n".join((PASTA / f).read_text(encoding="utf-8") for f in ("estilo.css", "salas.css"))
 CSS_BASE = (RAIZ / "monitor" / "por-mercado" / "estilo.css").read_text(encoding="utf-8")
 LEIA = (PASTA / "README.md").read_text(encoding="utf-8")
 T = json.loads((PASTA / "textos.json").read_text(encoding="utf-8"))
@@ -22,6 +22,8 @@ SCRIPTS = {p.name: p.read_text(encoding="utf-8") for p in PASTA.glob("*.js")}
 CATALOGO = json.loads((RAIZ / "scripts" / "terminal" / "catalogo.json").read_text(encoding="utf-8"))
 ITENS = {i["id"]: i for i in CATALOGO["indicadores"]}
 FICHAS = T["indicadores"]
+REFERENCIAS = {i["id"]: i for i in CATALOGO["referencias"]["itens"]}
+NIVEIS = T["referencias"]["fichas"]   # as linhas em dólares que não vêm de um indicador
 WORKFLOW = (RAIZ / ".github" / "workflows" / "atualizar-terminal.yml").read_text(encoding="utf-8")
 
 
@@ -61,6 +63,29 @@ class FichasTests(unittest.TestCase):
             self.assertLessEqual(len(f["curto"]), 14, "tem de caber ao lado do mapa no celular")
             self.assertIn(f["formato"], ("0", "1", "2", "3", "5", "%", "%2"), k)
             self.assertIn(f["escala"], ("log", "linear"), k)
+
+    def test_toda_linha_de_referencia_tem_ficha(self):
+        com_indicador = {k for k, i in REFERENCIAS.items() if "indicador" in i}
+        self.assertEqual(set(NIVEIS), set(REFERENCIAS) - com_indicador - {"p50w"}, "a média de 50 semanas é só uma linha do gráfico")
+        self.assertEqual(set(T["referencias"]["oque"]), com_indicador)
+        self.assertFalse(set(NIVEIS) & set(FICHAS), "o endereço da ficha é um só")
+        js = SCRIPTS["precos.js"]
+        self.assertEqual(set(re.findall(r'\["(\w+)", "(?:Custos|Médias|Modelos)"', js)), set(REFERENCIAS))
+        self.assertEqual(set(re.findall(r'"(\w+)"', re.search(r"NA_TABELA = \[(.*?)\]", js).group(1))), set(REFERENCIAS) - {"p50w"})
+        for k, f in NIVEIS.items():
+            for campo in ("nome", "termo", "busca", "pergunta", "oque", "como", "nao", "regra", "origens", "pesquisa", "rapida"):
+                self.assertTrue(f.get(campo), f"{k}: {campo}")
+            self.assertTrue(f["pergunta"].endswith("?"), k)
+            self.assertEqual(set(f["nao"]), {"nunca", "ja"}, k)
+            for texto in (f["oque"], f["como"], f["regra"], *f["nao"].values(), f["rapida"]["explica"]):
+                self.assertTrue(texto.endswith("."), f"{k}: {texto}")
+            self.assertNotIn("{", f["nao"]["nunca"], k)
+            self.assertLessEqual(set(re.findall(r"{(\w+)}", f["nao"]["ja"])), {"abaixo", "parte", "casos", "vespera", "maior"}, k)
+            self.assertLessEqual(set(f["origens"]), set(T["referencias"]["origens"]), k)
+            self.assertIn(f["pesquisa"]["nivel"], BASE["niveis"], k)
+            self.assertEqual(f["pesquisa"]["nivel"] != "C", bool(f["pesquisa"].get("texto") and f["pesquisa"].get("refs")), k)
+        certas = {"tmm": "tira as moedas paradas há muitos anos", "cvdd": "o passado não garante a regra", "vaulted": "sobe", "balanced": "poucas para virar regra", "delta": "uma descrição do passado"}
+        self.assertEqual({k: f["rapida"]["opcoes"][f["rapida"]["certa"]] for k, f in NIVEIS.items()}, certas)
 
     def test_a_linha_do_grafico_e_a_mesma_da_conta(self):
         for k, f in FICHAS.items():
@@ -134,6 +159,7 @@ class PesquisaTests(unittest.TestCase):
 
     def test_referencias(self):
         citadas = {r for f in FICHAS.values() for r in f["pesquisa"].get("refs", [])}
+        citadas |= {r for f in NIVEIS.values() for r in f["pesquisa"].get("refs", [])}
         self.assertEqual(citadas, set(T["refs"]))
         for k, r in T["refs"].items():
             self.assertRegex(r["texto"], r"\((19|20)\d{2}\), \S", k)
@@ -143,13 +169,13 @@ class PesquisaTests(unittest.TestCase):
 
 class RedacaoTests(unittest.TestCase):
     def test_sem_palavras_vetadas(self):
-        for onde, t in textos({**T, "indicadores": {k: {c: v for c, v in f.items() if c != "busca"} for k, f in FICHAS.items()}}):
+        for onde, t in textos({**T, "indicadores": {k: {c: v for c, v in f.items() if c != "busca"} for k, f in FICHAS.items()}}):  # em NIVEIS, a busca também passa
             self.assertIsNone(VETADAS.search(t), f"{onde}: {t}")
         pagina = re.sub(r"[Nn]ão é recomendação de investimento|Não prevê nem recomenda", "", visivel(HTML))
         self.assertIsNone(VETADAS.search(pagina), VETADAS.search(pagina))
         leia = re.sub(r"[Nn]ão é recomendação de investimento|https?://\S+", "", LEIA)
         self.assertIsNone(VETADAS.search(leia), VETADAS.search(leia))
-        na_tela = " ".join(re.findall(r'"[^"\n]*"|`[^`]*`', SCRIPTS["pagina.js"]))
+        na_tela = " ".join(re.findall(r'"[^"\n]*"|`[^`]*`', SCRIPTS["pagina.js"] + SCRIPTS["precos.js"] + SCRIPTS["linhas.js"]))
         self.assertIsNone(VETADAS.search(re.sub(r"<[^>]*>|\$\{[^{}]*\}", " ", na_tela)))
 
     def test_nenhum_valor_de_hoje_escrito_a_mao(self):
@@ -160,6 +186,10 @@ class RedacaoTests(unittest.TestCase):
             for campo, r in livres.items():
                 for t in [f[campo]] if isinstance(f[campo], str) else f[campo].values() if isinstance(f[campo], dict) else f[campo]:
                     self.assertIsNone(re.search(r"\d", re.sub(r, "", t)), f"{k}, {campo}: {t}")
+        # nas linhas de referência ficam as constantes das regras, o começo da contagem e as datas da amostra de cada estudo
+        for k, f in NIVEIS.items():
+            for t in (f["oque"], f["como"], *f["nao"].values(), f["regra"]):
+                self.assertIsNone(re.search(r"\d", re.sub(r"{\w+}|\b2012\b|6 milhões|1 − Liveliness", "", t)), f"{k}: {t}")
         for parte in ("mapa", "conferencia", "niveis", "modos"):
             for onde, t in textos(T[parte]):
                 self.assertIsNone(re.search(r"\d", re.sub(r"\b(30 dias|150 dias|25%|90%|200 (dias|semanas)|uma de cada 20 semanas|em 2018|em 2020|Desde 2015)", "", re.sub(r"{\w+}", "", t))), f"{parte}{onde}: {t}")
@@ -214,7 +244,7 @@ class PaginaTests(unittest.TestCase):
 
     def test_so_le_dados_do_projeto_e_nada_fica_no_aparelho(self):
         js = " ".join(SCRIPTS.values())
-        self.assertEqual(set(re.findall(r"https?://[^\s\"'`<$]+", js)), {"https://raw.githubusercontent.com/nilsonjacobcosta/market-lab/dados-terminal/terminal.json", "https://doi.org/"})
+        self.assertEqual(set(re.findall(r"https?://[^\s\"'`<$]+", js)), {"https://raw.githubusercontent.com/nilsonjacobcosta/market-lab/dados-terminal/terminal.json", "https://doi.org/", "http://www.w3.org/2000/svg"}, "o último é o nome do SVG, não um endereço lido")
         self.assertNotRegex(js, r"localStorage|sessionStorage|document\.cookie|eval\(")
         for proibido in ("document.", "window.", "fetch(", "Date.now", "Math.random"):
             self.assertNotIn(proibido, SCRIPTS["contas.js"])
