@@ -348,7 +348,14 @@ class MontagemTests(unittest.TestCase):
             topo = c.indice(x["topo"])
             self.assertEqual(c.dia(topo + x["dias"]), x["menor"])
             self.assertAlmostEqual(x["queda"], s["price_drawdown"][topo + x["dias"]], places=2)
-            self.assertAlmostEqual(x["no_dia"], s["price_drawdown"][topo + hoje], places=2)
+            if x["volta"] is not None and hoje >= x["volta"]:
+                self.assertIsNone(x["no_dia"], "depois do novo recorde, a queda já é de outro topo")
+            else:
+                self.assertAlmostEqual(x["no_dia"], s["price_drawdown"][topo + hoje], places=2)
+        self.assertIn(None, [x["no_dia"] for x in cic], "a amostra passa por esse caso")
+        furo = BRUTAS["price_drawdown"][:]
+        furo[c.indice(cic[0]["menor"])] = None
+        self.assertEqual(t.montar(CAT, {**BRUTAS, "price_drawdown": furo}, AGORA)["ciclos"][1:], cic[1:], "um dia sem valor não para a coleta")
 
     def test_correlacao_cobre_os_vinte(self):
         corr, ids = AMOSTRA["correlacao"], [i["id"] for i in CAT["indicadores"]]
@@ -415,7 +422,9 @@ class AceiteTests(unittest.TestCase):
         self.reprova(d, "diario: séries diferentes")
         d = publicavel(); d["semanal"]["valores"]["mvrv"].pop()
         self.reprova(d, "semanal, mvrv: 781 pontos, esperava 782")
-        d = publicavel(); d["semanal"]["valores"]["mvrv"][0] = None
+        d = publicavel(); d["semanal"]["valores"]["mvrv"][0] = d["semanal"]["valores"]["mvrv"][-1] = d["diario"]["valores"]["mvrv"][0] = None
+        self.assertEqual(aceite.validar(d, CAT, HOJE), [], "um furo isolado na ponta não segura a publicação")
+        d["semanal"]["valores"]["mvrv"][:8] = [None] * 8
         self.reprova(d, "semanal, mvrv: sem dado no começo")
         self.assertIsNone(publicavel()["semanal"]["valores"]["p200w"][0], "só a média de 200 semanas começa depois")
 
@@ -443,12 +452,16 @@ class AceiteTests(unittest.TestCase):
         self.reprova(linha("mvrv", valor=AMOSTRA["niveis"]["mvrv"]["valor"] * 1.02), "referência mvrv: valor diferente do da escada")
         self.reprova(com(lambda r, d: r["linhas"].pop("delta")), "referências diferentes do catálogo: ['delta']")
         self.reprova(com(lambda r, d: r["diario"]["valores"].pop("p50w")), "referências, diario: séries")
-        self.reprova(com(lambda r, d: r["semanal"]["valores"]["cvdd"].__setitem__(-1, None)), "referências, semanal, cvdd: sem dado no último ponto")
+        self.reprova(com(lambda r, d: r["diario"]["valores"]["cvdd"].__setitem__(-1, None)), "referências, diario, cvdd: sem dado no último ponto")
         self.reprova(com(lambda r, d: r["semanal"]["valores"]["tmm"].__setitem__(300, 1e8)), "referências, semanal, tmm: preço ÷ linha fora da faixa no ponto 300")
         self.reprova(com(lambda r, d: r["diario"]["valores"]["cvdd"].__setitem__(-1, r["diario"]["valores"]["cvdd"][-2] * 1.4)), "cvdd: salto fora do comum")
         self.reprova(com(lambda r, d: d["ciclos"].reverse()), "ciclos: fora de ordem")
         self.reprova(com(lambda r, d: d["ciclos"].clear()), "ciclos: nenhum")
         self.reprova(com(lambda r, d: d["ciclos"][0].update(volta=1)), "ciclos: topo, menor")
+        for errado in ({"dias": 10}, {"volta": 9999}, {"no_dia": 50}):
+            self.reprova(com(lambda r, d: d["ciclos"][0].update(errado)), "ciclos: datas e dias")
+        self.reprova(linha("tmm", dias=3, abaixo=1), "referência tmm: 3 dias com dado")
+        self.reprova(linha("tmm", periodos=[]), "referência tmm: os períodos não somam")
 
     def test_referencias_ja_publicadas_que_mudam(self):
         antes, d = publicavel(), publicavel()

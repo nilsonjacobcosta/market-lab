@@ -67,7 +67,7 @@ class FichasTests(unittest.TestCase):
     def test_toda_linha_de_referencia_tem_ficha(self):
         com_indicador = {k for k, i in REFERENCIAS.items() if "indicador" in i}
         self.assertEqual(set(NIVEIS), set(REFERENCIAS) - com_indicador - {"p50w"}, "a média de 50 semanas é só uma linha do gráfico")
-        self.assertEqual(set(T["referencias"]["oque"]), com_indicador)
+        self.assertEqual((set(T["referencias"]["oque"]), set(T["referencias"]["termos"])), (com_indicador, com_indicador))
         self.assertFalse(set(NIVEIS) & set(FICHAS), "o endereço da ficha é um só")
         js = SCRIPTS["precos.js"]
         self.assertEqual(set(re.findall(r'\["(\w+)", "(?:Custos|Médias|Modelos)"', js)), set(REFERENCIAS))
@@ -80,7 +80,7 @@ class FichasTests(unittest.TestCase):
             for texto in (f["oque"], f["como"], f["regra"], *f["nao"].values(), f["rapida"]["explica"]):
                 self.assertTrue(texto.endswith("."), f"{k}: {texto}")
             self.assertNotIn("{", f["nao"]["nunca"], k)
-            self.assertLessEqual(set(re.findall(r"{(\w+)}", f["nao"]["ja"])), {"abaixo", "parte", "casos", "vespera", "maior"}, k)
+            self.assertLessEqual(set(re.findall(r"{(\w+)}", f["nao"]["ja"])), {"abaixo", "ficaram", "parte", "casos", "vespera", "maior"}, k)
             self.assertLessEqual(set(f["origens"]), set(T["referencias"]["origens"]), k)
             self.assertIn(f["pesquisa"]["nivel"], BASE["niveis"], k)
             self.assertEqual(f["pesquisa"]["nivel"] != "C", bool(f["pesquisa"].get("texto") and f["pesquisa"].get("refs")), k)

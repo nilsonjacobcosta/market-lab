@@ -169,3 +169,31 @@ test("nunca abaixo, e ciclo que já fez novo recorde: as frases acompanham", asy
   const p = await abrir("#cvdd", {dados: d}); assert.match(p.$("#f-corpo").textContent, /nunca fechou abaixo dela/); assert.match(p.$("#f-corpo").textContent, /Nunca ter sido furada/);
   assert.match(p.$(".onde-rel").textContent, /o preço já passou do topo no dia/); assert.deepEqual(p.erros, []);
 });
+
+test("busca: as fichas de nível entram na mesma conta das outras", async () => {
+  const p = await abrir(), primeira = async (t) => { await p.buscar(t); return p.$("#achados .termo").textContent; };
+  assert.equal(await primeira("média de 200 semanas"), "200W MA"); assert.equal(await primeira("custo médio"), "MVRV"); assert.equal(await primeira("cvdd"), "CVDD"); assert.equal(await primeira("vaulted"), "Vaulted Price");
+});
+
+test("a leitura do gráfico só mostra fechamentos que existem", async () => {
+  const p = await abrir(), {lido} = p.w.LinhasDoTerminal, pts = [[0, 10], [7, 20], [14, 40], [21, 5]];
+  assert.deepEqual([lido(pts, 3), lido(pts, 4), lido(pts, 21), lido(pts, 24), lido(pts, 40), lido(pts, -20)], [10, 20, 5, 5, null, null]);
+  assert.equal(lido([[0, 10], [10, 10]], 5), 10, "a reta do valor de hoje se lê no meio");
+});
+
+test("cartão ampliado: tira o resto do alcance, e trocar de sala ou Esc devolve tudo", async () => {
+  const p = await abrir("?sala=preco&modo=avancado"), b = p.$(".p-tab .ampliar"), tecla = (key) => p.d.dispatchEvent(new p.w.KeyboardEvent("keydown", {key, bubbles: true}));
+  assert.equal(b.getAttribute("aria-label"), "Ampliar: Os níveis, do mais alto ao mais baixo");
+  await p.tocar(b); assert.equal(p.$(".p-tab").getAttribute("role"), "dialog"); assert.ok(p.$(".alto").inert && p.$(".barra-salas").inert && !p.$(".p-tab").inert && !p.$("#ficha").inert);
+  tecla("2"); assert.equal(sala(p), "preco", "com o cartão ampliado, os atalhos esperam");
+  await p.tocar(p.$('.lin-nivel[data-ficha="mvrv"] button')); tecla("Escape"); assert.ok(p.$(".cheia"), "o Esc fecha só a ficha");
+  await p.tocar(p.$(".seguinte")); while (p.$(".seguinte[data-ficha]")) await p.tocar(p.$(".seguinte"));
+  await p.tocar(p.$(".seguinte")); await p.esperar(150);
+  assert.ok(!p.$(".cheia") && !p.d.body.classList.contains("tem-cheia") && !p.$(".alto").inert); assert.equal(sala(p), "rede"); assert.match(p.w.location.search, /sala=rede/);
+  await p.tocar(p.$("[data-atalhos]")); tecla("1"); assert.equal(sala(p), "rede", "atalhos desligados"); assert.deepEqual(p.erros, []);
+});
+
+test("um dia só abaixo: singular e porcentagem que não vira zero", async () => {
+  const d = structuredClone(DADOS); Object.assign(d.referencias.linhas.delta, {abaixo: 1, menor: 0.99, periodos: [["2026-12-24", "2026-12-24", 1, 1]]});
+  const p = await abrir("#delta", {dados: d}); assert.match(p.$("#f-corpo").textContent, /desde então, 1 ficou\./); assert.match(p.$('.lin-nivel[data-ficha="delta"] em').textContent, /^1 \(menos de 0,1%\)$/);
+});

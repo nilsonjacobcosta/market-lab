@@ -23,7 +23,7 @@ A página tem oito salas, uma por pergunta. Duas estão prontas; as outras apare
 - **20 indicadores não são 20 informações:** o mapa de correlação entre eles.
 - **O que já foi conferido com uma segunda fonte.**
 
-Endereços diretos: `?sala=rede` abre uma sala, `?modo=avancado` e `?modo=mesa` abrem um modo, e `#mvrv` abre a ficha do MVRV (os nomes estão em `textos.json`). Os endereços de antes das salas continuam valendo: `?modo=avancado` sem sala abre a Rede. No teclado, 1 a 8 trocam de sala, e `/` leva à busca.
+Endereços diretos: `?sala=rede` abre uma sala, `?modo=avancado` e `?modo=mesa` abrem um modo, e `#mvrv` abre a ficha do MVRV (os nomes estão em `textos.json`). Os endereços de antes das salas continuam valendo: `?modo=avancado` sem sala abre a Rede. No teclado, 1 a 8 trocam de sala, e `/` leva à busca; um botão no fim da página desliga os atalhos.
 
 **Regra para crescer:** nível ou indicador sem ficha completa não entra (há teste).
 
@@ -63,6 +63,7 @@ Uma mudança nas peças de `../por-mercado/` pede os testes das cinco páginas q
   - média de 50 semanas = média dos últimos 350 fechamentos.
 - **Dias abaixo de um nível.** Fechamentos diários desde 01/01/2012 com preço ÷ nível menor que 1, sobre os dias em que o nível existe.
 - **Topo de um ciclo.** O maior preço já visto, dentro do dia, que ficou mais de 365 dias sem ser superado, de 2012 em diante. O menor é o menor fechamento diário depois dele. Por essa regra, um recorde novo só vira topo de ciclo um ano depois.
+- **Leitura do gráfico.** Em 5 anos e em Tudo, há um ponto por semana, e o cursor para no fechamento mais próximo, sem inventar preço entre dois pontos. Em 12 meses, um ponto por dia.
 - **Quase igual.** Na escada e na tabela de níveis, a referência que está a uma distância menor que a diferença entre as duas fontes de preço em 95% das semanas. Na ficha do MVRV e na do NUPL, a mesma margem evita dizer de que lado do empate o preço está.
 
 ## Fontes e licenças

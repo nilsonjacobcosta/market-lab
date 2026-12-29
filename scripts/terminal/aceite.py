@@ -45,13 +45,14 @@ def _numero(x) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
-def _serie(nome: str, v, tamanho: int, faixa: tuple[float, float], pode_comecar_vazia: bool) -> list[str]:
+def _serie(nome: str, v, tamanho: int, faixa: tuple[float, float], pode_comecar_vazia: bool, termina_com_valor: bool) -> list[str]:
+    """Um furo isolado passa em qualquer ponto, menos no último dia: um domingo sem valor não pode segurar a semana inteira."""
     if not isinstance(v, list) or len(v) != tamanho:
         return [f"{nome}: {len(v) if isinstance(v, list) else 'sem'} pontos, esperava {tamanho}"]
     inicio = next((i for i, x in enumerate(v) if x is not None), tamanho)
-    if inicio == tamanho or (inicio and not pode_comecar_vazia):
+    if inicio == tamanho or (inicio > SEM_VALOR * tamanho and not pode_comecar_vazia):
         return [f"{nome}: sem dado no começo"]
-    if v[-1] is None:
+    if v[-1] is None and termina_com_valor:
         return [f"{nome}: sem dado no último ponto"]
     furos = [i for i, x in enumerate(v[inicio:], inicio) if x is None]
     if len(furos) > SEM_VALOR * (tamanho - inicio):
@@ -103,6 +104,11 @@ def _referencias(d: dict, cat: dict, tamanhos: dict[str, int], faixas: dict) -> 
             continue
         if not 0 <= x["abaixo"] <= x["dias"] or (x["abaixo"] > 0) != (x["menor"] < 1) or not x["desde"] <= x["menor_em"] <= d["ultimo_dia"]:
             erros.append(f"referência {k}: contagem de dias incoerente")
+        total = (dt.date.fromisoformat(d["ultimo_dia"]) - dt.date.fromisoformat(x["desde"])).days + 1
+        if not (1 - SEM_VALOR) * total <= x["dias"] <= total:
+            erros.append(f"referência {k}: {x['dias']} dias com dado, em {total} desde {x['desde']}")
+        if "indicador" not in itens[k] and sum(p[3] for p in x.get("periodos", [])) != x["abaixo"]:
+            erros.append(f"referência {k}: os períodos não somam os dias abaixo")
         if k in d["niveis"] and abs(x["valor"] / d["niveis"][k]["valor"] - 1) > FOLGA_NIVEL:
             erros.append(f"referência {k}: valor diferente do da escada")
     novas = {k for k, i in itens.items() if "indicador" not in i}
@@ -111,7 +117,7 @@ def _referencias(d: dict, cat: dict, tamanhos: dict[str, int], faixas: dict) -> 
             erros.append(f"referências, {parte}: séries, começo ou passo diferentes do esperado")
             continue
         for k, v in r[parte]["valores"].items():
-            ruim = _serie(f"referências, {parte}, {k}", v, tamanho, (1e-6, 1e9), False)
+            ruim = _serie(f"referências, {parte}, {k}", v, tamanho, (1e-6, 1e9), False, parte == "diario")
             minimo, maximo = itens[k]["faixa"]
             if not ruim:
                 fora = [i for i, (p, x) in enumerate(zip(d[parte]["valores"]["preco"], v)) if None not in (p, x) and not minimo <= p / x <= maximo]
@@ -128,6 +134,13 @@ def _ciclos(d: dict) -> list[str]:
         return ["ciclos: fora de ordem ou com um recorde em aberto no meio"]
     if any(not x["topo"] < x["menor"] <= d["ultimo_dia"] or x["dias"] <= 0 or not -100 < x["queda"] < 0 or (x["volta"] is not None and x["volta"] <= x["dias"]) for x in cic):
         return ["ciclos: topo, menor fechamento e novo recorde incoerentes"]
+    data = dt.date.fromisoformat
+    for x in cic:
+        idade = (data(d["ultimo_dia"]) - data(x["topo"])).days
+        if (data(x["menor"]) - data(x["topo"])).days != x["dias"] or (x["volta"] or 0) > idade or (x["no_dia"] is not None and not -100 < x["no_dia"] <= 0):
+            return [f"ciclos: datas e dias do topo de {x['topo']} não batem"]
+    if cic[-1]["volta"] is None and cic[-1]["no_dia"] is None:
+        return ["ciclos: sem a queda de hoje no ciclo atual"]
     return []
 
 
@@ -167,7 +180,7 @@ def validar(d: dict, cat: dict, hoje: dt.date, anterior: dict | None = None, amo
             erros.append(f"{parte}: séries diferentes do catálogo")
             continue
         for k, v in valores.items():
-            erros += _serie(f"{parte}, {k}", v, tamanho, faixas[k], k == "p200w" and parte == "semanal")
+            erros += _serie(f"{parte}, {k}", v, tamanho, faixas[k], k == "p200w" and parte == "semanal", parte == "diario")
     if not erros:
         erros += _referencias(d, cat, tamanhos, faixas)
     erros += _ciclos(d)

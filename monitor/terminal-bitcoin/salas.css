@@ -62,7 +62,8 @@
 
 /* Iniciante: a escada; Avançado e Mesa: a tabela */
 [data-modo=iniciante] :is(.p-tab,.so-av2){display:none}
-[data-modo=avancado] .p-esc,[data-modo=mesa] :is(.p-esc,.so-texto,.cab-sala h2,.so-av,.ressalva){display:none}
+[data-modo=avancado] .p-esc,[data-modo=mesa] :is(.p-esc,.so-texto,.cab-sala h2,.so-av,.so-texto2){display:none}
+[data-modo=iniciante] #frase-preco.com-numeros{display:none}
 .grade-preco{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
 .familias.mesa{display:block}
 .grade-mesa{display:grid;gap:1px;padding:1px;margin-top:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
@@ -84,8 +85,10 @@
 [data-modo=mesa] .tela{height:360px}[data-modo=mesa] .graf-queda .tela{height:250px}
 [data-modo=mesa] .grande strong{display:inline;font-size:1.5rem}
 [data-modo=mesa] .relogio{gap:9px;margin-top:12px}[data-modo=mesa] .trilho{height:13px}
-@media (min-width:1000px){
+@media (min-width:1240px){
   [data-modo=mesa] .grade-preco{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+}
+@media (min-width:1000px){
   [data-modo=iniciante] .grade-preco{grid-template-columns:repeat(2,minmax(0,1fr))}
   [data-modo=iniciante] :is(.p-graf){grid-column:1/-1}[data-modo=iniciante] .p-que{grid-column:1/-1}
 }
@@ -93,7 +96,14 @@
 .cheia .tela{height:calc(100dvh - 230px)!important;min-height:300px}
 body.tem-cheia{overflow:hidden}
 @media (max-width:1000px){.barra-salas{flex-direction:column;align-items:stretch}.barra-salas .seg{align-self:flex-start}}
+@media (min-width:761px) and (max-width:1100px){   /* sem largura para seis colunas: o que é e a maior distância descem uma linha */
+  [data-modo=avancado] :is(.cab,.lin-nivel){grid-template-columns:minmax(0,1.6fr) 6.6rem 7.4rem 9.5rem}
+  [data-modo=avancado] .cab .so-av{display:none}
+  [data-modo=avancado] .lin-nivel>:nth-child(n+4){grid-column:1/-1}[data-modo=avancado] .lin-nivel>.frac{grid-column:4;grid-row:1}
+  [data-modo=avancado] .lin-nivel>:nth-child(6){font-size:.88rem;color:var(--txt-2)}[data-modo=avancado] .lin-nivel>:nth-child(6)::before{content:"Maior distância abaixo: "}
+}
 @media (max-width:760px){
+  .chaves button{min-height:44px}.lin-nivel>:nth-child(6){white-space:normal}
   .cab{display:none}
   .lin-nivel,[data-modo=mesa] .lin-nivel{grid-template-columns:minmax(0,1fr) auto;padding:10px 6px}
   .lin-nivel>:nth-child(3){grid-column:2;color:var(--txt-2);text-align:right;font-size:.9rem}
@@ -104,10 +114,10 @@ body.tem-cheia{overflow:hidden}
   .tela{height:360px}
 }
 
-body[data-modo=mesa] .dentro{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(280px,440px);gap:0 20px;align-items:center;padding-top:10px;padding-bottom:10px;padding-right:64px;position:relative}
+body[data-modo=mesa] .dentro{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(280px,440px);gap:0 20px;align-items:center;padding-top:10px;padding-bottom:10px;padding-right:92px;position:relative}
 body[data-modo=mesa] .alto :is(h1){font-size:1.35rem;margin:0}body[data-modo=mesa] .alto .dentro>p:not(.volta,.sr){display:none}
 body[data-modo=mesa] .alto .volta{margin:0}body[data-modo=mesa] .cmd{margin:0;padding:3px 3px 3px 12px}body[data-modo=mesa] .cmd input{padding:6px 0}
-body[data-modo=mesa] .achados{position:absolute;right:64px;top:100%;z-index:9;width:min(440px,90vw);box-shadow:0 8px 24px var(--sombra)}
+body[data-modo=mesa] .achados{position:absolute;right:92px;top:100%;z-index:9;width:min(440px,90vw);box-shadow:0 8px 24px var(--sombra)}
 body[data-modo=mesa] .wrap{padding-top:10px;gap:10px}body[data-modo=mesa] .pq{display:none}
 [data-modo=mesa] .p-graf{display:flex;flex-direction:column}[data-modo=mesa] .p-graf .graf-preco{flex:1;display:flex;flex-direction:column}[data-modo=mesa] .p-graf .tela{flex:1 0 360px}
 [data-modo=iniciante] .p-esc .degrau strong{min-width:0;text-align:left}[data-modo=iniciante] .p-esc .degrau small{min-width:0}
@@ -115,3 +125,7 @@ body[data-modo=mesa] .wrap{padding-top:10px;gap:10px}body[data-modo=mesa] .pq{di
 .ampliar{flex:none}
 .tela text.ponta{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
 @media (max-width:760px){.p-graf{display:flex;flex-direction:column}.p-graf .graf-preco{order:1}.p-graf .chaves{order:2}.p-graf .nota{order:3}[data-modo=mesa] .p-graf .graf-preco{flex:none}}
+html{scroll-padding-top:130px}
+@media (max-height:620px){.barra-salas{position:static}html{scroll-padding-top:0}}
+.atalhos button{font:inherit;color:var(--acc);background:none;border:0;text-decoration:underline;min-height:44px;padding:0 6px;cursor:pointer}
+@media (hover:none){.atalhos{display:none}}

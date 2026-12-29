@@ -218,3 +218,10 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 - Duas fontes mais óbvias ficaram de fora depois de comparadas. A inflação do BIS difere em mais de 0,1 ponto do número oficial em 104 de 323 meses (até 1,8 ponto, em 2001). O câmbio do Yahoo Finance difere em mais de 0,5% da H.10 em 45 de 1.301 semanas (até 1,7%) e não tem dados de abril a novembro de 2003.
 - As 41 mudanças do juro desde 2000 foram comparadas com páginas do Banco Popular da China e coincidem em nível. O BIS data duas delas em um fim de semana, um e dois dias antes do anúncio.
 - Conferência real em 29/12/2026, com o próprio coletor no GitHub Actions, só de leitura: 87 das 88 séries saíram "ok" (a outra não é coletada, por licença), e o aceite não apontou erro.
+
+## 29/12/2026 — Terminal do Bitcoin: salas, modo Mesa e Preço e custos
+- A página passa a ter oito salas, das quais duas estão prontas (Preço e custos, e Rede, com os 20 indicadores que já existiam), e um terceiro modo, o Mesa, com mais números por tela. Os endereços antigos continuam valendo.
+- A coleta ganha True Market Mean, CVDD, Vaulted, Balanced, Delta e média de 50 semanas, mais a série que serve para refazer essas contas, e os ciclos entre recordes. Cada linha é refeita com séries mais simples e comparada dia a dia desde 2012. O arquivo publicado antes não tem esses campos: até a primeira coleta depois do merge, a sala mostra só a escada e avisa.
+- Conferência real em 29/12/2026, só de leitura, no GitHub Actions (tarefa `coleta-de-prova`): coleta e aceite aprovados, com dados até 28/12/2026.
+- O aceite deixa de reprovar por um furo isolado no primeiro ou no último domingo; no último dia, o valor continua obrigatório.
+- Revisão por dois avaliadores de IA que não viram a construção; as correções estão no pedido. Falta conferir em celular real, em leitor de tela e no Safari.

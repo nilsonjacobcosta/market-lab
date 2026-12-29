@@ -1,5 +1,7 @@
 /* Gráfico de várias linhas em SVG, com o nome de cada uma na ponta. Sem rede e sem bibliotecas.
-   op = {linhas:[{id,nome,curto,cor,pts,largura,traco}], x:{de,ate,marcas,fmt}, y:{log,fmt,marcas}, marcos:[{x,nome}], ler(x)} */
+   op = {linhas:[{id,nome,curto,cor,pts,largura,traco}], x:{de,ate,marcas,fmt}, y:{log,fmt,marcas}, marcos:[{x,nome}], guia, ler(x)}
+   A leitura só mostra pontos que existem: o cursor para no ponto mais próximo de `guia` (a linha principal), e cada linha mostra o
+   ponto dela mais perto dali. Só uma reta de dois pontos é lida no meio. */
 (function (raiz) {
   "use strict";
   const {esc} = raiz.GraficoPorMercado, NS = "http://www.w3.org/2000/svg";
@@ -12,6 +14,16 @@
     if (x1 === x0) return v1;
     const f = (x - x0) / (x1 - x0);
     return log ? Math.exp(Math.log(v0) + f * (Math.log(v1) - Math.log(v0))) : v0 + f * (v1 - v0);
+  }
+  function maisPerto(pts, x) {
+    let a = 0, b = pts.length - 1;
+    while (b - a > 1) { const m = (a + b) >> 1; if (pts[m][0] <= x) a = m; else b = m; }
+    return x - pts[a][0] <= pts[b][0] - x ? pts[a] : pts[b];
+  }
+  function lido(pts, x, log) {
+    if (pts.length < 3) return em(pts, x, log);
+    const passo = (pts[pts.length - 1][0] - pts[0][0]) / (pts.length - 1), q = maisPerto(pts, x);
+    return Math.abs(q[0] - x) > passo ? null : q[1];
   }
   function criar(host, montar, descricao) {
     host.innerHTML = `<div class="tela" tabindex="0" role="img"><svg aria-hidden="true"></svg><div class="dica" hidden></div></div><p class="sr" aria-live="polite"></p>`;
@@ -35,13 +47,13 @@
       linhas.forEach((l) => { s += `<path d="${l.vis.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("")}" fill="none" stroke="var(${l.cor})" stroke-width="${l.largura || 1.8}" stroke-linejoin="round"${l.traco ? ` stroke-dasharray="${l.traco}"` : ""}/>`; });
       // nomes na ponta: afastados uns dos outros, com um fio até a linha
       const longe = (l) => X(l.vis[l.vis.length - 1][0]) < mE + pw - 60;
-      linhas.filter(longe).forEach((l) => { const p = l.vis[l.vis.length - 1]; s += `<text class="ponta" x="${X(p[0]) + 7}" y="${Y(p[1]) - 9}" fill="var(${l.cor})">${esc(estreito ? l.curto : l.nome)}</text>`; });
+      linhas.filter(longe).forEach((l) => { const p = l.vis[l.vis.length - 1]; s += `<text class="ponta" x="${X(p[0]) + 7}" y="${Y(p[1]) - 9}" fill="var(${l.corTexto || l.cor})">${esc(estreito ? l.curto : l.nome)}</text>`; });
       const pontas = linhas.filter((l) => !longe(l)).map((l) => { const p = l.vis[l.vis.length - 1]; return {l, px: X(p[0]), py: Y(p[1])}; }).sort((a, b) => a.py - b.py), alto = Math.min(16, ph / Math.max(1, pontas.length));
       let ant = -Infinity;
       pontas.forEach((q) => { q.y = Math.max(q.py, ant + alto); ant = q.y; });
       let lim = mT + ph;
       [...pontas].reverse().forEach((q) => { q.y = Math.min(q.y, lim); lim = q.y - alto; });
-      pontas.forEach((q) => { const lx = mE + pw + 14; s += `<path d="M${q.px.toFixed(1)} ${q.py.toFixed(1)}L${lx - 3} ${q.y.toFixed(1)}" stroke="var(${q.l.cor})" stroke-width="1" fill="none" opacity=".6"/><text class="ponta" x="${lx}" y="${(q.y + 4).toFixed(1)}" fill="var(${q.l.cor})">${esc(estreito ? q.l.curto : q.l.nome)}</text>`; });
+      pontas.forEach((q) => { const lx = mE + pw + 14; s += `<path d="M${q.px.toFixed(1)} ${q.py.toFixed(1)}L${lx - 3} ${q.y.toFixed(1)}" stroke="var(${q.l.cor})" stroke-width="1" fill="none" opacity=".6"/><text class="ponta" x="${lx}" y="${(q.y + 4).toFixed(1)}" fill="var(${q.l.corTexto || q.l.cor})">${esc(estreito ? q.l.curto : q.l.nome)}</text>`; });
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       svg.innerHTML = s + '<g class="cur"></g>';
       if (cursor != null) ler(cursor);
@@ -49,7 +61,8 @@
     function ler(v) {
       const g = geo; if (!g) return;
       cursor = Math.min(g.x.ate, Math.max(g.x.de, v));
-      const l = g.linhas.map((q) => ({q, v: em(q.pts, cursor, g.op.y.log)})).filter((q) => q.v != null).sort((a, b) => b.v - a.v);
+      if (g.op.guia) { const vis = g.op.guia.filter((p) => p[0] >= g.x.de && p[0] <= g.x.ate); if (vis.length > 1) cursor = maisPerto(vis, cursor)[0]; }
+      const l = g.linhas.map((q) => ({q, v: lido(q.pts, cursor, g.op.y.log)})).filter((q) => q.v != null).sort((a, b) => b.v - a.v);
       svg.querySelector(".cur").innerHTML = `<line x1="${g.X(cursor)}" x2="${g.X(cursor)}" y1="${g.mT}" y2="${g.mT + g.ph}" stroke="var(--txt)" opacity=".5"/>` + l.map((q) => `<circle cx="${g.X(cursor)}" cy="${g.Y(q.v)}" r="3.5" fill="var(${q.q.cor})" stroke="var(--card)"/>`).join("");
       const t = g.op.ler(cursor, l.map((q) => [q.q, q.v]));
       dica.innerHTML = `<b>${esc(t.titulo)}</b><dl>${t.linhas.map(([k, x]) => `<dt>${esc(k)}</dt><dd>${esc(x)}</dd>`).join("")}</dl>`;
@@ -72,5 +85,5 @@
     const ro = new ResizeObserver(desenhar); ro.observe(tela);
     return desenhar;
   }
-  raiz.LinhasDoTerminal = {criar, em};
+  raiz.LinhasDoTerminal = {criar, em, lido};
 })(this);

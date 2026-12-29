@@ -217,15 +217,17 @@ def referencias(cat: dict, s: dict[str, list], ind: dict[str, list], semanas: li
 
 def ciclos(cat: dict, s: dict[str, list]) -> list[dict]:
     """Os ciclos entre recordes desde 2012, com a queda no mesmo dia em que o atual está hoje."""
-    preco, queda = s[cat["preco"]], s["price_drawdown"]
-    fim, cic = len(preco) - 1, c.ciclos(preco, topos(s), c.indice(DESDE_GRAFICO))
+    preco, maximos = s[cat["preco"]], topos(s)
+    fim, cic = len(preco) - 1, c.ciclos(preco, maximos, c.indice(DESDE_GRAFICO))
     if not cic:
         raise ValueError("nenhum recorde ficou mais de um ano sem ser superado: a página não tem ciclo a mostrar")
     hoje, out = fim - cic[-1]["topo"], []
     for x in cic:
-        no_dia = queda[x["topo"] + hoje] if x["topo"] + hoje <= fim else None
-        out.append({"topo": c.dia(x["topo"]), "menor": c.dia(x["menor"]), "dias": x["menor"] - x["topo"], "queda": c.arredondar(queda[x["menor"]]),
-                    "volta": None if x["volta"] is None else x["volta"] - x["topo"], "no_dia": None if no_dia is None else c.arredondar(no_dia)})
+        # a queda é sempre contra o topo do próprio ciclo; depois do novo recorde, ela já seria a de outro
+        queda = lambda i: None if preco[i] is None else c.arredondar((preco[i] / maximos[x["topo"]] - 1) * 100)  # noqa: B023, E731
+        igual = x["topo"] + hoje
+        out.append({"topo": c.dia(x["topo"]), "menor": c.dia(x["menor"]), "dias": x["menor"] - x["topo"], "queda": queda(x["menor"]),
+                    "volta": None if x["volta"] is None else x["volta"] - x["topo"], "no_dia": queda(igual) if igual <= fim and (x["volta"] is None or igual < x["volta"]) else None})
     return out
 
 

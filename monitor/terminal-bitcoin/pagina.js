@@ -36,7 +36,7 @@
         <div class="controles"><div class="seg" role="group" aria-label="Janela de tempo" data-c="anos"><button type="button" data-v="1">12 meses</button><button type="button" data-v="5">5 anos</button><button type="button" data-v="0">Tudo</button></div>
         <div class="seg so-av2" role="group" aria-label="Escala" data-c="log"><button type="button" data-v="1">Log</button><button type="button" data-v="">Linear</button></div>
         <div class="seg so-av2" role="group" aria-label="Linhas" data-c="fixo"><button type="button" data-v="">No tempo</button><button type="button" data-v="1">Só o valor de hoje</button></div></div>
-        <div class="chaves so-av2"></div><div class="graf-preco"></div><p class="nota so-texto">Cada linha é uma conta sobre o passado. Estar perto de uma delas não garante que o preço pare ali.</p></section>
+        <div class="chaves so-av2"></div><div class="graf-preco"></div><p class="nota">Cada linha é uma conta sobre o passado. Estar perto de uma delas não garante que o preço pare ali. <span class="so-texto2"></span></p></section>
       <section class="parte p-tab" aria-labelledby="h-tab"><div class="tit"><h2 id="h-tab">Os níveis, do mais alto ao mais baixo</h2><button type="button" class="ampliar">Ampliar</button></div><p class="so-texto">Toque em um nível para abrir a ficha.</p><div class="onde-tab"></div></section>
       <section class="parte p-esc" aria-labelledby="h-niveis"><h2 id="h-niveis">${esc(r.niveis.titulo)}</h2><p>${esc(r.niveis.frase)}</p>
       <div class="escada"><svg aria-hidden="true"></svg><ul>${r.niveis.linhas.map(degrau).join("")}</ul></div>
@@ -54,7 +54,7 @@
         <div class="lado-mapa"><div class="caixa"><strong>${esc(r.mapa.soma.numero)}</strong><p>${esc(r.mapa.soma.texto)}</p></div><p>${esc(r.mapa.quarto)}</p><p>${esc(r.mapa.texto)}</p>${r.mapa.dividiu ? `<p class="atraso">${esc(r.mapa.dividiu)}</p>` : ""}
         <details><summary>Regra da conta e limites</summary>${r.mapa.regra.map((x) => `<p>${esc(x)}</p>`).join("")}</details></div></div>
       <details><summary>Ver os números do mapa</summary><div class="rol" tabindex="0" role="region" aria-label="Correlação de cada par">${tabela(r.mapa.tabela.colunas, r.mapa.tabela.linhas)}</div></details></section>
-    <section class="parte" aria-labelledby="h-conf"><h2 id="h-conf">${esc(r.conferencia.titulo)}</h2>${r.conferencia.parou ? `<p class="atraso">${esc(r.conferencia.parou)}</p>` : ""}${r.conferencia.itens.length ? `<dl class="conf">${r.conferencia.itens.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}<p>${esc(r.conferencia.falta)}</p></section></div>${Object.entries(BREVE).map(([id, [etapa, p, l]]) => `<div class="sala" data-de="${id}"><section class="parte breve"><p class="etapa">Etapa ${etapa}</p><h2>${p}</h2><ul>${l.map((x) => `<li>${x}</li>`).join("")}</ul><p class="nota">Esta sala ainda não foi construída. A lista mostra o que está planejado.</p></section></div>`).join("")}`;
+    <section class="parte" aria-labelledby="h-conf"><h2 id="h-conf">${esc(r.conferencia.titulo)}</h2>${r.conferencia.parou ? `<p class="atraso">${esc(r.conferencia.parou)}</p>` : ""}${r.conferencia.itens.length ? `<dl class="conf">${r.conferencia.itens.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}<p>${esc(r.conferencia.falta)}</p></section></div>${Object.entries(BREVE).map(([id, [etapa, p, l]]) => `<div class="sala" data-de="${id}"><section class="parte breve"><p class="etapa">Etapa ${etapa}</p><h2>${p}</h2><ul>${l.map((x) => `<li>${x}</li>`).join("")}</ul><p class="nota">Esta sala ainda não foi construída. A lista mostra o que está planejado.</p></section></div>`).join("")}<p class="nota atalhos">No teclado, 1 a 8 trocam de sala, e / leva à busca. <button type="button" data-atalhos>Desligar atalhos</button></p>`;
 
   const referencia = (x) => `${esc(x.texto)}, ${x.doi ? `<a href="https://doi.org/${esc(x.doi)}" rel="noopener">DOI ${esc(x.doi)}</a>` : `<a href="${esc(x.url)}" rel="noopener">página do artigo</a>`}`;
   const corpo = (f) => `<p class="pergunta">${esc(f.pergunta)}</p>
@@ -85,7 +85,7 @@
       history.replaceState(history.state, "", u);
     };
     const extremo = (x) => x <= 20 || x >= 80;
-    let soExtremos = false;
+    let soExtremos = false, atalhos = true;
     // Rede em modo Mesa: os 20 em uma grade, com os últimos 12 meses ao lado
     const mini = (id) => { const v = dados.diario.valores[id].filter((x) => x != null), a = Math.min(...v), b = Math.max(...v); return `<svg class="mini" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><path d="${v.map((x, i) => (i ? "L" : "M") + (i / (v.length - 1) * 100).toFixed(1) + " " + (24 - (x - a) / (b - a || 1) * 22).toFixed(1)).join("")}" fill="none" stroke="var(--marca)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`; };
     function mesaRede() {
@@ -106,11 +106,17 @@
       desenharPreco();
     }
     function mudarSala(nova, foco) {
+      const cheia = $1(".cheia"); if (cheia) ampliar(cheia);
       sala = nova; guardar();
       principal.querySelectorAll(".sala").forEach((x) => { x.hidden = x.dataset.de !== sala; });
       principal.querySelectorAll("[data-sala]").forEach((b) => { if (b.dataset.sala === sala) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
       const b = $1(`[data-sala="${sala}"]`), nav = $1(".salas"); nav.scrollLeft = b.offsetLeft + b.offsetWidth > nav.clientWidth ? b.offsetLeft - 40 : 0;
-      if (foco) $1(".barra-salas").scrollIntoView({block: "start"});
+      if (!foco) return;
+      $1(".barra-salas").scrollIntoView({block: "start"});
+      if (!document.activeElement.closest(".salas")) {   // veio do teclado ou da busca: o foco segue para o título da sala
+        const h = [...$1(`.sala[data-de="${sala}"]`).querySelectorAll("h2")].find((x) => x.offsetParent);
+        if (h) { h.tabIndex = -1; h.focus({preventScroll: true}); }
+      }
     }
 
     /* ---------- sala Preço e custos ---------- */
@@ -119,7 +125,8 @@
       principal.querySelectorAll("[data-c]").forEach((g) => g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+estado[g.dataset.c] === +b.dataset.v))));
     };
     if (p) {
-      $("frase-preco").textContent = p.frase;
+      $("frase-preco").textContent = p.frase; $("frase-preco").classList.add("com-numeros");
+      $1(".so-texto2").textContent = textos.halving;
       $1(".onde-tab").innerHTML = S.tabela(p);
       $1(".onde-rel").innerHTML = S.relogio(p);
       $1(".frase-que").textContent = S.fraseQuedas(p);
@@ -138,16 +145,30 @@
       else if (b.dataset.sala) mudarSala(b.dataset.sala, true);
       else if (b.dataset.linha) { const id = b.dataset.linha; if (!estado.ligadas.delete(id)) estado.ligadas.add(id); pintarChaves(); desenharPreco(); }
       else if (b.closest("[data-c]")) { const c = b.closest("[data-c]").dataset.c; estado[c] = c === "anos" ? +b.dataset.v : !!b.dataset.v; pintarChaves(); desenharPreco(); }
-      else if (b.dataset.extremos !== undefined) { soExtremos = !!b.dataset.extremos; mudarModo(modo); }
+      else if (b.dataset.extremos !== undefined) { soExtremos = !!b.dataset.extremos; mudarModo(modo); $1(`[data-extremos="${soExtremos ? 1 : ""}"]`).focus(); }
+      else if (b.dataset.atalhos !== undefined) { atalhos = !atalhos; b.textContent = atalhos ? "Desligar atalhos" : "Ligar atalhos"; }
       else if (b.classList.contains("ampliar")) ampliar(b.closest(".parte"));
     });
-    function ampliar(x) { const cheia = !x.classList.contains("cheia"); principal.querySelectorAll(".cheia").forEach((y) => { y.classList.remove("cheia"); y.querySelector(".ampliar").textContent = "Ampliar"; }); if (cheia) { x.classList.add("cheia"); x.querySelector(".ampliar").textContent = "Fechar"; } document.body.classList.toggle("tem-cheia", cheia); }
+    function nomear(b, verbo) { b.textContent = verbo; b.setAttribute("aria-label", `${verbo}: ${b.closest(".parte").querySelector("h2").textContent}`); }
+    // Ampliado, o cartão cobre a página, e o resto dela sai do alcance do teclado e do leitor de tela.
+    let parados = [];
+    function ampliar(x) {
+      const abrir = !x.classList.contains("cheia");
+      parados.forEach((y) => { y.inert = false; }); parados = [];
+      if (abrir) for (let y = x; y !== document.body; y = y.parentElement) parados.push(...[...y.parentElement.children].filter((z) => z !== y && z !== ficha && !z.inert));
+      parados.forEach((y) => { y.inert = true; });
+      x.classList.toggle("cheia", abrir); document.body.classList.toggle("tem-cheia", abrir);
+      if (abrir) { x.setAttribute("role", "dialog"); x.setAttribute("aria-modal", "true"); } else { x.removeAttribute("role"); x.removeAttribute("aria-modal"); }
+      nomear(x.querySelector(".ampliar"), abrir ? "Fechar" : "Ampliar");
+    }
     document.addEventListener("keydown", (e) => {
       const cheia = $1(".cheia");
+      if (ficha.open) return;   // o Esc é da ficha, mesmo sobre um cartão ampliado
       if (e.key === "Escape" && cheia) { ampliar(cheia); return; }
-      if (ficha.open || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-      if (e.key === "/") { e.preventDefault(); $("q").focus(); } else if (/^[1-8]$/.test(e.key) && !cheia) mudarSala(SALAS[+e.key - 1][0], true);
+      if (cheia || !atalhos || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (e.key === "/") { e.preventDefault(); $("q").focus(); } else if (/^[1-8]$/.test(e.key)) mudarSala(SALAS[+e.key - 1][0], true);
     });
+    principal.querySelectorAll(".ampliar").forEach((b) => nomear(b, "Ampliar"));
     mudarModo(modo); mudarSala(sala);
 
     /* ---------- escada: liga cada linha à altura de verdade do valor ---------- */
@@ -188,7 +209,7 @@
     /* ---------- fichas ---------- */
     // Abrir uma ficha cria um passo no histórico, e assim o "voltar" do celular fecha a ficha em vez de sair da página.
     let comPasso = false;
-    const comFicha = (id) => { const u = new URL(location.href); u.hash = id; return u; };
+    const comFicha = (id) => { const u = new URL(location.href); if (id) u.searchParams.set("sala", sala); u.hash = id; return u; };   // com a sala, recarregar volta ao mesmo lugar
     function mostrar(id) {
       const novo = p && Object.hasOwn(p.fichas, id), f = novo ? S.ficha(id, p) : r.ficha(id);
       $("f-nome").textContent = f.nome; $("f-termo").textContent = f.termo;
@@ -212,7 +233,7 @@
       if (!b) return;
       if (b.dataset.ficha) { abrir(b.dataset.ficha); return; }
       ficha.close(); mudarSala("rede");
-      setTimeout(() => $("h-mapa").scrollIntoView(), 80);   // depois que o "voltar" do fechamento devolve a posição da página
+      setTimeout(() => { guardar(); $("h-mapa").scrollIntoView(); }, 80);   // depois que o "voltar" do fechamento devolve a posição da página
     });
     $("f-fechar").addEventListener("click", () => ficha.close());
     // Fora da ficha é o fundo escuro, e só vale o toque que começou nele: arrastar do gráfico para fora não fecha.
@@ -220,7 +241,7 @@
     ficha.addEventListener("pointerdown", (e) => { noFundo = e.target === ficha; });
     ficha.addEventListener("click", (e) => { if (e.target === ficha && noFundo) ficha.close(); });
     ficha.addEventListener("close", () => {
-      if (comPasso) { comPasso = false; history.back(); } else if (location.hash) history.replaceState(null, "", comFicha(""));
+      if (comPasso) { comPasso = false; history.back(); } else if (location.hash) { history.replaceState(null, "", comFicha("")); guardar(); }
       const foco = document.activeElement;
       if (!foco || foco === document.body || ficha.contains(foco)) $("abrir").focus({preventScroll: true});   // a ficha veio da busca, e o botão dela já sumiu
     });
@@ -232,8 +253,8 @@
     function procurar() {
       const texto = q.value.trim(), limpo = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), t = limpo(texto);
       const salas = t.length > 2 ? SALAS.filter(([, n]) => limpo(n).includes(t)).map(([id, n]) => ({sala: id, nome: `Sala ${n}`, termo: BREVE[id] ? "em breve" : "abrir"})) : [];
-      const novos = t.length > 2 ? Object.entries(p ? p.fichas : {}).filter(([, f]) => t.split(/\s+/).some((w) => w.length > 2 && limpo(`${f.nome} ${f.termo} ${f.busca}`).includes(w))).map(([id, f]) => ({id, nome: f.nome, termo: f.termo})) : [];
-      const l = [...salas, ...novos, ...(texto ? r.achar(texto) : []).map((id) => ({id, nome: r.nomes[id][0], termo: r.nomes[id][1]}))].slice(0, 8);
+      const nomes = (id) => r.nomes[id] || (p && p.fichas[id] && [p.fichas[id].nome, p.fichas[id].termo]);
+      const l = [...salas, ...(texto ? r.achar(texto) : []).filter(nomes).map((id) => ({id, nome: nomes(id)[0], termo: nomes(id)[1]}))].slice(0, 8);
       achados.hidden = !texto;
       $("achou").textContent = !texto ? "" : l.length === 1 ? "1 resultado." : `${l.length} resultados.`;
       achados.innerHTML = l.length ? l.map((x) => `<li><button type="button" ${x.sala ? `data-ir="${x.sala}"` : `data-ficha="${x.id}"`}><span>${esc(x.nome)}</span><span class="termo">${esc(x.termo)}</span></button></li>`).join("")

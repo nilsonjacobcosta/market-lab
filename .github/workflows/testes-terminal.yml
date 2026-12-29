@@ -9,6 +9,7 @@ on:
       - "manutencao/**"
       - "monitor/terminal-bitcoin/**"
       - "monitor/por-mercado/**"
+      - "monitor/mercados/calculos.js"
       - "scripts/terminal/**"
       - "scripts/mercados/eventos.json"
       - "tests/test_terminal_coleta.py"
