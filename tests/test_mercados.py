@@ -71,6 +71,12 @@ def estat_json(*itens, status="0", mensagem="Success."):
     return json.dumps({"GET_STATS": {"RESULT": {"status": status, "errorMsg": mensagem}, **dados}})
 
 
+def ocde_csv(*itens):
+    """itens: (período, valor e, se for de outra série, transformação e unidade), no formato da API da OCDE, lido em 29/12/2026."""
+    return "\r\n".join(["DATAFLOW,REF_AREA,FREQ,METHODOLOGY,MEASURE,UNIT_MEASURE,EXPENDITURE,ADJUSTMENT,TRANSFORMATION,TIME_PERIOD,OBS_VALUE,OBS_STATUS"] + [
+        f"OECD.SDD.TPS:DSD_G20_PRICES@DF_G20_PRICES(1.0),CHN,M,N,CPI,{x[1] if x else 'PA'},_T,N,{x[0] if x else 'GY'},{p},{v},A" for p, v, *x in itens]) + "\r\n"
+
+
 BCB_M2 = ('[{"data":"01/08/2001","valor":null},{"data":"01/09/2026","valor":"7870395191"},'
           '{"data":"01/07/2026","valor":"7737572166"},{"data":"01/08/2026","valor":"7804873388"}]')
 BCB_SELIC = ('[{"data":"12/11/2026","valor":"13.75"},{"data":"13/11/2026","valor":"13.75"},'
@@ -309,6 +315,14 @@ class LeitoresTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "sem valores"):
             fontes.ler_estat(estat_json(("20261100", "8", {"@isSeasonal": "2"})))
 
+    def test_ocde_poe_em_ordem_e_deixa_de_fora_as_outras_series(self):
+        chave = "CHN.M.N.CPI.PA._T.N.GY"
+        texto = ocde_csv(("2026-11", "0.6"), ("2026-11", "116.4", "_Z", "IX"), ("2026-10", "0.7"), ("2026-11", "-0.2", "G1", "PC"), ("2026-09", ""))   # a API não devolve em ordem
+        self.assertEqual(fontes.ler_ocde(texto, chave), [("2026-10-01", 0.7), ("2026-11-01", 0.6)])
+        for ruim in (ocde_csv(("2026-11", "116.4", "_Z", "IX")), "", "NoRecordsFound"):
+            with self.assertRaisesRegex(ValueError, "série CHN.* sem valores"):
+                fontes.ler_ocde(ruim, chave)
+
     def test_diferenca_pp_so_nas_datas_comuns(self):
         a = [("2026-01-02", 3.0), ("2026-01-09", 3.2), ("2026-01-16", 3.1)]
         b = [("2026-01-02", 2.5), ("2026-01-16", 2.4)]
@@ -469,7 +483,7 @@ class CatalogoTests(unittest.TestCase):
         for s in CATALOGO:
             for c in self.OBRIGATORIOS:
                 self.assertIn(c, s, f"{s.get('id')}: falta {c}")
-            self.assertIn(s["fonte"], ("yahoo", "tesouro", "bls", "frb", "nyfed", "bea", "ice", "bcb", "focus", "eurostat", "bce", "bis", "estat", "derivada", "composta",
+            self.assertIn(s["fonte"], ("yahoo", "tesouro", "bls", "frb", "nyfed", "bea", "ice", "bcb", "focus", "eurostat", "bce", "bis", "estat", "ocde", "derivada", "composta",
                                        "shiller", "coinmetrics", "coinpaprika"), s["id"])
             self.assertIn(s["periodicidade"], ("diária", "semanal", "mensal"), s["id"])
             self.assertIn(s["ajuste_sazonal"], (True, False, None), s["id"])
@@ -522,6 +536,10 @@ class CatalogoTests(unittest.TestCase):
         self.assertEqual(col.enderecos(por_id["juros_ea_bce"], HOJE),
                          ["https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.DFR.LEV?format=csvdata"])
         self.assertEqual(col.enderecos(por_id["juros_jp_boj"], HOJE), ["https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip"])
+        self.assertEqual(col.enderecos(por_id["juros_cn_1a"], HOJE), ["https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip"])
+        self.assertEqual(col.enderecos(por_id["fx_usdcny"], HOJE), ["https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip"])
+        self.assertEqual(col.enderecos(por_id["infl_cn_12m"], HOJE),
+                         ["https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_G20_PRICES@DF_G20_PRICES/CHN.M.N.CPI.PA._T.N.GY?startPeriod=2001-01&format=csvfile"])
         self.assertEqual(col.enderecos(por_id["infl_jp_12m"], HOJE),
                          ["https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=EN&IndicatorCode=0703010601010030000&RegionCode=00000"
                           "&Cycle=1&IsSeasonalAdjustment=1&TimeFrom=20000100"])
@@ -608,6 +626,8 @@ def sintetica(nome):
                 d, 2.12 if d < dt.date(2021, 7, 29) else 3.91)
             linhas.append((d, None if d == dt.date(2018, 5, 28) else v))
         return linhas
+    if nome.startswith("RXI_N.B."):  # câmbio em dias úteis, com a sexta-feira anterior como último dia
+        return [(d, 8.28 if d < dt.date(2005, 7, 21) else 6.7) for d in dias_uteis(dt.date(2000, 1, 3), HOJE - dt.timedelta(days=3))]
     if nome in ("RESBME_N.D", "RESBM_N.D"):  # diárias (todos os dias): IOER até 28/07/2021, IORB depois
         d, fim, v = ((dt.date(2008, 10, 9), dt.date(2021, 7, 28), 2.10) if nome == "RESBME_N.D"
                      else (dt.date(2021, 7, 29), HOJE, 3.90))
@@ -646,7 +666,7 @@ def tesouro_csv(ano):
     return 'Date,"3 Mo","6 Mo","2 Yr","10 Yr"\n' + "\n".join(reversed(linhas)) + "\n"
 
 
-ZIPS = {"h6": ("M2.M",), "h41": ("RESPPMA_N.WW", "RESH4R_XAW_N.WW"), "prates": ("RESBME_N.D", "RESBM_N.D")}
+ZIPS = {"h6": ("M2.M",), "h41": ("RESPPMA_N.WW", "RESH4R_XAW_N.WW"), "prates": ("RESBME_N.D", "RESBM_N.D"), "h10": ("RXI_N.B.CH", "RXI_N.B.JA")}
 
 
 def resposta_frb(release, sem=(), trocar=None):
@@ -659,7 +679,7 @@ def resposta_frb(release, sem=(), trocar=None):
             pontos = [(dt.date(a, m, 28), v) for a, m, v in meses(40, 300.0)]
         else:
             pontos = (trocar or {}).get(nome) or sintetica(nome)
-        mult = {"h6": "1e+09", "h41": "1000000", "prates": "1"}[release]
+        mult = {"h6": "1e+09", "h41": "1000000", "prates": "1", "h10": "1"}[release]
         series[nome] = (mult, [(d.isoformat(), v, "A") for d, v in pontos])
     return frb_zip(series, release)
 
@@ -820,7 +840,9 @@ def busca_falsa(falhar=()):
                 lin = [f"BSI.M,M,{a}-{m:02d},{v},A" for a, m, v in meses(40, 17000000.0, (2026, 8), 1000.0)]
             return "KEY,FREQ,TIME_PERIOD,OBS_VALUE,OBS_STATUS\r\n" + "\r\n".join(lin) + "\r\n"
         if "data.bis.org" in url:
-            return juro_do_japao()
+            return juros_do_bis()
+        if "sdmx.oecd.org" in url:
+            return ocde_csv(*((f"{a}-{m:02d}", v) for a, m, v in meses(310, 1.0, passo=0.01)))
         if "e-stat.go.jp" in url:
             return estat_json(*((f"{a}{m:02d}00", str(v)) for a, m, v in meses(322, -0.9, passo=0.01)))
         raise AssertionError(f"endereço inesperado: {url}")
@@ -830,12 +852,14 @@ def busca_falsa(falhar=()):
 
 
 @functools.lru_cache
-def juro_do_japao():
-    """Dias úteis, com as épocas em que o BIS não traz valor, como no arquivo real."""
+def juros_do_bis():
+    """Japão em dias úteis, com as épocas em que o BIS não traz valor, e China em todos os dias, como no arquivo real."""
     nivel = lambda d: (0.25 if d < dt.date(2001, 3, 19) else None if d < dt.date(2006, 3, 9) else 0.05 if d < dt.date(2013, 4, 4) else None if d < dt.date(2016, 9, 21)
                        else -0.1 if d < dt.date(2024, 3, 21) else 1.5)
     dias = [(d, nivel(d)) for d in dias_uteis_desde(dt.date(2000, 8, 11))]
-    return bis_zip(*(("D: Daily", "JP: Japan", d.isoformat(), v) for d, v in dias if v is not None))
+    china = [(dt.date(2000, 1, 1) + dt.timedelta(days=i)).isoformat() for i in range((HOJE - dt.date(2000, 1, 1)).days)]
+    return bis_zip(*(("D: Daily", "JP: Japan", d.isoformat(), v) for d, v in dias if v is not None),
+                   *(("D: Daily", "CN: China", d, 5.85 if d < "2010-10-20" else 5.56 if d < "2025-05-20" else 3) for d in china))
 
 
 INICIO_CM = dt.date(2014, 9, 15)
@@ -913,6 +937,17 @@ class ColetaTests(unittest.TestCase):
                                  (["2013-04-03", 0.05], ["2016-02-16", -0.1]), (["2016-02-16", -0.1], ["2016-09-23", -0.1])])
         self.assertIn(["2024-03-21", 1.5], b["pontos"], "o dia em que o juro novo passou a valer, uma quinta-feira, fica na série")
 
+    def test_series_da_china_dizem_a_fonte_e_guardam_o_dia_da_mudanca(self):
+        s = self.completa["series"]
+        self.assertEqual({i: (s[i]["status"], s[i]["fonte"]) for i in ("juros_cn_1a", "infl_cn_12m", "fx_usdcny")},
+                         {"juros_cn_1a": ("ok", "BIS (WS_CBPOL, D.CN), com dado do Banco Popular da China"),
+                          "infl_cn_12m": ("ok", "OCDE (Consumer price indices, G20, CHN.M.N.CPI.PA._T.N.GY)"),
+                          "fx_usdcny": ("ok", "Federal Reserve Board (H.10, RXI_N.B.CH)")})
+        juro, cambio = (s[i]["pontos"] for i in ("juros_cn_1a", "fx_usdcny"))
+        self.assertEqual([q for p, q in zip(juro, juro[1:]) if q[1] != p[1]], [["2010-10-20", 5.56], ["2025-05-20", 3]])
+        semanas = [dt.date.fromisoformat(d).isocalendar()[:2] for d, _ in cambio]
+        self.assertEqual(len(semanas), len(set(semanas)), "o câmbio diário vira um ponto por semana")
+
     def test_selic_esperada_e_sempre_a_de_um_ano_depois(self):
         b = self.completa["series"]["juros_br_focus"]
         self.assertEqual((b["status"], b["pontos"][0][0], b["ultimo_dado"]), ("ok", "2000-08-11", "2026-11-13"))
@@ -949,7 +984,7 @@ class ColetaTests(unittest.TestCase):
     def test_resposta_com_defeito_nao_impede_a_publicacao_das_outras_series(self):
         """Uma série de cada fonte responde cortada, parada ou com um valor absurdo, em duas coletas seguidas."""
         por_fonte = {s["fonte"]: s for s in CATALOGO if s["fonte"] != "derivada" and s.get("coletar") is not False and not s.get("opcional")}
-        self.assertEqual(set(por_fonte), {"yahoo", "tesouro", "bls", "frb", "nyfed", "bcb", "focus", "eurostat", "bce", "bis", "estat", "shiller", "composta"})
+        self.assertEqual(set(por_fonte), {"yahoo", "tesouro", "bls", "frb", "nyfed", "bcb", "focus", "eurostat", "bce", "bis", "estat", "ocde", "shiller", "composta"})
         limite = (HOJE - dt.timedelta(days=420)).isoformat()
         estragos = {"encolheu": lambda p: p[len(p) // 8:], "último dado há": lambda p: [x for x in p if x[0] <= limite],
                     "fora da faixa": lambda p: [(d, -9e14) if 0 <= i - len(p) // 2 < 7 else (d, v) for i, (d, v) in enumerate(p)]}
