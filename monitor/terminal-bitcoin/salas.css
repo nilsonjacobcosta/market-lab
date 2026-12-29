@@ -129,3 +129,21 @@ html{scroll-padding-top:130px}
 @media (max-height:620px){.barra-salas{position:static}html{scroll-padding-top:0}}
 .atalhos button{font:inherit;color:var(--acc);background:none;border:0;text-decoration:underline;min-height:44px;padding:0 6px;cursor:pointer}
 @media (hover:none){.atalhos{display:none}}
+
+/* Sala Mineração e blocos */
+.grade-mina{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.grade-mina .parte{display:flex;flex-direction:column}
+.graf-mina .tela{height:240px}.cheia .graf-mina .tela{height:calc(100dvh - 330px)!important}
+.vers{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:auto!important;padding-top:10px}
+.ver{font:inherit;font-size:.92rem;color:var(--acc);background:none;border:0;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.grade-mina .trilho{margin:16px 0 8px}.grade-mina .trilho::after{content:none}
+.tres{margin:14px 0 0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.tres dt{font-size:.9rem;color:var(--txt-2)}.tres dd{margin:2px 0;font-size:1.6rem;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}.tres small{color:var(--mut);line-height:1.35;display:block}
+.ajustes{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:3px;font-variant-numeric:tabular-nums;font-size:.9rem}
+.ajustes li{display:grid;grid-template-columns:3.2rem minmax(0,1fr) 4rem;gap:10px;align-items:center}.ajustes b{font-weight:600;text-align:right}
+.eixo0{position:relative;height:14px;background:linear-gradient(var(--eixo),var(--eixo)) center/1px 100% no-repeat}
+.eixo0 i{position:absolute;top:1px;bottom:1px}.eixo0 .sobe{left:50%;background:var(--l2)}.eixo0 .desce{right:50%;background:var(--marca)}
+[data-modo=mesa] .grade-mina{gap:12px}[data-modo=mesa] .graf-mina .tela{height:180px}[data-modo=mesa] .ajustes{gap:0;margin-top:8px}[data-modo=mesa] .ver{min-height:32px}
+[data-modo=mesa] .tres dd{font-size:1.3rem}
+@media (min-width:900px){.grade-mina{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1240px){[data-modo=mesa] .grade-mina{grid-template-columns:repeat(3,minmax(0,1fr))}}
