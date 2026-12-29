@@ -8,13 +8,12 @@ Página: `carteiras/cotacoes-dividendos-lisboa/` · Dados: `dados/portugal/paine
 Dois grupos do Monitor Portugal: **Núcleo** (liquidez mediana de 12 meses ≥ 100 mil € por dia, 16 papéis) e **Em observação** (liquidez média ou baixa, 14 papéis). Cada grupo traz uma tabela acessível e widgets Market Quotes do TradingView (até 8 papéis por widget), com cotação atrasada. Modos Iniciante (até 6 papéis por grupo) e Avançado (todos, com margem, liquidez em mil € por dia, data do preço e controlo acionista).
 
 ## Ordem de leitura (regra única, igual para todos)
-1. Fora da lista: sem cotação, em cadastro (proventos ainda por conferir no cadastro oficial), sem proventos ou sem preço-teto robusto (seção "Fora dos critérios", só texto).
-2. Primeiro os papéis `abaixo` (preço abaixo do teto robusto); depois `abaixo_conferir` e `acima`.
-3. Em cada grupo, liquidez mediana de 12 meses (decrescente) e, no empate, papel (crescente).
-4. Faixas de margem só descrevem; não mudam a ordem.
-5. O leitor pode trocar para ordem alfabética.
-6. No Iniciante o corte (até 6 papéis) segue a ordem de critério.
-Mudar a regra é decisão do dono.
+1. Fora da lista: sem cotação ou sem análise (seção "Fora dos critérios", só texto).
+2. Pelo selo da Skill Dividend Growth Global: Aristocrata de Elite, Crescimento Sólido, Em Observação, Falso Aristocrata, Dados Insuficientes, Risco de Corte.
+3. Dentro do selo, liquidez mediana de 12 meses (decrescente) e, no empate, papel (crescente).
+4. O leitor pode trocar para ordem alfabética.
+5. No Iniciante o corte (até 6 papéis) segue a ordem de critério.
+Mudar a regra é decisão do dono. O preço-teto (Bazin) deixou de ser critério em 29/12/2026.
 
 ## Como funciona
 - A ordem é calculada no navegador (`ordem.js`, função pura). **Nenhum script lê valores dos widgets.**
@@ -22,7 +21,7 @@ Mudar a regra é decisão do dono.
 - Só entra em widget o papel de `conjuntos.json › matriz_teste.simbolos_aprovados`; os demais ficam na tabela com "sem teste no widget".
 - Prefixo do TradingView: `EURONEXT:` (ex.: `EURONEXT:ALTR`).
 - Se o widget não carrega em 10 s, a página mostra os símbolos com link.
-- A margem usa o teto robusto: `(teto_robusto − preço) ÷ preço`.
+- O selo vem pronto em `painel.json › linhas[].dgi` (`scripts/portugal/selos_pt.py`).
 
 ## Testes
 - `node --test tests/ordem_lisboa.test.js`: ordem, classificação, margens, faixas, validação e consistência com o `painel.json` real.

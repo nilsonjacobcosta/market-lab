@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../../comum/paraque.css">
 <script src="../../comum/coleta.js" data-rotina="monitor-portugal.yml" data-o-que="os preços"></script>
 <title>Monitor de Dividendos Lisboa</title>
-<meta name="description" content="Proventos, preço-teto e qualidade financeira das ações mais líquidas da Euronext Lisbon. Material educativo.">
+<meta name="description" content="Selo de qualidade, crescimento e sustentabilidade dos dividendos das cotadas de Lisboa. Material educativo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -63,7 +63,6 @@ header.top > div{min-width:0}
 .live.stale{border-color:var(--warn);background:var(--warn-soft);color:var(--ink)}
 .live.intra i{background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .live{max-width:100%;border-radius:14px}.live i{margin-top:0}
-.st-abaixo_teto_conferir{background:var(--warn-soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--warn)}
 
 .notice{background:var(--warn-soft);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:var(--r);padding:12px 14px;font-size:.9rem}
 .notice p{max-width:none}
@@ -125,10 +124,6 @@ tr.secrow td{background:var(--surface-2);font-family:var(--f-display);font-weigh
 tr.detail td{background:var(--surface-2);white-space:normal;text-align:left;font-family:var(--f-body)}
 .dwrap{position:sticky;left:10px;width:calc(var(--tblw,100%) - 22px);max-width:100%}
 .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-family:var(--f-body);font-size:.74rem;font-weight:600}
-/* situação: pílulas neutras (nada de verde que pareça sinal de compra) */
-.st-abaixo_teto,.st-acima_teto{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink-2)}
-.st-acima_teto{box-shadow:none;background:var(--surface-2);color:var(--ink-2)}
-.st-sem_proventos,.st-historico_curto,.st-sem_cotacao,.st-nao_se_aplica{background:var(--surface-3);color:var(--ink-2)}
 .al-grave{background:var(--neg-soft);color:var(--neg)}
 .al-atencao{background:var(--warn-soft);color:var(--warn)}
 .al-ok{background:var(--surface-2);color:var(--ink-2)}
@@ -188,6 +183,13 @@ footer{font-size:.85rem;color:var(--ink-2);border-top:1px solid var(--line);padd
 @media (max-width:600px){#t th[data-k="controle"],#t td.c-ctrl{display:none}.ct-inline{display:inline-block}table.simple{min-width:640px}.filters{position:static}.guide ol,.gloss dl{grid-template-columns:1fr}.count{margin-left:0;flex-basis:100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
+/* selos: cores neutras, o texto é que informa */
+.sl-elite,.sl-solido{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink-2)}
+.sl-observacao{background:var(--surface-2);color:var(--ink-2)}
+.sl-insuficiente{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+.sl-falso{background:var(--warn-soft);color:var(--warn)}
+.sl-risco{background:var(--neg-soft);color:var(--neg)}
+td.selo{white-space:normal;min-width:150px}
 /* --- ajustes do Monitor Portugal (mesmo sistema visual do Monitor BESST) --- */
 .sectors{grid-template-columns:repeat(4,1fr)}
 @media (max-width:900px){.sectors{grid-template-columns:repeat(2,1fr)}}
@@ -216,51 +218,50 @@ details.card li+li{margin-top:4px}
   <div>
     <div class="eyebrow" style="padding-right:64px">market-lab · carteiras de dividendos · Portugal</div>
     <h1>Monitor de Dividendos Lisboa</h1>
-    <p class="lede">As ações portuguesas cotadas na Euronext Lisbon, em dois grupos por liquidez (núcleo e em observação), com quanto pagaram de proventos, um preço-teto calculado a partir do juro do Tesouro português a 10 anos e a qualidade financeira tirada dos relatórios anuais oficiais. Para quem tem residência fiscal em Portugal. Toque numa linha para ver a ficha da empresa.</p>
+    <p class="lede">As ações portuguesas cotadas na Euronext Lisbon, em dois grupos por liquidez (núcleo e em observação), avaliadas pelas regras da Skill Dividend Growth Global: há quantos anos o dividendo cresce, se cresce acima da inflação e se o caixa e a dívida o sustentam. Para quem tem residência fiscal em Portugal. Toque numa linha para ver a ficha da empresa.</p>
   </div>
   <span class="live" id="live" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="live-t">A carregar dados…</span></span>
 </header>
 <div id="selo-dados" data-painel="portugal"></div>
 <section class="pq" aria-label="Para que serve este painel">
-<p><b>Para que serve:</b> Comparar o preço das ações de Lisboa com o que pagaram de proventos e com um preço-teto calculado a partir do juro do Tesouro português a 10 anos.</p>
+<p><b>Para que serve:</b> Ver se o dividendo de cada cotada de Lisboa tem histórico de crescimento e se o caixa e a dívida o sustentam.</p>
 <details>
 <summary>O que mostra, como ler e o que não mostra</summary>
 <dl>
-<dt>O que mostra</dt><dd>30 cotadas portuguesas da Euronext Lisbon (16 no núcleo, 14 em observação): fecho, Rend. (rendimento de dividendos) de 12 meses e médio, preço-teto, nota de qualidade financeira de 0 a 3, em versão de teste (selo BETA) e controlo acionista.</dd>
-<dt>Como ler</dt><dd>Veja primeiro Rend. 12m e Rend. médio. Depois compare preço e preço-teto: “Abaixo do teto” só diz que o preço é menor que uma conta sobre o passado. Toque na linha para abrir a ficha.</dd>
-<dt>O que não mostra</dt><dd>Valores brutos, sem imposto; o simulador da ficha mostra o líquido. O teto muda com a taxa de juro exigida. Indicadores do relatório anual podem estar desatualizados. Não prevê nem recomenda.</dd>
+<dt>O que mostra</dt><dd>30 cotadas portuguesas (16 no núcleo, 14 em observação): preço, rendimento, anos de aumento do dividendo, crescimento real, selo, projeção de Yield on Cost e controlo acionista.</dd>
+<dt>Como ler</dt><dd>Comece pelo selo e toque na linha para ver o motivo, o scorecard e a confiança dos dados. O preço não entra no selo.</dd>
+<dt>O que não mostra</dt><dd>Não diz se vale a pena comprar, vender ou manter. As regras são práticas, sem calibração histórica. Parte dos dividendos está por conferir em documento oficial.</dd>
 </dl>
 </details>
 </section>
 
 <div class="notice" role="note" style="border-left:4px solid var(--warn)"><p><b>Preços de fecho, atualizados uma vez por dia, depois das 16h30 de Lisboa e sem horário garantido.</b> Durante a sessão vê o fecho do dia útil anterior. Se a atualização atrasar, o selo acima avisa. Confirme sempre na Euronext ou no seu intermediário financeiro antes de decidir.</p></div>
 
-<div class="notice" role="note"><p><b>Material educativo, não é recomendação de investimento.</b> “Abaixo do teto” só diz que o preço de hoje é menor que um cálculo feito com o que a empresa pagou no passado. Não significa que a ação está barata nem que vai pagar o mesmo daqui para a frente. Nada aqui considera a situação, os objetivos ou o perfil de risco de quem lê.</p></div>
+<div class="notice" role="note"><p><b>Material educativo, não é recomendação de investimento.</b> O selo resulta de regras aplicadas a dividendos e contas passadas. Não prevê cortes, não garante crescimento e não diz se a ação está cara ou barata. Nada aqui considera a situação, os objetivos ou o perfil de risco de quem lê.</p></div>
 
 <details class="guide" id="guide" open>
   <summary>Como ler este painel em 5 passos</summary>
   <ol>
-    <li><b>Veja quanto pagou</b><p><b>Rend. 12m</b> é o que a empresa pagou nos últimos 12 meses sobre o preço de hoje. <b>Rend. médio</b> é a média de 5 anos sobre o preço de hoje. Cada pagamento tem link para o comunicado oficial.</p></li>
-    <li><b>Compare preço e preço-teto</b><p>O preço-teto é o preço em que os proventos médios de 5 anos renderiam a <b>taxa exigida</b>: juro das obrigações do Tesouro a 10 anos + 3 pontos. Estar abaixo é um primeiro filtro, não um sinal de compra.</p></li>
-    <li><b>Confira a saúde financeira <span class="beta">BETA</span></b><p>A coluna <b>Qualidade</b> resume, com o relatório anual oficial em formato eletrónico europeu, se a empresa lucra o suficiente, sem dever demais, para sustentar o que paga. Indicadores fortes não garantem bom investimento. A coluna <b>Controlo</b> mostra quem manda na empresa e se há um Estado entre os acionistas.</p></li>
-    <li><b>Leia os alertas</b><p>“Atenção” aponta anos sem proventos, valores ainda a conferir, queda de proventos, pouca liquidez ou provento que apareceu na fonte de preços mas não no cadastro oficial.</p></li>
-    <li><b>Lembre-se do imposto</b><p>Os valores são brutos. Para residentes, a retenção é de 28% (com opção de englobamento a 50%). O simulador da ficha mostra o líquido.</p></li>
+    <li><b>Comece pelo selo</b><p>Vale a primeira regra atendida: Risco de Corte, Dados Insuficientes, Falso Aristocrata, Aristocrata de Elite, Crescimento Sólido, Em Observação. O risco vem antes do mérito.</p></li>
+    <li><b>Veja o crescimento</b><p><b>Anos de aumento</b> conta os anos seguidos de dividendo maior. <b>DGR real</b> é o crescimento anual descontada a inflação: abaixo de zero, o dividendo perdeu poder de compra.</p></li>
+    <li><b>Confira o sustento</b><p>Na ficha: cobertura pelo caixa livre ou pelo lucro, conforme o setor, dívida sobre EBITDA e teste de dividendo pago com dívida.</p></li>
+    <li><b>Olhe a confiança dos dados</b><p>Baixa ou média quer dizer que faltam dados ou documentos oficiais. “Dados Insuficientes” não é uma nota má: é falta de informação.</p></li>
+    <li><b>Lembre-se do imposto</b><p>Os valores são brutos. Para residentes, a retenção é de 28% (com opção de englobamento a 50%).</p></li>
   </ol>
 </details>
 
 <div class="sectors" id="sectors" role="group" aria-label="Filtrar por setor"></div>
 
 <div class="legend" aria-label="Legenda">
-  <span><span class="pill st-abaixo_teto">Abaixo do teto</span> preço menor que o preço-teto calculado (não é sinal de compra)</span>
-  <span><span class="pill st-abaixo_teto_conferir">Abaixo do teto · conferir dados</span> há anos sem proventos ou valores ainda sem documento oficial</span>
-  <span><span class="pill al-grave">Grave</span> sem cotação: o teto não se aplica</span>
-  <span><span class="pill al-atencao">Atenção · n</span> n pontos a conferir na ficha</span>
-  <span><span class="pill al-ok">Nenhum alerta automático</span> nenhuma regra disparou; não quer dizer que é seguro</span>
-  <span><span class="pill q">Indicadores fortes<i>▮▮▮</i></span> <span class="beta">BETA</span> qualidade financeira pelo relatório anual oficial. Não é sinal de compra</span>
-  <span><span class="ct ct-participacao_estatal_relevante">Participação estatal</span> um Estado (português ou estrangeiro) tem 5% ou mais, sem controlar</span>
+  <span><span class="pill sl-elite">Aristocrata de Elite</span> 10+ anos de aumento, crescimento real, cobertura e dívida verdes, 11 anos de dados</span>
+  <span><span class="pill sl-solido">Crescimento Sólido</span> histórico mínimo, crescimento real e nenhum vermelho</span>
+  <span><span class="pill sl-observacao">Em Observação</span> os demais casos, com o motivo</span>
+  <span><span class="pill sl-falso">Falso Aristocrata</span> sequência longa que perde para a inflação</span>
+  <span><span class="pill sl-insuficiente">Dados Insuficientes</span> falta histórico, cobertura ou dívida</span>
+  <span><span class="pill sl-risco">Risco de Corte</span> sem dividendo no último ano, prejuízos ou cobertura e dívida no vermelho</span>
+  <span><span class="ct ct-participacao_estatal_relevante">Participação estatal</span> um Estado tem 5% ou mais, sem controlar</span>
   <span><span class="ct ct-estatal_estrangeira">Estatal estrangeira</span> estatal de outro país controla</span>
   <span><span class="ct ct-estatal">Estado português</span> o Estado controla</span>
-  <span><span class="est est-oficial">oficial</span> <span class="est est-coincide">coincide</span> <span class="est est-a_conferir">a conferir</span> estado de cada provento no cadastro</span>
 </div>
 
 <div class="filters" role="search">
@@ -279,12 +280,14 @@ details.card li+li{margin-top:4px}
     <option value="estado">Com participação de um Estado</option>
     <option value="privada">Privada</option>
   </select>
-  <select id="f-status" aria-label="Situação">
-    <option value="">Toda a situação</option>
-    <option value="abaixo">Abaixo do teto</option>
-    <option value="abaixo_conferir">Abaixo do teto · conferir dados</option>
-    <option value="acima">Acima do teto</option>
-    <option value="outros">Sem métrica</option>
+  <select id="f-status" aria-label="Selo">
+    <option value="">Todos os selos</option>
+    <option value="ARISTOCRATA DE ELITE">Aristocrata de Elite</option>
+    <option value="CRESCIMENTO SÓLIDO">Crescimento Sólido</option>
+    <option value="EM OBSERVAÇÃO">Em Observação</option>
+    <option value="FALSO ARISTOCRATA / ALERTA">Falso Aristocrata</option>
+    <option value="DADOS INSUFICIENTES">Dados Insuficientes</option>
+    <option value="RISCO DE CORTE">Risco de Corte</option>
   </select>
   <label class="chk"><input id="f-alert" type="checkbox"> Só sem alerta automático</label>
   <span class="count" id="count" aria-live="polite"></span>
@@ -294,22 +297,21 @@ details.card li+li{margin-top:4px}
 <div class="tbl" id="tbl"><table id="t"><caption class="sr">Empresas do Monitor de Dividendos Lisboa</caption><thead><tr id="thead-row"></tr></thead><tbody></tbody></table></div>
 
 <section class="method" aria-label="Método">
-  <div class="card"><span class="eyebrow">Como calculamos</span><h3>DPA, rendimento e preço-teto</h3><p><b>DPA médio</b>: média dos proventos brutos por ação pagos em cada um dos 5 últimos anos civis completos (data de pagamento), só do cadastro oficial. Dividendos em ações (scrip) contam pelo valor de referência; distribuições em espécie não contam. <b>Preço-teto</b> = DPA médio ÷ taxa exigida. <b>Taxa exigida</b> = média de 12 meses do juro das obrigações do Tesouro português a 10 anos (série do BCE) + <span class="p-premio"></span> pontos, com mínimo de <span class="p-min"></span>%. O modo Completo mostra também o teto <b>robusto</b> (sem o melhor e o pior ano) e a faixa com a taxa ±<span class="p-faixa"></span> ponto.</p></div>
-  <div class="card"><span class="eyebrow">Regras de alerta</span><h3>Grave, Atenção ou nenhum alerta</h3><p><b>Grave</b>: sem cotação. <b>Atenção</b>: preço atrasado face ao calendário da Euronext, anos sem proventos, proventos ainda sem documento oficial, queda de proventos acima de 30%, liquidez abaixo do corte do universo, muitos dias sem negócio, ou provento que aparece na fonte de preços mas não no cadastro oficial. As regras não captam tudo: “nenhum alerta automático” não quer dizer seguro.</p></div>
-  <div class="card"><span class="eyebrow">Núcleo e observação</span><h3>Quem está na lista</h3><p><b>Núcleo</b>: cotadas com liquidez mediana de 12 meses de 100 mil € por dia ou mais. <b>Em observação</b>: as restantes cotadas portuguesas, com liquidez Média (25 a 100 mil €/dia) ou Baixa (menos de 25 mil €/dia). Uma empresa entra no núcleo com 100 mil €/dia e só sai se ficar abaixo de 80 mil €/dia em duas revisões seguidas. Em observação, o painel só calcula o preço-teto depois de conferir os proventos no cadastro oficial. Estar em observação não é uma avaliação da empresa.</p></div>
-  <div class="card"><span class="eyebrow">Qualidade financeira · BETA</span><h3>ROE, endividamento e payout</h3><p>Calculados com o relatório anual consolidado que cada empresa publica em formato eletrónico europeu (ESEF), lido em filings.xbrl.org. <b>ROE</b>: lucro atribuível aos acionistas ÷ capital próprio médio do ano. <b>Payout</b>: dividendo por ação do exercício (cadastro oficial) ÷ lucro por ação básico. <b>Dívida líquida/EBITDA</b>: (empréstimos + locações − caixa) ÷ (resultado operacional + depreciações); não se aplica a bancos. Nota de 0 a 3 com as <b>mesmas faixas e regras do Monitor BESST</b>; fica <b>provisória</b> (⚠) quando algum valor precisou de reconstrução ou está fora do intervalo usual. Sem dado confiável, mostramos “sem nota” com o motivo, nunca uma nota baixa.</p></div>
+  <div class="card"><span class="eyebrow">Como avaliamos</span><h3>Dividend Growth Global</h3><p>As regras e o código de cálculo são os da Skill Dividend Growth Global, em Modo Europa. A série usa anos civis fechados desde 2015: de 2021 em diante vem do cadastro oficial (data de pagamento); antes, da fonte de cotações, e fica por conferir. Extraordinários identificados no cadastro são excluídos. <b>DGR</b>: crescimento anual composto em 1, 3, 5 e 10 anos. Inflação assumida: 2,5% ao ano.</p></div>
+  <div class="card"><span class="eyebrow">Sustentabilidade</span><h3>Cobertura e dívida, por setor</h3><p><b>Cobertura</b> (verde / amarelo até): geral, caixa livre pago 65% / 85%; defensivo 75% / 90%; cíclico, média de 5 anos, 50% / 75%; utility, sobre o lucro, 75% / 90%; financeira, sobre o lucro, 50% / 70%. <b>Dívida líquida/EBITDA</b>: geral 2,5 / 4; defensivo 3 / 4,5; cíclico 1,5 / 3; utility 5 / 6,5. Bancos exigem o capital regulatório, que o relatório eletrónico não traz: ficam com Dados Insuficientes, salvo Risco de Corte. A classificação de cada empresa num setor é uma escolha do painel e aparece na ficha.</p></div>
+  <div class="card"><span class="eyebrow">Yield on Cost</span><h3>Projeção, não promessa</h3><p>Parte do menor DGR entre 3, 5 e 10 anos (teto de 10%) e converge até ao ano 10 para inflação + 1 ponto. Cenários: conservador, base, extrapolação e estresse com corte de 30% no ano 3. Yield on Cost não é retorno e não serve para comparar ações.</p></div>
+  <div class="card"><span class="eyebrow">Núcleo e observação</span><h3>Quem está na lista</h3><p><b>Núcleo</b>: cotadas com liquidez mediana de 12 meses de 100 mil € por dia ou mais. <b>Em observação</b>: as restantes cotadas portuguesas, com liquidez Média (25 a 100 mil €/dia) ou Baixa (menos de 25 mil €/dia). Uma empresa entra no núcleo com 100 mil €/dia e só sai se ficar abaixo de 80 mil €/dia em duas revisões seguidas. Em observação sem cadastro de proventos conferido, a série do selo vem da fonte de cotações. Estar em observação não é uma avaliação da empresa.</p></div>
   <div class="card"><span class="eyebrow">Controlo acionista</span><h3>Quem manda na empresa</h3><p>Classificação pelas participações qualificadas publicadas pela própria empresa (página de investidores ou relatório de governo societário), com imprensa reconhecida só para mudanças mais recentes. <b>Participação estatal</b>: um Estado, português ou estrangeiro, tem 5% ou mais sem controlar. Indicamos também se há um acionista com maioria, um acionista de referência sem maioria ou capital disperso. Revista em <span id="ctrl-rev"></span>; próxima revisão em <span id="ctrl-prox"></span>. Abra a ficha para ver o controlador, a fonte e a data.</p></div>
-  <div class="card"><span class="eyebrow">Impostos · residente em Portugal</span><h3>28% retidos na fonte</h3><p>Dividendos de empresas portuguesas pagos a pessoas singulares residentes sofrem retenção de 28% a título liberatório. Há opção de englobamento: os dividendos contam por 50% (art. 40.º-A do Código do IRS) e são tributados às taxas gerais, mas a opção obriga a englobar todos os rendimentos de capitais do ano. Fonte: <a href="https://occ.pt/pt-pt/noticias/irs-enquadramento-fiscal-na-distribuicao-de-lucros" target="_blank" rel="noopener">Ordem dos Contabilistas Certificados</a>. Não substitui aconselhamento fiscal.</p></div>
+  <div class="card"><span class="eyebrow">Impostos · residente em Portugal</span><h3>28% retidos na fonte</h3><p>Dividendos de empresas portuguesas pagos a pessoas singulares residentes sofrem retenção de 28% a título liberatório. Há opção de englobamento: os dividendos contam por 50% (art. 40.º-A do Código do IRS) e são tributados às taxas gerais, mas a opção obriga a englobar todos os rendimentos de capitais do ano. Fonte: <a href="https://occ.pt/pt-pt/noticias/irs-enquadramento-fiscal-na-distribuicao-de-lucros" target="_blank" rel="noopener">Ordem dos Contabilistas Certificados</a>. A matriz tributária da Skill não cobre empresas portuguesas, por isso a projeção de Yield on Cost é bruta. Não substitui aconselhamento fiscal.</p></div>
 </section>
 
 <section class="method" aria-label="Taxa, universo e transparência">
-  <div class="card"><span class="eyebrow">Taxa exigida hoje</span><h3 id="taxa-h">–</h3><div id="taxa" class="tx"></div></div>
   <div class="card"><span class="eyebrow">Universo</span><h3>Quem entra no painel</h3><p id="univ"></p></div>
   <details class="card"><summary>Metodologia, Fontes, Autor e data</summary>
     <ul>
       <li><b>Autor</b>: <span id="autor"></span>. Sem relação comercial com as empresas listadas e sem remuneração ligada a este conteúdo.</li>
-      <li><b>Produzido em</b>: <span id="gerado"></span> (cálculo automático diário; qualidade financeira semanal).</li>
-      <li><b>Fontes</b>: lista de ações em cadastro próprio do market-lab, sem atualização automática; juro de longo prazo do <a href="https://data.ecb.europa.eu/" target="_blank" rel="noopener">BCE</a>; relatórios anuais ESEF via <a href="https://filings.xbrl.org/" target="_blank" rel="noopener">filings.xbrl.org</a>; proventos com link para o comunicado de cada empresa (na ficha); preços de fecho da fonte de cotações pública (sufixo .LS).</li>
+      <li><b>Produzido em</b>: <span id="gerado"></span> (cálculo automático diário).</li>
+      <li><b>Fontes</b>: relatórios anuais ESEF via <a href="https://filings.xbrl.org/" target="_blank" rel="noopener">filings.xbrl.org</a>; dividendos de 2021 em diante com link para o comunicado (na ficha); dividendos anteriores e preços de fecho da fonte de cotações pública (sufixo .LS).</li>
       <li><b>Metodologia</b> completa e manutenção: <a href="https://github.com/nilsonjacobcosta/market-lab/tree/main/manutencao/portugal" target="_blank" rel="noopener">manutencao/portugal</a> e <a href="https://github.com/nilsonjacobcosta/market-lab/tree/main/docs/monitor-portugal" target="_blank" rel="noopener">docs/monitor-portugal</a> no GitHub.</li>
       <li>Enquadramento: Regulamento (UE) n.º 596/2014, art. 20.º, e Regulamento Delegado (UE) 2016/958 (apresentação objetiva).</li>
     </ul>
@@ -317,8 +319,8 @@ details.card li+li{margin-top:4px}
   <details class="card"><summary>Riscos e Histórico de mudanças de situação</summary>
     <ul>
       <li>Ações podem perder valor; dividendos podem ser cortados ou suspensos a qualquer momento.</li>
-      <li id="sens-teto">O teto é sensível à taxa: quanto maior a taxa exigida, menor o teto, e o efeito de +1 ponto depende da taxa de partida.</li>
-      <li>Proventos extraordinários (por exemplo, distribuição de reservas) inflacionam a média.</li>
+      <li>Os limiares dos selos são heurísticas sem calibração histórica, e o crescimento passado não garante crescimento futuro.</li>
+      <li>Um dividendo extraordinário não identificado distorce o crescimento calculado.</li>
       <li>Indicadores do relatório anual podem estar desatualizados até 16 meses.</li>
     </ul>
     <div id="hist" style="margin-top:10px"></div>
@@ -332,8 +334,8 @@ details.card li+li{margin-top:4px}
 
 <footer>
   <p>Preços: fecho diário da fonte de cotações pública, atualizado uma vez por dia depois do fecho de Lisboa (a rotina tenta às 17h23, 17h48, 18h37 e 20h12 UTC). Proventos: cadastro próprio com documento oficial por pagamento; valores brutos.</p>
-  <p>Qualidade financeira (<span class="beta">BETA</span>): relatórios anuais ESEF, atualizada semanalmente por rotina que só publica se os testes e os critérios de aceite passarem. <span id="foot-q"></span></p>
-  <p>Este painel é material educativo e não constitui recomendação de investimento. As faixas, notas e o prémio da taxa são convenções do painel.</p>
+  <p>Contas dos relatórios anuais ESEF. <span id="foot-q"></span></p>
+  <p>Este painel é material educativo e não constitui recomendação de investimento.</p>
   <p class="num" id="foot-meta"></p>
 </footer>
 </div>
@@ -358,72 +360,63 @@ const SET=["Banca","Energia","Telecomunicações","Retalho","Materiais e indúst
 const LET={"Banca":"B","Energia":"E","Telecomunicações":"T","Retalho":"R","Materiais e indústria":"M","Construção":"C","Serviços":"S"};
 const CT={estatal:"Estado português",estatal_estrangeira:"Estatal estrangeira",participacao_estatal_relevante:"Participação estatal",privada:"Privada"};
 const ESTR={controlo_maioritario:"acionista com maioria",acionista_de_referencia:"acionista de referência sem maioria",acionistas_de_referencia:"acionistas de referência, sem maioria",disperso:"capital disperso",disperso_familiar:"várias holdings familiares, sem maioria"};
-const STC={abaixo:"st-abaixo_teto",abaixo_conferir:"st-abaixo_teto_conferir",acima:"st-acima_teto",sem_proventos:"st-sem_proventos",sem_preco:"st-sem_cotacao",em_cadastro:"st-sem_proventos"};
-const STL={abaixo:"Abaixo do teto",abaixo_conferir:"Abaixo do teto · conferir dados",acima:"Acima do teto",sem_proventos:"Sem proventos",sem_preco:"Sem cotação",em_cadastro:"Em cadastro"};
+const SL={"ARISTOCRATA DE ELITE":["elite","Aristocrata de Elite",0],"CRESCIMENTO SÓLIDO":["solido","Crescimento Sólido",1],"EM OBSERVAÇÃO":["observacao","Em Observação",2],"FALSO ARISTOCRATA / ALERTA":["falso","Falso Aristocrata",3],"DADOS INSUFICIENTES":["insuficiente","Dados Insuficientes",4],"RISCO DE CORTE":["risco","Risco de Corte",5]};
+const COR={verde:"verde",amarelo:"amarelo",vermelho:"vermelho"};
+const SETSK={geral:"geral",defensivo:"defensivo",ciclico:"cíclico",utility:"utility",reit:"REIT",financeira:"financeira"};
 const DEF={
   nome:["Empresa","Nome e código de negociação na Euronext Lisbon. Uma linha por empresa."],
   controlo:["Controlo","Quem manda na empresa: o Estado português, uma estatal de outro país, um Estado com fatia relevante sem controlar, ou acionistas privados."],
   preco:["Preço","Preço de fecho da última sessão, atualizado uma vez por dia depois das 16h30 de Lisboa."],
-  dy_12m_pct:["Rend. 12m","Proventos pagos nos últimos 12 meses ÷ preço de hoje. Pode incluir pagamentos extraordinários que não se repetem."],
-  dy_medio_pct:["Rend. médio","DPA médio de 5 anos ÷ preço de hoje. Mostra quanto renderia, ao preço de hoje, se a empresa pagasse como pagou em média."],
-  dpa_medio:["DPA médio","Dividendo por ação: média dos proventos brutos pagos em cada um dos últimos 5 anos civis completos."],
-  teto:["Preço-teto","DPA médio ÷ taxa exigida. Supõe que a empresa continue a pagar como pagou. Não é preço-alvo nem valor justo."],
-  teto_robusto:["Teto robusto","Mesmo cálculo com a média sem o melhor e o pior ano, para um ano fora da curva não inflacionar o teto."],
-  faixa:["Faixa do teto","Teto com a taxa exigida 1 ponto acima e 1 ponto abaixo: mostra a sensibilidade do cálculo."],
-  margem_pct:["Margem sobre o preço","Quanto o teto está acima (+) ou abaixo (−) do preço, em % do preço (no BESST a margem é medida em % do teto). Margens enormes costumam indicar problema, não pechincha."],
-  status:["Situação","Compara o preço de hoje com o preço-teto. Não é recomendação."],
-  qual:["Qualidade","BETA. Nota de 0 a 3 com ROE, payout e dívida líquida/EBITDA do último relatório anual oficial, nas faixas do Monitor BESST. Toque na linha para ver os números e as ressalvas."],
-  roe:["ROE","Lucro atribuível aos acionistas ÷ capital próprio médio do ano (relatório anual)."],
-  payout:["Payout","Dividendo por ação do exercício ÷ lucro por ação básico do mesmo exercício."],
-  div_liq_ebitda:["Dív. líq./EBITDA","Quantos anos de EBITDA pagariam a dívida líquida (empréstimos + locações − caixa). Não se aplica a bancos."],
+  rend:["Rend.","Dividendo do último ano civil fechado ÷ preço de hoje, bruto."],
+  aumentos:["Anos de aumento","Anos seguidos, até ao último ano fechado, com dividendo maior que o anterior. A série começa em 2015."],
+  real3:["DGR real 3a","Crescimento anual composto do dividendo em 3 anos, descontada a inflação de 2,5% ao ano."],
+  real5:["DGR real 5a","O mesmo, em 5 anos."],
+  chowder:["Chowder","Rendimento + DGR de 5 anos. Conferência final: nunca altera o selo."],
+  cobertura:["Cobertura","Quanto do caixa livre (ou do lucro, em utilities e financeiras) o dividendo consome. A métrica depende do setor."],
+  divida:["Dív. líq./EBITDA","Quantos anos de EBITDA pagariam a dívida líquida. Não se aplica a bancos."],
+  yoc10:["YoC ano 10","Cenário base: dividendo projetado no ano 10 ÷ preço de hoje, bruto. Não é retorno."],
+  selo:["Selo","Vale a primeira regra atendida da Skill. O preço não entra no selo."],
+  confianca:["Confiança","Alta, média ou baixa, conforme faltem dados ou documentos oficiais."],
   liquidez:["Liquidez/dia","Mediana do volume financeiro diário nos últimos 12 meses."],
-  grupo:["Núcleo / liquidez","Núcleo: liquidez de 100 mil € por dia ou mais. Em observação: as restantes cotadas portuguesas. Liquidez Média: 25 a 100 mil €/dia; Baixa: menos de 25 mil €/dia. Em observação, o preço pode ser difícil de negociar: veja os avisos."],
-  alertas:["Alertas","Regras automáticas: Grave (sem cotação) ou Atenção (pontos a conferir na ficha)."]
+  grupo:["Núcleo / liquidez","Núcleo: liquidez de 100 mil € por dia ou mais. Em observação: as restantes cotadas portuguesas."],
+  alertas:["Alertas","Avisos sobre os dados e a negociação: Grave (sem cotação) ou Atenção (pontos a conferir na ficha)."]
 };
-const GLOSS=[["DPA","Dividendo por ação, bruto (antes do imposto)."],["Rendimento (dividend yield)","Proventos por ação ÷ preço."],["Scrip","Dividendo pago em ações novas; quem não as quer pode vender os direitos."],["Data ex","A partir deste dia, quem compra a ação já não recebe o provento anunciado."],["Englobamento","Opção de juntar rendimentos aos restantes no IRS, tributados às taxas gerais."],["ESEF","Formato eletrónico europeu dos relatórios anuais das cotadas, com os números etiquetados (iXBRL)."],["ROE","Rentabilidade do capital próprio."],["EBITDA","Resultado operacional antes de depreciações e amortizações."],["Payout","Parte do lucro paga como dividendos."],["Cotada","Empresa com ações admitidas em bolsa."]];
+const GLOSS=[["DPA","Dividendo por ação, bruto (antes do imposto)."],["DGR","Crescimento anual composto do dividendo."],["FCF (caixa livre)","Caixa gerado pela operação menos o investimento."],["Payout","Parte do caixa livre ou do lucro paga como dividendos."],["Chowder Number","Rendimento atual somado ao DGR de 5 anos."],["Yield on Cost","Dividendo futuro ÷ preço pago na compra. Não é retorno."],["EBITDA","Resultado operacional antes de depreciações e amortizações."],["ESEF","Formato eletrónico europeu dos relatórios anuais das cotadas."],["Scrip","Dividendo pago em ações novas."],["Cotada","Empresa com ações admitidas em bolsa."]];
 let P=null, MODE="simple", SECTOR=null, SORT=null, OPEN=null;
 try{if(localStorage.getItem("ml-pt-modo")==="full")MODE="full"}catch(e){}
 
 function cols(){
-  const c=[["nome","Empresa",1],["grupo","Núcleo / liquidez",0],["controlo","Controlo",1],["preco","Preço",1],["dy_12m_pct","Rend. 12m",1],["dy_medio_pct","Rend. médio",1]];
-  if(MODE==="full")c.push(["dpa_medio","DPA médio",1]);
-  c.push(["teto","Preço-teto",0]);
-  if(MODE==="full")c.push(["teto_robusto","Teto robusto",0],["faixa","Faixa do teto",0]);
-  c.push(["margem_pct","Margem s/ preço",0],["status","Situação",0],["qual","Qualidade",1]);
-  if(MODE==="full")c.push(["roe","ROE",1],["payout","Payout",1],["div_liq_ebitda","Dív. líq./EBITDA",1],["liquidez","Liquidez/dia",1]);
+  const c=[["nome","Empresa",1],["selo","Selo",1],["aumentos","Anos de aumento",1],["real3","DGR real 3a",1]];
+  if(MODE==="full")c.push(["real5","DGR real 5a",1],["chowder","Chowder",1],["cobertura","Cobertura",1],["divida","Dív. líq./EBITDA",1],["yoc10","YoC ano 10",1]);
+  c.push(["preco","Preço",1],["rend","Rend.",1],["grupo","Núcleo / liquidez",0],["controlo","Controlo",1]);
+  if(MODE==="full")c.push(["confianca","Confiança",0],["liquidez","Liquidez/dia",1]);
   c.push(["alertas","Alertas",0]);
   return c;
 }
 function niv(l){const a=l.alertas||[];return a.some(x=>x.nivel==="grave")?"grave":a.some(x=>x.nivel==="atencao")?"atencao":"ok"}
 function alPill(l){const n=niv(l),k=(l.alertas||[]).filter(a=>a.nivel==="atencao").length;
-  return n==="grave"?`<span class="pill al-grave">Grave: teto não se aplica</span>`:n==="atencao"?`<span class="pill al-atencao">Atenção · ${k}</span>`:`<span class="pill al-ok">Nenhum alerta automático</span>`}
-const QL=["Indicadores muito fracos","Indicadores fracos","Indicadores mistos","Indicadores fortes"],QS=["Muito fracos","Fracos","Mistos","Fortes"];
-function qPill(l,inline){const f=l.qualidade,st=inline?' style="vertical-align:middle"':"";
-  if(!f)return `<span class="pill q q-sn"${st}>–</span>`;
-  if(f.nota==null)return `<span class="pill q q-sn"${st} title="${esc(f.motivo_sem_nota||f.erro||"")}">Sem nota</span>`;
-  const bars="▮".repeat(f.nota)+"▯".repeat(3-f.nota);
-  return `<span class="pill q"${st} aria-label="${QL[f.nota]}, nota ${f.nota} de 3${f.nota_provisoria?", provisória":""}">${inline?QL[f.nota]:QS[f.nota]}<i aria-hidden="true">${bars}</i>${f.nota_provisoria?' <span aria-hidden="true">⚠</span>':""}</span>`}
-function mbar(m){if(m==null)return"";const w=Math.min(Math.abs(m),100)/2;return `<span class="margin-bar" aria-hidden="true"><span style="${m>=0?"left:50%":"right:50%"};width:${w}%;background:${m>=0?"var(--ink-2)":"var(--neg)"}"></span></span>`}
-function val(l,k){const f=l.qualidade||{};switch(k){case"nome":return l.nome;case"controlo":return (l.controlo||{}).categoria||"";case"qual":return f.nota??-1;case"roe":return f.roe;case"payout":return f.payout;case"div_liq_ebitda":return f.div_liq_ebitda;case"liquidez":return l.liquidez_mediana_12m_eur;default:return l[k]}}
-function cell(l,k){const f=l.qualidade||{},fin=f.regra==="Bancos";
+  return n==="grave"?`<span class="pill al-grave">Grave: sem cotação</span>`:n==="atencao"?`<span class="pill al-atencao">Atenção · ${k}</span>`:`<span class="pill al-ok">Nenhum alerta automático</span>`}
+const D=l=>l.dgi||{};
+const yocAno=(l,ano)=>{const x=((D(l).projecao||{}).cenarios||{}).base;const y=x&&x.find(p=>p.ano===ano);return y?y.yoc:null};
+const cobTxt=d=>d.cobertura==="nao_coberto"?"não coberto":pct(d.cobertura,0);
+function seloPill(l){const s=SL[D(l).selo];return s?`<span class="pill sl-${s[0]}">${s[1]}</span>`:`<span class="pill sl-insuficiente">Sem análise</span>`}
+function val(l,k){const d=D(l),r=d.dgr_real||{};switch(k){case"nome":return l.nome;case"controlo":return (l.controlo||{}).categoria||"";case"rend":return d.dividend_yield;case"aumentos":return d.anos_aumento;case"real3":return r["3"];case"real5":return r["5"];case"chowder":return d.chowder;case"cobertura":return typeof d.cobertura==="number"?d.cobertura:null;case"divida":return d.divida_ebitda;case"yoc10":return yocAno(l,10);case"selo":return SL[d.selo]?SL[d.selo][2]:null;case"liquidez":return l.liquidez_mediana_12m_eur;default:return l[k]}}
+function cell(l,k){const d=D(l),r=d.dgr_real||{};
   switch(k){
     case"nome":{const c=l.controlo||{};return `<td class="name"><b>${l.papel}</b> ${esc(l.nome)}<small>${esc(l.setor)}</small>${c.categoria&&c.categoria!=="privada"?`<span class="ct ct-inline ct-${c.categoria}">${CT[c.categoria]}</span>`:""}</td>`}
     case"controlo":{const c=l.controlo;return `<td class="c-ctrl">${c?`<span class="ct ct-${c.categoria}" title="${esc(c.controlador)}">${CT[c.categoria]}</span>`:"–"}</td>`}
-    case"grupo":{const F={alta:"Alta",media:"Média",baixa:"Baixa"}[l.faixa_liquidez]||"–";const nu=l.grupo==="nucleo";
-      return `<td><span class="pill">${nu?"Núcleo":"Observação"} · ${F}</span></td>`}
+    case"grupo":{const F={alta:"Alta",media:"Média",baixa:"Baixa"}[l.faixa_liquidez]||"–";return `<td><span class="pill">${l.grupo==="nucleo"?"Núcleo":"Observação"} · ${F}</span></td>`}
     case"preco":return `<td>${fmt(l.preco,3)}</td>`;
-    case"dy_12m_pct":return `<td>${pct(l.dy_12m_pct)}</td>`;
-    case"dy_medio_pct":return `<td>${pct(l.dy_medio_pct)}</td>`;
-    case"dpa_medio":return `<td>${fmt(l.dpa_medio,3)}</td>`;
-    case"teto":return `<td>${l.teto?fmt(l.teto,3):"–"}</td>`;
-    case"teto_robusto":return `<td>${l.teto_robusto?fmt(l.teto_robusto,3):"–"}</td>`;
-    case"faixa":return `<td>${l.faixa_teto?fmt(l.faixa_teto[0],2)+"–"+fmt(l.faixa_teto[1],2):"–"}</td>`;
-    case"margem_pct":return `<td>${l.margem_pct==null?"–":(l.margem_pct>0?"+":"")+fmt(l.margem_pct,1)+"%"}${mbar(l.margem_pct)}</td>`;
-    case"status":return `<td><span class="pill ${STC[l.status]||""}">${STL[l.status]||esc(l.status_rotulo)}</span></td>`;
-    case"qual":return `<td>${qPill(l)}</td>`;
-    case"roe":return `<td>${pct(f.roe)}</td>`;
-    case"payout":return `<td>${pct(f.payout)}</td>`;
-    case"div_liq_ebitda":return fin?`<td class="na">não se aplica</td>`:`<td>${f.div_liq_ebitda==null?"–":fmt(f.div_liq_ebitda,2)+"x"}</td>`;
+    case"rend":return `<td>${pct(d.dividend_yield)}</td>`;
+    case"aumentos":return `<td>${d.anos_aumento??"–"}</td>`;
+    case"real3":return `<td>${pct(r["3"])}</td>`;
+    case"real5":return `<td>${pct(r["5"])}</td>`;
+    case"chowder":return `<td>${d.chowder==null?"–":fmt(d.chowder,1)}</td>`;
+    case"cobertura":return `<td>${cobTxt(d)}</td>`;
+    case"divida":return d.setor==="financeira"?`<td class="na">não se aplica</td>`:`<td>${d.divida_ebitda==null?"–":fmt(d.divida_ebitda,2)+"x"}</td>`;
+    case"yoc10":return `<td>${pct(yocAno(l,10))}</td>`;
+    case"selo":return `<td class="selo">${seloPill(l)}</td>`;
+    case"confianca":return `<td class="na">${esc(d.confianca||"–")}</td>`;
     case"liquidez":return `<td>${l.liquidez_mediana_12m_eur==null?"–":Math.round(l.liquidez_mediana_12m_eur/1000).toLocaleString("pt-PT")+" mil €"}</td>`;
     case"alertas":return `<td>${alPill(l)}</td>`;
   }}
@@ -435,11 +428,10 @@ function selo(){const ult=P.linhas.map(l=>l.data_preco).filter(Boolean).sort().p
 
 function sectors(){
   $("sectors").innerHTML=SET.map(s=>{const L=P.linhas.filter(l=>GR[l.setor]===s);if(!L.length)return"";
-    const ab=L.filter(l=>l.status.startsWith("abaixo")).length,ac=L.filter(l=>l.status==="acima").length,ou=L.length-ab-ac;
-    const dy=L.map(l=>l.dy_medio_pct).filter(v=>v!=null),m=dy.length?dy.reduce((a,b)=>a+b,0)/dy.length:null;
+    const cr=L.filter(l=>["ARISTOCRATA DE ELITE","CRESCIMENTO SÓLIDO"].includes(D(l).selo)).length,rk=L.filter(l=>D(l).selo==="RISCO DE CORTE").length,ou=L.length-cr-rk;
     return `<button type="button" class="sec" data-s="${s}" aria-pressed="${SECTOR===s}"><span class="letter">${LET[s]}</span><span class="name">${s}</span>
-      <span class="stats"><span>${L.length} ${L.length>1?"empresas":"empresa"}</span><span>rend. médio ${pct(m)}</span><span>${ab} abaixo do teto</span><span>${L.filter(l=>((l.controlo||{}).categoria||"privada")!=="privada").length} com Estado</span></span>
-      <span class="bar" aria-hidden="true">${ab?`<span style="flex:${ab};background:var(--ink)"></span>`:""}${ac?`<span style="flex:${ac};background:var(--ink-2);opacity:.45"></span>`:""}${ou?`<span style="flex:${ou};background:var(--surface-3)"></span>`:""}</span></button>`}).join("");
+      <span class="stats"><span>${L.length} ${L.length>1?"empresas":"empresa"}</span><span>${cr} Elite ou Sólido</span><span>${rk} em Risco de Corte</span><span>${L.filter(l=>((l.controlo||{}).categoria||"privada")!=="privada").length} com Estado</span></span>
+      <span class="bar" aria-hidden="true">${cr?`<span style="flex:${cr};background:var(--ink)"></span>`:""}${ou?`<span style="flex:${ou};background:var(--surface-3)"></span>`:""}${rk?`<span style="flex:${rk};background:var(--neg)"></span>`:""}</span></button>`}).join("");
   document.querySelectorAll(".sec").forEach(b=>b.onclick=()=>{SECTOR=SECTOR===b.dataset.s?null:b.dataset.s;sectors();render()});
 }
 
@@ -452,104 +444,95 @@ function render(){
   const q=$("q").value.trim().toLowerCase(),fs=$("f-status").value,fa=$("f-alert").checked,fc=$("f-ctrl").value,fg=$("f-grupo").value;
   let L=P.linhas.filter(l=>(!SECTOR||GR[l.setor]===SECTOR)&&(!q||(l.papel+" "+l.nome+" "+l.setor).toLowerCase().includes(q))
     &&(!fg||l.grupo===fg)
-    &&(!fs||(fs==="outros"?!["abaixo","abaixo_conferir","acima"].includes(l.status):l.status===fs))&&(!fa||niv(l)==="ok")
+    &&(!fs||D(l).selo===fs)&&(!fa||niv(l)==="ok")
     &&(!fc||(l.controlo&&(fc==="estado"?l.controlo.categoria!=="privada":l.controlo.categoria===fc))));
   if(SORT){const [k,d]=SORT;L=[...L].sort((a,b)=>{const x=val(a,k),y=val(b,k);if(x==null)return 1;if(y==null)return -1;return(typeof x==="string"?x.localeCompare(y,"pt"):x-y)*d})}
   const C=cols();
   $("t").querySelector("tbody").innerHTML=L.map(l=>`<tr class="row" data-p="${l.papel}" tabindex="0" aria-expanded="${OPEN===l.papel}">${C.map(([k])=>cell(l,k)).join("")}</tr>`+(OPEN===l.papel?`<tr class="detail"><td colspan="${C.length}"><div class="dwrap">${detail(l)}</div></td></tr>`:"")).join("")||`<tr><td colspan="${C.length}" style="text-align:left">Nenhuma empresa com estes filtros.</td></tr>`;
   $("t").classList.toggle("simple",MODE==="simple");
   $("count").textContent=`${L.length} de ${P.linhas.length} empresas`;
-  $("modehint").textContent=MODE==="simple"?"Modo Iniciante: colunas essenciais. O modo Completo mostra DPA, teto robusto, faixa, ROE, payout, dívida e liquidez.":"Modo Completo: todas as colunas. Na ordenação não há opção por margem nem por situação.";
+  $("modehint").textContent=MODE==="simple"?"Modo Iniciante: colunas essenciais. O modo Completo mostra DGR de 5 anos, Chowder, cobertura, dívida, Yield on Cost, confiança e liquidez.":"Modo Completo: todas as colunas.";
   const w=$("tbl").clientWidth;document.documentElement.style.setProperty("--tblw",w+"px");
   if(OPEN)sim(OPEN);
 }
 
-const SEM={verde:"forte",amarelo:"intermédio",vermelho:"fraco",cinza:"sem dado"},SEMP={verde:"dentro da faixa",amarelo:"atenção",vermelho:"fora da faixa",cinza:"sem dado"};
 function ctrlBox(l){
   const c=l.controlo;if(!c)return "";
   const tit={estatal:"Empresa controlada pelo Estado português",estatal_estrangeira:"Controlada por estatal de outro país",participacao_estatal_relevante:"Um Estado com fatia relevante",privada:"Controlo acionista"}[c.categoria]||"Controlo acionista";
   const risco=c.categoria==="privada"?"":`<p><b>Possível efeito:</b> um acionista público também recebe dividendos e pode influenciar estratégia, investimentos e política de dividendos; mudanças de governo ou de estratégia do país de origem podem mudar o perfil da empresa.</p>`;
   return `<div class="box ${c.categoria==="privada"?"":"state"}"><h4>${tit}</h4><p><b>${esc(c.controlador)}</b> (${ESTR[c.estrutura]||esc(c.estrutura)}).</p><p>${esc(c.nota)}</p>${risco}<p style="font-size:.8rem">Dados de ${/^\d{4}-\d{2}-\d{2}$/.test(c.data_ref||"")?dpt(c.data_ref):esc(c.data_ref)} · confiança ${({alta:"alta",media:"média",baixa:"baixa"})[c.confianca]||esc(c.confianca)} · <a href="${esc(c.fonte)}" target="_blank" rel="noopener">fonte</a></p></div>`;
 }
-function perfilBox(l){
-  const f=l.perfil;if(!f)return"";
-  const IC={sim:"✔",nao:"✖",nd:"–",info:"ℹ"},TX={sim:"Atende",nao:"Não atende",nd:"Sem dado",info:"Informativo"};
-  const li=f.criterios.map(c=>`<li><b><span aria-hidden="true">${IC[c.estado]}</span> ${esc(c.rotulo)}</b> <span class="c">${TX[c.estado]} · ${esc(c.detalhe)}</span></li>`).join("");
-  const sr=f.anos.filter(a=>a.lucro!=null||a.roic!=null).map(a=>`${a.ano}: ${a.lucro==null?"–":fmt(a.lucro/1e6,1)+" M€"}${a.roic==null?"":" · ROIC "+fmt(a.roic,1)+"%"}`).join(" · ");
-  return `<div class="box qual"><h4>Quadro de perfil <span class="beta">BETA</span></h4><p>${f.avaliaveis?`Atende ${f.atendidos} de ${f.avaliaveis} critérios avaliáveis.`:"Sem critérios avaliáveis por falta de dados nos relatórios eletrónicos."} Quadro de estudo, não é nota nem recomendação.</p><ul style="list-style:none;padding:0">${li}</ul>${sr?`<p style="font-size:.8rem">${esc(sr)}</p>`:""}<p style="font-size:.8rem">ROIC aproximado = resultado operacional após imposto ÷ (capital próprio + dívida líquida), do relatório anual eletrónico. Limites (ROIC ≥ 10%, dívida líquida/EBITDA ≤ 2x, nenhum ano de dividendo abaixo de 75% da média dos anos pagos anteriores, com pagamento em pelo menos 4 de 5 anos) são convenções do painel. Só o lucro de 2025 foi conferido com a imprensa; os anos anteriores vêm do relatório eletrónico e podem ter lacunas.</p></div>`
+const tabela=(cab,linhas)=>`<div class="sib-scroll"><table class="mini-t"><tr>${cab.map(c=>`<th>${c}</th>`).join("")}</tr>${linhas.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+function seloBox(l){
+  const d=D(l);if(!d.selo)return `<div class="box qual"><h4>Selo</h4><p>Sem cotação ou sem série de dividendos para analisar.</p></div>`;
+  const passa=d.chowder==null?"não calculado":d.chowder>=d.chowder_corte?"passa":"não passa";
+  const rows=[["Enquadramento",esc(d.hierarquia),`${d.anos_aumento} de aumento · ${d.anos_sem_corte} sem corte`],
+    [esc(d.metrica_cobertura),cobTxt(d),COR[d.cor_cobertura]||"não testado"],
+    d.setor==="financeira"?["Capital regulatório","–",COR[d.cor_divida]||"não testado"]:["Dívida líquida/EBITDA",d.divida_ebitda==null?"não informado":fmt(d.divida_ebitda,2)+"x",COR[d.cor_divida]||"não testado"],
+    ["Dividendo pago com dívida",["financeira","utility","reit"].includes(d.setor)?"não se aplica":d.divida_paga_dividendo==null?"não testado":d.divida_paga_dividendo?"sim":"não","2 de 3 anos"],
+    ["Chowder",d.chowder==null?"–":fmt(d.chowder,1),`corte ${d.chowder_corte}: ${passa}`]];
+  return `<div class="box qual"><h4>Selo</h4><p>${seloPill(l)} · confiança dos dados: ${esc(d.confianca.toLowerCase())}</p><p><b>Motivo:</b> ${d.motivos.map(esc).join("; ")}.</p><p style="font-size:.8rem">Setor para os critérios: ${SETSK[d.setor]||esc(d.setor)}. Dados de ${esc(d.periodo)}.</p>${tabela(["Critério","Resultado","Situação"],rows)}
+    ${d.alertas.length?`<ul>${d.alertas.map(a=>`<li>${esc(a)}.</li>`).join("")}</ul>`:""}
+    <details><summary>Limites desta análise</summary><ul>${d.avisos.map(a=>`<li>${esc(a)}.</li>`).join("")}${d.faltas.length?`<li>Dados ausentes: ${esc(d.faltas.join("; "))}.</li>`:""}</ul></details>
+    ${l.qualidade&&l.qualidade.relatorio_url?`<p style="font-size:.8rem"><a href="${esc(l.qualidade.relatorio_url)}" target="_blank" rel="noopener">Relatório anual ESEF</a></p>`:""}</div>`;
 }
-function qualBox(l){
-  const f=l.qualidade,head=`<h4>Qualidade financeira <span class="beta">BETA</span></h4>`;
-  if(!f||f.erro)return `<div class="box qual">${head}<p>Sem relatório anual eletrónico para esta empresa${f&&f.erro?": "+esc(f.erro):""}.</p></div>`;
-  const fin=f.regra==="Bancos",x=v=>v==null?"–":fmt(v,2)+"x",mi=v=>v==null?"–":fmt(v/1e6,1)+" M€";
-  let rows=`<div><b>Lucro atribuível (exercício ${f.exercicio})</b><span class="n">${mi(f.ll)}</span><span class="c">relatório anual consolidado (ESEF)</span></div>`;
-  rows+=`<div><b>ROE</b><span class="n">${pct(f.roe)}</span><span class="c">${f.semaforo&&f.semaforo.roe?SEM[f.semaforo.roe]:""}${f.roe_medio_2a!=null?` · média de 2 exercícios: ${pct(f.roe_medio_2a)}`:""}</span></div>`;
-  rows+=`<div><b>Payout</b><span class="n">${pct(f.payout)}</span><span class="c">${f.semaforo&&f.semaforo.payout?SEMP[f.semaforo.payout]:""}${f.dpa_exercicio!=null&&f.lpa!=null?` · DPA ${fmt(f.dpa_exercicio,3)} € ÷ lucro por ação ${fmt(f.lpa,2)} €`:""}${f.payout_caixa!=null?` · pago em caixa no ano: ${pct(f.payout_caixa)}`:""}</span></div>`;
-  if(!fin)rows+=`<div><b>Dívida líquida/EBITDA</b><span class="n">${x(f.div_liq_ebitda)}</span><span class="c">${f.semaforo&&f.semaforo.div_liq_ebitda?SEM[f.semaforo.div_liq_ebitda]:""}${f.divida_liquida!=null?` · dívida líquida ${mi(f.divida_liquida)}`:""}${f.ebitda!=null?` · EBITDA ${mi(f.ebitda)}`:""}</span></div>`;
-  const av=[];(f.flags||[]).forEach(g=>{
-    if(g.startsWith("descartado:"))av.push(`Um indicador (${esc(g.slice(11))}) ficou fora da faixa plausível: por isso não há nota. Pode ser real (por exemplo, dividendo pago de reservas acima do lucro).`);
-    else if(g.startsWith("verificar:ebit_reconstruido"))av.push("O resultado operacional não vem etiquetado no relatório e foi reconstruído a partir do lucro, impostos e resultado financeiro. A nota é provisória.");
-    else if(g.startsWith("verificar:emprestimos"))av.push("Os empréstimos não foram identificados nas rubricas padrão: a dívida líquida não foi calculada.");
-    else if(g.startsWith("verificar:")){const [k,v]=g.slice(10).split("=");if(v)av.push(`O valor de ${esc(k)} (${esc(v)}) está fora do intervalo usual; vale conferir no relatório.`)}
-    else if(g==="info:ebitda_reportado_pela_empresa")av.push("EBITDA tal como a empresa o etiqueta no relatório.");
-    else if(g==="info:locacoes_nao_identificadas")av.push("Locações não identificadas à parte: podem já estar incluídas nos empréstimos ou ficar de fora da dívida.");
-    else if(g==="info:sem_dividendo_cadastrado_para_o_exercicio")av.push("Sem dividendo cadastrado para este exercício: payout considerado 0%.");
-  });
-  const nota=f.nota==null?`<p><b>Sem nota:</b> ${esc(f.motivo_sem_nota||"indicadores insuficientes")}.</p>`:`<p>${qPill(l,true)} ${f.nota_provisoria?"(provisória)":""}</p>`;
-  return `<div class="box qual">${head}${nota}<div class="qgrid">${rows}</div>${av.length?`<ul>${[...new Set(av)].map(a=>`<li>${a}</li>`).join("")}</ul>`:""}<p style="font-size:.8rem">Exercício ${f.exercicio}. Fonte: <a href="${esc(f.relatorio_url)}" target="_blank" rel="noopener">relatório anual ESEF</a>. Lucro contabilístico: pode diferir do lucro recorrente ou ajustado divulgado pela empresa. Convenção do painel, não é recomendação.</p></div>`;
+const ROT={conservador:"Conservador",base:"Base",extrapolacao:"Extrapolação (só referência)",estresse:"Estresse (corte de 30% no ano 3)"};
+function dgrBox(l){
+  const d=D(l);if(!d.dgr)return"";
+  return `<div class="box"><h4>Trajetória do dividendo</h4>${tabela(["Janela","DGR nominal","DGR real"],["1","3","5","10"].map(n=>[n+(n==="1"?" ano":" anos"),pct(d.dgr[n],2),pct(d.dgr_real[n],2)]))}<p style="font-size:.8rem">Inflação assumida: ${pct(d.inflacao,1)} ao ano.</p></div>`;
 }
-
+function yocBox(l){
+  const p=D(l).projecao;if(!p)return `<div class="box"><h4>Yield on Cost</h4><p>Projeção não calculada: faltam dados de crescimento.</p></div>`;
+  const rows=Object.entries(p.cenarios).flatMap(([n,L])=>L.map(x=>[ROT[n],x.ano,pct(x.yoc,2),pct(x.yoc_reinv,2),pct(x.yoc_real,2)]));
+  return `<div class="box"><h4>Projeção de Yield on Cost</h4><p style="font-size:.8rem">Crescimento inicial de ${pct(p.g0,1)}, reduzido até ${pct(p.gT,1)} no ano 10. Valores brutos, sem imposto.</p>${tabela(["Cenário","Ano","YoC","Com reinvestimento","Poder de compra"],rows)}<p style="font-size:.8rem">Yield on Cost não é retorno e não serve para comparar ações. DGR passado não garante crescimento futuro.</p></div>`;
+}
 function chart(l){
-  const A=P.anos,v=A.map(a=>l.proventos_por_ano[a]||0),mx=Math.max(...v,.0001),W=380,H=120,bw=W/A.length;
-  const bars=A.map((a,i)=>{const h=(v[i]/mx)*(H-30);return `<rect x="${i*bw+8}" y="${H-18-h}" width="${bw-16}" height="${Math.max(h,1)}" rx="3" fill="var(--ink-2)"/><text x="${i*bw+bw/2}" y="${H-4}" text-anchor="middle">${a}</text><text x="${i*bw+bw/2}" y="${H-22-h}" text-anchor="middle">${fmt(v[i],3)}</text>`}).join("");
-  return `<div class="minichart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Proventos por ano de pagamento">${bars}</svg></div>`;
+  const S=D(l).serie||{},A=Object.keys(S).sort();if(!A.length)return"<p>Sem série.</p>";
+  const v=A.map(a=>S[a].valor),mx=Math.max(...v,.0001),W=420,H=130,bw=W/A.length;
+  const bars=A.map((a,i)=>{const h=(v[i]/mx)*(H-34);return `<rect x="${i*bw+4}" y="${H-18-h}" width="${bw-8}" height="${Math.max(h,1)}" rx="2" fill="var(--ink-2)" opacity="${S[a].fonte==="cadastro"?1:.45}"/><text x="${i*bw+bw/2}" y="${H-4}" text-anchor="middle">${a.slice(2)}</text><text x="${i*bw+bw/2}" y="${H-22-h}" text-anchor="middle" style="font-size:9px">${fmt(v[i],2)}</text>`}).join("");
+  return `<div class="minichart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dividendo por ano usado no cálculo">${bars}</svg></div>`;
 }
 function spark(h){const v=Object.values(h||{});if(v.length<2)return"";const mn=Math.min(...v),mx=Math.max(...v),W=380,H=70;
   const pts=v.map((y,i)=>`${(i/(v.length-1)*W).toFixed(1)},${(H-6-(y-mn)/(mx-mn||1)*(H-12)).toFixed(1)}`).join(" ");
   return `<div class="minichart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Preço médio mensal"><polyline fill="none" stroke="var(--ink)" stroke-width="1.6" points="${pts}"/></svg></div><p style="font-size:.8rem">Preço médio mensal, ${v.length} meses: mín. ${fmt(mn,2)} €, máx. ${fmt(mx,2)} €.</p>`}
 
 function detail(l){
-  const A=P.anos,t=P.taxa;
-  const frase=l.preco==null?"Sem cotação disponível.":l.status==="em_cadastro"?`Cotação de ${fmt(l.preco,3)} €. O cadastro oficial de proventos desta empresa ainda não está concluído, por isso não há média de dividendos nem preço-teto.`:`Pagou em média <b>${fmt(l.dpa_medio,3)} €</b> por ação por ano entre ${A[0]} e ${A.at(-1)}; ao preço de ${fmt(l.preco,3)} €, isso equivale a ${pct(l.dy_medio_pct)} ao ano (bruto). `+(l.teto?`Com a taxa exigida de ${pct(t.taxa_exigida_pct,2)}, o preço-teto calculado é <b>${fmt(l.teto,3)} €</b>.`:"Sem proventos suficientes para calcular o teto.");
+  const d=D(l);
+  const frase=l.preco==null?"Sem cotação disponível.":d.selo?`Selo <b>${SL[d.selo][1]}</b>: ${d.motivos.map(esc).join("; ")}.`:"Sem análise pelos critérios.";
   const al=(l.alertas||[]);
-  const hist=((P.historico_status||{})[l.papel]||[]).slice(-6).reverse();
+  const hist=mudancas((P.historico_status||{})[l.papel]||[]).slice(-6).reverse();
   return `<div class="detail-grid"><div class="dcol">
     <p class="resumo">${frase}</p>
     ${al.length?`<div class="box warn"><h4>Alertas</h4><ul>${al.map(a=>`<li>${a.nivel==="info"?"":"<b>"+(a.nivel==="grave"?"Grave":"Atenção")+":</b> "}${esc(a.texto)}</li>`).join("")}</ul></div>`:`<div class="box"><h4>Alertas</h4><p>Nenhum alerta automático. Não quer dizer que é seguro.</p></div>`}
-    ${qualBox(l)}${perfilBox(l)}
+    ${seloBox(l)}
     ${ctrlBox(l)}
-    <div class="box sim"><h4>Simulador</h4><label>Valor investido (€) <input type="number" min="0" step="100" value="1000" data-sim="${l.papel}"></label><p id="sim-${l.papel}"></p><p style="font-size:.8rem">Usa o DPA médio de 5 anos e o preço de hoje; ignora comissões e variação do preço. Não é previsão.</p></div>
+    <div class="box sim"><h4>Simulador</h4><label>Valor investido (€) <input type="number" min="0" step="100" value="1000" data-sim="${l.papel}"></label><p id="sim-${l.papel}"></p><p style="font-size:.8rem">Usa o dividendo do último ano fechado e o preço de hoje; ignora comissões e variação do preço. Não é previsão.</p></div>
   </div><div class="dcol">
-    <div class="box"><h4>Proventos por ano de pagamento (€ por ação, brutos)</h4>${chart(l)}<p style="font-size:.8rem">Últimos 12 meses: ${fmt(l.proventos_12m,3)} € · Teto robusto: ${l.teto_robusto?fmt(l.teto_robusto,3)+" €":"–"} · Faixa: ${l.faixa_teto?fmt(l.faixa_teto[0],2)+" a "+fmt(l.faixa_teto[1],2)+" €":"–"}</p></div>
+    <div class="box"><h4>Dividendo por ano (€ por ação, bruto)</h4>${chart(l)}<p style="font-size:.8rem">Barras claras: sem documento oficial. Últimos 12 meses: ${fmt(l.proventos_12m,3)} €.</p></div>
+    ${dgrBox(l)}${yocBox(l)}
     <div class="box"><h4>Pagamentos registados</h4><div class="sib-scroll"><table class="mini-t"><tr><th>Pagamento</th><th>€/ação</th><th>Tipo</th><th>Estado</th></tr>
       ${l.eventos.slice(0,14).map(e=>`<tr><td>${dpt(e.data_pagamento)}</td><td>${fmt(e.valor_bruto,4)}</td><td>${e.tipo}</td><td>${e.fonte_url?`<a href="${esc(e.fonte_url)}" target="_blank" rel="noopener"><span class="est est-${e.estado}">${e.estado.replace("_"," ")}</span></a>`:`<span class="est est-${e.estado}">${e.estado.replace("_"," ")}</span>`}</td></tr>${e.nota?`<tr><td colspan="4" class="nt">${esc(e.nota)}</td></tr>`:""}`).join("")||`<tr><td colspan="4">Nenhum pagamento registado.</td></tr>`}
     </table></div></div>
     <div class="box"><h4>Preço</h4>${spark(l.historico_preco_mensal)}<p style="font-size:.8rem">Variação em 12 meses: ${pct(l.variacao_12m_pct)} · Liquidez: ${l.liquidez_mediana_12m_eur==null?"–":Math.round(l.liquidez_mediana_12m_eur/1000).toLocaleString("pt-PT")+" mil €/dia"} · Dias sem negócio: ${pct(l.pct_dias_sem_negocio_12m)} · ISIN ${esc(l.isin)}</p></div>
-    <div class="box"><h4>Histórico de mudanças de situação</h4>${hist.length?`<ul>${hist.map(h=>`<li>${dpt(h.data)}: ${esc(h.rotulo)} (preço ${fmt(h.preco,3)} €; teto ${h.teto?fmt(h.teto,3)+" €":"–"})</li>`).join("")}</ul>`:"<p>Sem registo.</p>"}</div>
+    <div class="box"><h4>Histórico de mudanças de situação</h4>${hist.length?`<ul>${hist.map(h=>`<li>${dpt(h.data)}: ${SL[h.selo][1]} (preço ${fmt(h.preco,3)} €)</li>`).join("")}</ul>`:"<p>Sem registo.</p>"}</div>
   </div></div>`;
 }
 function sim(p){const l=P.linhas.find(x=>x.papel===p),i=document.querySelector(`[data-sim="${p}"]`),o=$("sim-"+p);if(!l||!i||!o)return;
   if(!l.preco){o.textContent="Sem preço para simular.";return}
-  const n=Math.floor((parseFloat(i.value)||0)/l.preco),br=n*l.dpa_medio,lq=br*(1-P.parametros.retencao_irs_pct/100);
+  const S=D(l).serie||{},ult=S[Object.keys(S).sort().pop()],n=Math.floor((parseFloat(i.value)||0)/l.preco),br=n*(ult?ult.valor:0),lq=br*(1-P.parametros.retencao_irs_pct/100);
   o.innerHTML=`${n.toLocaleString("pt-PT")} ações → proventos brutos de <b>${fmt(br,2)} €</b>/ano; <b>${fmt(lq,2)} €</b> líquidos com retenção de ${fmt(P.parametros.retencao_irs_pct,0)}%.`}
 
+function mudancas(v){return v.filter((x,i)=>SL[x.selo]&&(i===0||v[i-1].selo!==x.selo))}
 function extras(){
-  const t=P.taxa,u=P.universo;
-  $("taxa-h").textContent=pct(t.taxa_exigida_pct,2);
-  $("taxa").innerHTML=`<p>Juro das obrigações do Tesouro português a 10 anos, média de ${t.n_obs||"–"} meses: <b>${pct(t.ot10_media12m_pct,2)}</b>${t.ultima_obs?` (última observação ${t.ultima_obs[0]}: ${pct(t.ultima_obs[1],2)})`:""}, mais ${fmt(t.premio_pp,1)} pontos de prémio. Origem: ${esc(t.origem)}${t.lida_em?", lida em "+dpt(t.lida_em):""}. O prémio é um parâmetro do método, não uma estimativa de retorno.</p>`+(P.universo_alertas&&P.universo_alertas.length?`<p><b>Universo:</b> ${P.universo_alertas.map(esc).join(" ")}</p>`:"");
+  const u=P.universo;
   $("univ").textContent=`${u.criterio} Revisto em ${dpt(u.revisado_em)}; próxima revisão em ${dpt(u.proxima_revisao)}. ${P.linhas.length} ações do mercado regulamentado de Lisboa.`;
   if(P.controlo_meta){$("ctrl-rev").textContent=dpt(P.controlo_meta.atualizado);$("ctrl-prox").textContent=dpt(P.controlo_meta.proxima_revisao)}
-  document.querySelectorAll(".p-premio").forEach(x=>x.textContent=fmt(t.premio_pp,1));
-  if(t.taxa_exigida_pct>0){const r=t.taxa_exigida_pct;$("sens-teto").textContent=`O teto é sensível à taxa: +1 ponto na taxa exigida (de ${pct(r,2)} para ${pct(r+1,2)}) reduz o teto em cerca de ${fmt(100*(1-r/(r+1)),1)}%.`}
-  document.querySelectorAll(".p-min").forEach(x=>x.textContent=fmt(t.taxa_minima_pct,1));
-  document.querySelectorAll(".p-faixa").forEach(x=>x.textContent=fmt(t.faixa_pp,0));
   $("autor").textContent=P.autor;
   $("gerado").textContent=new Date(P.gerado_em).toLocaleString("pt-PT",{timeZone:"Europe/Lisbon"})+" (hora de Lisboa)";
-  const H=P.historico_status||{},rows=Object.entries(H).flatMap(([p,v])=>v.map(x=>({p,...x}))).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,40);
-  $("hist").innerHTML=`<div class="sib-scroll"><table class="mini-t"><tr><th>Data</th><th>Empresa</th><th>Nova situação</th><th>Preço</th><th>Teto</th></tr>${rows.map(r=>`<tr><td>${dpt(r.data)}</td><td>${r.p}</td><td style="text-align:left">${esc(r.rotulo)}</td><td>${fmt(r.preco,3)}</td><td>${r.teto?fmt(r.teto,3):"–"}</td></tr>`).join("")}</table></div><p style="font-size:.8rem">O primeiro registo de cada empresa é o início do painel.</p>`;
+  const H=P.historico_status||{},rows=Object.entries(H).flatMap(([p,v])=>mudancas(v).map(x=>({p,...x}))).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,40);
+  $("hist").innerHTML=tabela(["Data","Empresa","Selo","Preço"],rows.map(r=>[dpt(r.data),r.p,SL[r.selo][1],fmt(r.preco,3)]))+`<p style="font-size:.8rem">O primeiro registo de cada empresa é o início da avaliação por selos.</p>`;
   $("gloss").innerHTML=GLOSS.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
-  const qm=P.qualidade_meta;
-  $("foot-q").textContent=qm?`Última leitura: ${qm.gerado_em}. Lucro conferido com o divulgado pelas empresas em ${Object.keys((qm.aceite||{}).conferencia_lucro_2025||{}).length} casos.`:"";
+  $("foot-q").textContent=P.criterios&&P.criterios.caixa_gerado_em?`Última leitura do caixa: ${dpt(P.criterios.caixa_gerado_em)}.`:"";
   $("foot-meta").textContent=`Dados gerados em ${P.gerado_em} UTC · preços coletados em ${P.precos_coletados_em||"–"} UTC`;
 }
 
