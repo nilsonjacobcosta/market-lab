@@ -269,7 +269,7 @@ footer p{color:var(--mut);max-width:90ch}
 <script src="../besst-cotacoes/ordem.js"></script>
 <!-- o número muda junto com o arquivo: sem isso, por até 10 minutos o navegador mistura página nova com script antigo -->
 <script src="quadro.js?v=20261228"></script>
-<script src="leitura.js?v=20261228"></script>
+<script src="leitura.js?v=20261229"></script>
 <script>
 "use strict";
 /* ordem.js: validação, datas e pregões. quadro.js: posição. leitura.js: o que a ficha diz. Aqui: só a tela. */
@@ -315,7 +315,7 @@ const nivelDe = (p) => (["grave", "atencao", "ok"].includes(p.nivel_alerta) ? p.
 const nomeLugar = (l) => (tem(estado.leg.linhas, l) ? estado.leg.linhas[l] : estado.leg.blocos[l]);
 const parada = (q) => Q.contarPregoes(q.data, estado.dataPreco, O.pregaoAnterior) > O.ATRASO_MAX_PREGOES;
 function outrasFaixas(c) {
-  return !noBloco(c) && c.classes.some(t => { const q = estado.porTicker.get(t); return t !== c.codigo && q && typeof q.preco === "number" && !parada(q) && Q.faixaDe(q) !== c.lugar; });
+  return !noBloco(c) && c.classes.some(t => { const q = estado.porTicker.get(t); return t !== c.codigo && q && typeof q.preco === "number" && q.data && !parada(q) && Q.faixaDe(q) !== c.lugar; });
 }
 /* Margem robusta como o Monitor escreve: + abaixo do teto, − acima. */
 function margemTexto(p) { const m = p.margem_robusta; return R.num(m) && R.num(p.preco_teto_robusto) ? (m > 0 ? "+" : "") + pct(m) : null; }
@@ -468,7 +468,7 @@ function itemConta(p, ctx) {
 }
 function montarFicha(i) {
   const L = estado.leg, F = L.ficha, c = estado.r.celulas[i], p = principal(c), comp = estado.modo === "completo", f = estado.fund[c.codigo] || null, naGrade = !noBloco(c);
-  const ctx = {legenda: L, anoRef: estado.anoRef, modo: estado.modo, naGrade, lugar: c.lugar, classes: c.classes.map(t => estado.porTicker.get(t)).filter(Boolean), revisaoSituacoes: (estado.painel.metodo || {}).situacoes_especiais_versao,
+  const ctx = {legenda: L, anoRef: estado.anoRef, modo: estado.modo, naGrade, lugar: c.lugar, classes: c.classes.map(t => estado.porTicker.get(t)).filter(Boolean), revisaoSituacoes: (estado.painel.metodo || {}).situacoes_especiais_versao, dataPreco: estado.dataPreco,
     calor: Q.nivelCalor(p.margem_robusta), motivo: c.lugar === "sem_teto" ? Q.motivoSemTeto(p) : null, anos: Q.anosComProvento(p, estado.anoRef), limLiq: estado.limLiq, controleEm: estado.controleEm, falhaNota: estado.falhaNota};
   const al = R.alertas(p, ctx), nivel = nivelDe(p), dy = R.dyMedio(p, ctx); ctx.quantos = al.length;
   const dl = h("dl"), nota = (t) => h("p", {class: "nota", text: t});
@@ -484,8 +484,8 @@ function montarFicha(i) {
   add(F.dy, h("p", {text: dy.texto}), dy.ressalvas.length ? h("ul", null, dy.ressalvas.map(t => h("li", {text: t}))) : null);
   add(F.criterios, h("ul", null, R.criterios(p, Q.selos(p, f, estado.limLiq), f, ctx).map(x => h("li", null, `${x.nome}: `, h("b", {text: x.valor})))), nota(L.criterios.aviso));
   if (c.classes.length > 1) add(F.classes, h("ul", null, c.classes.map(t => {
-    const q = estado.porTicker.get(t) || {}, tem_ = typeof q.preco === "number", onde = !tem_ ? L.classes.sem_cotacao : q.situacao_especial ? L.bloco.curto.situacao_especial : parada(q) ? L.bloco.curto.cotacao_atrasada : nomeLugar(Q.faixaDe(q)).toLowerCase();
-    return h("li", {text: t + (t === c.codigo ? L.classes.no_quadro : "") + ": " + onde + (comp && tem_ && R.liquidez(q.liquidez_mil) ? preencher(L.classes.valor, {liq: R.liquidez(q.liquidez_mil)}) : "")});
+    const q = estado.porTicker.get(t) || {}, tem_ = typeof q.preco === "number", onde = !tem_ ? L.classes.sem_cotacao : q.situacao_especial ? L.bloco.curto.situacao_especial : !q.data ? L.classes.sem_negocio : parada(q) ? L.bloco.curto.cotacao_atrasada : nomeLugar(Q.faixaDe(q)).toLowerCase();
+    return h("li", {text: t + (t === c.codigo ? L.classes.no_quadro : "") + ": " + onde + (comp && tem_ && q.data && R.liquidez(q.liquidez_mil) ? preencher(L.classes.valor, {liq: R.liquidez(q.liquidez_mil)}) : "")});
   })), nota(c.motivo === "sem_cotacao" ? L.classes.nota_sem_cotacao : p.liquidez_mil > 0 ? L.classes.nota : L.classes.nota_sem_negocio));
   add(F.controle, R.controle(p, letraControle(p), ctx));
   if (c.divergencia) add(F.a_conferir, L.classes.divergencia);

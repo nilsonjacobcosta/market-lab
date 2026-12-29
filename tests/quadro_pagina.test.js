@@ -270,6 +270,27 @@ test("classes na ficha: situação especial vale mais que cotação antiga; sem 
   assert.equal((await lista(() => {})).nota, leg0.classes.nota);
 });
 
+test("preço sem data: a ficha diz que a fonte não mostra negócio, sem data inventada; o prazo de 12 meses é o do painel", async () => {
+  const {d: d0, fechar: f0} = await abrir(), nome = (p) => (p.empresa || "").trim(), pagou = (p) => Object.values(p.proventos_ano || {}).some(v => v > 0);
+  const cod = exemplo(d0, (p, g) => g && pagou(p) && painel0.papeis.filter(q => nome(q) === nome(p) && typeof q.preco === "number").length > 1).dataset.codigo; f0();
+  const painel = clone(painel0), alvo = painel.papeis.find(p => p.ticker === cod);
+  for (const p of painel.papeis) if (nome(p) === nome(alvo)) Object.assign(p, {data: null, liquidez_mil: 0, alertas: ["sem_proventos_12m"], alertas_texto: [""], nivel_alerta: "atencao"});
+  const {w, d, erros, fechar} = await abrir({painel, query: "?vista=quadro&modo=completo"}), b = botoes(d).find(x => nome(papel(x, painel)) === nome(alvo));
+  assert.equal(b.querySelector(".margem.txt").textContent, leg0.bloco.curto.sem_cotacao); b.click();
+  const t = d.getElementById("ficha-corpo").textContent, ref = w.OrdemBESST.dataPredominante(painel.papeis).split("-").reverse().join("/");
+  assert.match(t, /^A fonte não mostra nenhum negócio com esta ação; /); assert.ok(t.includes(leg0.classes.nota_sem_cotacao));
+  const lista = (doc) => [...doc.querySelectorAll("#ficha-corpo dl > div")].find(x => x.querySelector("dt").textContent === leg0.ficha.classes).querySelectorAll("li"), rotulo = ": " + leg0.classes.sem_negocio;
+  for (const li of lista(d)) assert.ok(li.textContent.endsWith(rotulo), li.textContent); // sem "por dia": não há negócio a medir
+  assert.ok(t.includes(`nos 12 meses até ${ref};`), t);
+  assert.doesNotMatch(t, /undefined|null|NaN|—/); assert.deepEqual(erros, []); fechar();
+  /* Só as outras classes sem data: a célula não ganha o "+" de "outra classe em outra faixa", porque elas não têm cotação. */
+  for (const [data, mais] of [[null, false], [painel0.papeis.find(p => p.ticker === cod).data, true]]) {
+    const pn = clone(painel0); for (const p of pn.papeis) if (nome(p) === nome(alvo) && p.ticker !== cod && typeof p.preco === "number") Object.assign(p, {data, liquidez_mil: 0, status_robusto: "nao_se_aplica"});
+    const x = await abrir({painel: pn}), cel = botoes(x.d).find(k => k.dataset.codigo === cod); assert.equal(cel.querySelector(".sim").textContent, cod + (mais ? "+" : "")); cel.click();
+    assert.equal([...lista(x.d)].some(li => li.textContent.endsWith(rotulo)), !mais); x.fechar();
+  }
+});
+
 test("topo: \"a confirmar\" conta as mesmas empresas em que a ficha diz que falta documento", async () => {
   const {d, fechar} = await abrir(); let n = 0;
   for (const b of botoes(d)) { b.click(); if (/Falta confirmar em documento oficial/.test(d.getElementById("ficha-corpo").textContent)) n++; d.getElementById("ficha-fechar").click(); }

@@ -122,6 +122,14 @@ test("bloco à parte: sem teto, sem cotação e cotação atrasada; atrasada per
   assert.equal(por("Mista").codigo, "MIST4"); assert.equal(por("Mista").lugar, "sem_teto"); assert.equal(por("Mista").motivo, null);
 });
 
+test("preço sem data (a fonte não mostra nenhum dia com negócio): a empresa fica sem cotação recente, e a classe com data vale mais", () => {
+  const b = {setor: "Saneamento", preco: 5.01, liquidez_mil: 0, status_robusto: "nao_se_aplica"};
+  const lugar = (...ps) => { const c = Q.posicionar(ps.map((p, i) => ({...b, ticker: "XPTO" + (i + 3), empresa: "X", ...p})), {atraso: (d) => Q.contarPregoes(d, "2026-12-28", O.pregaoAnterior)}).celulas[0]; return [c.codigo, c.lugar, c.motivo]; };
+  assert.deepEqual(lugar({data: null}), ["XPTO3", "sem_cotacao", "sem_cotacao"]);
+  assert.deepEqual(lugar({data: null}, {data: "2026-12-28"}), ["XPTO4", "sem_teto", null]);
+  assert.deepEqual(lugar({data: null}, {data: "2026-11-19"}), ["XPTO4", "sem_cotacao", "cotacao_atrasada"]);
+});
+
 test("setor desconhecido vai para fora do quadro; entradas inválidas são ignoradas", () => {
   const r = Q.posicionar([{ticker: "XPTO3", empresa: "X", setor: "Varejo"}, null, {ticker: "", setor: "Bancos"}, {ticker: "NOVA3", setor: "Bancos", preco: 1, data: "2026-12-11"}]);
   assert.deepEqual(r.foraDoQuadro.map(x => x.motivo), ["setor_desconhecido"]);

@@ -101,7 +101,8 @@ sem = [x["ticker"] for x in p["papeis"] if x["status"] == "sem_cotacao"]
 print(p["pregao_referencia"], len(sem), sem)
 ```
 Compare com os papéis sem cotação do §5.4. Papel **novo** no resultado = possível deslistagem, suspensão ou mudança de código → §5.1.
-Papel com cotação **parada** também é sinal (a fonte pode devolver o último preço de um papel excluído, como OIBR3/4):
+Papel com cotação **parada** também é sinal: a fonte pode devolver o último preço de um papel excluído (OIBR3/4) ou suspenso
+(BSLI3/4, AMBP3). Desde 29/12/2026, a data só avança com negócio (RB 06 §3.1); papel que quase não negocia também aparece aqui:
 ```python
 import json
 from datetime import date

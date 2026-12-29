@@ -1,10 +1,10 @@
-# RB 04 — Calendário de feriados da B3 (`const FERIADOS` em `carteiras/monitor-besst/index.html`)
+# RB 04 — Calendário de feriados da B3 (`FERIADOS`, a mesma lista em três arquivos)
 
-**Última revisão deste runbook:** 2026-11-03 · **Responsável:** Nilson (dono)
+**Última revisão deste runbook:** 2026-12-29 · **Responsável:** Nilson (dono)
 
 ## 1. Objetivo
-Manter na página a lista de dias **sem pregão** da B3. O selo do topo usa essa lista (funções `ehPregao`,
-`pregaoAnterior` e `liveLabel`) para saber qual fechamento era esperado. Com feriado faltando, o selo mostra um falso
+Manter a lista de dias **sem pregão** da B3, igual nas duas páginas e na coleta de preços. O selo do topo usa essa lista (funções
+`ehPregao`, `pregaoAnterior` e `liveLabel`) para saber qual fechamento era esperado. Com feriado faltando, o selo mostra um falso
 "⚠ … a atualização automática atrasou" nesse dia; com um dia útil marcado por engano como feriado, o selo deixa de avisar
 um atraso real.
 
@@ -13,14 +13,15 @@ um atraso real.
   (o de 2026 saiu em 04/12/2025). Concluir até ~20/12.
 - **Por evento**: errata ou novo ofício da B3 durante o ano; feriado nacional novo criado por lei (ex.: 20/11 virou
   nacional em 2024).
-- **Sinal de atraso**: a lista tem só datas provisórias para o ano corrente; ou o comentário da linha ~342 ainda
+- **Sinal de atraso**: a lista tem só datas provisórias para o ano corrente; ou o comentário da linha ~357 ainda
   diz "provisório" para o ano em curso.
 
 ## 3. Arquivos afetados
 | Arquivo | Trecho | Quem lê |
 |---|---|---|
 | `carteiras/besst-cotacoes/ordem.js` | `const FERIADOS = [...]` (mesma lista; o teste `tests/ordem.test.js` falha se divergir) | pregão esperado e aviso de atraso da página Cotações do BESST |
-| `carteiras/monitor-besst/index.html` | linha ~342 (comentário com a fonte) e ~343–344 (`const FERIADOS=new Set([...])`, datas `"AAAA-MM-DD"`) | selo de atualização |
+| `carteiras/monitor-besst/index.html` | linha ~357 (comentário com a fonte) e ~358–359 (`const FERIADOS=new Set([...])`, datas `"AAAA-MM-DD"`) | selo de atualização |
+| `scripts/besst_painel.py` | `FERIADOS = {...}` (mesma lista, desde 29/12/2026; o mesmo teste compara as três) | coleta de preços: papel nenhum recebe data de dia sem pregão (RB 06 §3.1) |
 
 Estado em 03/11/2026: 2026 com 14 datas oficiais; 2027 com 12 datas **provisórias** (feriados nacionais + 24/12 e 31/12).
 O comentário cita o Ofício Circular 054/2025-VNC. **Achado desta revisão:** esse ofício foi **revogado** pelo
@@ -47,9 +48,10 @@ NNN/AAAA-VNC") e se há ofício mais novo revogando-o.
 1. `git pull`.
 2. Abra o ofício do ano seguinte. Anote do Quadro A (Listado) **todas** as datas sem pregão, inclusive pontos facultativos
    (Carnaval) e dias sem sessão (24/12, 31/12). Ignore feriados dos EUA e de SP (a B3 opera).
-3. Edite a linha ~343–344: substitua as datas provisórias do ano pelas oficiais, em ordem, no formato `"AAAA-MM-DD"`.
+3. Edite a linha ~358–359: substitua as datas provisórias do ano pelas oficiais, em ordem, no formato `"AAAA-MM-DD"`. Repita nos
+   outros dois arquivos do §3.
 4. Acrescente as datas **provisórias** do ano depois (para a virada de ano não ficar sem lista), geradas pelo snippet abaixo.
-5. Atualize o comentário da linha ~342 com o número do ofício e "AAAA+1: provisório".
+5. Atualize o comentário da linha ~357 com o número do ofício e "AAAA+1: provisório".
 6. Mantenha os anos anteriores ao corrente apenas se ainda forem úteis (o selo só olha hoje e o pregão anterior;
    pode apagar anos já passados há mais de 1 mês).
 
@@ -73,7 +75,8 @@ Conferência (testado em 03/11/2026): `provisorios(2027)` reproduz exatamente as
 (a B3 pode incluir ou tirar pontos facultativos).
 
 ## 6. Como validar
-Compare a lista da página com a do ofício e confira que todas as datas são dias úteis:
+As três listas têm de ser iguais: `node --test tests/ordem.test.js` falha se uma divergir. Depois,
+compare a lista da página com a do ofício e confira que todas as datas são dias úteis:
 ```python
 import re, datetime
 html = open("carteiras/monitor-besst/index.html", encoding="utf-8").read()
@@ -98,7 +101,7 @@ O selo não deve mostrar "atrasou" num dia sem pregão. Recarregue a página par
 
 ## 7. Como publicar (commit)
 ```bash
-git add carteiras/monitor-besst/index.html manutencao/registro.md
+git add carteiras/monitor-besst/index.html carteiras/besst-cotacoes/ordem.js scripts/besst_painel.py manutencao/registro.md
 git commit -m "Manutenção: feriados B3 <ano> oficiais (Ofício Circular NNN/AAAA-VNC) e <ano+1> provisório"
 git pull --rebase && git push
 ```
@@ -114,9 +117,11 @@ O GitHub Pages republica sozinho em 1–2 minutos (rotina "pages-build-deploymen
 Em `manutencao/registro.md`.
 
 ## 10. Riscos e cuidados
-- A rotina de coleta (`monitor-besst.yml`) **não** lê esta lista: em feriado ela roda, não acha preço novo, mas
-  **faz commit mesmo assim** (`gerado_em` e `coletado_em_utc` do `painel.json` mudam a cada execução; preços e
-  `pregao_referencia` ficam iguais). A lista só afeta o selo da página.
+- Em feriado, a rotina de coleta (`monitor-besst.yml`) roda, não acha preço novo, mas **faz commit mesmo assim** (`gerado_em` e
+  `coletado_em_utc` do `painel.json` mudam a cada execução; preços e `pregao_referencia` ficam iguais).
+- Na coleta, a lista é a segunda trava: o que decide a data é o volume. Feriado esquecido não vira data de negócio, porque a
+  fonte não mostra volume nele. Dia útil marcado por engano faz o preço e a data voltarem um pregão nas coletas perto
+  das 23h e de madrugada (RB 06 §3.1). De manhã, com o volume no lugar, o dia vale mesmo estando na lista.
 - Dias com horário especial (Quarta-feira de Cinzas abre às 13h) **têm** pregão: não entram na lista.
 - O selo usa Brasília fixo em UTC−3 (sem horário de verão desde 2019). Se o horário de verão voltar, revisar `brt()`
-  na linha ~345.
+  na linha ~360.

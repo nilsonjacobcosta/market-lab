@@ -121,7 +121,7 @@
       queda: num(p.tendencia) ? br(Math.abs(p.tendencia), 0) + "%" : null, queda_exata: num(p.tendencia) ? pct(Math.abs(p.tendencia)) : null,
       op_queda: !c ? "" : c.menor === ultimo ? preencher(P.queda_fora, {ano: ultimo}) : c.usados.includes(ultimo) ? P.queda_dentro : "",
       op_media_extra: a.extras.length ? preencher(P.media_extra, {anos: juntar(a.extras)}) : "", op_media_lacuna: a.lacunas.length ? preencher(P.media_lacuna, {anos: juntar(a.lacunas)}) : "",
-      media_simples: num(m) && m >= MARGEM_MIN, ultimo_pago: comPagamento.length ? comPagamento[comPagamento.length - 1] : null, data: dataBR(p.data),
+      media_simples: num(m) && m >= MARGEM_MIN, ultimo_pago: comPagamento.length ? comPagamento[comPagamento.length - 1] : null, data: dataBR(ctx.dataPreco),
       dy12: pct(p.dy_12m), dym: pct(p.dy_medio), robusto: reais(p.dpa_robusto),
       /* "cerca de": o painel publica DY e margem já arredondados. */
       vezes: vezes === null ? null : vezes > 10 ? "mais de 10" : cerca(br(vezes, 1)), parte: vezes === null ? null : vezes < 0.01 ? "menos de 1%" : cerca(br(vezes * 100, 0) + "%"),
@@ -140,7 +140,7 @@
       situacao: oque && oque + termos, op_fato: fato ? preencher(P.fato, {data: fato}) : "", op_revisao: revisao ? preencher(P.revisao, {data: revisao}) : "",
     };
   }
-  /* ctx: {legenda, anoRef, modo, naGrade, classes: papéis da empresa, revisaoSituacoes}. Os graves vêm primeiro; o resto, na ordem do Monitor. */
+  /* ctx: {legenda, anoRef, modo, naGrade, classes: papéis da empresa, revisaoSituacoes, dataPreco: a do painel, e não a do papel}. Os graves vêm primeiro; o resto, na ordem do Monitor. */
   const GRAVES = ["situacao_especial", "sem_negociacao", "margem_extrema"];
   function alertas(p, ctx) {
     const L = ctx.legenda, campos = camposDosAlertas(p, ctx), codigos = lista(p.alertas).filter(c => typeof c === "string");

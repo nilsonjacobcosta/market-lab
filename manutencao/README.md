@@ -37,7 +37,7 @@ consiga repetir a manutenção **sem depender da memória de conversas anteriore
 | [runbooks/01-controle-acionario.md](runbooks/01-controle-acionario.md) | `estatais.json` (estatal, privada, controlador) | a cada 60 dias + eventos | Não (conferência mensal **planejada**) |
 | [runbooks/02-situacoes-especiais.md](runbooks/02-situacoes-especiais.md) | `situacoes_especiais.json` (RJ, falência, liquidação, OPA) | mensal + eventos | Não |
 | [runbooks/03-universo-papeis.md](runbooks/03-universo-papeis.md) | `universo.json` (entrada/saída, ticker novo, deslistagem; quem saiu e por quê) | trimestral + eventos | Não |
-| [runbooks/04-feriados-b3.md](runbooks/04-feriados-b3.md) | `const FERIADOS` no `index.html` | anual (dezembro) | Não |
+| [runbooks/04-feriados-b3.md](runbooks/04-feriados-b3.md) | Lista de feriados (`FERIADOS`), igual em três arquivos | anual (dezembro) | Não |
 | [runbooks/05-mapa-ticker-cvm.md](runbooks/05-mapa-ticker-cvm.md) | `mapa_ticker_cvm.csv` (exceções ticker → CD_CVM) | quando aparecer "sem CD_CVM" | Não |
 | [runbooks/06-falha-coleta-precos.md](runbooks/06-falha-coleta-precos.md) | Falha na coleta de preços/proventos (Yahoo) e selo de atraso | quando o selo mostrar ⚠ | Rotina diária automática |
 | [runbooks/07-falha-qualidade-financeira.md](runbooks/07-falha-qualidade-financeira.md) | Aceite reprovado na qualidade financeira (beta) | quando a rotina falhar | Rotina diária automática |
@@ -60,7 +60,7 @@ consiga repetir a manutenção **sem depender da memória de conversas anteriore
 | Controle acionário | `dados/besst/estatais.json` | **Manual** (RB 01) |
 | Situações especiais | `dados/besst/situacoes_especiais.json` | **Manual** (RB 02) |
 | Exceções ticker → CVM | `dados/besst/mapa_ticker_cvm.csv` | **Manual** (RB 05) |
-| Feriados da B3 | `carteiras/monitor-besst/index.html` (`const FERIADOS`, linha ~343) | **Manual** (RB 04) |
+| Feriados da B3 | `FERIADOS`, a mesma lista em `carteiras/monitor-besst/index.html`, `carteiras/besst-cotacoes/ordem.js` e `scripts/besst_painel.py` | **Manual** (RB 04) |
 
 **Importante:** editar `estatais.json`, `situacoes_especiais.json` ou `universo.json` **não muda a página na hora**.
 O `painel.json` só é recalculado quando a rotina diária roda (ou quando você roda `python3 scripts/besst_painel.py`
