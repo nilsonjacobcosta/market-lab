@@ -225,3 +225,11 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 - Conferência real em 29/12/2026, só de leitura, no GitHub Actions (tarefa `coleta-de-prova`): coleta e aceite aprovados, com dados até 28/12/2026.
 - O aceite deixa de reprovar por um furo isolado no primeiro ou no último domingo; no último dia, o valor continua obrigatório.
 - Revisão por dois avaliadores de IA que não viram a construção; as correções estão no pedido. Falta conferir em celular real, em leitor de tela e no Safari.
+
+## 29/12/2026 — Terminal do Bitcoin: sala Mineração e blocos
+- Terceira sala pronta: força de mineração, parte das taxas, próximo halving, blocos, dificuldade e quanto rende minerar, com sete fichas. Entram 14 séries do Bitview, contas em `scripts/terminal/mineracao.py` e a conferência delas na coleta.
+- A mempool.space ficou de fora: os termos, lidos em 29/12/2026, não proíbem nem autorizam republicar os dados. Sem ela, não há fila de transações ao vivo.
+- O eixo em escala logarítmica de `por-mercado/grafico.js` passa a mostrar só potências de 10 quando haveria mais de 18 marcas. As fichas que já existiam no Terminal não mudam: têm no máximo 17.
+- Revisão por dois avaliadores de IA que não viram a construção. O achado mais sério, já corrigido: um dia sem valor na fonte podia parar a coleta inteira.
+- O arquivo publicado antes não tem os campos novos: até a primeira coleta depois do merge, a sala avisa e as outras seguem.
+- Falta conferir em celular real, em leitor de tela e no Safari.

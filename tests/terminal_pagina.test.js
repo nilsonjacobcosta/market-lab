@@ -218,5 +218,20 @@ test("arquivo de antes da sala de mineração: ela avisa, e o resto segue", asyn
 
 test("mineração: as frases acompanham recorde, força em alta e menor receita", async () => {
   const d = structuredClone(DADOS), m = d.mineracao; m.forca.recorde = m.forca.valor; m.aperto = {agora: false, periodos: []}; m.hashprice.menor = m.hashprice.valor;
-  const p = await abrir("#aperto", {dados: d}), t = p.$("#sala-mineracao").textContent; assert.match(t, /É o maior nível já visto/); assert.match(t, /a força vem crescendo/); assert.match(t, /É o menor valor desde 2012/); assert.deepEqual(p.erros, []);
+  const p = await abrir("#aperto", {dados: d}), t = p.$("#sala-mineracao").textContent; assert.match(t, /É o maior nível já visto/); assert.match(t, /a força foi maior, na média, que nos 30 anteriores/); assert.match(t, /É o menor valor desde 2012/); assert.deepEqual(p.erros, []);
+});
+
+test("mineração: véspera do halving, depois dele e perto do recorde", async () => {
+  const t = async (mudar) => { const d = structuredClone(DADOS); mudar(d.mineracao, d); const p = await abrir("?sala=mineracao&modo=avancado", {dados: d}); assert.deepEqual(p.erros, []); return p.$("#sala-mineracao").textContent; };
+  assert.match(await t((m) => { m.halving.faltam = 10; m.ajuste.faltam = 10; }), /falta menos de 1 dia, por volta[\s\S]*blocos, em menos de 1 dia/);
+  const depois = await t((m) => { m.halving = {faltam: 209990, bloco: 1260000, agora: 1.5625, depois: 0.78125}; });
+  assert.match(depois, /cria hoje 1,5625 bitcoins e passará a criar 0,78125/); assert.match(depois, /desde o último halving\./, "sem a data do halving novo em eventos.json, a página não mostra a do anterior");
+  assert.match(await t((m) => { m.forca.valor = m.forca.recorde * 0.997; }), /Está 0,3% abaixo do recorde/);
+  assert.match(await t((m, d) => { m.aperto = {agora: true, periodos: [["2026-12-01", d.ultimo_dia, 24, 20]]}; }), /há 24 dias, com pausas\./);
+});
+
+test("mineração: cada botão de ficha tem nome próprio, e o cartão ampliado leva a escolha da janela", async () => {
+  const p = await abrir("?sala=mineracao&modo=avancado"), nomes = p.$$("#sala-mineracao .ver").map((b) => b.getAttribute("aria-label"));
+  assert.equal(nomes.length, 7); assert.equal(new Set(nomes).size, 7); assert.equal(p.$(".m-corte .ampliar"), null);
+  await p.tocar(p.$(".m-forca .ampliar")); await p.tocar(p.$('.m-forca [data-anos="0"]')); assert.ok(p.$$('[data-anos="0"]').every((b) => b.getAttribute("aria-pressed") === "true")); assert.equal(p.$("[data-aviso-log]").hidden, false);
 });

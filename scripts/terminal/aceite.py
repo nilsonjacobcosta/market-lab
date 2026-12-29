@@ -154,6 +154,11 @@ def _mineracao(d: dict, cat: dict, tamanhos: dict[str, int]) -> list[str]:
         erros.append("mineração: ajuste de dificuldade fora da regra da rede")
     if not 0 < f["valor"] <= f["recorde"] * 1.0001 or not 5 <= m["blocos"]["minutos"] <= 30 or not 0 <= m["receita"]["taxa30"] <= 100:
         erros.append("mineração: força, ritmo dos blocos ou taxa fora do esperado")
+    if not 0 <= m["receita"]["taxas_dia"] <= m["receita"]["dia"] or not 10_000 <= m["blocos"]["transacoes_dia"] <= 5_000_000:
+        erros.append("mineração: taxas maiores que a receita, ou transações fora da ordem de grandeza")
+    cheios = [x for x in m["diario"]["valores"].get("cheios") or [] if x is not None]
+    if len(cheios) > 1 and abs(cheios[-1] - cheios[-2]) > 30:   # média de 7 dias: de um dia para o outro, ela muda pouco
+        erros.append(f"mineração: o espaço usado foi de {cheios[-2]}% para {cheios[-1]}% em um dia")
     if m["aperto"]["agora"] != (bool(m["aperto"]["periodos"]) and m["aperto"]["periodos"][-1][1] == d["ultimo_dia"]):
         erros.append("mineração: períodos de aperto não batem com o dia de hoje")
     for parte, tamanho in tamanhos.items():

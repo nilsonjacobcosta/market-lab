@@ -78,8 +78,12 @@
     tela.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") sair(); });
     tela.addEventListener("blur", sair);
     tela.addEventListener("keydown", (e) => {
-      if (!geo || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
-      e.preventDefault(); const p = (geo.x.ate - geo.x.de) / 100;
+      if (!geo || !["ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"].includes(e.key)) return;
+      e.preventDefault(); const total = geo.x.ate - geo.x.de, longe = {PageUp: -total / 10, PageDown: total / 10}[e.key];
+      if (longe) { ler((cursor ?? geo.x.ate) + longe); return; }
+      // com uma linha principal, cada seta anda um ponto; sem ela, 1% da janela
+      const vis = (geo.op.guia || []).filter((q) => q[0] >= geo.x.de && q[0] <= geo.x.ate), p = total / 100;
+      if (vis.length > 1 && e.key.startsWith("Arrow")) { const i = cursor == null ? vis.length : vis.findIndex((q) => q[0] >= cursor), j = Math.min(vis.length - 1, Math.max(0, i + (e.key === "ArrowLeft" ? -1 : 1))); ler(vis[j][0]); return; }
       ler({ArrowLeft: (cursor ?? geo.x.ate) - p, ArrowRight: (cursor ?? geo.x.ate) + p, Home: geo.x.de, End: geo.x.ate}[e.key]);
     });
     const ro = new ResizeObserver(desenhar); ro.observe(tela);

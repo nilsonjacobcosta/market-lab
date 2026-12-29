@@ -19,6 +19,15 @@ def moedas_por_bloco(altura: int) -> float:
     return 50 / 2 ** (altura // HALVING)
 
 
+def media_com_furos(v: list, n: int, faltas: int = 2) -> list:
+    """Média dos últimos n dias com valor; None se faltarem mais que `faltas`. Um dia sem dado não apaga a semana dele."""
+    out = []
+    for i in range(len(v)):
+        x = [y for y in v[max(0, i - n + 1):i + 1] if y is not None]
+        out.append(sum(x) / len(x) if i + 1 >= n and len(x) >= n - faltas else None)
+    return out
+
+
 def soma(v: list, n: int) -> list:
     m = c.media(v, n)
     return [None if x is None else x * n for x in m]
@@ -48,13 +57,19 @@ def conferir(s: dict[str, list], de: int) -> None:
 
 def ajustes(dificuldade: list, de: int) -> list[tuple[int, float]]:
     """Cada mudança de dificuldade: (posição do dia, variação em %)."""
-    return [(i, (dificuldade[i] / dificuldade[i - 1] - 1) * 100) for i in range(max(1, de), len(dificuldade))
-            if None not in (dificuldade[i], dificuldade[i - 1]) and dificuldade[i] != dificuldade[i - 1]]
+    out, antes = [], None
+    for i, x in enumerate(dificuldade):
+        if x is None:
+            continue
+        if antes is not None and x != antes and i >= de:
+            out.append((i, (x / antes - 1) * 100))
+        antes = x
+    return out
 
 
 def series(s: dict[str, list]) -> dict[str, list]:
     escala = lambda v, k: [None if x is None else x / k for x in v]  # noqa: E731
-    forca7, receita = escala(s["hashrate_sma_1w"], EH), c.media(s["coinbase_sum_24h_usd"], 7)
+    forca7, receita = escala(s["hashrate_sma_1w"], EH), media_com_furos(s["coinbase_sum_24h_usd"], 7)
     return {"forca7": forca7, "forca30": escala(s["hashrate_sma_1m"], EH), "forca60": escala(s["hashrate_sma_2m"], EH),
             "dificuldade": escala(s["difficulty"], TRILHAO), "receita": receita, "taxa30": s["fee_share_1m"],
             "hashprice": c.razao(receita, forca7, PH / EH), "cheios": s["block_fullness_avg_1w"]}
@@ -71,7 +86,9 @@ def montar(s: dict[str, list], de: int, semanas: list[int], recentes: list[int],
     aj = ajustes(s["difficulty"], de)
     aperto = c.periodos_abaixo([None] * de + c.razao(v["forca30"], v["forca60"])[de:], 1, FOLGA_APERTO)
     taxa = [x for x in v["taxa30"][de:] if x is not None]
-    n7 = blocos[fim] - blocos[fim - 7]
+    antes = next(i for i in range(fim - 7, 0, -1) if blocos[i] is not None)   # sem valor há 7 dias, vale o dia anterior com valor
+    por_dia = (blocos[fim] - blocos[antes]) / (fim - antes)
+    media7 = lambda k: media_com_furos(s[k][fim - 6:], 7)[-1]  # noqa: E731
     ajuste = lambda x: [c.dia(x[0]), round(x[1], 2)]  # noqa: E731
     curto = lambda dias: {k: [None if x[i] is None else c.arredondar(x[i]) for i in dias] for k, x in v.items()}  # noqa: E731
     return {
@@ -81,10 +98,10 @@ def montar(s: dict[str, list], de: int, semanas: list[int], recentes: list[int],
                    "maior_queda": ajuste(min(aj, key=lambda x: x[1])), "maior_alta": ajuste(max(aj, key=lambda x: x[1]))},
         "forca": {"valor": c.arredondar(v["forca7"][fim], 7), "recorde": c.arredondar(recorde[0], 7), "recorde_em": c.dia(-recorde[1])},
         "aperto": {"agora": v["forca30"][fim] < v["forca60"][fim], "periodos": [[c.dia(a), c.dia(b), b - a + 1, n] for a, b, n in aperto]},
-        "receita": {"dia": c.arredondar(v["receita"][fim], 7), "taxas_dia": c.arredondar(sum(s["fees_sum_24h_usd"][fim - 6:]) / 7, 7), "taxa30": round(v["taxa30"][fim], 3),
+        "receita": {"dia": c.arredondar(v["receita"][fim], 7), "taxas_dia": c.arredondar(media7("fees_sum_24h_usd"), 7), "taxa30": round(v["taxa30"][fim], 3),
                     "acima_de_5": sum(x > 5 for x in taxa), "dias": len(taxa)},
         "hashprice": {"valor": c.arredondar(v["hashprice"][fim], 7), "menor": c.arredondar(menor[0], 7), "menor_em": c.dia(menor[1])},
-        "blocos": {"em_7_dias": n7, "minutos": round(7 * 1_440 / n7, 2), "cheios": round(v["cheios"][fim], 2), "transacoes_dia": round(sum(s["tx_count_sum_24h"][fim - 6:]) / 7)},
+        "blocos": {"por_dia": round(por_dia, 2), "minutos": round(1_440 / por_dia, 2), "cheios": round(v["cheios"][fim], 2), "transacoes_dia": round(media7("tx_count_sum_24h"))},
         "semanal": {"de": de_grafico, "passo": 7, "valores": curto(semanas)},
         "diario": {"de": c.dia(recentes[0]), "passo": 1, "valores": curto(recentes)},
     }

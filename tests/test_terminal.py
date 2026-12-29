@@ -102,7 +102,7 @@ class FichasTests(unittest.TestCase):
             self.assertTrue(nivel in ("C", None) or f["pesquisa"].get("refs"), f"{k}: nível sem estudo citado")
             self.assertGreaterEqual(len(f["pesquisa"].get("refs", [])), 2 if nivel == "controverso" else 0, f"{k}: os dois lados")
             self.assertLessEqual(set(f.get("origens", [])), set(T["mineracao"]["origens"]), k)
-        certas = {"forca": "A força de mineração aumentou", "aperto": "A rede perdeu força há pouco tempo", "dificuldade": "Demoram mais, até o próximo ajuste", "hashprice": "Perto da metade",
+        certas = {"forca": "a força de mineração aumentava", "aperto": "A rede perdeu força há pouco tempo", "dificuldade": "Demoram mais, até o próximo ajuste", "hashprice": "Perto da metade",
                   "taxas": "Que diminuam", "halving": "as moedas novas de cada bloco", "blocos": "espaço preenchido por transações sem pressa"}
         self.assertEqual({k: f["rapida"]["opcoes"][f["rapida"]["certa"]] for k, f in MINAS.items()}, certas)
 

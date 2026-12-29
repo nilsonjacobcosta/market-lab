@@ -481,6 +481,7 @@
  },
  "mineracao": {
   "pergunta": "Quem mantém a rede funcionando, e quem paga por isso?",
+  "apresenta": "Mineradores são donos de máquinas que disputam o direito de registrar o próximo bloco, um pacote de transações. Cada tentativa é um palpite, como em um sorteio. Quem acerta recebe moedas novas e taxas.",
   "origens": {
    "ribbons": {
     "texto": "Bitcoin Magazine, sobre o indicador de Charles Edwards",
@@ -514,23 +515,23 @@
      ]
     },
     "rapida": {
-     "pergunta": "O preço sobe muito. No estudo citado, o que costumou vir depois?",
+     "pergunta": "No período do estudo em que houve relação, o preço subia e depois:",
      "opcoes": [
-      "A força de mineração aumentou",
-      "A força de mineração não mudou"
+      "a força de mineração aumentava",
+      "a força de mineração não mudava"
      ],
      "certa": 0,
-     "explica": "Com o preço maior, minerar rende mais e novas máquinas entram. Foi o preço que puxou a força, e não o contrário."
+     "explica": "Com o preço maior, minerar rende mais, e novas máquinas podem entrar. Isso apareceu em um dos dois períodos do estudo; no outro, não houve relação."
     }
    },
    "aperto": {
-    "nome": "Mineradores desligando máquinas",
+    "nome": "Força em queda recente",
     "termo": "Hash Ribbons (30 e 60 dias)",
     "busca": "capitulacao minerador hashrate media 30 60 aperto fitas",
     "serie": "Média de 30 dias",
-    "pergunta": "Parte das máquinas foi desligada nas últimas semanas?",
-    "oque": "Compara a força média de 30 dias com a de 60. Quando a curta fica abaixo da longa, a rede perdeu força há pouco tempo.",
-    "como": "Os motivos variam: preço em queda, halving, calor, corte de energia ou proibição em um país. A faixa colorida mostra cada período.",
+    "pergunta": "A rede perdeu força nas últimas semanas?",
+    "oque": "Compara a força média de 30 dias com a de 60. Quando a curta fica abaixo da longa, os últimos 30 dias tiveram, na média, menos força que os 30 anteriores.",
+    "como": "Os motivos variam: máquinas desligadas porque o preço caiu, por um halving, por calor ou por proibição em um país. Se a diferença for pequena, pode ser só sorte. A faixa colorida mostra cada período.",
     "nao": "Que a queda do preço acabou. Houve períodos assim em altas e em quedas, e alguns duraram poucos dias.",
     "regra": "Média de 30 dias da força de mineração menor que a de 60 dias. A versão mais conhecida, de Charles Edwards, também exige que o preço volte a subir; esta não usa o preço.",
     "pesquisa": {
@@ -558,7 +559,7 @@
     "pergunta": "Ficou mais difícil ou mais fácil achar um bloco?",
     "oque": "O tamanho do desafio que as máquinas precisam vencer. A rede o refaz a cada 2.016 blocos, cerca de duas semanas.",
     "como": "Se os blocos saíram depressa demais, ela aumenta; se demoraram, diminui. Assim o ritmo volta para perto de 10 minutos, com muitas ou poucas máquinas.",
-    "nao": "Se minerar dá lucro. Uma queda diz que máquinas saíram, sem dizer por quê.",
+    "nao": "Se minerar dá lucro. Uma queda diz que os blocos demoraram mais: podem ter saído máquinas ou, se ela for pequena, foi sorte.",
     "regra": "Regra da rede: a cada 2.016 blocos, dificuldade anterior × 14 dias ÷ tempo que eles levaram, com limite de 4 vezes para cima ou para baixo.",
     "pesquisa": {
      "nivel": null,
@@ -579,9 +580,9 @@
     "termo": "Hashprice",
     "busca": "mineracao receita lucro maquina ph custo energia",
     "serie": "Receita por PH/s, em dólares por dia",
-    "pergunta": "Quanto uma máquina recebe por dia pelo trabalho que faz?",
+    "pergunta": "Quanto se recebe por dia para cada PH/s de força?",
     "oque": "A receita diária dos mineradores, em dólares, dividida pela força da rede. É o que recebe, em média, quem tem 1 PH/s, o mesmo que cinco máquinas de 200 TH/s.",
-    "como": "Sobe com o preço e com as taxas; cai quando mais máquinas dividem o mesmo bolo e a cada halving. A tendência longa é de queda, porque as máquinas ficam mais eficientes.",
+    "como": "Sobe com o preço e com as taxas; cai a cada halving e quando a dificuldade aumenta. A tendência longa é de queda, porque as máquinas ficam mais eficientes.",
     "nao": "Se há lucro. Isso depende da energia e da máquina de cada um, que a rede não mostra.",
     "regra": "Média de 7 dias da receita (moedas novas e taxas, ao preço de cada bloco) ÷ força média de 7 dias, em PH/s.",
     "pesquisa": {
@@ -595,13 +596,13 @@
      "galaxy"
     ],
     "rapida": {
-     "pergunta": "O preço fica parado, e a força da rede dobra. O que cada PH/s passa a receber?",
+     "pergunta": "O preço fica parado, e a força da rede dobra. Depois que a dificuldade se ajusta, o que cada PH/s passa a receber?",
      "opcoes": [
       "O mesmo de antes",
       "Perto da metade"
      ],
      "certa": 1,
-     "explica": "O bolo é quase o mesmo, e o dobro de máquinas divide."
+     "explica": "Até o ajuste, os blocos saem mais depressa, e quase nada muda. Depois, o ritmo volta ao normal, e o dobro de força divide o mesmo bolo."
     }
    },
    "taxas": {
@@ -646,7 +647,7 @@
     "regra": "Próximo múltiplo de 210.000 − altura do último bloco do dia. Data = blocos que faltam × 10 minutos.",
     "pesquisa": {
      "nivel": "controverso",
-     "texto": "um estudo de 2025, com várias criptomoedas, achou retorno anormal negativo nos dias em volta do halving, com mais negócios antes da data e devolução depois. Um estudo de 2019 concluiu o oposto para o Bitcoin: o corte leva a um valor maior ao longo dos anos. Os prazos e os métodos são diferentes, e o de 2019 só tinha dois halvings.",
+     "texto": "um estudo de 2025, com várias criptomoedas, achou retorno anormal negativo nos dias em volta do halving, com mais negócios antes da data e devolução depois. Um estudo de 2019 olhou para outro prazo e concluiu que, no Bitcoin, o corte leva a um valor maior; na época, só tinha havido dois halvings. Os prazos e os métodos são diferentes.",
      "refs": [
       "liu",
       "meynkhard"
