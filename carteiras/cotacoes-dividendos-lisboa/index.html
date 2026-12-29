@@ -133,19 +133,19 @@ tr:last-child td{border-bottom:0}
   <header>
     <div class="eyebrow"><a href="../../">market-lab</a> · carteiras de dividendos · <a href="../../portugal/monitor/">Monitor Portugal</a></div>
     <h1>Cotações Dividendos Lisboa</h1>
-    <p>Página didática: cotações atrasadas, em widgets do TradingView, das cotadas portuguesas do <a href="../../portugal/monitor/">Monitor Portugal</a>, numa ordem de leitura explicada. O objetivo é aprender a ler cotação, liquidez e preço-teto juntos.</p>
+    <p>Página didática: cotações atrasadas, em widgets do TradingView, das cotadas portuguesas do <a href="../../portugal/monitor/">Monitor Portugal</a>, numa ordem de leitura explicada. O objetivo é aprender a ler cotação, liquidez e sustentabilidade do dividendo juntos.</p>
     <div class="faixa" id="faixa" role="note">Para estudo. Não use para operar. Cotações atrasadas podem diferir das de um intermediário financeiro.</div>
-    <div class="aviso" id="aviso-fixo"><b>Material educativo.</b> Lista organizada por critério matemático sobre dividendos passados. Não é recomendação de investimento. O preço-teto depende de proventos passados, que podem não se repetir.</div>
+    <div class="aviso" id="aviso-fixo"><b>Material educativo.</b> Lista organizada pelas regras da Skill Dividend Growth Global sobre dividendos e contas passadas. Não é recomendação de investimento.</div>
   </header>
 <div id="selo-dados" data-painel="lisboa-cotacoes"></div>
 <section class="pq" aria-label="Para que serve este painel">
-<p><b>Para que serve:</b> Aprender a ler cotação, liquidez e preço-teto juntos, nas cotadas portuguesas do Monitor Portugal, numa ordem de leitura sempre igual.</p>
+<p><b>Para que serve:</b> Aprender a ler cotação, liquidez e sustentabilidade do dividendo juntos, nas cotadas portuguesas do Monitor Portugal, numa ordem de leitura sempre igual.</p>
 <details>
 <summary>O que mostra, como ler e o que não mostra</summary>
 <dl>
 <dt>O que mostra</dt><dd>Dois grupos: Núcleo (16 papéis, liquidez mediana de 12 meses de 100 mil € por dia ou mais) e Em observação (14), com tabela e widget do TradingView (cotação atrasada). Iniciante: até 6 por grupo.</dd>
-<dt>Como ler</dt><dd>Clique em “Carregar cotações” e leia a tabela de cima para baixo: primeiro os papéis com preço abaixo do preço-teto robusto, depois os demais, cada grupo por liquidez. Dá para trocar para ordem alfabética.</dd>
-<dt>O que não mostra</dt><dd>A ordem não indica qualidade, risco nem preço justo. Em observação há pouca negociação, o que dificulta comprar ou vender ao preço mostrado. Papéis sem proventos conferidos ficam fora da lista. Não prevê nem recomenda.</dd>
+<dt>Como ler</dt><dd>Clique em “Carregar cotações” e leia a tabela de cima para baixo: primeiro o selo e o motivo, depois os anos de aumento e o crescimento real; dentro de cada selo, a ordem é por liquidez. Dá para trocar para ordem alfabética.</dd>
+<dt>O que não mostra</dt><dd>A ordem não é indicação de compra nem de venda, e o selo não usa o preço. Em observação há pouca negociação, o que dificulta comprar ou vender ao preço mostrado. Parte dos dividendos está por conferir em documento oficial. Não prevê nem recomenda.</dd>
 </dl>
 </details>
 </section>
@@ -228,6 +228,7 @@ const dcurta = (s) => (ehData(s) ? `${s.slice(8, 10)}/${s.slice(5, 7)}` : "—")
 const dbr = (s) => (ehData(s) ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : "—");
 const lista = (x) => (Array.isArray(x) ? x : []);
 const fmt1 = (x) => (typeof x === "number" ? x.toFixed(1).replace(".", ",") : "—");
+const pct = (x) => (typeof x === "number" ? fmt1(x) + "%" : "—");
 const fmtInt = (x) => (typeof x === "number" ? Math.round(x / 1000).toLocaleString("pt-PT") : "—");
 
 function urlSimbolo(papel) { return `https://www.tradingview.com/symbols/EURONEXT-${encodeURIComponent(papel)}/`; }
@@ -309,13 +310,15 @@ function htmlAlerta(l) {
     : avisos.map(a => String(a.texto || "")).join(" ");
   return `<b>${esc(nivel)}</b>${t ? ": " + esc(t) : ""}`;
 }
-function htmlTabela(itens, ref) {
-  const av = estado.modo === "avancado", F = {acima: "Acima do teto", ate10: "Até 10% abaixo do teto", "10a30": "10% a 30% abaixo do teto", mais30: "Mais de 30% abaixo do teto", conferir: "Abaixo do teto · conferir dados", sem_margem: "—"};
-  const cab = `<th scope="col">Papel</th><th scope="col">Empresa</th><th scope="col">Faixa de margem (preço de ${esc(dcurta(ref))})</th>${av ? `<th scope="col">Margem (+ abaixo do teto, − acima) em ${esc(dcurta(ref))}</th><th scope="col">Liquidez (mil € por dia)</th><th scope="col">Data do preço</th><th scope="col">Controlo</th>` : ""}<th scope="col">Alerta</th>`;
+function htmlTabela(itens) {
+  const av = estado.modo === "avancado";
+  const cab = `<th scope="col">Papel</th><th scope="col">Empresa</th><th scope="col">Selo e motivo</th><th scope="col">Anos de aumento</th><th scope="col">DGR real 3 anos</th>${av ? `<th scope="col">DGR real 5 anos</th><th scope="col">Cobertura</th><th scope="col">Dívida/EBITDA</th><th scope="col">Confiança</th><th scope="col">Liquidez (mil € por dia)</th><th scope="col">Data do preço</th><th scope="col">Controlo</th>` : ""}<th scope="col">Alerta</th>`;
   const linhas = itens.map(it => {
-    const l = it.l, sem = aprovado(l.papel) ? "" : ` <span class="sem-teste">· ${estado.cfg.matriz_teste.reprovados.includes(l.papel) ? "não abre no widget" : "sem teste no widget"}</span>`;
+    const l = it.l, d = l.dgi, sem = aprovado(l.papel) ? "" : ` <span class="sem-teste">· ${estado.cfg.matriz_teste.reprovados.includes(l.papel) ? "não abre no widget" : "sem teste no widget"}</span>`;
     const ctrl = l.controlo || {}, cat = CONTROLE[ctrl.categoria] || ctrl.categoria || "—";
-    return `<tr><th scope="row"><a href="${esc(urlSimbolo(l.papel))}" rel="noopener noreferrer nofollow" target="_blank">${esc(l.papel)}</a>${sem}</th><td>${esc(l.nome)}</td><td>${esc(F[it.faixa] || "")}</td>${av ? `<td class="n">${fmt1(O.margemRobusta(l))}%</td><td class="n">${fmtInt(l.liquidez_mediana_12m_eur)}</td><td class="n">${esc(dcurta(l.data_preco))}</td><td>${esc(cat)}${ctrl.confianca === "baixa" ? ` (${esc(estado.cfg.controle_a_confirmar)})` : ""}</td>` : ""}<td>${htmlAlerta(l)}</td></tr>`;
+    const real = d.dgr_real || {};
+    const cob = d.cobertura === "nao_coberto" ? "não coberto" : pct(d.cobertura);
+    return `<tr><th scope="row"><a href="${esc(urlSimbolo(l.papel))}" rel="noopener noreferrer nofollow" target="_blank">${esc(l.papel)}</a>${sem}</th><td>${esc(l.nome)}</td><td><b>${esc(d.selo)}</b><br><span class="nota">${esc((d.motivos || []).join("; "))}</span></td><td class="n">${esc(d.anos_aumento)}</td><td class="n">${pct(real["3"])}</td>${av ? `<td class="n">${pct(real["5"])}</td><td class="n">${cob}</td><td class="n">${d.setor === "financeira" ? "não se aplica" : fmt1(d.divida_ebitda)}</td><td>${esc(d.confianca)}</td><td class="n">${fmtInt(l.liquidez_mediana_12m_eur)}</td><td class="n">${esc(dcurta(l.data_preco))}</td><td>${esc(cat)}${ctrl.confianca === "baixa" ? ` (${esc(estado.cfg.controle_a_confirmar)})` : ""}</td>` : ""}<td>${htmlAlerta(l)}</td></tr>`;
   }).join("");
   return `<div class="tabwrap" tabindex="0" role="region" aria-label="Tabela dos papéis exibidos"><table><caption class="sr">Papéis desta página, na ordem de leitura</caption><thead><tr>${cab}</tr></thead><tbody>${linhas}</tbody></table></div>`;
 }
@@ -331,16 +334,14 @@ function desenharPainel() {
   const painel = $("painel"), g = grupoAtual(), ref = estado.dataPreco;
   const d = listaDoGrupo(), nPag = d.paginas.length, pg = Math.min(estado.pagina, Math.max(0, nPag - 1)); estado.pagina = pg;
   const itens = d.paginas[pg] || [];
-  const abaixo = d.todos.principal.filter(i => i.grupo === "abaixo").length, total = d.todos.principal.length;
-  const conferir = d.todos.principal.filter(i => i.faixa === "conferir").length;
+  const total = d.todos.principal.length;
   const ref8 = dbr(ref);
-  let resumo = `<b>${abaixo} de ${total}</b> papéis do grupo ${esc(g.nome)} estão abaixo do preço-teto robusto no preço de ${esc(ref8)}.`;
-  if (abaixo === 0) resumo += " Nenhum papel deste grupo passa pelos critérios abaixo do teto; a lista traz os demais, por liquidez.";
-  if (conferir) resumo += ` ${conferir} ${conferir === 1 ? "papel marcado" : "papéis marcados"} "conferir" ${conferir === 1 ? "aparece" : "aparecem"} depois, com dado a verificar.`;
+  const cont = Object.entries(O.SELOS).map(([nome, k]) => [nome, d.todos.principal.filter(i => i.grupo === k).length]).filter(x => x[1]);
+  let resumo = `<b>${total}</b> papéis do grupo ${esc(g.nome)}: ${cont.map(([nome, n]) => `${n} em ${esc(nome)}`).join(", ")}.`;
   if (d.todos.fora.length) resumo += ` ${d.todos.fora.length} ${d.todos.fora.length === 1 ? "papel ficou" : "papéis ficaram"} fora dos critérios (veja "Fora dos critérios").`;
   if (estado.modo === "iniciante" && itens.length < total) resumo += ` O modo Iniciante mostra ${itens.length} de ${total} papéis (os primeiros na ordem de leitura); não aparecer aqui não significa pior nem melhor. O modo Avançado traz todos.`;
   if (estado.modo === "iniciante" && estado.ordem === "alfabetica") resumo += " A ordem alfabética muda só a ordem dos papéis mostrados, não quais aparecem.";
-  if (!total) resumo = `Nenhum papel de ${esc(g.nome)} passa pelos critérios no preço de ${esc(ref8)}; veja "Fora dos critérios".`;
+  if (!total) resumo = `Nenhum papel de ${esc(g.nome)} tem análise no preço de ${esc(ref8)}; veja "Fora dos critérios".`;
   const pager = estado.modo === "avancado" && nPag > 1 ? `<div class="pager" role="group" aria-label="Páginas de papéis"><button type="button" class="btn" id="btn-ant"${pg === 0 ? " disabled" : ""}>Anterior</button><button type="button" class="btn" id="btn-prox"${pg >= nPag - 1 ? " disabled" : ""}>Próximos ${estado.cfg.limites.pagina}</button><span class="nota">${pg * estado.cfg.limites.pagina + 1}–${pg * estado.cfg.limites.pagina + itens.length} de ${total}</span></div>` : "";
   const comTeste = itens.filter(it => aprovado(it.l.papel));
   painel.innerHTML = `<div class="cab-conj" style="margin-bottom:14px">
@@ -351,7 +352,7 @@ function desenharPainel() {
     <p class="nota"><b>Como ler.</b> ${esc(g.como_ler)}</p></div>
     ${pager}
     <div class="carga" id="carga"><div class="reserva" id="reserva" role="status" hidden></div><div id="host"></div></div>
-    <div style="margin-top:12px">${itens.length ? `<p class="nota">${esc(estado.cfg.aviso_ordem_tabela)}</p>` + htmlTabela(itens, ref) : '<div class="vazio">Nenhum papel para mostrar nesta página.</div>'}</div>
+    <div style="margin-top:12px">${itens.length ? `<p class="nota">${esc(estado.cfg.aviso_ordem_tabela)}</p>` + htmlTabela(itens) : '<div class="vazio">Nenhum papel para mostrar nesta página.</div>'}</div>
     <div style="margin-top:12px">${htmlFora(d.todos.fora)}</div>`;
   const carga = $("carga"), host = $("host"), reserva = $("reserva");
   const titulo = `${g.nome}: ${itens.length ? itens[0].l.papel + " a " + itens[itens.length - 1].l.papel : ""}`;

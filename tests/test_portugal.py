@@ -201,6 +201,48 @@ class Grupos(unittest.TestCase):
         self.assertIn("fora_nucleo", [a["codigo"] for a in l["alertas"]])
 
 
+class Selos(unittest.TestCase):
+    """Critérios da Skill Dividend Growth Global aplicados a Lisboa."""
+    PAR = json.loads((RAIZ / "dados/portugal/dgi_parametros.json").read_text(encoding="utf-8"))
+
+    def linha(self, papel="XYZ", **k):
+        anos = [str(a) for a in range(2021, 2026)]
+        d = {"papel": papel, "preco": 10.0, "cadastro_completo": True, "proventos_por_ano": {a: 0.5 for a in anos},
+             "estado_por_ano": {a: ["oficial"] for a in anos}, "qualidade": {}}
+        d.update(k); return d
+
+    def fonte(self, v=0.4):
+        return {"precos_mes": {"2015-01": 10}, "divs_fonte": [[f"{a}-05-01", v] for a in range(2015, 2026)]}
+
+    def test_todos_os_papeis_tem_setor(self):
+        self.assertEqual(set(self.PAR["setores"]), {p["papel"] for p in UNIVERSO["papeis"]})
+
+    def test_serie_usa_cadastro_desde_2021_e_marca_divergencia(self):
+        s = pt.selos_pt.serie_dividendos(self.linha(), self.fonte(), self.PAR)
+        self.assertEqual(list(s)[0], "2015")
+        self.assertEqual((s["2020"]["valor"], s["2020"]["fonte"]), (0.4, "cotacoes"))
+        self.assertEqual((s["2021"]["valor"], s["2021"]["fonte"], s["2021"]["valor_cotacoes"]), (0.5, "cadastro", 0.4))
+
+    def test_extraordinario_fica_de_fora(self):
+        s = pt.selos_pt.serie_dividendos(self.linha("NOS"), self.fonte(), self.PAR)
+        self.assertAlmostEqual(s["2023"]["valor"], 0.5 - 0.152)
+
+    def test_sem_contas_e_dados_insuficientes(self):
+        r = pt.selos_pt.avaliar(self.linha(), self.fonte(), [], self.PAR, "2026-12-29")
+        self.assertEqual(r["selo"], "DADOS INSUFICIENTES")
+
+    def test_sem_dividendo_no_ultimo_ano_e_risco(self):
+        l = self.linha(proventos_por_ano={str(a): 0.0 for a in range(2021, 2026)})
+        r = pt.selos_pt.avaliar(l, {"precos_mes": {"2015-01": 1}, "divs_fonte": []}, [], self.PAR, "2026-12-29")
+        self.assertEqual(r["selo"], "RISCO DE CORTE")
+
+    def test_cobertura_ciclico_usa_media_e_fcf_negativo_nao_cobre(self):
+        cx = [{"ano": 2021 + i, "fcf": 100, "div_pagos": 40 + 10 * i} for i in range(5)]
+        self.assertEqual(pt.selos_pt.cobertura("ciclico", cx, {}), 60.0)
+        self.assertEqual(pt.selos_pt.cobertura("geral", cx, {}), 80.0)
+        self.assertEqual(pt.selos_pt.cobertura("geral", [{"ano": 2025, "fcf": -1, "div_pagos": 5}], {}), "nao_coberto")
+
+
 class J2Pagina(unittest.TestCase):
     def test_pagina_tem_avisos_e_nao_tem_linguagem_de_compra(self):
         html = (RAIZ / "portugal/monitor/index.html").read_text(encoding="utf-8")

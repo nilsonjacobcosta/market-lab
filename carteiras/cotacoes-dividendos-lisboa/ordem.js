@@ -9,32 +9,17 @@
   const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
   const num = (x) => (typeof x === "number" && isFinite(x) ? x : null);
 
-  /* Devolve {grupo: "abaixo"|"acima"|"fora", motivo} para um papel. Exclusões primeiro. */
+  /* Selos da Skill Dividend Growth Global, na ordem em que aparecem na leitura. */
+  const SELOS = {"ARISTOCRATA DE ELITE": "elite", "CRESCIMENTO SÓLIDO": "solido", "EM OBSERVAÇÃO": "observacao",
+    "FALSO ARISTOCRATA / ALERTA": "falso", "DADOS INSUFICIENTES": "insuficiente", "RISCO DE CORTE": "risco"};
+  const RANK = {elite: 0, solido: 1, observacao: 2, falso: 3, insuficiente: 4, risco: 5};
+
+  /* Devolve {grupo: chave do selo | "fora", motivo} para um papel. Exclusões primeiro. */
   function classificar(l) {
     if (num(l.preco) === null) return {grupo: "fora", motivo: "sem_cotacao"};
-    if (l.status === "em_cadastro") return {grupo: "fora", motivo: "em_cadastro"};
-    if (l.status === "sem_proventos") return {grupo: "fora", motivo: "sem_proventos"};
-    if (num(l.teto_robusto) === null) return {grupo: "fora", motivo: "sem_teto"};
-    if (l.status === "abaixo") return {grupo: "abaixo", motivo: null};
-    if (l.status === "abaixo_conferir" || l.status === "acima") return {grupo: "acima", motivo: null};
-    return {grupo: "fora", motivo: "outro"};
-  }
-
-  /* Margem em relação ao teto robusto, em % do preço: positiva = preço abaixo do teto. */
-  function margemRobusta(l) {
-    if (num(l.preco) === null || num(l.teto_robusto) === null || l.preco <= 0) return null;
-    return ((l.teto_robusto - l.preco) / l.preco) * 100;
-  }
-
-  /* Faixa de margem (descritiva; não altera a ordem). */
-  function faixa(l) {
-    if (l.status === "abaixo_conferir") return "conferir";
-    const m = margemRobusta(l);
-    if (m === null) return "sem_margem";
-    if (m < 0) return "acima";
-    if (m < 10) return "ate10";
-    if (m < 30) return "10a30";
-    return "mais30";
+    const selo = l.dgi && SELOS[l.dgi.selo];
+    if (!selo) return {grupo: "fora", motivo: "sem_analise"};
+    return {grupo: selo, motivo: null};
   }
 
   /* Nível de alerta a partir da lista do painel: grave > atencao > ok. */
@@ -45,17 +30,16 @@
     return "ok";
   }
 
-  const RANK = {abaixo: 0, acima: 1};
   function porCriterio(a, b) {
     return (RANK[a.grupo] - RANK[b.grupo]) || (b.l.liquidez_mediana_12m_eur - a.l.liquidez_mediana_12m_eur) || cmp(a.l.papel, b.l.papel);
   }
 
-  /* linhas: lista do painel.json. grupo: "nucleo" | "observacao". Devolve {principal, fora}, cada item {l, grupo, motivo, faixa}. */
+  /* linhas: lista do painel.json. grupo: "nucleo" | "observacao". Devolve {principal, fora}, cada item {l, grupo, motivo}. */
   function ordenar(linhas, grupo) {
     const principal = [], fora = [];
     for (const l of linhas) {
       if (grupo && l.grupo !== grupo) continue;
-      const c = classificar(l), item = {l, grupo: c.grupo, motivo: c.motivo, faixa: faixa(l)};
+      const c = classificar(l), item = {l, grupo: c.grupo, motivo: c.motivo};
       (c.grupo === "fora" ? fora : principal).push(item);
     }
     principal.sort(porCriterio);
@@ -102,6 +86,6 @@
     return linhas.filter(l => num(l.preco) !== null && typeof l.data_preco === "string" && l.data_preco < fecho).length;
   }
 
-  const API = {LIM_PAGINA, LIM_IFRAMES, INICIANTE_MAX, classificar, margemRobusta, faixa, nivelAlerta, ordenar, alfabetica, iniciante, paginas, validar, dataPredominante, defasados};
+  const API = {LIM_PAGINA, LIM_IFRAMES, INICIANTE_MAX, SELOS, classificar, nivelAlerta, ordenar, alfabetica, iniciante, paginas, validar, dataPredominante, defasados};
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.OrdemLisboa = API;
 })(typeof self !== "undefined" ? self : this);

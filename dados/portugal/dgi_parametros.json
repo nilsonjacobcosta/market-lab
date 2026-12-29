@@ -1,0 +1,19 @@
+{
+ "skill": "dividend-growth-global 1.0.0 (25/12/2026)",
+ "residencia": "PT",
+ "horizonte": 15,
+ "ano_inicial": 2015,
+ "setores": {
+  "BCP": "financeira", "FLEXD": "financeira",
+  "EDP": "utility", "EDPR": "utility", "RENE": "utility",
+  "JMT": "defensivo", "SON": "defensivo", "NOS": "defensivo",
+  "ALTR": "ciclico", "NVG": "ciclico", "SEM": "ciclico", "COR": "ciclico", "GALP": "ciclico", "EGL": "ciclico",
+  "TDSA": "ciclico", "MAR": "ciclico", "SCT": "ciclico", "IBS": "ciclico", "ESON": "ciclico",
+  "CTT": "geral", "PHR": "geral", "IPR": "geral", "NBA": "geral", "GLINT": "geral", "RAM": "geral",
+  "SLBEN": "geral", "FCP": "geral", "SCP": "geral", "SNC": "geral", "MCP": "geral"
+ },
+ "extraordinarios": [
+  {"papel": "NOS", "ano": "2023", "valor": 0.152, "fonte": "nota do cadastro oficial de proventos"},
+  {"papel": "NOS", "ano": "2025", "valor": 0.05, "fonte": "nota do cadastro oficial de proventos"}
+ ]
+}

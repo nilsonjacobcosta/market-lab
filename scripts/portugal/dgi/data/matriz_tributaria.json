@@ -1,0 +1,20 @@
+{
+  "versao": "2026-12-25",
+  "fonte": "PwC Worldwide Tax Summaries (guia secundário; não substitui lei nem tratado)",
+  "escopo": "Dividendo ordinário, pessoa física, participação pequena. REIT tem regra própria.",
+  "imposto_residencia_pct": {
+    "BR": {"aliquota": 15, "nota": "Lei 14.754/2023, na declaração anual. O crédito exige tratado ou reciprocidade."},
+    "PT": {"aliquota": 28, "nota": "Taxa especial, com opção pelo englobamento. Crédito: artigo 81.º do CIRS."},
+    "US": {"aliquota": 15, "nota": "Premissa: dividendo qualificado na faixa de 15% (existem 0% e 20%), sem o adicional de 3,8%."}
+  },
+  "paises": {
+    "EUA":         {"geral": 30,     "BR": 30,     "PT": 15,   "US": 0,    "revisao": "2026-09-04", "url": "https://taxsummaries.pwc.com/United-States/Corporate/Withholding-taxes"},
+    "Reino Unido": {"geral": 0,      "BR": 0,      "PT": 0,    "US": 0,    "revisao": "2026-07-23", "url": "https://taxsummaries.pwc.com/quick-charts/withholding-tax-wht-rates"},
+    "Alemanha":    {"geral": 26.375, "BR": 26.375, "PT": 15,   "US": 15,   "revisao": "2026-06-30", "url": "https://taxsummaries.pwc.com/germany/corporate/withholding-taxes"},
+    "Franca":      {"geral": 12.8,   "BR": 12.8,   "PT": 12.8, "US": 12.8, "revisao": "2026-04-24", "url": "https://taxsummaries.pwc.com/france/corporate/withholding-taxes"},
+    "Suica":       {"geral": 35,     "BR": 15,     "PT": 15,   "US": 15,   "revisao": "2026-07-01", "url": "https://taxsummaries.pwc.com/switzerland/corporate/withholding-taxes"},
+    "Holanda":     {"geral": 15,     "BR": 15,     "PT": 10,   "US": 15,   "revisao": "2026-05-29", "url": "https://taxsummaries.pwc.com/netherlands/corporate/withholding-taxes"},
+    "Espanha":     {"geral": 19,     "BR": 15,     "PT": 15,   "US": 15,   "revisao": "2026-06-30", "url": "https://taxsummaries.pwc.com/spain/corporate/withholding-taxes"},
+    "Italia":      {"geral": 26,     "BR": 15,     "PT": 15,   "US": 15,   "revisao": "2026-07-13", "url": "https://taxsummaries.pwc.com/italy/corporate/withholding-taxes"}
+  }
+}
