@@ -1,26 +1,41 @@
-"""Conferência temporária (só leitura): as duas séries do Japão pelo coletor de verdade. Não vai para o main."""
-import base64, datetime as dt, json, os, sys, time, urllib.request, zlib
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "mercados"))
-import aceite, fontes
-import coletar_mercados as col
-AGORA = dt.datetime.now(dt.timezone.utc); HOJE = AGORA.date(); CAT = col.carregar_catalogo(); PUB = json.load(open("_dados/mercados.json", encoding="utf-8"))
-tempos = {}
-def buscar(u):
-    a = time.time(); r = col.baixar(u); tempos[u[:90]] = (round(time.time() - a, 1), len(r)); return r
-a = time.time(); novo = col.coletar(CAT, buscar, PUB, AGORA, 0.4); print("COLETA", round(time.time() - a, 1), "s")
-print("ACEITE", aceite.isolar_opcionais(novo, CAT, HOJE), aceite.validar(novo, CAT, HOJE, PUB)); print("STATUS", {i: (b["status"], b.get("motivo")) for i, b in novo["series"].items() if b["status"] != "ok"}, len(novo["series"]))
-for i in ("juros_jp_boj", "infl_jp_12m"):
-    s = next(x for x in CAT if x["id"] == i); u = col.enderecos(s, HOJE)[0]; b = novo["series"][i]; c = buscar(u); a = time.time(); br = col.ler(s, c)
-    print("SERIE", i, b["fonte"], "| url", u, "| resposta", len(c), "| leitura", round(time.time() - a, 1), "s | brutos", len(br), br[0], br[-1], "| pontos", len(b["pontos"]), b["pontos"][0], b["pontos"][-1], b["status"])
-    if i == "juros_jp_boj":
-        m = [q for k, q in enumerate(br) if q[0] >= "2000" and (not k or q[1] != br[k - 1][1])]; print("MUDANCAS brutas", m); p = b["pontos"]; print("MUDANCAS semanais", [q for k, q in enumerate(p) if not k or q[1] != p[k - 1][1]])
-        # sem_meta: a fonte não pode ter valor nas épocas preenchidas
-        puros = dict(fontes.ler_bis(c, "D.JP")); print("DOCUMENTADOS na fonte:", [(d, puros.get(d)) for d, _ in s["pontos_documentados"]], "dias da fonte nas lacunas:", sum("2000-01-01" <= d < "2000-08-11" or "2001-03-19" <= d < "2006-03-09" or "2013-04-04" <= d < "2016-09-21" for d in puros))
-    else: print("AMOSTRA", [q for q in b["pontos"] if q[0][:4] in ("2000", "2009", "2014", "2026")])
-for u in (next(s for s in CAT if s["id"] == i)["url_fonte"] for i in ("juros_jp_boj", "infl_jp_12m")):
+"""Conferência temporária (só leitura): fontes para o painel da China. Não vai para o main."""
+import csv, io, json, time, urllib.request, zipfile, datetime as dt, re
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) market-lab (github.com/nilsonjacobcosta/market-lab)"}
+def pegar(u, t=60):
+    a = time.time()
     try:
-        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": col.UA}), timeout=40) as r: t = r.read().decode("utf-8", "replace"); print("PAGINA", r.status, r.geturl(), len(t), t[:120].replace("\n", " "), "| JP" , "Japan" in t)
-    except Exception as e: print("PAGINA ERRO", u, repr(e))
-print("TEMPOS", sorted(tempos.items(), key=lambda x: -x[1][0])[:5])
-b64 = base64.b64encode(zlib.compress(json.dumps(novo, ensure_ascii=False, separators=(",", ":")).encode(), 9)).decode()
-for i in range(0, len(b64), 3000): print("DADOS|" + b64[i:i + 3000])
+        with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=t) as r:
+            b = r.read(); print(f"OK {r.status} {len(b)} bytes {time.time()-a:.1f}s mod={r.headers.get('Last-Modified')} | {u[:170]}"); return b
+    except Exception as e: print(f"ERRO {e!r} {time.time()-a:.1f}s | {u[:170]}"); return None
+def bis(nome):
+    b = pegar(f"https://data.bis.org/static/bulk/{nome}_csv_flat.zip"); z = zipfile.ZipFile(io.BytesIO(b)); n = z.namelist()[0]; print("dentro", n, z.getinfo(n).file_size); L = []
+    with z.open(n) as f:
+        cab = next(f)
+        for lin in f:
+            if b",CN: China," in lin: L.append(lin)
+    return [{k.split(":")[0]: v for k, v in x.items()} for x in csv.DictReader(io.StringIO((cab + b"".join(L)).decode("utf-8-sig")))]
+r = bis("WS_CBPOL"); print("META", {k: v[:3000] for k, v in r[0].items()})
+print("NOTAS", {k: sorted({x[k] for x in r})[:4] for k in r[0] if k not in ("TIME_PERIOD", "OBS_VALUE") and len({x[k] for x in r}) < 12})
+for fr in ("D", "M"):
+    s = sorted((x["TIME_PERIOD"], x["OBS_VALUE"]) for x in r if x["FREQ"].startswith(fr)); print("FREQ", fr, len(s), s[:2], s[-2:]); ant = None; m = []
+    for d, v in s:
+        if v != ant: m.append((d, v))
+        ant = v
+    print("MUDANCAS", len(m), m)
+    if fr == "D":
+        k = [dt.date.fromisoformat(d) for d, v in s if v not in ("", "NaN")]; print("LACUNAS", [(str(a), str(b)) for a, b in zip(k, k[1:]) if (b - a).days > 5], "fim de semana", sum(x.weekday() > 4 for x in k))
+c = bis("WS_LONG_CPI"); print("CPI META", {k: v[:2500] for k, v in c[0].items()})
+for u in sorted({(x["FREQ"], x["UNIT_MEASURE"]) for x in c}):
+    s = sorted((x["TIME_PERIOD"], x["OBS_VALUE"]) for x in c if (x["FREQ"], x["UNIT_MEASURE"]) == u); print("CPI", u, len(s), s[:3], s[-26:])
+    if u[0].startswith("M") and "771" in u[1]: print("CPI_TUDO", json.dumps(s))
+def yahoo(cod, iv, ini="1999-12-01"):
+    p1 = int(dt.datetime.fromisoformat(ini + "T00:00:00+00:00").timestamp()); b = pegar(f"https://query1.finance.yahoo.com/v8/finance/chart/{cod}?period1={p1}&period2={int(time.time())}&interval={iv}")
+    if not b: return []
+    j = json.loads(b)["chart"]["result"][0]; q = j["indicators"]["quote"][0]["close"]; print("  ", {k: j["meta"].get(k) for k in ("symbol", "longName", "shortName", "currency", "instrumentType", "exchangeTimezoneName", "dataGranularity", "regularMarketPrice")})
+    return [(dt.datetime.fromtimestamp(t, dt.timezone.utc).date().isoformat(), v) for t, v in zip(j["timestamp"], q)]
+for iv in ("1wk", "1d"):
+    s = yahoo("CNY=X", iv); ok = [x for x in s if x[1] is not None]; print("CNY", iv, len(s), "nulos", len(s) - len(ok), ok[:3], ok[-3:]); D = [dt.date.fromisoformat(d) for d, _ in ok]
+    print("  LACUNAS", [(str(a), str(b)) for a, b in zip(D, D[1:]) if (b - a).days > (10 if iv == "1wk" else 6)]); print("  SALTOS", [(a[0], a[1], b[0], b[1]) for a, b in zip(ok, ok[1:]) if abs(b[1] / a[1] - 1) > .015])
+    print("CNYDADOS", iv, json.dumps([(d, round(v, 4)) for d, v in ok]) if iv == "1wk" else json.dumps([(d, round(v, 4)) for d, v in ok if d[8:] < "08"][:900]))
+for u in ("https://www.bis.org/statistics/cbpol/cbpol_doc.pdf", "https://data.bis.org/help/legal", "https://data.bis.org/topics/CPI", "http://www.pbc.gov.cn/en/3688110/3688172/index.html", "http://www.pbc.gov.cn/zhengcehuobisi/125207/125213/125440/125838/125888/2943018/index.html", "http://www.pbc.gov.cn/zhengcehuobisi/125207/125213/125440/125835/index.html", "http://www.pbc.gov.cn/zhengcehuobisi/125207/125213/125440/3876551/index.html", "https://www.chinamoney.com.cn/english/bmklpr/", "https://www.stats.gov.cn/english/PressRelease/", "https://www.federalreserve.gov/releases/h10/hist/dat00_ch.htm"):
+    b = pegar(u); t = re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>|\s+", " ", (b or b"").decode("utf-8", "replace"), flags=re.S); print("   ", re.sub(r" +", " ", t)[:1500] if not (b or b"").startswith(b"%PDF") else "PDF")
