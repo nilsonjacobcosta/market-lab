@@ -1,5 +1,5 @@
 {
- "descricao": "Os 20 indicadores do Terminal de estudo do Bitcoin: de que séries do Bitview cada um sai e com que conta. Textos e famílias ficam em monitor/terminal-bitcoin/textos.json.",
+ "descricao": "Os 20 indicadores e as linhas de referência do Terminal de estudo do Bitcoin: de que séries do Bitview cada um sai e com que conta. Textos e famílias ficam em monitor/terminal-bitcoin/textos.json.",
  "fonte": {"nome": "Bitview", "url": "https://bitview.space", "licenca": "CC BY 4.0", "licenca_url": "https://creativecommons.org/licenses/by/4.0/"},
  "preco": "price_close",
  "custo": "realized_price",
@@ -30,5 +30,22 @@
   {"id": "liveliness", "conta": "serie", "series": ["liveliness"], "faixa": [0.2, 1]},
   {"id": "sellside", "conta": "serie", "series": ["sell_side_risk_ratio_1w"], "faixa": [0.0005, 2]}
  ],
- "niveis": {"p200w": "price_sma_200w", "p200d": "price_sma_200d", "sth_mvrv": "sth_realized_price", "mvrv": "realized_price", "lth_mvrv": "lth_realized_price"}
+ "niveis": {"p200w": "price_sma_200w", "p200d": "price_sma_200d", "sth_mvrv": "sth_realized_price", "mvrv": "realized_price", "lth_mvrv": "lth_realized_price"},
+ "referencias": {
+  "descricao": "Linhas em dólares da sala Preço e custos. As que têm 'indicador' usam a razão já calculada para ele; as outras são refeitas na coleta com séries mais simples (a conta tem o nome do id). 'faixa' vale para preço ÷ linha.",
+  "apoio": ["transferred_price"],
+  "itens": [
+   {"id": "vaulted", "serie": "vaulted_price", "faixa": [0.02, 10]},
+   {"id": "p200w", "serie": "price_sma_200w", "indicador": "p200w"},
+   {"id": "p200d", "serie": "price_sma_200d", "indicador": "p200d"},
+   {"id": "tmm", "serie": "true_market_mean", "faixa": [0.1, 20]},
+   {"id": "sth_mvrv", "serie": "sth_realized_price", "indicador": "sth_mvrv"},
+   {"id": "cvdd", "serie": "cvdd", "faixa": [0.2, 50]},
+   {"id": "mvrv", "serie": "realized_price", "indicador": "mvrv"},
+   {"id": "lth_mvrv", "serie": "lth_realized_price", "indicador": "lth_mvrv"},
+   {"id": "balanced", "serie": "balanced_price", "faixa": [0.3, 60]},
+   {"id": "delta", "serie": "delta_price", "faixa": [0.3, 100]},
+   {"id": "p50w", "serie": "price_sma_350d", "faixa": [0.1, 20]}
+  ]
+ }
 }
