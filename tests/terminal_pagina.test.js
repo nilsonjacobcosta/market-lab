@@ -124,7 +124,7 @@ test("salas: a primeira visita abre Preço e custos, os endereços antigos abrem
   }
   const p = await abrir(); assert.ok(!p.w.location.search, "a visita comum tem o endereço limpo");
   await p.tocar(p.$('[data-sala="rede"]')); assert.equal(p.w.location.search, "?sala=rede");
-  p.d.dispatchEvent(new p.w.KeyboardEvent("keydown", {key: "4", bubbles: true})); assert.equal(sala(p), "mineracao");
+  p.d.dispatchEvent(new p.w.KeyboardEvent("keydown", {key: "4", bubbles: true})); assert.equal(sala(p), "mineracao"); assert.equal(p.$$("#sala-mineracao .parte").length, 6);
   p.$("#q").dispatchEvent(new p.w.KeyboardEvent("keydown", {key: "2", bubbles: true})); assert.equal(sala(p), "mineracao", "número digitado na busca não troca de sala");
 });
 
@@ -196,4 +196,42 @@ test("cartão ampliado: tira o resto do alcance, e trocar de sala ou Esc devolve
 test("um dia só abaixo: singular e porcentagem que não vira zero", async () => {
   const d = structuredClone(DADOS); Object.assign(d.referencias.linhas.delta, {abaixo: 1, menor: 0.99, periodos: [["2026-12-24", "2026-12-24", 1, 1]]});
   const p = await abrir("#delta", {dados: d}); assert.match(p.$("#f-corpo").textContent, /desde então, 1 ficou\./); assert.match(p.$('.lin-nivel[data-ficha="delta"] em').textContent, /^1 \(menos de 0,1%\)$/);
+});
+
+test("Mineração e blocos: os cartões trazem os números da coleta, e as fichas abrem sobre a sala", async () => {
+  const p = await abrir("?sala=mineracao&modo=avancado"), m = DADOS.mineracao, t = (s) => p.$(s).textContent, br = (x) => String(x).replace(/\B(?=(\d{3})+$)/g, ".");
+  assert.deepEqual(visiveis(p), ["mineracao"]); assert.deepEqual(p.erros, []);
+  assert.match(t(".m-corte .grande"), new RegExp(`^${br(m.halving.faltam)} blocos`)); assert.match(t(".m-dif"), new RegExp(`em ${br(m.ajuste.faltam)} blocos`));
+  assert.equal(p.$$(".ajustes li").length, m.ajuste.ultimos.length); assert.doesNotMatch(t("#sala-mineracao"), /undefined|NaN|[{}]|−0,0%/);
+  await p.tocar(p.$('[data-anos="1"]')); assert.equal(p.$('[data-anos="1"]').getAttribute("aria-pressed"), "true");
+  for (const [id, f] of Object.entries(TEXTOS.mineracao.fichas)) {
+    const q = await abrir("#" + id), c = q.$("#f-corpo").textContent; assert.equal(q.titulo(), f.termo); assert.equal(sala(q), "mineracao"); assert.doesNotMatch(c, /undefined|NaN|[{}]/, id); assert.deepEqual(q.erros, [], id);
+  }
+  await p.buscar("taxas"); await p.tocar(p.$('#achados [data-ficha="taxas"]')); assert.equal(p.titulo(), "Fee share");
+});
+
+test("arquivo de antes da sala de mineração: ela avisa, e o resto segue", async () => {
+  const d = structuredClone(DADOS); delete d.mineracao;
+  const p = await abrir("?sala=mineracao", {dados: d}); assert.match(p.$("#sala-mineracao").textContent, /chegam na próxima coleta/); assert.deepEqual(p.erros, []);
+  await p.tocar(p.$('[data-sala="preco"]')); assert.equal(p.$$(".lin-nivel").length, 11);
+});
+
+test("mineração: as frases acompanham recorde, força em alta e menor receita", async () => {
+  const d = structuredClone(DADOS), m = d.mineracao; m.forca.recorde = m.forca.valor; m.aperto = {agora: false, periodos: []}; m.hashprice.menor = m.hashprice.valor;
+  const p = await abrir("#aperto", {dados: d}), t = p.$("#sala-mineracao").textContent; assert.match(t, /É o maior nível já visto/); assert.match(t, /a força foi maior, na média, que nos 30 anteriores/); assert.match(t, /É o menor valor desde 2012/); assert.deepEqual(p.erros, []);
+});
+
+test("mineração: véspera do halving, depois dele e perto do recorde", async () => {
+  const t = async (mudar) => { const d = structuredClone(DADOS); mudar(d.mineracao, d); const p = await abrir("?sala=mineracao&modo=avancado", {dados: d}); assert.deepEqual(p.erros, []); return p.$("#sala-mineracao").textContent; };
+  assert.match(await t((m) => { m.halving.faltam = 10; m.ajuste.faltam = 10; }), /falta menos de 1 dia, por volta[\s\S]*blocos, em menos de 1 dia/);
+  const depois = await t((m) => { m.halving = {faltam: 209990, bloco: 1260000, agora: 1.5625, depois: 0.78125}; });
+  assert.match(depois, /cria hoje 1,5625 bitcoins e passará a criar 0,78125/); assert.match(depois, /desde o último halving\./, "sem a data do halving novo em eventos.json, a página não mostra a do anterior");
+  assert.match(await t((m) => { m.forca.valor = m.forca.recorde * 0.997; }), /Está 0,3% abaixo do recorde/);
+  assert.match(await t((m, d) => { m.aperto = {agora: true, periodos: [["2026-12-01", d.ultimo_dia, 24, 20]]}; }), /há 24 dias, com pausas\./);
+});
+
+test("mineração: cada botão de ficha tem nome próprio, e o cartão ampliado leva a escolha da janela", async () => {
+  const p = await abrir("?sala=mineracao&modo=avancado"), nomes = p.$$("#sala-mineracao .ver").map((b) => b.getAttribute("aria-label"));
+  assert.equal(nomes.length, 7); assert.equal(new Set(nomes).size, 7); assert.equal(p.$(".m-corte .ampliar"), null);
+  await p.tocar(p.$(".m-forca .ampliar")); await p.tocar(p.$('.m-forca [data-anos="0"]')); assert.ok(p.$$('[data-anos="0"]').every((b) => b.getAttribute("aria-pressed") === "true")); assert.equal(p.$("[data-aviso-log]").hidden, false);
 });

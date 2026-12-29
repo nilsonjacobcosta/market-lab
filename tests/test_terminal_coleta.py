@@ -22,7 +22,7 @@ PASTA = RAIZ / "scripts" / "terminal"
 
 def carregar():
     """Importa os módulos da pasta sem deixar rastro: scripts/mercados também tem um aceite.py, e os testes rodam juntos."""
-    antes, nomes = sys.path[:], ("aceite", "contas", "coletar_terminal", "gerar_amostra")
+    antes, nomes = sys.path[:], ("aceite", "contas", "mineracao", "coletar_terminal", "gerar_amostra")
     guardados = {n: sys.modules.pop(n) for n in nomes if n in sys.modules}
     sys.path.insert(0, str(PASTA))
     try:
@@ -34,7 +34,7 @@ def carregar():
         sys.path[:] = antes
 
 
-aceite, c, t, gerar_amostra = carregar()
+aceite, c, mineracao, t, gerar_amostra = carregar()
 CAT = json.loads((PASTA / "catalogo.json").read_text(encoding="utf-8"))
 AGORA = gerar_amostra.AGORA
 HOJE = AGORA.date()
@@ -393,6 +393,75 @@ class MontagemTests(unittest.TestCase):
         self.assertEqual(r["semanas_abaixo"]["bitview"], r["semanas_abaixo"]["outras"])
         for sem in (None, {}, {"series": {"btc_usd": {"pontos": [["2026-12-14", 1.0]]}}}):
             self.assertIsNone(t.segunda_fonte(CAT, s, sem))
+
+
+class MineracaoTests(unittest.TestCase):
+    def test_regras_da_rede(self):
+        self.assertEqual([mineracao.moedas_por_bloco(x) for x in (0, 209_999, 210_000, 840_000, 1_049_999)], [50, 50, 25, 3.125, 3.125])
+        # um bloco a cada 10 minutos, com dificuldade 1, pede 2**48 ÷ 65.535 ÷ 600 tentativas por segundo
+        self.assertAlmostEqual(mineracao.refazer_forca([0, 144, 288], [1, 1, 1], 2)[-1] / (2 ** 48 / 65_535 / 600), 1)
+        self.assertEqual(mineracao.refazer_forca([0, None, 288, 432], [1, 1, 1, 1], 1)[1:3], [None, None])
+
+    def test_ajustes_de_dificuldade(self):
+        self.assertEqual([(i, round(x, 6)) for i, x in mineracao.ajustes([1, 1, 2, 2, 1, None, 3], 0)], [(2, 100), (4, -50), (6, 200)], "depois de um dia sem valor, vale o último com valor")
+        self.assertEqual(mineracao.ajustes([1, 2], 2), [])
+
+    def test_altura_halving_e_ajuste(self):
+        s, m = t.dias_completos(BRUTAS, HOJE), AMOSTRA["mineracao"]
+        self.assertEqual(m["altura"], s["block_count_cumulative"][-1] - 1)
+        self.assertEqual((m["altura"] + m["halving"]["faltam"]) % 210_000, 0)
+        self.assertEqual((m["altura"] + m["ajuste"]["faltam"]) % 2_016, 0)
+        self.assertEqual(m["halving"]["agora"], 2 * m["halving"]["depois"])
+
+    def test_numeros_saem_das_series(self):
+        s, m = t.dias_completos(BRUTAS, HOJE), AMOSTRA["mineracao"]
+        media = lambda k, n=7: sum(s[k][-n:]) / n  # noqa: E731
+        self.assertAlmostEqual(m["receita"]["dia"] / media("coinbase_sum_24h_usd"), 1, places=5)
+        self.assertAlmostEqual(m["receita"]["taxas_dia"] / media("fees_sum_24h_usd"), 1, places=5)
+        self.assertAlmostEqual(m["hashprice"]["valor"] / (media("coinbase_sum_24h_usd") / (s["hashrate_sma_1w"][-1] / 1e15)), 1, places=5)
+        self.assertAlmostEqual(m["blocos"]["por_dia"], (s["block_count_cumulative"][-1] - s["block_count_cumulative"][-8]) / 7, places=2)
+        self.assertEqual(m["forca"]["recorde"], max(c.arredondar(x / 1e18, 7) for x in s["hashrate_sma_1w"] if x))
+        self.assertEqual(m["aperto"]["agora"], s["hashrate_sma_1m"][-1] < s["hashrate_sma_2m"][-1])
+        for k, v in m["diario"]["valores"].items():
+            self.assertIsNotNone(v[-1], k)
+
+    def test_um_dia_sem_valor_nao_para_a_coleta(self):
+        for k in CAT["mineracao"]["series"]:
+            for atras in (3, 9, 100):   # conta a partir do dia em andamento: há 1 semana, dentro dela e no meio da janela de 12 meses
+                furada = BRUTAS[k][:]
+                furada[-atras] = None
+                d = t.montar(CAT, {**BRUTAS, k: furada}, AGORA, gerar_amostra.mercados(BRUTAS))
+                self.assertEqual(aceite.validar(d, CAT, HOJE), [], f"{k}, {atras} dias atrás")
+        dif = BRUTAS["difficulty"][:]
+        dia = mineracao.ajustes(dif, 0)[-1][0]
+        dif[dia] = None
+        self.assertEqual(mineracao.ajustes(dif, 0)[-1], (dia + 1, mineracao.ajustes(BRUTAS["difficulty"], 0)[-1][1]), "o ajuste aparece um dia depois, e não some")
+        self.assertEqual(mineracao.media_com_furos([1, None, 3, None, None, None], 3, 1), [None, None, 2, None, None, None])
+
+    def test_uma_serie_torta_na_fonte_e_percebida(self):
+        dia = c.indice("2019-05-08")
+        for k, vezes, erro in (("hashrate_sma_1w", 1.1, "^hashrate_sma_1w não bate com a conta refeita em 2019-05-08"), ("hashrate_sma_2m", 1000, "^hashrate_sma_2m não bate"),
+                               ("hash_price", 1.01, "^hash_price não bate"), ("fee_share_1m", 1.2, "^fee_share_1m não bate"), ("block_count_cumulative", 0.5, "contagem de blocos andou para trás")):
+            torta = BRUTAS[k][:]
+            torta[dia] *= vezes
+            with self.assertRaisesRegex(ValueError, erro):
+                t.montar(CAT, {**BRUTAS, k: torta}, AGORA)
+
+    def test_aceite_da_sala(self):
+        def com(mudar):
+            d = publicavel(); mudar(d["mineracao"])
+            return aceite.validar(d, CAT, HOJE)
+
+        for mudar, trecho in ((lambda m: m["halving"].update(faltam=5), "conta do halving"), (lambda m: m["halving"].update(agora=6.25), "conta do halving"),
+                              (lambda m: m["ajuste"].update(faltam=3000), "ajuste de dificuldade"), (lambda m: m["ajuste"]["ultimos"].append(["2026-12-24", -90]), "ajuste de dificuldade"),
+                              (lambda m: m["forca"].update(recorde=1e-9), "força, ritmo"), (lambda m: m["blocos"].update(minutos=60), "força, ritmo"), (lambda m: m["blocos"].update(transacoes_dia=7e7), "taxas maiores"), (lambda m: m["receita"].update(taxas_dia=1e9), "taxas maiores"),
+                              (lambda m: m["diario"]["valores"]["cheios"].__setitem__(-1, 0.99), "o espaço usado foi de"),
+                              (lambda m: m["aperto"].update(agora=not m["aperto"]["agora"]), "períodos de aperto"), (lambda m: m["semanal"]["valores"].pop("cheios"), "mineração, semanal: séries"),
+                              (lambda m: m["diario"]["valores"]["forca7"].__setitem__(-1, None), "mineração, diario, forca7: sem dado")):
+            erros = com(mudar)
+            self.assertTrue(any(trecho in e for e in erros), f"esperava {trecho!r} em {erros}")
+        antes = publicavel(); del antes["mineracao"]
+        self.assertEqual(aceite.validar(publicavel(), CAT, HOJE, anterior=antes), [], "o arquivo de antes da sala não trava a primeira coleta")
 
 
 class AceiteTests(unittest.TestCase):

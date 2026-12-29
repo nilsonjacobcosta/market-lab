@@ -263,7 +263,12 @@
   "shelton": {"texto": "Shelton (2024), Journal of Risk and Financial Management, 17(10), 443", "doi": "10.3390/jrfm17100443"},
   "detzel": {"texto": "Detzel, Liu, Strauss, Zhou e Zhu (2021), Financial Management, 50(1), 107–137", "doi": "10.1111/fima.12310"},
   "wei": {"texto": "Wei, Kyriakou, Sermpinis e Stasinakis (2024), International Journal of Finance & Economics, 29(4), 4073–4104", "doi": "10.1002/ijfe.2863"},
-  "molnar": {"texto": "Molnar (2026), arXiv 2607.26188, preprint sem revisão por pares", "url": "https://arxiv.org/html/2607.26188v1"}
+  "molnar": {"texto": "Molnar (2026), arXiv 2607.26188, preprint sem revisão por pares", "url": "https://arxiv.org/html/2607.26188v1"},
+  "fantazzini": {"texto": "Fantazzini e Kolodin (2020), Journal of Risk and Financial Management, 13(11), 263", "doi": "10.3390/jrfm13110263"},
+  "easley": {"texto": "Easley, O’Hara e Basu (2019), Journal of Financial Economics, 134(1), 91–109", "doi": "10.1016/j.jfineco.2019.03.004"},
+  "liu": {"texto": "Liu, Zhao, Li e Wang (2025), Pacific-Basin Finance Journal, 94", "doi": "10.1016/j.pacfin.2025.102913"},
+  "meynkhard": {"texto": "Meynkhard (2019), Investment Management and Financial Innovations, 16(4), 72–85", "doi": "10.21511/imfi.16(4).2019.07"},
+  "majumder": {"texto": "Majumder (2026), arXiv 2606.00587, preprint sem revisão por pares", "url": "https://arxiv.org/abs/2606.00587"}
  },
  "niveis": {
   "titulo": "Onde o preço está, em dólares",
@@ -472,6 +477,216 @@
    "lth_mvrv": "LTH Realized Price",
    "p200w": "200W MA",
    "p200d": "200D MA"
+  }
+ },
+ "mineracao": {
+  "pergunta": "Quem mantém a rede funcionando, e quem paga por isso?",
+  "apresenta": "Mineradores são donos de máquinas que disputam o direito de registrar o próximo bloco, um pacote de transações. Cada tentativa é um palpite, como em um sorteio. Quem acerta recebe moedas novas e taxas.",
+  "origens": {
+   "ribbons": {
+    "texto": "Bitcoin Magazine, sobre o indicador de Charles Edwards",
+    "url": "https://bitcoinmagazine.com/markets/hash-ribbons-spot-the-bitcoin-price-bottom"
+   },
+   "galaxy": {
+    "texto": "Galaxy, explicação do hashprice",
+    "url": "https://www.galaxy.com/insights/research/analyzing-public-miners-breakeven-hashprice"
+   },
+   "cambridge": {
+    "texto": "Wu, Neumueller e Wang (2026), “Funding Bitcoin’s Future”, Cambridge Centre for Alternative Finance",
+    "url": "https://www.jbs.cam.ac.uk/faculty-research/centres/alternative-finance/publications/funding-bitcoins-future-paying-for-security-as-the-block-subsidy-fades/"
+   }
+  },
+  "fichas": {
+   "forca": {
+    "nome": "Força de mineração",
+    "termo": "Hash rate",
+    "busca": "mineracao minerador hashrate seguranca maquinas energia poder",
+    "serie": "Força, média de 7 dias",
+    "pergunta": "Quanta força de cálculo protege a rede hoje?",
+    "oque": "Quantas tentativas por segundo as máquinas do mundo todo fazem para achar o próximo bloco. A rede não informa: o número é estimado pelo ritmo dos blocos.",
+    "como": "Quanto maior, mais caro é tentar reescrever o histórico da rede. O valor de um dia só oscila com a sorte; por isso a página usa a média de 7 dias.",
+    "nao": "Para onde o preço caminha. Também não diz quem controla as máquinas nem se elas dão lucro.",
+    "regra": "Soma das tentativas esperadas em cada bloco (dificuldade × 2⁴⁸ ÷ 65.535) ÷ segundos do período. A coleta refaz a conta só com a contagem de blocos e a dificuldade.",
+    "pesquisa": {
+     "nivel": "B",
+     "texto": "com médias semanais de dezembro de 2017 a fevereiro de 2020, o preço se moveu antes, e a força de mineração veio atrás, de uma a seis semanas depois. De agosto de 2016 a dezembro de 2017 não apareceu relação. Em nenhum dos dois períodos a força ajudou a antecipar o preço. A amostra é curta.",
+     "refs": [
+      "fantazzini"
+     ]
+    },
+    "rapida": {
+     "pergunta": "No período do estudo em que houve relação, o preço subia e depois:",
+     "opcoes": [
+      "a força de mineração aumentava",
+      "a força de mineração não mudava"
+     ],
+     "certa": 0,
+     "explica": "Com o preço maior, minerar rende mais, e novas máquinas podem entrar. Isso apareceu em um dos dois períodos do estudo; no outro, não houve relação."
+    }
+   },
+   "aperto": {
+    "nome": "Força em queda recente",
+    "termo": "Hash Ribbons (30 e 60 dias)",
+    "busca": "capitulacao minerador hashrate media 30 60 aperto fitas",
+    "serie": "Média de 30 dias",
+    "pergunta": "A rede perdeu força nas últimas semanas?",
+    "oque": "Compara a força média de 30 dias com a de 60. Quando a curta fica abaixo da longa, os últimos 30 dias tiveram, na média, menos força que os 30 anteriores.",
+    "como": "Os motivos variam: máquinas desligadas porque o preço caiu, por um halving, por calor ou por proibição em um país. Se a diferença for pequena, pode ser só sorte. A faixa colorida mostra cada período.",
+    "nao": "Que a queda do preço acabou. Houve períodos assim em altas e em quedas, e alguns duraram poucos dias.",
+    "regra": "Média de 30 dias da força de mineração menor que a de 60 dias. A versão mais conhecida, de Charles Edwards, também exige que o preço volte a subir; esta não usa o preço.",
+    "pesquisa": {
+     "nivel": "C",
+     "texto": "medida criada por analista do setor, que a divulga como referência de fundo de preço. Em busca de 29/12/2026, não localizamos estudo revisado por pares que a teste."
+    },
+    "origens": [
+     "ribbons"
+    ],
+    "rapida": {
+     "pergunta": "A média de 30 dias caiu abaixo da de 60. O que dá para afirmar?",
+     "opcoes": [
+      "O preço chegou ao fundo",
+      "A rede perdeu força há pouco tempo"
+     ],
+     "certa": 1,
+     "explica": "A comparação só olha para a força de mineração. O preço não entra na conta."
+    }
+   },
+   "dificuldade": {
+    "nome": "Dificuldade de minerar",
+    "termo": "Difficulty",
+    "busca": "mineracao ajuste duas semanas 2016 blocos retarget",
+    "serie": "Dificuldade",
+    "pergunta": "Ficou mais difícil ou mais fácil achar um bloco?",
+    "oque": "O tamanho do desafio que as máquinas precisam vencer. A rede o refaz a cada 2.016 blocos, cerca de duas semanas.",
+    "como": "Se os blocos saíram depressa demais, ela aumenta; se demoraram, diminui. Assim o ritmo volta para perto de 10 minutos, com muitas ou poucas máquinas.",
+    "nao": "Se minerar dá lucro. Uma queda diz que os blocos demoraram mais: podem ter saído máquinas ou, se ela for pequena, foi sorte.",
+    "regra": "Regra da rede: a cada 2.016 blocos, dificuldade anterior × 14 dias ÷ tempo que eles levaram, com limite de 4 vezes para cima ou para baixo.",
+    "pesquisa": {
+     "nivel": null,
+     "texto": "é uma regra escrita no programa da rede, e não uma medida a testar."
+    },
+    "rapida": {
+     "pergunta": "Metade das máquinas do mundo é desligada hoje. O que acontece com os blocos?",
+     "opcoes": [
+      "Demoram mais, até o próximo ajuste",
+      "Param de sair"
+     ],
+     "certa": 0,
+     "explica": "Com metade da força, cada bloco leva cerca de 20 minutos, até a dificuldade ser refeita."
+    }
+   },
+   "hashprice": {
+    "nome": "Quanto rende minerar",
+    "termo": "Hashprice",
+    "busca": "mineracao receita lucro maquina ph custo energia",
+    "serie": "Receita por PH/s, em dólares por dia",
+    "pergunta": "Quanto se recebe por dia para cada PH/s de força?",
+    "oque": "A receita diária dos mineradores, em dólares, dividida pela força da rede. É o que recebe, em média, quem tem 1 PH/s, o mesmo que cinco máquinas de 200 TH/s.",
+    "como": "Sobe com o preço e com as taxas; cai a cada halving e quando a dificuldade aumenta. A tendência longa é de queda, porque as máquinas ficam mais eficientes.",
+    "nao": "Se há lucro. Isso depende da energia e da máquina de cada um, que a rede não mostra.",
+    "regra": "Média de 7 dias da receita (moedas novas e taxas, ao preço de cada bloco) ÷ força média de 7 dias, em PH/s.",
+    "pesquisa": {
+     "nivel": "C",
+     "texto": "medida criada por empresas do setor. Em busca de 29/12/2026, não localizamos estudo revisado por pares que a teste como indicador de preço. Um preprint de 2026, ainda sem essa revisão, relata que os mineradores reduzem o consumo quando a energia encarece, e reduzem menos quando o hashprice está alto.",
+     "refs": [
+      "majumder"
+     ]
+    },
+    "origens": [
+     "galaxy"
+    ],
+    "rapida": {
+     "pergunta": "O preço fica parado, e a força da rede dobra. Depois que a dificuldade se ajusta, o que cada PH/s passa a receber?",
+     "opcoes": [
+      "O mesmo de antes",
+      "Perto da metade"
+     ],
+     "certa": 1,
+     "explica": "Até o ajuste, os blocos saem mais depressa, e quase nada muda. Depois, o ritmo volta ao normal, e o dobro de força divide o mesmo bolo."
+    }
+   },
+   "taxas": {
+    "nome": "A parte das taxas",
+    "termo": "Fee share",
+    "busca": "taxa taxas fila mempool receita seguranca subsidio",
+    "serie": "Taxas, em % da receita de 30 dias",
+    "pergunta": "Quanto do que os mineradores recebem vem de quem usa a rede?",
+    "oque": "A parte das taxas de transação no total recebido em 30 dias. O resto são moedas novas, que caem pela metade a cada quatro anos, mais ou menos.",
+    "como": "Sobe quando a fila aumenta e as pessoas pagam para passar na frente. Fora disso, costuma ser pequena.",
+    "nao": "Se a segurança da rede está em risco. O que acontece quando as moedas novas ficarem pequenas é uma discussão aberta.",
+    "regra": "Soma das taxas em 30 dias ÷ soma de tudo o que os mineradores receberam em 30 dias, em bitcoins.",
+    "pesquisa": {
+     "nivel": "B",
+     "texto": "um modelo publicado em 2019, com testes sobre dados da rede, explica as taxas pela espera: quando a fila cresce, quem tem pressa paga. À parte, um relatório do Cambridge Centre for Alternative Finance calculou 0,67% de taxas nos 90 dias até 04/10/2026. A mesma conta, com os dados desta página, dá 0,67%.",
+     "refs": [
+      "easley"
+     ]
+    },
+    "origens": [
+     "cambridge"
+    ],
+    "rapida": {
+     "pergunta": "Os blocos ficam quase vazios por um mês. O que se espera das taxas?",
+     "opcoes": [
+      "Que diminuam",
+      "Que aumentem"
+     ],
+     "certa": 0,
+     "explica": "Sem fila, ninguém precisa pagar para passar na frente."
+    }
+   },
+   "halving": {
+    "nome": "O corte pela metade",
+    "termo": "Halving",
+    "busca": "halving corte metade emissao moedas novas escassez quatro anos",
+    "serie": "Receita dos mineradores, em dólares por dia",
+    "pergunta": "Quanto falta para a criação de moedas cair pela metade?",
+    "oque": "A cada 210.000 blocos, cerca de quatro anos, cada bloco passa a criar metade das moedas novas.",
+    "como": "A contagem em blocos é exata. A data é uma conta com 10 minutos por bloco e muda um pouco com o ritmo real.",
+    "nao": "Que o preço sobe depois. São poucos casos, e em cada um o mundo também era outro.",
+    "regra": "Próximo múltiplo de 210.000 − altura do último bloco do dia. Data = blocos que faltam × 10 minutos.",
+    "pesquisa": {
+     "nivel": "controverso",
+     "texto": "um estudo de 2025, com várias criptomoedas, achou retorno anormal negativo nos dias em volta do halving, com mais negócios antes da data e devolução depois. Um estudo de 2019 olhou para outro prazo e concluiu que, no Bitcoin, o corte leva a um valor maior; na época, só tinha havido dois halvings. Os prazos e os métodos são diferentes.",
+     "refs": [
+      "liu",
+      "meynkhard"
+     ]
+    },
+    "rapida": {
+     "pergunta": "O próximo halving corta pela metade:",
+     "opcoes": [
+      "as moedas que já existem",
+      "as moedas novas de cada bloco"
+     ],
+     "certa": 1,
+     "explica": "Quem já tem bitcoin continua com a mesma quantidade. Só a criação diminui."
+    }
+   },
+   "blocos": {
+    "nome": "Os blocos estão cheios?",
+    "termo": "Block fullness",
+    "busca": "bloco espaco cheio vazio transacoes tamanho peso",
+    "serie": "Espaço usado, em %",
+    "pergunta": "Quanto do espaço dos blocos está sendo usado?",
+    "oque": "Cada bloco tem um limite de espaço. A medida é a parte usada, na média de 7 dias.",
+    "como": "Perto de 100%, há disputa por espaço ou transações de taxa mínima preenchendo o que sobra. Para saber se a fila pesa, olhe também a parte das taxas.",
+    "nao": "Quantas pessoas usam a rede. Uma transação pode pagar a milhares de pessoas, e muitas não são pagamentos.",
+    "regra": "Peso do bloco ÷ limite de 4 milhões de unidades de peso, na média dos blocos de 7 dias.",
+    "pesquisa": {
+     "nivel": null,
+     "texto": "é uma contagem da própria rede, e não uma medida a testar."
+    },
+    "rapida": {
+     "pergunta": "Blocos cheios e taxas muito baixas, ao mesmo tempo, indicam:",
+     "opcoes": [
+      "muita gente pagando para passar na frente",
+      "espaço preenchido por transações sem pressa"
+     ],
+     "certa": 1,
+     "explica": "Se houvesse disputa por pressa, as taxas estariam altas."
+    }
+   }
   }
  }
 }

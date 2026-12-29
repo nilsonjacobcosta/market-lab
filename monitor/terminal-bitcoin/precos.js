@@ -27,7 +27,7 @@
     });
     const acima = linhas.filter((x) => !x.quase && x.dif < 0).length, abaixo = linhas.filter((x) => !x.quase && x.dif > 0).length, iguais = linhas.length - acima - abaixo;
     const ciclos = d.ciclos.slice(-4).map((c) => ({...c, t: tDe(c.topo), id: c.topo.slice(0, 4)})), hoje = Math.round((fim - ciclos.at(-1).t) / DIA);
-    return {preco, precoDia, series, fim, linhas: [...linhas, {preco: true, valor: d.preco}].sort((a, b) => b.valor - a.valor), hoje, ciclos, fichas, base, sem: t.referencias.sem_estudo, halving: t.halving, refs: t.refs, origens: t.referencias.origens, quedas: semanal(d, "drawdown"), halvings: d.halvings, valor: (id) => ref.linhas[id].valor,
+    return {sala: "preco", preco, precoDia, series, fim, linhas: [...linhas, {preco: true, valor: d.preco}].sort((a, b) => b.valor - a.valor), hoje, ciclos, fichas, base, sem: t.referencias.sem_estudo, halving: t.halving, refs: t.refs, origens: t.referencias.origens, quedas: semanal(d, "drawdown"), halvings: d.halvings, valor: (id) => ref.linhas[id].valor,
       frase: `Em ${dataBR(fim)}, o Bitcoin fechou em ${dol(d.preco)}. Dos ${linhas.length} níveis acompanhados, ${acima} ${acima === 1 ? "está" : "estão"} acima do preço, ${abaixo} abaixo${iguais ? ` e ${iguais} quase no mesmo valor` : ""}.`};
   }
   const porcento = (x) => x > 0 && x < 0.05 ? "menos de 0,1%" : `${num(x, x < 10 && x > 0 ? 1 : 0)}%`;

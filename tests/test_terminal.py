@@ -23,6 +23,7 @@ CATALOGO = json.loads((RAIZ / "scripts" / "terminal" / "catalogo.json").read_tex
 ITENS = {i["id"]: i for i in CATALOGO["indicadores"]}
 FICHAS = T["indicadores"]
 REFERENCIAS = {i["id"]: i for i in CATALOGO["referencias"]["itens"]}
+MINAS = T["mineracao"]["fichas"]
 NIVEIS = T["referencias"]["fichas"]   # as linhas em dólares que não vêm de um indicador
 WORKFLOW = (RAIZ / ".github" / "workflows" / "atualizar-terminal.yml").read_text(encoding="utf-8")
 
@@ -86,6 +87,24 @@ class FichasTests(unittest.TestCase):
             self.assertEqual(f["pesquisa"]["nivel"] != "C", bool(f["pesquisa"].get("texto") and f["pesquisa"].get("refs")), k)
         certas = {"tmm": "tira as moedas paradas há muitos anos", "cvdd": "o passado não garante a regra", "vaulted": "sobe", "balanced": "poucas para virar regra", "delta": "uma descrição do passado"}
         self.assertEqual({k: f["rapida"]["opcoes"][f["rapida"]["certa"]] for k, f in NIVEIS.items()}, certas)
+
+    def test_fichas_da_sala_de_mineracao(self):
+        self.assertFalse(set(MINAS) & (set(FICHAS) | set(NIVEIS)), "o endereço da ficha é um só")
+        self.assertTrue(T["mineracao"]["pergunta"].endswith("?"))
+        for k, f in MINAS.items():
+            for campo in ("nome", "termo", "busca", "serie", "pergunta", "oque", "como", "nao", "regra", "pesquisa", "rapida"):
+                self.assertTrue(f.get(campo), f"{k}: {campo}")
+            self.assertTrue(f["pergunta"].endswith("?"), k)
+            for texto in (f["oque"], f["como"], f["nao"], f["regra"], f["pesquisa"]["texto"], f["rapida"]["explica"]):
+                self.assertTrue(texto.endswith("."), f"{k}: {texto}")
+            nivel = f["pesquisa"]["nivel"]
+            self.assertIn(nivel, [*BASE["niveis"], None], k)
+            self.assertTrue(nivel in ("C", None) or f["pesquisa"].get("refs"), f"{k}: nível sem estudo citado")
+            self.assertGreaterEqual(len(f["pesquisa"].get("refs", [])), 2 if nivel == "controverso" else 0, f"{k}: os dois lados")
+            self.assertLessEqual(set(f.get("origens", [])), set(T["mineracao"]["origens"]), k)
+        certas = {"forca": "a força de mineração aumentava", "aperto": "A rede perdeu força há pouco tempo", "dificuldade": "Demoram mais, até o próximo ajuste", "hashprice": "Perto da metade",
+                  "taxas": "Que diminuam", "halving": "as moedas novas de cada bloco", "blocos": "espaço preenchido por transações sem pressa"}
+        self.assertEqual({k: f["rapida"]["opcoes"][f["rapida"]["certa"]] for k, f in MINAS.items()}, certas)
 
     def test_a_linha_do_grafico_e_a_mesma_da_conta(self):
         for k, f in FICHAS.items():
@@ -151,7 +170,7 @@ class PesquisaTests(unittest.TestCase):
                 self.assertTrue(p["texto"] and p["achado"] and p["refs"], k)
         # as frases são montadas em um lugar só, sempre com o parêntese depois da letra
         self.assertIn("`Nível ${p.nivel} (${base.niveis[p.nivel]})`", SCRIPTS["contas.js"])
-        curtos = dict(re.findall(r'(\w+): "(Nível [^"]+)"', SCRIPTS["contas.js"] + SCRIPTS["precos.js"]))
+        curtos = dict(re.findall(r'(\w+): "(Nível [^"]+)"', SCRIPTS["contas.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"]))
         self.assertLessEqual(set(BASE["niveis"]), set(curtos))
         for n in BASE["niveis"]:
             self.assertRegex(curtos[n], rf"^Nível {n} \(.+\)$")
@@ -159,7 +178,7 @@ class PesquisaTests(unittest.TestCase):
 
     def test_referencias(self):
         citadas = {r for f in FICHAS.values() for r in f["pesquisa"].get("refs", [])}
-        citadas |= {r for f in NIVEIS.values() for r in f["pesquisa"].get("refs", [])}
+        citadas |= {r for f in [*NIVEIS.values(), *MINAS.values()] for r in f["pesquisa"].get("refs", [])}
         self.assertEqual(citadas, set(T["refs"]))
         for k, r in T["refs"].items():
             self.assertRegex(r["texto"], r"\((19|20)\d{2}\), \S", k)
@@ -175,7 +194,7 @@ class RedacaoTests(unittest.TestCase):
         self.assertIsNone(VETADAS.search(pagina), VETADAS.search(pagina))
         leia = re.sub(r"[Nn]ão é recomendação de investimento|https?://\S+", "", LEIA)
         self.assertIsNone(VETADAS.search(leia), VETADAS.search(leia))
-        na_tela = " ".join(re.findall(r'"[^"\n]*"|`[^`]*`', SCRIPTS["pagina.js"] + SCRIPTS["precos.js"] + SCRIPTS["linhas.js"]))
+        na_tela = " ".join(re.findall(r'"[^"\n]*"|`[^`]*`', SCRIPTS["pagina.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"] + SCRIPTS["linhas.js"]))
         self.assertIsNone(VETADAS.search(re.sub(r"<[^>]*>|\$\{[^{}]*\}", " ", na_tela)))
 
     def test_nenhum_valor_de_hoje_escrito_a_mao(self):
@@ -221,7 +240,7 @@ class PaginaTests(unittest.TestCase):
         claro, escuro = temas(CSS)
         self.assertEqual(set(claro), set(escuro))
         definidas = {f"--{v}" for v in set(claro) | set(temas(CSS_BASE)[0])}
-        usadas = set(re.findall(r"var\((--[a-z0-9-]+)\)", CSS + HTML + " ".join(SCRIPTS.values()))) | set(re.findall(r'"(--[a-z0-9-]+)"', SCRIPTS["contas.js"] + SCRIPTS["precos.js"]))
+        usadas = set(re.findall(r"var\((--[a-z0-9-]+)\)", CSS + HTML + " ".join(SCRIPTS.values()))) | set(re.findall(r'"(--[a-z0-9-]+)"', SCRIPTS["contas.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"]))
         self.assertLessEqual({v for v in usadas if v not in ("--q", "--hoje")}, definidas)
 
     def test_laranja_do_bitcoin_com_contraste(self):

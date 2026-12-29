@@ -38,7 +38,7 @@ SALTO = 3
 LIMITE_PRECO, LIMITE_CUSTO = 10, 5      # % de diferença na última semana em comum com a segunda fonte
 MUDOU, PARTE_QUE_MUDOU = 0.02, 0.02
 CAMPOS = ("gerado_utc", "gerado_brt", "ultimo_dia", "fonte", "halvings", "preco", "niveis", "indicadores", "no_quarto_mais_baixo",
-          "correlacao", "conferencia", "semanal", "diario", "referencias", "ciclos")
+          "correlacao", "conferencia", "semanal", "diario", "referencias", "ciclos", "mineracao")
 
 
 def _numero(x) -> bool:
@@ -144,6 +144,32 @@ def _ciclos(d: dict) -> list[str]:
     return []
 
 
+def _mineracao(d: dict, cat: dict, tamanhos: dict[str, int]) -> list[str]:
+    """A sala Mineração e blocos: regras da rede que têm de fechar, ordem de grandeza e séries."""
+    erros, m, faixas = [], d["mineracao"], cat["mineracao"]["grafico"]
+    h, a, f = m["halving"], m["ajuste"], m["forca"]
+    if h["faltam"] != h["bloco"] - m["altura"] or not 1 <= h["faltam"] <= 210_000 or h["bloco"] % 210_000 or abs(h["agora"] - 100 / 2 ** (h["bloco"] // 210_000)) > 1e-9:
+        erros.append("mineração: a conta do halving não fecha")
+    if not 1 <= a["faltam"] <= 2_016 or (m["altura"] + a["faltam"]) % 2_016 or not a["ultimos"] or any(not -75.1 <= x <= 300.1 for _, x in a["ultimos"]):
+        erros.append("mineração: ajuste de dificuldade fora da regra da rede")
+    if not 0 < f["valor"] <= f["recorde"] * 1.0001 or not 5 <= m["blocos"]["minutos"] <= 30 or not 0 <= m["receita"]["taxa30"] <= 100:
+        erros.append("mineração: força, ritmo dos blocos ou taxa fora do esperado")
+    if not 0 <= m["receita"]["taxas_dia"] <= m["receita"]["dia"] or not 10_000 <= m["blocos"]["transacoes_dia"] <= 5_000_000:
+        erros.append("mineração: taxas maiores que a receita, ou transações fora da ordem de grandeza")
+    cheios = [x for x in m["diario"]["valores"].get("cheios") or [] if x is not None]
+    if len(cheios) > 1 and abs(cheios[-1] - cheios[-2]) > 30:   # média de 7 dias: de um dia para o outro, ela muda pouco
+        erros.append(f"mineração: o espaço usado foi de {cheios[-2]}% para {cheios[-1]}% em um dia")
+    if m["aperto"]["agora"] != (bool(m["aperto"]["periodos"]) and m["aperto"]["periodos"][-1][1] == d["ultimo_dia"]):
+        erros.append("mineração: períodos de aperto não batem com o dia de hoje")
+    for parte, tamanho in tamanhos.items():
+        if set(m[parte]["valores"]) != set(faixas) or (m[parte]["de"], m[parte]["passo"]) != (d[parte]["de"], d[parte]["passo"]):
+            erros.append(f"mineração, {parte}: séries, começo ou passo diferentes do esperado")
+            continue
+        for k, v in m[parte]["valores"].items():
+            erros += _serie(f"mineração, {parte}, {k}", v, tamanho, faixas[k], False, parte == "diario")
+    return erros
+
+
 def validar(d: dict, cat: dict, hoje: dt.date, anterior: dict | None = None, amostra: bool = False,
             aceitar_revisao: bool = False) -> list[str]:
     """Motivos de reprovação (vazia = aprovado)."""
@@ -183,7 +209,7 @@ def validar(d: dict, cat: dict, hoje: dt.date, anterior: dict | None = None, amo
             erros += _serie(f"{parte}, {k}", v, tamanho, faixas[k], k == "p200w" and parte == "semanal", parte == "diario")
     if not erros:
         erros += _referencias(d, cat, tamanhos, faixas)
-    erros += _ciclos(d)
+    erros += _ciclos(d) + _mineracao(d, cat, tamanhos)
     n = len(itens)
     corr = d["correlacao"]
     if sorted(corr["ordem"]) != sorted(itens) or sorted(x for g in corr["grupos"] for x in g) != sorted(itens):
@@ -216,8 +242,9 @@ def passado_mudou(d: dict, anterior: dict) -> list[str]:
     pegam um erro recente."""
     erros = []
     partes = [(nome, unidade, anterior.get(nome) or {}, d[nome], False) for nome, unidade in (("semanal", "semanas já publicadas"), ("diario", "dias já publicados"))]
-    if anterior.get("referencias"):   # o arquivo publicado antes das linhas de referência não as tem
-        partes += [(nome, unidade, anterior["referencias"][nome], d["referencias"][nome], True) for nome, unidade, *_ in partes[:2]]
+    for bloco in ("referencias", "mineracao"):   # o arquivo publicado antes de uma sala não tem o bloco dela
+        if anterior.get(bloco):
+            partes += [(nome, unidade, anterior[bloco][nome], d[bloco][nome], True) for nome, unidade, *_ in partes[:2]]
     for nome, unidade, antes, agora, em_dolares in partes:
         if antes.get("passo") != agora["passo"] or (nome == "semanal" and antes.get("de") != agora["de"]):
             erros.append(f"{nome}: as séries mudaram de começo ou de passo")

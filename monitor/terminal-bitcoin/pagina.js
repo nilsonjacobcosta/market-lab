@@ -3,7 +3,7 @@
    Os números da sala Preço e custos vêm de precos.js; o gráfico de várias linhas, de linhas.js. */
 (() => {
   "use strict";
-  const {montar, par, faixa} = window.ContasDoTerminal, {esc, criar, redesenhar} = window.GraficoPorMercado, perguntas = window.PerguntasPorMercado, {tabela, carregar} = window.ComumPorMercado, S = window.SalaDePrecos;
+  const {montar, par, faixa} = window.ContasDoTerminal, {esc, criar, redesenhar} = window.GraficoPorMercado, perguntas = window.PerguntasPorMercado, {tabela, carregar} = window.ComumPorMercado, S = window.SalaDePrecos, M = window.SalaDeMineracao;
   const $ = (id) => document.getElementById(id), principal = $("terminal"), ficha = $("ficha");
   const DADOS = ["localhost", "127.0.0.1"].includes(location.hostname) ? "./_amostra/terminal.json" : "https://raw.githubusercontent.com/nilsonjacobcosta/market-lab/dados-terminal/terminal.json";
   const TONS = ["quase nada em comum", "pouco", "parte", "muito", "quase a mesma história"];
@@ -11,7 +11,6 @@
   let modo = MODOS.includes(pedido.get("modo")) ? pedido.get("modo") : "iniciante";
   const SALAS = [["hoje", "Hoje"], ["preco", "Preço e custos"], ["rede", "Rede"], ["mineracao", "Mineração e blocos"], ["volta", "Mercado em volta"], ["compra", "Quem compra"], ["derivativos", "Derivativos"], ["laboratorio", "Laboratório"]];
   const BREVE = {hoje: [4, "O que mudou desde ontem?", ["Preço e relógio do ciclo em uma tela", "O que mudou de posição desde a véspera", "Agenda da semana, só com os eventos que importam"]],
-    mineracao: [2, "A rede está segura, cheia ou vazia?", ["Força de mineração e dificuldade", "Taxas agora e próximos blocos", "Dias até o próximo halving"]],
     volta: [4, "Juros, dólar e outras moedas andam junto com o Bitcoin?", ["Bitcoin contra juros, dólar, ouro e bolsa", "Liquidez e inflação", "Dominância e ether"]],
     compra: [5, "Fundos e empresas estão comprando?", ["Empresas com bitcoin em caixa e o custo médio delas", "Documentos oficiais", "Fluxo dos fundos, se a licença permitir"]],
     derivativos: [5, "Quanto do movimento é aposta com dinheiro emprestado?", ["Taxa dos contratos perpétuos", "Contratos abertos e liquidações", "Opções e volatilidade, se a licença permitir"]],
@@ -44,6 +43,7 @@
       <section class="parte p-rel" aria-labelledby="h-rel"><div class="tit"><h2 id="h-rel">Relógio do ciclo</h2><button type="button" class="ampliar">Ampliar</button></div><div class="onde-rel"></div></section>
       <section class="parte p-que" aria-labelledby="h-que"><div class="tit"><h2 id="h-que">As quatro quedas, uma sobre a outra</h2><button type="button" class="ampliar">Ampliar</button></div><p class="frase-que"></p><div class="graf-queda"></div></section>
       </div></div>
+    <div class="sala" id="sala-mineracao" data-de="mineracao"></div>
     <div class="sala" id="sala-rede" data-de="rede">
     <div class="barra"><h2 id="h-familias">Os indicadores, por pergunta</h2><p id="modo-texto"></p><p class="ressalva">${esc(r.modos.cuidado)}</p></div>
     <div class="familias" role="region" aria-labelledby="h-familias"></div>
@@ -76,8 +76,9 @@
     const $1 = (s) => principal.querySelector(s);
 
     /* ---------- modo ---------- */
-    const p = S.montar(textos, base, dados), estado = {anos: 5, log: true, fixo: false, ligadas: new Set(["mvrv", "sth_mvrv", "lth_mvrv", "tmm", "p200w"]), linhas: () => modo === "iniciante" ? ["mvrv", "p200w"] : [...estado.ligadas]};
-    if (p && !pedido.get("sala") && Object.hasOwn(p.fichas, location.hash.slice(1))) sala = "preco";   // a ficha de um nível abre sobre a sala dele
+    const p = S.montar(textos, base, dados), k = M.montar(textos, base, dados), estado = {anos: 5, log: true, fixo: false, ligadas: new Set(["mvrv", "sth_mvrv", "lth_mvrv", "tmm", "p200w"]), linhas: () => modo === "iniciante" ? ["mvrv", "p200w"] : [...estado.ligadas]};
+    const salasComFicha = [[S, p], [M, k]].filter(([, x]) => x), dona = (id) => salasComFicha.find(([, x]) => Object.hasOwn(x.fichas, id));
+    if (!pedido.get("sala") && dona(location.hash.slice(1))) sala = dona(location.hash.slice(1))[1].sala;   // a ficha abre sobre a sala dela
     const guardar = () => {
       const u = new URL(location.href), v = u.searchParams;
       if (sala === INICIAL && modo === "iniciante") v.delete("sala"); else v.set("sala", sala);
@@ -139,6 +140,11 @@
       principal.querySelectorAll(".p-graf, .p-tab, .p-rel, .p-que").forEach((x) => x.remove());
       $1(".p-esc").classList.add("sozinha");
     }
+    /* ---------- sala Mineração e blocos ---------- */
+    const minas = $("sala-mineracao");
+    let desenharMinas = () => {};
+    if (k) { minas.innerHTML = M.html(k); desenharMinas = M.ligar(minas, k); }
+    else minas.innerHTML = `<header class="cab-sala"><h2>${esc(textos.mineracao.pergunta)}</h2><p>Os números desta sala chegam na próxima coleta.</p></header>`;
     principal.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.modo) mudarModo(b.dataset.modo);
@@ -211,7 +217,7 @@
     let comPasso = false;
     const comFicha = (id) => { const u = new URL(location.href); if (id) u.searchParams.set("sala", sala); u.hash = id; return u; };   // com a sala, recarregar volta ao mesmo lugar
     function mostrar(id) {
-      const novo = p && Object.hasOwn(p.fichas, id), f = novo ? S.ficha(id, p) : r.ficha(id);
+      const novo = dona(id), f = novo ? novo[0].ficha(id, novo[1]) : r.ficha(id);
       $("f-nome").textContent = f.nome; $("f-termo").textContent = f.termo;
       $("f-corpo").innerHTML = novo ? f.html : corpo(f);
       $("achados").hidden = true;
@@ -226,7 +232,7 @@
     }
     function seguirEndereco() {
       const id = location.hash.slice(1);
-      if (Object.hasOwn(r.nomes, id) || (p && Object.hasOwn(p.fichas, id))) mostrar(id); else if (ficha.open) { comPasso = false; ficha.close(); }
+      if (Object.hasOwn(r.nomes, id) || dona(id)) mostrar(id); else if (ficha.open) { comPasso = false; ficha.close(); }
     }
     document.addEventListener("click", (e) => {
       const b = e.target.closest("[data-ficha], [data-mapa]");
@@ -253,7 +259,7 @@
     function procurar() {
       const texto = q.value.trim(), limpo = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), t = limpo(texto);
       const salas = t.length > 2 ? SALAS.filter(([, n]) => limpo(n).includes(t)).map(([id, n]) => ({sala: id, nome: `Sala ${n}`, termo: BREVE[id] ? "em breve" : "abrir"})) : [];
-      const nomes = (id) => r.nomes[id] || (p && p.fichas[id] && [p.fichas[id].nome, p.fichas[id].termo]);
+      const nomes = (id) => { const x = dona(id); return r.nomes[id] || (x && [x[1].fichas[id].nome, x[1].fichas[id].termo]); };
       const l = [...salas, ...(texto ? r.achar(texto) : []).filter(nomes).map((id) => ({id, nome: nomes(id)[0], termo: nomes(id)[1]}))].slice(0, 8);
       achados.hidden = !texto;
       $("achou").textContent = !texto ? "" : l.length === 1 ? "1 resultado." : `${l.length} resultados.`;
@@ -265,6 +271,6 @@
     $("cmd").addEventListener("submit", (e) => { e.preventDefault(); const l = procurar(); if (!l.length) q.focus(); else if (l[0].sala) irPara(l[0].sala); else abrir(l[0].id); });
     const irPara = (id) => { achados.hidden = true; q.value = ""; mudarSala(id, true); };
     achados.addEventListener("click", (e) => { const b = e.target.closest("[data-ir]"); if (b) irPara(b.dataset.ir); });
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { redesenhar(); desenharPreco(); });
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { redesenhar(); desenharPreco(); desenharMinas(); });
   }, DADOS);
 })();

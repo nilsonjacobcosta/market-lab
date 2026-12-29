@@ -23,6 +23,9 @@
   // na faixa de baixo cabem poucas marcas: quando são muitas, ficam só as potências de 10
   const raras = (m) => m.length < 6 ? m : m.filter((v) => Math.abs(Math.log10(v) - Math.round(Math.log10(v))) < 1e-9);
 
+  // no eixo principal cabem até 18; uma série que cresce milhões de vezes fica só com potências de 10, e pula se ainda forem muitas
+  const legiveis = (m) => { if (m.length <= 18) return m; const p = raras(m); return p.length <= 9 ? p : p.filter((v, i) => (p.length - 1 - i) % 2 === 0); };
+
   function extremos(series) {
     let min = Infinity, max = -Infinity;
     series.forEach((p) => p.forEach(([, v]) => { if (v < min) min = v; if (v > max) max = v; }));
@@ -52,7 +55,7 @@
       const corta = (p) => p.filter((q) => q[0] >= ini && q[0] <= fim), principal = corta(g.serie), referencia = g.ref ? corta(g.ref.serie) : [], menor = corta(g.sub.serie);
       const normais = (g.faixas || []).map((x) => x.normal).filter((n) => n && n[0][0] >= ini);
       const [min, max] = extremos([principal, referencia, ...normais]), emLog = g.escala === "log", folga = emLog ? Math.pow(max / min, 0.05) : (max - min) * 0.06;
-      const lo = emLog ? min / folga : min - folga, hi = emLog ? max * folga : max + folga, marcasY = emLog ? marcasLog(lo, hi, 6) : marcasLineares(lo, hi, 8);
+      const lo = emLog ? min / folga : min - folga, hi = emLog ? max * folga : max + folga, marcasY = emLog ? legiveis(marcasLog(lo, hi, 6)) : marcasLineares(lo, hi, 8);
       let [a, b] = g.sub.dominio || extremos([menor, [[0, g.sub.zero]]]);
       if (!g.sub.dominio && g.sub.log) { const f = Math.pow(b / a, 0.08); a /= f; b *= f; }
       else if (!g.sub.dominio) { const f = (b - a) * 0.08; a -= f; b += f; }

@@ -6,7 +6,7 @@
 
 Os terminais de Bitcoin mostram dezenas de indicadores lado a lado, sem dizer quais repetem a mesma informação, quais já foram testados por alguém e o que cada um não diz. Esta página faz o caminho de quem estuda:
 
-A página tem oito salas, uma por pergunta. Duas estão prontas; as outras aparecem em itálico, com a lista do que está planejado.
+A página tem oito salas, uma por pergunta. Três estão prontas; as outras aparecem em itálico, com a lista do que está planejado.
 
 **Sala Preço e custos**
 
@@ -15,6 +15,15 @@ A página tem oito salas, uma por pergunta. Duas estão prontas; as outras apare
 - **Relógio do ciclo:** há quantos dias foi o topo, e em que dia vieram o menor fechamento e o novo recorde nos ciclos anteriores.
 - **As quedas, uma sobre a outra:** a distância do maior preço, dia a dia depois de cada topo.
 - **Ficha das cinco linhas que não vêm de um indicador:** True Market Mean, CVDD, Vaulted, Balanced e Delta.
+
+**Sala Mineração e blocos**
+
+- **Força de mineração:** a média de 7 dias, a distância do recorde e as médias de 30 e de 60 dias.
+- **Quem paga os mineradores:** a parte das taxas em 30 dias e a receita por dia.
+- **Próximo corte pela metade:** blocos que faltam e a data, com um bloco a cada 10 minutos.
+- **Os blocos:** tempo entre eles, espaço usado e transações por dia.
+- **Dificuldade** e **Quanto rende minerar**, nos modos Avançado e Mesa: os últimos 12 ajustes e a receita por PH/s.
+- **Sete fichas,** uma para cada medida.
 
 **Sala Rede**
 
@@ -34,11 +43,12 @@ Endereços diretos: `?sala=rede` abre uma sala, `?modo=avancado` e `?modo=mesa` 
 | `textos.json` | Famílias, fichas, pesquisas e frases. É aqui que se muda um texto |
 | `contas.js` | Junta textos e dados e monta a escada, as famílias, o mapa, a conferência, as fichas e a busca. Sem DOM e sem rede |
 | `precos.js` | A sala Preço e custos: tabela, relógio, quedas e fichas das linhas de referência |
+| `mineracao.js` | A sala Mineração e blocos: cartões, gráficos e fichas |
 | `linhas.js` | Gráfico de várias linhas em SVG, com o nome na ponta e leitura pelo teclado |
 | `pagina.js` | Escreve a página, cuida das salas, do modo, da busca e das fichas |
 | `estilo.css` e `salas.css` | Os tons do laranja do Bitcoin e as peças próprias; as salas e os modos |
 | `../por-mercado/` | Peças comuns: `grafico.js`, `cartoes.js`, `calculos.js`, `perguntas.js`, `comum.js`, `estilo.css` e os nomes dos níveis de evidência |
-| `../../scripts/terminal/` | A coleta: `catalogo.json` (de que séries sai cada indicador), `contas.py`, `coletar_terminal.py`, `aceite.py` e `gerar_amostra.py` |
+| `../../scripts/terminal/` | A coleta: `catalogo.json` (de que séries sai cada indicador), `contas.py`, `mineracao.py` (contas da sala de mineração), `coletar_terminal.py`, `aceite.py` e `gerar_amostra.py` |
 
 Uma mudança nas peças de `../por-mercado/` pede os testes das cinco páginas que as usam.
 
@@ -63,6 +73,11 @@ Uma mudança nas peças de `../por-mercado/` pede os testes das cinco páginas q
   - média de 50 semanas = média dos últimos 350 fechamentos.
 - **Dias abaixo de um nível.** Fechamentos diários desde 01/01/2012 com preço ÷ nível menor que 1, sobre os dias em que o nível existe.
 - **Topo de um ciclo.** O maior preço já visto, dentro do dia, que ficou mais de 365 dias sem ser superado, de 2012 em diante. O menor é o menor fechamento diário depois dele. Por essa regra, um recorde novo só vira topo de ciclo um ano depois.
+- **Força de mineração.** As médias de 7, 30 e 60 dias são as da fonte. A coleta refaz cada uma só com a contagem de blocos e a dificuldade (tentativas por bloco = dificuldade × 2⁴⁸ ÷ 65.535) e aceita até 6% de diferença: desde 2012, a mediana é de 0,1%, e a maior foi de 4,6%, em 2013.
+- **Força em queda recente.** Dias com a média de 30 abaixo da de 60, o mesmo que dizer que os últimos 30 dias tiveram menos força que os 30 anteriores; volta de até 14 dias conta como o mesmo período. A versão conhecida como Hash Ribbons também usa o preço; esta, não.
+- **Parte das taxas.** Taxas ÷ tudo o que os mineradores receberam, em bitcoins, em 30 dias.
+- **Quanto rende minerar (hashprice).** Média de 7 dias da receita em dólares ÷ força média de 7 dias, em PH/s. A fonte publica o valor de cada dia, que oscila mais. Até dois dias sem valor em uma semana não apagam a média dela.
+- **Halving e ajuste.** Regras da rede: a cada 210.000 e a cada 2.016 blocos. A altura é a do último bloco do dia completo, e a data usa 10 minutos por bloco.
 - **Leitura do gráfico.** Em 5 anos e em Tudo, há um ponto por semana, e o cursor para no fechamento mais próximo, sem inventar preço entre dois pontos. Em 12 meses, um ponto por dia.
 - **Quase igual.** Na escada e na tabela de níveis, a referência que está a uma distância menor que a diferença entre as duas fontes de preço em 95% das semanas. Na ficha do MVRV e na do NUPL, a mesma margem evita dizer de que lado do empate o preço está.
 
@@ -74,7 +89,7 @@ Uma mudança nas peças de `../por-mercado/` pede os testes das cinco páginas q
 | Coin Metrics | custo médio, para a conferência; série já publicada em [Mercados e ciclos](../mercados/README.md) | [CC BY-NC 4.0](https://raw.githubusercontent.com/coinmetrics/data/master/LICENSE), uso não comercial |
 | Yahoo Finance | preço, para a conferência; idem | não é a fonte oficial das bolsas; ver o README de Mercados e ciclos |
 
-As pesquisas citadas têm autor, ano, periódico e DOI em `textos.json`, com o nível de evidência por extenso. Os números delas vieram do texto ou do resumo de cada artigo, em 25/12/2026 (os do CVDD, em 29/12/2026), em parte por ferramenta que resume páginas; não foram recalculados.
+As pesquisas citadas têm autor, ano, periódico e DOI em `textos.json`, com o nível de evidência por extenso. Os números delas vieram do texto ou do resumo de cada artigo, em 25/12/2026 (os do CVDD e os da mineração, em 29/12/2026), em parte por ferramenta que resume páginas; não foram recalculados.
 
 ## Conferência com a segunda fonte
 
@@ -87,7 +102,12 @@ A página mostra a última semana comparada e avisa se ela ficar mais de 21 dias
 
 A coleta também confere as contas que têm de fechar, dia a dia desde 2012: MVRV = preço ÷ custo (de todos, de quem comprou há pouco e de quem guarda há mais tempo), NUPL = 1 − 1 ÷ MVRV, as duas médias refeitas com os fechamentos e um maior preço que nunca cai. O aceite confere cada referência da escada contra o indicador dela e compara o que já foi publicado, nas semanas desde 2012 e nos dias dos últimos 12 meses. Se uma conta não fechar ou o passado mudar, nada é publicado. Um salto fora do comum no último dia (mais de 3 vezes a maior mudança diária dos 12 meses anteriores) espera até o dia seguinte.
 
+Na sala Mineração e blocos, um número tem comparação de fora: o [relatório do Cambridge Centre for Alternative Finance](https://www.jbs.cam.ac.uk/faculty-research/centres/alternative-finance/publications/funding-bitcoins-future-paying-for-security-as-the-block-subsidy-fades/) traz 0,67% de taxas nos 90 dias até 04/10/2026, e a mesma conta com os dados do Bitview dá 0,67%. Foi feita uma vez, em 29/12/2026, e não se repete na coleta.
+
 ## Limites
+
+- A força de mineração é uma estimativa: a rede não informa quantas máquinas existem, e o valor de poucos dias oscila com a sorte.
+- A fila de transações ao vivo ficou de fora. Os termos do explorador mempool.space, lidos em 29/12/2026, não dizem se os dados podem ser republicados.
 
 - Só o preço e o custo médio têm segunda fonte. As outras séries vêm só do Bitview. Refazer as linhas de referência confere a conta, não os dados de origem.
 - CVDD, Vaulted, Balanced e Delta são modelos: ninguém pagou esses preços. Dos cinco níveis com ficha própria, só o CVDD aparece em estudo revisado por pares que localizamos (busca de 29/12/2026), com três entradas.

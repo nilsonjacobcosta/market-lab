@@ -47,5 +47,10 @@
    {"id": "delta", "serie": "delta_price", "faixa": [0.3, 100]},
    {"id": "p50w", "serie": "price_sma_350d", "faixa": [0.1, 20]}
   ]
+ },
+ "mineracao": {
+  "descricao": "Séries da sala Mineração e blocos. 'grafico' diz o que vai para os gráficos e a faixa aceita; as contas ficam em mineracao.py.",
+  "series": ["hashrate", "hashrate_sma_1w", "hashrate_sma_1m", "hashrate_sma_2m", "difficulty", "block_count_cumulative", "coinbase_sum_24h", "coinbase_sum_24h_usd", "fees_sum_24h", "fees_sum_24h_usd", "fee_share_1m", "hash_price", "block_fullness_avg_1w", "tx_count_sum_24h"],
+  "grafico": {"forca7": [0.000005, 100000], "forca30": [0.000005, 100000], "forca60": [0.000005, 100000], "dificuldade": [0.0000005, 100000], "receita": [1000, 1000000000], "taxa30": [0, 100], "hashprice": [0.5, 20000000], "cheios": [0, 100]}
  }
 }
