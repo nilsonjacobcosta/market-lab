@@ -70,6 +70,16 @@ jobs:
         run: python3 scripts/terminal/coletar_terminal.py
       - name: Aceite
         run: python3 scripts/terminal/aceite.py _prova/terminal.json --anterior anterior.json
+      - name: Resumo da coleta, para quem revisa
+        run: |
+          python3 - <<'PY'
+          import json
+          d = json.load(open("_prova/terminal.json", encoding="utf-8"))
+          linhas = "; ".join(f"{k} {x['valor']} ({x['abaixo']} de {x['dias']} dias abaixo, menor {x['menor']} em {x['menor_em']})" for k, x in d["referencias"]["linhas"].items())
+          ciclos = "; ".join(f"topo {x['topo']}, menor no dia {x['dias']} ({x['queda']}%), recorde no dia {x['volta']}, hoje {x['no_dia']}%" for x in d["ciclos"])
+          print(f"::notice title=Referencias ate {d['ultimo_dia']}, preco {d['preco']}::{linhas}")
+          print(f"::notice title=Ciclos::{ciclos}")
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
