@@ -47,7 +47,8 @@ Dados Abertos da CVM são atualizados **semanalmente**, por isso a conferência 
 | **Dia 1º de cada mês** | Workflow `testes-tempo-real.yml` confere vencimentos DI (> 90 dias) | RB 11 |
 | **Trimestral** | Reler os termos do TradingView e registrar a data | RB 11 |
 | **Trimestral** | Cotações do BESST: rodar `teste-simbolos.html` para papéis novos do universo e reler os termos do TradingView | RB 12 |
-| **Trimestral** | Terminal de estudo do Bitcoin: reler os termos do Bitview e confirmar a licença dos dados | RB 14 |
+| **Trimestral** | Terminal de estudo do Bitcoin: reler os termos do Bitview e do Binance Vision e confirmar as licenças | RB 14 |
+| **Trimestral** (próximas: até 15/02/2027, para a Strategy, e até 15/03/2027, para os fundos) | Terminal de estudo do Bitcoin: copiar dos documentos da SEC os bitcoins da Strategy e dos quatro fundos para `scripts/terminal/documentos.json` | RB 14 |
 | Abril (com a DFP) | Revisar faixas do semáforo da qualidade financeira (Selic/custo de capital) — decisão do dono, ver `docs/monitor-besst/fase2-fundamentos.md` §5 | RB 08 §5.6 |
 | Abril (com a DFP) | Revisão completa do universo (novas listagens nos 5 setores, deslistagens) | RB 03 |
 

@@ -248,3 +248,8 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 - Revisão por dois avaliadores de IA que não viram a construção. Os achados mais sérios, já corrigidos: uma série externa parada segurava a publicação do Terminal inteiro, e a sala Hoje abriria vazia até a primeira coleta. Agora, sala com erro sai sozinha, com aviso na rotina, e sem os números de Hoje a página abre em Preço e custos.
 - Conferência das correlações, dos retornos e das trocas de quatro indicadores com outro programa.
 - Falta conferir em celular real, em leitor de tela e no Safari.
+
+## 30/12/2026 — Terminal do Bitcoin: salas Quem compra e Derivativos
+- As oito salas estão prontas. **Quem compra**: moedas por tamanho de endereço, uma empresa e quatro fundos dos EUA, e moedas movidas há pouco. **Derivativos**: taxa dos contratos perpétuos, contratos abertos, posições por grupo na CME e oscilação esperada pelas opções. Contas em `scripts/terminal/compra.py` e `derivativos.py`.
+- Fontes novas: Binance Vision (só médias, CC BY-NC-SA 4.0) e CFTC, por rotina; SEC, à mão, em `documentos.json`. Termos lidos em 30/12/2026.
+- Fora por falta de permissão para republicar: Deribit, OKX, Bybit, Coinbase, site da CME, Glassnode e CryptoQuant (os termos dela se contradizem).
