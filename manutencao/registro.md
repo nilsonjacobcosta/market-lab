@@ -233,3 +233,11 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 - Revisão por dois avaliadores de IA que não viram a construção. O achado mais sério, já corrigido: um dia sem valor na fonte podia parar a coleta inteira.
 - O arquivo publicado antes não tem os campos novos: até a primeira coleta depois do merge, a sala avisa e as outras seguem.
 - Falta conferir em celular real, em leitor de tela e no Safari.
+
+## 29/12/2026 — Terminal do Bitcoin: sala Laboratório
+- Quarta sala pronta: 13 regras testadas contra sorteios de datas (duas são placebos), o que veio depois de quedas parecidas e aportes mensais em reais contra a Selic. Contas em `scripts/terminal/laboratorio.py`; os aportes, em `laboratorio.js`. Nenhuma série nova do Bitview; o dólar e a Selic vêm da coleta de Mercados e ciclos.
+- O que se testa foi gravado antes dos resultados (commit e3f48db). Mudança entra no fim de `protocolo-laboratorio.md`, com data e motivo.
+- Com dados até 29/12/2026, 12 combinações de regra e prazo tinham 10 casos ou mais, e 1 ficou acima de 90% dos sorteios. Só por sorte, se esperaria cerca de 1.
+- Revisão por dois avaliadores de IA que não viram a construção, um deles com código próprio para as contas. Nenhum erro grave. Corrigidos: a leitura "acima da maioria" virou "acima de 90%"; dólar ou Selic parados não são mais repetidos; valor inválido nos aportes não deixa o resultado antigo na tela; um erro só desta sala não para a coleta nem a página; o aceite refaz os resumos a partir dos casos.
+- O arquivo publicado antes não tem os campos novos: até a primeira coleta depois do merge, a sala avisa e as outras seguem.
+- Falta conferir em celular real, em leitor de tela e no Safari.

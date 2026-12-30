@@ -268,7 +268,9 @@
   "easley": {"texto": "Easley, O’Hara e Basu (2019), Journal of Financial Economics, 134(1), 91–109", "doi": "10.1016/j.jfineco.2019.03.004"},
   "liu": {"texto": "Liu, Zhao, Li e Wang (2025), Pacific-Basin Finance Journal, 94", "doi": "10.1016/j.pacfin.2025.102913"},
   "meynkhard": {"texto": "Meynkhard (2019), Investment Management and Financial Innovations, 16(4), 72–85", "doi": "10.21511/imfi.16(4).2019.07"},
-  "majumder": {"texto": "Majumder (2026), arXiv 2606.00587, preprint sem revisão por pares", "url": "https://arxiv.org/abs/2606.00587"}
+  "majumder": {"texto": "Majumder (2026), arXiv 2606.00587, preprint sem revisão por pares", "url": "https://arxiv.org/abs/2606.00587"},
+  "hudson": {"texto": "Hudson e Urquhart (2021), Annals of Operations Research, 297, 191–220", "doi": "10.1007/s10479-019-03357-1"},
+  "bailey": {"texto": "Bailey, Borwein, López de Prado e Zhu (2017), Journal of Computational Finance, 20(4)", "doi": "10.21314/JCF.2016.322"}
  },
  "niveis": {
   "titulo": "Onde o preço está, em dólares",
@@ -686,6 +688,98 @@
      "certa": 1,
      "explica": "Se houvesse disputa por pressa, as taxas estariam altas."
     }
+   }
+  }
+ },
+ "laboratorio": {
+  "pergunta": "Esta regra teria funcionado?",
+  "apresenta": "Olhando para trás, quase toda regra parece boa, porque quem escolhe já viu o gráfico. Aqui, as regras foram escritas antes das contas, os erros aparecem primeiro e cada resultado é comparado com datas sorteadas.",
+  "antes": [
+   "As regras, os prazos e os sorteios foram gravados em 29/12/2026, antes de qualquer resultado. Uma condição de preço só conta como caso novo depois de 91 dias seguidos sem valer. A volta da mineração e as datas fixas têm definição própria, no protocolo.",
+   "A entrada é no fechamento do dia seguinte, porque no próprio dia ninguém conhecia o fechamento. Não entram taxas nem impostos.",
+   "Os sorteios escolhem o mesmo número de datas, com a mesma distância mínima entre elas. Se muitos chegam a um resultado igual ou acima, não dá para separar a regra da sorte."
+  ],
+  "pesquisa": [
+   {
+    "nivel": "B",
+    "texto": "um estudo testou 14.919 regras de análise técnica em cinco séries de criptomoedas, com dados até 2017. Muitas pareceram boas, mesmo com correção pelo número de testes. A regra de maior resultado de cada série foi então seguida por seis meses, em 2018: as do Bitcoin deixaram de dar lucro, e parte das outras moedas continuou dando. Seis meses são uma amostra curta.",
+    "refs": [
+     "hudson"
+    ]
+   },
+   {
+    "nivel": "B",
+    "texto": "outro estudo propõe uma forma de estimar a chance de um teste com dados do passado estar ajustado demais a eles, e afirma que separar um pedaço dos dados para conferir depois costuma ser pouco confiável.",
+    "refs": [
+     "bailey"
+    ]
+   }
+  ],
+  "regras": {
+   "custo_todos": {
+    "nome": "Preço abaixo do custo médio de todos",
+    "condicao": "O preço fica abaixo do custo médio de todos (MVRV menor que 1).",
+    "porque": "Muita gente trata esse nível como hora de comprar. O teste mostra o que veio depois, com os erros primeiro."
+   },
+   "custo_recente": {
+    "nome": "Preço abaixo do custo de quem comprou há pouco",
+    "condicao": "O preço fica abaixo do custo médio das moedas movidas há menos de 150 dias.",
+    "porque": "A ideia é que, com quem comprou há pouco no prejuízo, boa parte de quem queria vender já vendeu."
+   },
+   "custo_ativas": {
+    "nome": "Preço abaixo do custo das moedas mais ativas",
+    "condicao": "O preço fica abaixo do True Market Mean, uma estimativa do custo das moedas que ainda circulam.",
+    "porque": "A ideia é a mesma do custo médio, sem as moedas paradas."
+   },
+   "cvdd": {
+    "nome": "Preço abaixo do CVDD",
+    "condicao": "O preço fica abaixo do CVDD, um modelo que soma o valor das moedas antigas quando elas se movem.",
+    "porque": "A linha é usada como piso de ciclo."
+   },
+   "abaixo_200s": {
+    "nome": "Preço abaixo da média de 200 semanas",
+    "condicao": "O preço fica abaixo da média dos últimos 1.400 fechamentos.",
+    "porque": "Muita gente trata esse nível como hora de comprar. O teste mostra o que veio depois, com os erros primeiro."
+   },
+   "abaixo_200d": {
+    "nome": "Preço abaixo da média de 200 dias",
+    "condicao": "O preço fica abaixo da média dos últimos 200 fechamentos.",
+    "porque": "Uns leem como queda que continua; outros, como preço menor para entrar."
+   },
+   "acima_200d": {
+    "nome": "Preço acima da média de 200 dias",
+    "condicao": "O preço passa para cima da média dos últimos 200 fechamentos, depois de 91 dias ou mais sem ficar acima.",
+    "porque": "A ideia é entrar quando a alta já começou."
+   },
+   "queda_50": {
+    "nome": "Queda de 50% do maior preço",
+    "condicao": "O preço chega a 50% ou mais abaixo do maior preço já visto.",
+    "porque": "É a versão mais simples de “comprar na queda”."
+   },
+   "puell_05": {
+    "nome": "Puell Multiple abaixo de 0,5",
+    "condicao": "Os mineradores recebem no dia menos da metade da média do último ano.",
+    "porque": "Atenção: o limite de 0,5 foi escolhido no setor por quem já conhecia o histórico. É o tipo de regra feita olhando para trás."
+   },
+   "mineracao_volta": {
+    "nome": "Força de mineração volta a crescer",
+    "condicao": "A média de 30 dias da força volta a passar a de 60, depois de 14 dias ou mais abaixo.",
+    "porque": "A ideia é que o pior momento dos mineradores passou."
+   },
+   "halving": {
+    "nome": "Dia do halving",
+    "condicao": "É o dia em que a criação de moedas cai pela metade.",
+    "porque": "A ideia é que menos moedas novas puxam o preço."
+   },
+   "placebo_marco": {
+    "nome": "Placebo: todo 1º de março",
+    "condicao": "É o dia 1º de março de cada ano.",
+    "porque": "Não há razão para funcionar. Serve para mostrar o que aparece sem motivo."
+   },
+   "placebo_sexta13": {
+    "nome": "Placebo: a primeira sexta-feira 13 do ano",
+    "condicao": "É a primeira sexta-feira 13 de cada ano.",
+    "porque": "Não há razão para funcionar. Serve para mostrar o que aparece sem motivo."
    }
   }
  }

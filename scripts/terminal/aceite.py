@@ -27,18 +27,22 @@ import datetime as dt
 import json
 import math
 import os
+import statistics
 import sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, AQUI)
+import laboratorio  # noqa: E402
 CATALOGO = os.path.join(AQUI, "catalogo.json")
 ATRASO_MAXIMO, SEGUNDA_FONTE_VELHA = 3, 21   # dias
 SEM_VALOR = 0.01                        # parte dos pontos de uma série que pode faltar
 FOLGA_NIVEL = 0.005
 SALTO = 3
 LIMITE_PRECO, LIMITE_CUSTO = 10, 5      # % de diferença na última semana em comum com a segunda fonte
+SALTO_DOLAR = 0.2                       # em uma semana; desde 2012, a maior mudança foi de 9,6%
 MUDOU, PARTE_QUE_MUDOU = 0.02, 0.02
 CAMPOS = ("gerado_utc", "gerado_brt", "ultimo_dia", "fonte", "halvings", "preco", "niveis", "indicadores", "no_quarto_mais_baixo",
-          "correlacao", "conferencia", "semanal", "diario", "referencias", "ciclos", "mineracao")
+          "correlacao", "conferencia", "semanal", "diario", "referencias", "ciclos", "mineracao", "laboratorio")
 
 
 def _numero(x) -> bool:
@@ -170,6 +174,47 @@ def _mineracao(d: dict, cat: dict, tamanhos: dict[str, int]) -> list[str]:
     return erros
 
 
+def _laboratorio(d: dict, semanas: int) -> list[str]:
+    """A sala Laboratório: resumos que batem com os casos, partes de 0 a 100 e séries em reais do tamanho das semanas. Pode faltar
+    (None): a página diz que os números não vieram, e as outras salas seguem."""
+    erros, m = [], d["laboratorio"]
+    if m is None:
+        return []
+    if [r["id"] for r in m["regras"]] != list(laboratorio.REGRAS):
+        erros.append("laboratório: as regras não são as do protocolo")
+    for r in m["regras"]:
+        for p, x in r["prazos"].items():
+            feitos = [k["prazos"][p] for k in r["casos"] if k["prazos"][p] is not None]
+            certo = x["n"] == len(feitos) and _numero(x["base"]["mediana"]) and 0 <= x["base"]["abaixo"] <= 100
+            if certo and feitos:            # os casos vêm com uma casa: no limite exato, as duas contagens valem
+                fim, fundo = [f[0] for f in feitos], [f[1] for f in feitos]
+                certo = (sum(v < 0 for v in fim) <= x["alarmes"] <= sum(v <= 0 for v in fim) and abs(statistics.median(fim) - x["mediana"]) < 0.11
+                         and sum(v < laboratorio.SUSTO for v in fundo) <= x["sustos"] <= sum(v <= laboratorio.SUSTO for v in fundo)
+                         and _numero(x["sorte"]) and 0 <= x["sorte"] <= 100)
+            if not certo:
+                erros.append(f"laboratório, {r['id']}, {p} dias: contagem incoerente")
+    quantas = [len(m["quedas"].get(str(x), [])) for x in laboratorio.QUEDAS]
+    if set(m["quedas"]) != {str(x) for x in laboratorio.QUEDAS} or not quantas[0] or quantas != sorted(quantas, reverse=True) or not -100 < m["queda_hoje"] <= 0.1:
+        erros.append("laboratório: quedas fora do esperado")
+    reais = m["reais"]
+    if reais:
+        dolar, selic = reais["dolar"], reais["selic"]
+        if (len(dolar) != semanas or len(selic) != semanas or not all(_numero(x) and 0.5 <= x <= 50 for x in dolar) or not all(_numero(x) for x in selic)
+                or any(b < a for a, b in zip(selic, selic[1:])) or any(abs(b / a - 1) > SALTO_DOLAR for a, b in zip(dolar, dolar[1:]))):
+            erros.append("laboratório: dólar ou Selic com buraco, tamanho ou valor fora do esperado")
+    return erros
+
+
+def casos_que_sumiram(d: dict, anterior: dict) -> list[str]:
+    """Regras com caso que já tinha completado um ano no arquivo publicado antes e que não aparece mais (até 7 dias de diferença passam)."""
+    antes, agora = anterior.get("laboratorio"), d["laboratorio"]
+    if not antes or not agora:
+        return []
+    dias = {r["id"]: [dt.date.fromisoformat(k["dia"]) for k in r["casos"]] for r in agora["regras"]}
+    sumiu = [r["id"] for r in antes["regras"] if any(k["prazos"]["365"] is not None and not any(abs((dt.date.fromisoformat(k["dia"]) - x).days) <= 7 for x in dias.get(r["id"], [])) for k in r["casos"])]
+    return [f"laboratório: casos já publicados sumiram em {', '.join(sumiu)}"] if sumiu else []
+
+
 def validar(d: dict, cat: dict, hoje: dt.date, anterior: dict | None = None, amostra: bool = False,
             aceitar_revisao: bool = False) -> list[str]:
     """Motivos de reprovação (vazia = aprovado)."""
@@ -209,7 +254,7 @@ def validar(d: dict, cat: dict, hoje: dt.date, anterior: dict | None = None, amo
             erros += _serie(f"{parte}, {k}", v, tamanho, faixas[k], k == "p200w" and parte == "semanal", parte == "diario")
     if not erros:
         erros += _referencias(d, cat, tamanhos, faixas)
-    erros += _ciclos(d) + _mineracao(d, cat, tamanhos)
+    erros += _ciclos(d) + _mineracao(d, cat, tamanhos) + _laboratorio(d, tamanhos["semanal"])
     n = len(itens)
     corr = d["correlacao"]
     if sorted(corr["ordem"]) != sorted(itens) or sorted(x for g in corr["grupos"] for x in g) != sorted(itens):
@@ -225,7 +270,7 @@ def validar(d: dict, cat: dict, hoje: dt.date, anterior: dict | None = None, amo
         if anterior.get("ultimo_dia", "") > d["ultimo_dia"]:
             erros.append(f"o último dia andou para trás: de {anterior['ultimo_dia']} para {d['ultimo_dia']}")
         if not aceitar_revisao:
-            erros += passado_mudou(d, anterior)
+            erros += passado_mudou(d, anterior) + casos_que_sumiram(d, anterior)
     if not erros and not aceitar_revisao:
         erros += salto_no_ultimo_dia(d["diario"], faixas)
         erros += salto_no_ultimo_dia(d["referencias"]["diario"], {k: (1e-6, 1e9) for k in d["referencias"]["diario"]["valores"]})

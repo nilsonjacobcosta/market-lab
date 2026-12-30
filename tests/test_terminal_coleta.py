@@ -22,7 +22,7 @@ PASTA = RAIZ / "scripts" / "terminal"
 
 def carregar():
     """Importa os módulos da pasta sem deixar rastro: scripts/mercados também tem um aceite.py, e os testes rodam juntos."""
-    antes, nomes = sys.path[:], ("aceite", "contas", "mineracao", "coletar_terminal", "gerar_amostra")
+    antes, nomes = sys.path[:], ("aceite", "contas", "laboratorio", "mineracao", "coletar_terminal", "gerar_amostra")
     guardados = {n: sys.modules.pop(n) for n in nomes if n in sys.modules}
     sys.path.insert(0, str(PASTA))
     try:
@@ -34,7 +34,8 @@ def carregar():
         sys.path[:] = antes
 
 
-aceite, c, mineracao, t, gerar_amostra = carregar()
+aceite, c, lab, mineracao, t, gerar_amostra = carregar()
+lab.SORTEIOS = 200   # bastam para os testes; o protocolo usa 10.000
 CAT = json.loads((PASTA / "catalogo.json").read_text(encoding="utf-8"))
 AGORA = gerar_amostra.AGORA
 HOJE = AGORA.date()
@@ -462,6 +463,112 @@ class MineracaoTests(unittest.TestCase):
             self.assertTrue(any(trecho in e for e in erros), f"esperava {trecho!r} em {erros}")
         antes = publicavel(); del antes["mineracao"]
         self.assertEqual(aceite.validar(publicavel(), CAT, HOJE, anterior=antes), [], "o arquivo de antes da sala não trava a primeira coleta")
+
+
+class LaboratorioTests(unittest.TestCase):
+    def test_o_codigo_segue_o_protocolo(self):
+        p = (RAIZ / "monitor" / "terminal-bitcoin" / "protocolo-laboratorio.md").read_text(encoding="utf-8")
+        for k in lab.REGRAS:
+            self.assertIn(f"| `{k}` |", p)
+        self.assertEqual(p.count("| `"), len(lab.REGRAS))
+        fonte = (PASTA / "laboratorio.py").read_text(encoding="utf-8")
+        for trecho in ("DISTANCIA = 91 ", "PRAZOS = (182, 365, 730)", "SORTEIOS = 10_000", "SUSTO = -20.0", "PERIODO_MINERACAO = 14"):
+            self.assertIn(trecho, fonte)
+        for trecho in ("91 dias seguidos", "182 e 730", "10.000 sorteios", "20% ou mais abaixo", "de 14 dias ou mais"):
+            self.assertIn(trecho, p)
+
+    def test_caso_novo_so_depois_de_91_dias_sem_a_condicao(self):
+        v = [None, True] + [False] * 90 + [True] + [False] * 91 + [True, True] + [None] * 91 + [True]
+        self.assertEqual(lab.casos_da_condicao(v, 0), (1, [184, 277]))
+        self.assertEqual(lab.casos_da_condicao([False] * 91 + [True], 0), (0, [91]))
+        self.assertEqual(lab.casos_da_condicao([False] * 90 + [True], 0), (0, []), "com menos de 91 dias de amostra, não se sabe o que veio antes")
+        self.assertEqual(lab.casos_da_condicao([True] * 300, 0), (0, []), "o que já valia no começo não é caso novo")
+        self.assertEqual(lab.casos_da_condicao([None] * 5, 0), (None, []))
+
+    def test_volta_da_mineracao(self):
+        v = [1.1] * 5 + [0.9] * 13 + [1.0] + [0.9] * 14 + [1.0] * 3 + [0.9] * 20 + [1.2] + [0.9] * 100 + [1.0]
+        self.assertEqual(lab.casos_da_mineracao(v, 0), (0, [33, 157]), "13 dias não bastam, e a volta 24 dias depois é perto demais")
+
+    def test_datas_fixas(self):
+        d = lab.datas_fixas(c.indice("2012-01-01"), c.indice("2014-07-01"), ["2012-11-28", "2016-07-09"])
+        self.assertEqual({k: [c.dia(i) for i in v] for k, v in d.items()}, {"halving": ["2012-11-28"], "placebo_marco": ["2012-03-01", "2013-03-01", "2014-03-01"], "placebo_sexta13": ["2012-01-13", "2013-09-13", "2014-06-13"]})
+
+    def test_entra_no_dia_seguinte(self):
+        p = [100, 50, 40, 80, 100, 60]
+        self.assertEqual([None if x is None else round(x, 9) for x in lab.retornos(p, 2)], [60, (100 / 40 - 1) * 100, (60 / 80 - 1) * 100, None, None, None])
+        self.assertAlmostEqual(lab.pior(p, 0, 2), -20)
+        self.assertEqual(lab.pior(p, 1, 2), 0.0, "nunca abaixo da entrada")
+
+    def test_sorteio_respeita_a_distancia_e_da_a_mesma_chance(self):
+        vistos = []
+        with mock.patch.object(lab.statistics, "median", side_effect=lambda g: vistos.append(list(g)) or 0):
+            lab.sortear(list(range(400)), 3, lab.random.Random(1), 3000)
+        self.assertTrue(all(b - a >= 91 for g in vistos for a, b in zip(g, g[1:])))
+        self.assertEqual((min(g[0] for g in vistos) < 5, max(g[2] for g in vistos) > 394), (True, True))
+        self.assertEqual(lab.sortear(list(range(100)), 3, lab.random.Random(1), 10), [], "não cabem")
+
+    def test_numeros_de_uma_regra_refeitos_a_mao(self):
+        s = t.dias_completos(BRUTAS, HOJE)
+        r = next(x for x in AMOSTRA["laboratorio"]["regras"] if x["id"] == "placebo_marco")
+        ret = []
+        for a in range(2012, 2026):
+            i = c.indice(f"{a}-03-01")
+            ret.append((s["price_close"][i + 366] / s["price_close"][i + 1] - 1) * 100 if i + 366 < len(s["price_close"]) else None)
+        feitos = sorted(x for x in ret if x is not None)
+        x = r["prazos"]["365"]
+        self.assertEqual((x["n"], x["alarmes"]), (len(feitos), sum(y < 0 for y in feitos)))
+        self.assertAlmostEqual(x["mediana"], (feitos[(len(feitos) - 1) // 2] + feitos[len(feitos) // 2]) / 2, places=1)
+        self.assertEqual(sum(k["prazos"]["365"] is None for k in r["casos"]), len(r["casos"]) - x["n"])
+
+    def test_sorteio_e_sempre_o_mesmo(self):
+        s = t.dias_completos(BRUTAS, HOJE)
+        a, b = (lab.regras(s, c.indice(t.DESDE_GRAFICO), AMOSTRA["halvings"]) for _ in range(2))
+        self.assertEqual(a, b)
+
+    def test_quedas_parecidas(self):
+        p = [100, 65, 55, 80, 120] + [60] * 400
+        m = [100] * 4 + [120] * 401
+        q = lab.quedas(p, m, 0)
+        self.assertEqual(q["30"][0], {"topo": "2009-01-01", "chegou": "2009-01-02", "caiu_mais": round((55 / 65 - 1) * 100, 1), "dias_ate_menor": 1, "um_ano": round((60 / 55 - 1) * 100, 1), "dias_ate_recorde": 3})
+        self.assertEqual((len(q["40"]), len(q["50"]), q["50"][0]["dias_ate_recorde"], q["60"]), (2, 1, None, []))
+
+    def test_em_reais(self):
+        semanas = c.domingos(c.indice("2012-01-01"), c.indice("2012-01-15"))
+        m = {"series": {"fx_usdbrl": {"pontos": [["2011-12-26", 1.8], ["2012-01-09", 2.0], ["2012-01-11", 9.0]]}, "juros_br_selic": {"pontos": [["2011-12-25", 10.0], ["2012-01-10", 20.0]]}}}
+        r = lab.em_reais(m, semanas)
+        self.assertEqual(r["dolar"], [1.8, 1.8, 2.0], "a semana sem barra repete a anterior, e a barra parcial não entra")
+        self.assertAlmostEqual(r["selic"][2], 1.1 ** (7 / 365.25) * 1.2 ** (7 / 365.25), places=6)
+        m["series"]["fx_usdbrl"]["pontos"].append(["2012-01-02", None]); m["series"]["juros_br_selic"]["pontos"].append(["2012-01-12", None])
+        self.assertEqual(lab.em_reais(m, semanas), r, "ponto sem valor não derruba a conta")
+        self.assertIsNone(lab.em_reais(m, c.domingos(c.indice("2012-01-01"), c.indice("2012-02-12"))), "dólar parado há quatro semanas não é repetido")
+        for sem in (None, {}, {"series": {"fx_usdbrl": m["series"]["fx_usdbrl"]}}):
+            self.assertIsNone(lab.em_reais(sem, semanas))
+
+    def test_dia_sem_preco_usa_o_fechamento_seguinte(self):
+        self.assertEqual(lab.sem_buracos([1, None, None, 4, None]), [1, 4, 4, 4, None])
+
+    def test_erro_so_do_laboratorio_nao_para_a_coleta(self):
+        with mock.patch.object(t.laboratorio, "montar", side_effect=KeyError("x")), mock.patch("sys.stderr"):
+            self.assertIsNone(t.sala_laboratorio(t.dias_completos(BRUTAS, HOJE), [], [], None))
+        d = publicavel(); d["laboratorio"] = None
+        self.assertEqual(aceite.validar(d, CAT, HOJE, anterior=publicavel()), [])
+
+    def test_caso_publicado_nao_some(self):
+        d = publicavel(); r = d["laboratorio"]["regras"][11]; r["casos"].pop(0)
+        self.assertIn("placebo_marco", " ".join(aceite.casos_que_sumiram(d, publicavel())))
+        self.assertEqual(aceite.casos_que_sumiram(publicavel(), publicavel()), [])
+
+    def test_aceite_da_sala(self):
+        for mudar, trecho in ((lambda m: m["regras"].pop(), "não são as do protocolo"), (lambda m: m["regras"][0]["prazos"]["365"].update(n=99), "custo_todos, 365 dias: contagem"),
+                              (lambda m: m["regras"][11]["prazos"]["182"].update(sorte=120), "placebo_marco, 182 dias"), (lambda m: m["regras"][11]["prazos"]["182"].update(sorte=None), "placebo_marco, 182 dias"),
+                              (lambda m: m["regras"][11]["prazos"]["365"].update(mediana=1e9), "placebo_marco, 365 dias"), (lambda m: m["regras"][11]["prazos"]["365"].update(alarmes=99), "placebo_marco, 365 dias"),
+                              (lambda m: m.update(quedas={k: [] for k in m["quedas"]}), "quedas fora"), (lambda m: m["reais"]["dolar"].__setitem__(300, m["reais"]["dolar"][300] * 1.5), "dólar ou Selic"), (lambda m: m.update(queda_hoje=5), "quedas fora"),
+                              (lambda m: m["reais"]["dolar"].__setitem__(3, 500), "dólar ou Selic"), (lambda m: m["reais"]["selic"].pop(), "dólar ou Selic")):
+            d = publicavel(); mudar(d["laboratorio"])
+            erros = aceite.validar(d, CAT, HOJE)
+            self.assertTrue(any(trecho in e for e in erros), f"esperava {trecho!r} em {erros}")
+        d = publicavel(); d["laboratorio"]["reais"] = None
+        self.assertEqual(aceite.validar(d, CAT, HOJE), [], "sem o dólar, a página esconde os aportes, e a coleta segue")
 
 
 class AceiteTests(unittest.TestCase):

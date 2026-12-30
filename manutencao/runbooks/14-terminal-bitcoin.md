@@ -35,6 +35,8 @@ Descrição de cada série: `https://bitview.space/api/series/NOME`.
    - "não bate com preço ÷", "não bate com a média", "não bate com a série da fonte" ou "mudou de unidade": a fonte mudou uma definição. Leia a descrição da série, corrija a conta em `coletar_terminal.py` e a regra na ficha, em `textos.json`. Não afrouxe a conferência para passar.
    - "não bate com a conta refeita" ou "linha de referência sem conferência": o mesmo caso, para True Market Mean, CVDD, Vaulted, Balanced, Delta e média de 50 semanas. A conta está em `refazer_referencias`, e a regra na ficha, em `referencias` de `textos.json`.
    - "hashrate_sma_… não bate", "hash_price não bate", "fee_share_1m não bate" ou "a contagem de blocos andou para trás": o mesmo caso, para a sala Mineração e blocos. As contas estão em `mineracao.py`.
+   - Aviso "Laboratório fora desta coleta": a publicação das outras salas segue. Leia o erro no registro da execução.
+   - "laboratório: …", no aceite: as contas estão em `laboratorio.py`, e a regra de cada uma, em `monitor/terminal-bitcoin/protocolo-laboratorio.md`. Não mude uma regra para o resultado mudar; se houver erro, corrija e registre no fim do protocolo, com data e motivo.
    - "nenhum recorde ficou mais de um ano": a série de maior preço mudou. Compare `price_drawdown` com o site do Bitview.
    - "domingos sem valor em algum indicador": a fonte está com muitos furos. Alguns dias sem valor passam (até 2% dos domingos). Se durar mais de uma semana, veja na descrição da série se ela mudou de começo e avise na página antes de aumentar `SEM_VALOR`.
 3. **Aceite ("REPROVADO")**

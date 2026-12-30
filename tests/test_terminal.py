@@ -106,6 +106,22 @@ class FichasTests(unittest.TestCase):
                   "taxas": "Que diminuam", "halving": "as moedas novas de cada bloco", "blocos": "espaço preenchido por transações sem pressa"}
         self.assertEqual({k: f["rapida"]["opcoes"][f["rapida"]["certa"]] for k, f in MINAS.items()}, certas)
 
+    def test_textos_do_laboratorio(self):
+        lab = T["laboratorio"]
+        protocolo = (PASTA / "protocolo-laboratorio.md").read_text(encoding="utf-8")
+        self.assertEqual(list(lab["regras"]), re.findall(r"^\| `(\w+)` \|", protocolo, flags=re.M), "as mesmas regras do protocolo, na mesma ordem")
+        for k, r in lab["regras"].items():
+            self.assertEqual(set(r), {"nome", "condicao", "porque"}, k)
+            self.assertTrue(r["condicao"].endswith(".") and r["porque"].endswith("."), k)
+            self.assertEqual("placebo" in k, r["nome"].startswith("Placebo"), k)
+        for p in lab["pesquisa"]:
+            self.assertTrue(p["nivel"] in BASE["niveis"] and p["refs"] and p["texto"].endswith("."))
+        self.assertIn("MINIMO = 10, CORTE = 10", SCRIPTS["laboratorio.js"])
+        for trecho in ("Menos de 10 casos completos", "até 10% dos sorteios"):
+            self.assertIn(trecho, protocolo)
+        for trecho in ("não prova que a regra funciona", "não uma sugestão de aporte", "não formam regra", "esperaria cerca de"):
+            self.assertIn(trecho, SCRIPTS["laboratorio.js"])
+
     def test_a_linha_do_grafico_e_a_mesma_da_conta(self):
         for k, f in FICHAS.items():
             self.assertEqual((f.get("linha") or [None])[0], ITENS[k].get("linha"), k)
@@ -170,7 +186,7 @@ class PesquisaTests(unittest.TestCase):
                 self.assertTrue(p["texto"] and p["achado"] and p["refs"], k)
         # as frases são montadas em um lugar só, sempre com o parêntese depois da letra
         self.assertIn("`Nível ${p.nivel} (${base.niveis[p.nivel]})`", SCRIPTS["contas.js"])
-        curtos = dict(re.findall(r'(\w+): "(Nível [^"]+)"', SCRIPTS["contas.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"]))
+        curtos = dict(re.findall(r'(\w+): "(Nível [^"]+)"', SCRIPTS["contas.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"] + SCRIPTS["laboratorio.js"]))
         self.assertLessEqual(set(BASE["niveis"]), set(curtos))
         for n in BASE["niveis"]:
             self.assertRegex(curtos[n], rf"^Nível {n} \(.+\)$")
@@ -178,6 +194,7 @@ class PesquisaTests(unittest.TestCase):
 
     def test_referencias(self):
         citadas = {r for f in FICHAS.values() for r in f["pesquisa"].get("refs", [])}
+        citadas |= {r for p in T["laboratorio"]["pesquisa"] for r in p["refs"]}
         citadas |= {r for f in [*NIVEIS.values(), *MINAS.values()] for r in f["pesquisa"].get("refs", [])}
         self.assertEqual(citadas, set(T["refs"]))
         for k, r in T["refs"].items():
@@ -194,7 +211,7 @@ class RedacaoTests(unittest.TestCase):
         self.assertIsNone(VETADAS.search(pagina), VETADAS.search(pagina))
         leia = re.sub(r"[Nn]ão é recomendação de investimento|https?://\S+", "", LEIA)
         self.assertIsNone(VETADAS.search(leia), VETADAS.search(leia))
-        na_tela = " ".join(re.findall(r'"[^"\n]*"|`[^`]*`', SCRIPTS["pagina.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"] + SCRIPTS["linhas.js"]))
+        na_tela = " ".join(re.findall(r'"[^"\n]*"|`[^`]*`', SCRIPTS["pagina.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"] + SCRIPTS["laboratorio.js"] + SCRIPTS["linhas.js"]))
         self.assertIsNone(VETADAS.search(re.sub(r"<[^>]*>|\$\{[^{}]*\}", " ", na_tela)))
 
     def test_nenhum_valor_de_hoje_escrito_a_mao(self):
@@ -240,7 +257,7 @@ class PaginaTests(unittest.TestCase):
         claro, escuro = temas(CSS)
         self.assertEqual(set(claro), set(escuro))
         definidas = {f"--{v}" for v in set(claro) | set(temas(CSS_BASE)[0])}
-        usadas = set(re.findall(r"var\((--[a-z0-9-]+)\)", CSS + HTML + " ".join(SCRIPTS.values()))) | set(re.findall(r'"(--[a-z0-9-]+)"', SCRIPTS["contas.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"]))
+        usadas = set(re.findall(r"var\((--[a-z0-9-]+)\)", CSS + HTML + " ".join(SCRIPTS.values()))) | set(re.findall(r'"(--[a-z0-9-]+)"', SCRIPTS["contas.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"] + SCRIPTS["laboratorio.js"]))
         self.assertLessEqual({v for v in usadas if v not in ("--q", "--hoje")}, definidas)
 
     def test_laranja_do_bitcoin_com_contraste(self):

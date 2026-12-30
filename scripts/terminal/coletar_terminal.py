@@ -30,6 +30,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import contas as c  # noqa: E402
+import laboratorio  # noqa: E402
 import mineracao  # noqa: E402
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -317,6 +318,15 @@ def segunda_fonte(cat: dict, s: dict[str, list], mercados: dict | None) -> dict 
                                "de": c.dia(juntas[0])}}
 
 
+def sala_laboratorio(s: dict[str, list], halvings: list[str], semanas: list[int], mercados: dict | None) -> dict | None:
+    """O Laboratório só reaproveita o que as outras salas já conferiram: se a conta dele falhar, as outras são publicadas sem ele."""
+    try:
+        return laboratorio.montar(s, topos(s), c.indice(DESDE_GRAFICO), halvings, semanas, mercados)
+    except Exception as e:  # noqa: BLE001
+        print(f"::warning::Laboratório fora desta coleta: {type(e).__name__}: {e}", file=sys.stderr)
+        return None
+
+
 def montar(cat: dict, brutas: dict[str, list], agora_utc: dt.datetime, mercados: dict | None = None) -> dict:
     """Monta o conteúdo de terminal.json a partir das séries baixadas."""
     s = dias_completos(brutas, agora_utc.date())
@@ -351,6 +361,7 @@ def montar(cat: dict, brutas: dict[str, list], agora_utc: dt.datetime, mercados:
         "referencias": referencias(cat, s, ind, semanas, recentes),
         "ciclos": ciclos(cat, s),
         "mineracao": mineracao.montar(s, c.indice(DESDE_GRAFICO), semanas, recentes, DESDE_GRAFICO),
+        "laboratorio": sala_laboratorio(s, halvings, semanas, mercados),
     }
 
 
