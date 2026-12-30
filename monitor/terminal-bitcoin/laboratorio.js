@@ -73,19 +73,21 @@
   }
   function placar(k, prazo) {
     const NOME = {nenhum: "Sem caso completo", poucos: "Poucos casos", sorte: "Não se distingue da sorte", acima: "Acima da maioria"};
-    const linhas = k.L.regras.map((r) => { const x = r.prazos[prazo], l = leitura(x); return `<tr${r.id.startsWith("placebo") ? ' class="placebo"' : ""}><th scope="row"><button type="button" data-regra="${r.id}">${esc(k.T.regras[r.id].nome)}</button></th><td>${x.n}</td><td>${x.n ? x.alarmes : "–"}</td><td>${x.n ? mais(x.mediana) : "–"}</td><td>${x.n ? parteSorte(x.sorte) : "–"}</td><td>${NOME[l]}</td></tr>`; }).join("");
+    const linhas = k.L.regras.map((r) => { const x = r.prazos[prazo], l = leitura(x); return `<tr${r.id.startsWith("placebo") ? ' class="placebo"' : ""}><th scope="row"><button type="button" data-regra="${r.id}">${esc(k.T.regras[r.id].nome)}</button></th><td data-r="Casos">${x.n}</td><td data-r="Alarmes falsos">${x.n ? x.alarmes : "–"}</td><td data-r="Mediana">${x.n ? mais(x.mediana) : "–"}</td><td data-r="Sorteios iguais ou acima">${x.n ? parteSorte(x.sorte) : "–"}</td><td data-r="Leitura">${NOME[l]}</td></tr>`; }).join("");
     const p = k.placar;
     return `<p>Contando os três prazos, ${num(p.combinacoes)} combinações têm ${MINIMO} casos ou mais, e ${p.passaram === 1 ? "1 ficou" : `${p.passaram} ficaram`} acima da maioria dos sorteios. Só por sorte, se esperaria cerca de ${num(p.esperadas, 0)}.</p>
-      <div class="rol" tabindex="0" role="region" aria-label="Todas as regras"><table class="dados placar"><thead><tr><th scope="col">Regra</th><th scope="col">Casos</th><th scope="col">Alarmes falsos</th><th scope="col">Mediana</th><th scope="col">Sorteios iguais ou acima</th><th scope="col">Leitura</th></tr></thead><tbody>${linhas}</tbody></table></div>
+      <div class="rol" tabindex="0" role="region" aria-label="Todas as regras"><table class="dados placar empilha"><thead><tr><th scope="col">Regra</th><th scope="col">Casos</th><th scope="col">Alarmes falsos</th><th scope="col">Mediana</th><th scope="col">Sorteios iguais ou acima</th><th scope="col">Leitura</th></tr></thead><tbody>${linhas}</tbody></table></div>
       <p class="nota">As duas últimas são placebos: não têm razão para funcionar e mostram que tamanho de resultado aparece sem motivo.</p>`;
   }
   function parecidas(k, x) {
     const l = k.L.quedas[x], feitos = l.filter((q) => q.um_ano != null), atual = l.find((q) => q.dias_ate_recorde == null);
     if (!l.length) return `<p>Desde 2012, nenhuma queda chegou a ${x}%.</p>`;
     return `<p>Desde 2012, ${l.length === 1 ? "1 queda chegou" : `${l.length} quedas chegaram`} a ${x}% ou mais do maior preço já visto. ${feitos.length ? `Um ano depois de chegar lá, o preço estava abaixo em ${feitos.filter((q) => q.um_ano < 0).length} de ${feitos.length}.` : ""} ${feitos.length < MINIMO ? "São poucos casos, e eles não formam regra." : ""}</p>
-      <div class="rol" tabindex="0" role="region" aria-label="Quedas de ${x}% ou mais">${raiz.ComumPorMercado.tabela(["Topo", `Chegou a −${x}% em`, "Ainda caiu", "Até o menor fechamento", "1 ano depois", "Até o novo recorde"], l.map((q) => [dataBR(tDe(q.topo)), dataBR(tDe(q.chegou)), q.dias_ate_menor ? pc(q.caiu_mais) : "nada", (q.dias_ate_recorde == null ? "até agora, " : "") + dias(q.dias_ate_menor), q.um_ano == null ? "ainda não" : mais(q.um_ano), q.dias_ate_recorde == null ? "ainda não" : dias(q.dias_ate_recorde)]))}</div>
+      <div class="rol" tabindex="0" role="region" aria-label="Quedas de ${x}% ou mais">${empilhar(["Topo", `Chegou a −${x}% em`, "Ainda caiu", "Até o menor fechamento", "1 ano depois", "Até o novo recorde"], l.map((q) => [dataBR(tDe(q.topo)), dataBR(tDe(q.chegou)), q.dias_ate_menor ? pc(q.caiu_mais) : "nada", (q.dias_ate_recorde == null ? "até agora, " : "") + dias(q.dias_ate_menor), q.um_ano == null ? "ainda não" : mais(q.um_ano), q.dias_ate_recorde == null ? "ainda não" : dias(q.dias_ate_recorde)]))}</div>
       ${atual ? `<p class="nota">Na queda atual, o preço está ${pc(k.hoje)} abaixo do maior preço já visto. O menor fechamento dela pode ainda não ter vindo.</p>` : ""}`;
   }
+  // a tabela comum, com o nome da coluna em cada célula: no celular, cada linha vira um bloco
+  function empilhar(colunas, linhas) { return raiz.ComumPorMercado.tabela(colunas, linhas).replace('class="dados"', 'class="dados empilha"').replace(/<tr>(<th scope="row">.*?)<\/tr>/g, (_, c) => { let i = 0; return `<tr>${c.replace(/<td>/g, () => `<td data-r="${esc(colunas[++i])}">`)}</tr>`; }); }
   const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
   const mesAno = (ms) => { const x = new Date(ms); return `${MESES[x.getUTCMonth()]} de ${x.getUTCFullYear()}`; };
   function aportes(k, r) {

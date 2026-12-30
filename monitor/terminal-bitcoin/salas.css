@@ -163,3 +163,10 @@ html{scroll-padding-top:130px}
 .placar .placebo{color:var(--mut)}
 [data-modo=mesa] .grade-lab{gap:12px}[data-modo=mesa] .veredito strong{font-size:1.1rem}
 @media (min-width:1000px){.grade-lab{grid-template-columns:repeat(2,minmax(0,1fr))}.l-placar,.l-antes{grid-column:1/-1}.l-antes>p{max-width:80ch}}
+@media (max-width:760px){
+  .empilha,.empilha tbody{display:block}.empilha thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .empilha tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;padding:12px 0;border-top:1px solid var(--line)}
+  .empilha tbody :is(th,td){display:block;border:0;padding:0;text-align:left;white-space:normal}.empilha tbody th{grid-column:1/-1;font-size:1rem}
+  .empilha td::before{content:attr(data-r);display:block;font-size:.8rem;color:var(--mut)}
+  .l-quedas .seg{display:grid;grid-template-columns:repeat(3,1fr)}
+}
