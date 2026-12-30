@@ -22,7 +22,7 @@ PASTA = RAIZ / "scripts" / "terminal"
 
 def carregar():
     """Importa os módulos da pasta sem deixar rastro: scripts/mercados também tem um aceite.py, e os testes rodam juntos."""
-    antes, nomes = sys.path[:], ("aceite", "contas", "laboratorio", "mineracao", "coletar_terminal", "gerar_amostra")
+    antes, nomes = sys.path[:], ("aceite", "contas", "hoje", "laboratorio", "mineracao", "volta", "coletar_terminal", "gerar_amostra")
     guardados = {n: sys.modules.pop(n) for n in nomes if n in sys.modules}
     sys.path.insert(0, str(PASTA))
     try:
@@ -34,7 +34,7 @@ def carregar():
         sys.path[:] = antes
 
 
-aceite, c, lab, mineracao, t, gerar_amostra = carregar()
+aceite, c, hoje, lab, mineracao, volta, t, gerar_amostra = carregar()
 lab.SORTEIOS = 200   # bastam para os testes; o protocolo usa 10.000
 CAT = json.loads((PASTA / "catalogo.json").read_text(encoding="utf-8"))
 AGORA = gerar_amostra.AGORA
@@ -569,6 +569,69 @@ class LaboratorioTests(unittest.TestCase):
             self.assertTrue(any(trecho in e for e in erros), f"esperava {trecho!r} em {erros}")
         d = publicavel(); d["laboratorio"]["reais"] = None
         self.assertEqual(aceite.validar(d, CAT, HOJE), [], "sem o dólar, a página esconde os aportes, e a coleta segue")
+
+
+class HojeTests(unittest.TestCase):
+    def test_variacoes_e_tamanho_do_dia(self):
+        p = [100.0] * 360 + [101.0, 100.0] * 5 + [100.0, 103.0]
+        x = hoje.tamanho_do_dia(p)
+        self.assertEqual((hoje.variacoes(p)["1"], x["menores"], x["dias"]), (3.0, 365, 365), "o maior movimento da janela")
+        self.assertIsNone(hoje.variacoes([1.0] * 400 + [None] * 5 + [2.0])["1"], "sem véspera por mais de três dias, sem variação")
+
+    def test_trocas(self):
+        self.assertEqual(hoje.trocas(["a"] * 20 + ["b", None, "b", "c"], 100), (100, "c", "b"))
+        self.assertEqual(hoje.trocas(["a"] + ["b"] * 7, 100), (94, "b", "a"), "o primeiro dos 7 dias entra")
+        self.assertIsNone(hoje.trocas(["a"] + ["b"] * 8, 100), "fora dos últimos 7 dias")
+        self.assertEqual(hoje.quantas(["a", None, "b", "a", "a"]), 2)
+
+    def test_agenda(self):
+        self.assertEqual(hoje.agenda(c.indice("2027-03-17"))["eventos"][0], {"tipo": "cpi", "utc": "2027-04-13T12:30Z"}, "horário de verão de Nova York; o dia já completo não aparece")
+        a = hoje.agenda(c.indice("2026-12-29"))
+        for x in ({"tipo": "fed", "utc": "2027-01-27T19:00Z"}, {"tipo": "copom", "utc": "2027-01-27T21:30Z"}):
+            self.assertIn(x, a["eventos"])
+        self.assertEqual((a["acabando"], set(hoje.agenda(c.indice("2027-11-30"))["acabando"])), ([], {"fed", "cpi", "copom"}))
+        for k, x in json.loads(Path(hoje.AGENDA).read_text(encoding="utf-8"))["tipos"].items():
+            self.assertEqual(x["datas"], sorted(set(x["datas"])), k)
+            if k != "cpi":
+                self.assertEqual({dt.date.fromisoformat(d).weekday() for d in x["datas"]}, {2}, "a decisão sai na quarta-feira")
+
+
+class VoltaTests(unittest.TestCase):
+    def test_cada_barra_na_sexta_da_semana_dela(self):
+        i = c.indice
+        p = [(i("2026-12-12"), 1), (i("2026-12-14"), 2), (i("2026-12-24"), 3), (i("2026-12-26"), 4), (i("2026-12-29"), 5)]
+        self.assertEqual(volta.sextas(p, i("2026-12-25")), {i("2026-12-18"): 2, i("2026-12-25"): 3}, "sábado, segunda e quinta vão para a sexta; a semana aberta não entra")
+
+    def test_correlacao(self):
+        x = [math.sin(j * 1.7) for j in range(60)]
+        self.assertEqual([None if r is None else round(r, 9) for r in volta.correlacoes(x, [2 * y for y in x])[50:53]], [None, 1.0, 1.0])
+        self.assertAlmostEqual(volta.correlacoes(x, [-y ** 3 for y in x])[-1], -1)
+        self.assertIsNone(volta.correlacoes(x, [None] * 10 + x[10:])[55], "faltam mais de 10% das semanas")
+        self.assertEqual(volta.mudancas([4.0, 4.5, None], "juro"), [0.5, None])
+
+    def test_dado_vencido_nao_entra(self):
+        fim = c.indice("2026-12-29")
+        m = {"series": {"juros_eua_fed": {"pontos": [["2026-12-14", 4.0]]}, "infl_eua_12m": {"pontos": [["2025-11-01", 2.0], ["2026-11-01", 3.0]]},
+                        "juros_br_selic": {"pontos": [["2026-12-29", 13.0], ["2027-01-10", 9.0]]}, "cripto_dominancia_btc": {"pontos": [["2026-12-20", 50.0]]}}}
+        q = volta.quadro(m, fim)
+        self.assertEqual(set(q), {"inflacao_eua", "selic"}, "15 dias é velho para um juro diário")
+        self.assertEqual((q["inflacao_eua"]["ha_um_ano"], q["selic"]["valor"]), (2.0, 13.0), "data futura não entra")
+        self.assertEqual(volta.cripto(m, fim), {})
+        self.assertIsNone(volta.montar([1.0] * 10, None))
+
+    def test_semana_aberta_na_coleta_de_mercados_nao_entra(self):
+        s = t.dias_completos(BRUTAS, HOJE)
+        self.assertEqual(volta.montar(s["price_close"], {**gerar_amostra.mercados(BRUTAS), "gerado_utc": "2026-12-18T18:00+00:00"})["ate"], "2026-12-11", "coletado na própria sexta, o fechamento dela ainda não existe")
+
+    def test_aceite_das_salas_novas(self):
+        for mudar, trecho in ((lambda d: d["hoje"]["variacoes"].update({"1": 50}), "variação do dia"), (lambda d: d["hoje"]["agenda"]["eventos"].insert(0, {"tipo": "fed", "utc": "2026-01-01T10:00Z"}), "já passou"),
+                              (lambda d: d["volta"]["mercados"]["ouro"]["serie"].pop(), "ouro: correlação"), (lambda d: d["volta"]["precos"]["ouro"].__setitem__(-1, None), "série de preço"),
+                              (lambda d: d["volta"]["quadro"]["fed"].update(valor=400), "juro, inflação")):
+            d = publicavel(); mudar(d)
+            erros = aceite.validar(d, CAT, HOJE)
+            self.assertTrue(any(trecho in e for e in erros), f"esperava {trecho!r} em {erros}")
+        d = publicavel(); d["hoje"] = d["volta"] = None
+        self.assertEqual(aceite.validar(d, CAT, HOJE), [])
 
 
 class AceiteTests(unittest.TestCase):

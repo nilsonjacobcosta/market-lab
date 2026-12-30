@@ -258,6 +258,11 @@
  },
  "sem_estudo": "medida criada por analistas do setor. Em busca de 25/12/2026, não localizamos estudo revisado por pares que a teste.",
  "refs": {
+  "karau": {"texto": "Karau (2023), Journal of International Money and Finance, 137, 102880", "doi": "10.1016/j.jimonfin.2023.102880"},
+  "iyer": {"texto": "Iyer (2022), FMI, Global Financial Stability Notes, 2022/01", "doi": "10.5089/9781616358068.065"},
+  "pietrzak": {"texto": "Pietrzak (2023), Annals of Finance, 19, 545–559", "doi": "10.1007/s10436-023-00432-3"},
+  "liuyuan": {"texto": "Liu e Yuan (2024), International Review of Financial Analysis, 96, 103663", "doi": "10.1016/j.irfa.2024.103663"},
+  "kumar": {"texto": "Kumar, Mohan e Niveditha (2025), NMIMS Management Review, 33(1), 7–17", "doi": "10.1177/09711023251322578"},
   "grobys": {"texto": "Grobys, Näsman e Sandretto (2026), Research in International Business and Finance, 89, 103486", "doi": "10.1016/j.ribaf.2026.103486"},
   "baroiu": {"texto": "Baroiu, Diaconita e Oprea (2023), PeerJ Computer Science, 9, e1750", "doi": "10.7717/peerj-cs.1750"},
   "shelton": {"texto": "Shelton (2024), Journal of Risk and Financial Management, 17(10), 443", "doi": "10.3390/jrfm17100443"},
@@ -782,5 +787,129 @@
     "porque": "Não há razão para funcionar. Serve para mostrar o que aparece sem motivo."
    }
   }
+ },
+ "hoje": {
+  "pergunta": "O que mudou desde ontem?",
+  "apresenta": "O último dia completo em uma tela: o tamanho do movimento, o que trocou de lado e o que está marcado para as próximas semanas.",
+  "nada": "Nada trocou de lado nem de posição.",
+  "como": "A lista mostra só trocas: um indicador que cruza a própria linha, ou que entra ou sai do quarto mais baixo ou mais alto do histórico, e o preço que cruza um nível. Uma troca descreve o que aconteceu e não diz o que vem depois.",
+  "repetidos": "Os três NUPL ficam de fora, porque trocam no mesmo dia que o MVRV correspondente.",
+  "agenda": "Decisões de juro e números de inflação costumam mexer com o preço de quase tudo. Em que direção, ninguém sabe antes.",
+  "eventos": {
+   "fed": [
+    "Decisão de juro nos EUA",
+    "O Fed decide o juro básico dos Estados Unidos."
+   ],
+   "cpi": [
+    "Inflação nos EUA",
+    "Sai o índice de preços ao consumidor (CPI) do mês anterior."
+   ],
+   "copom": [
+    "Decisão da Selic",
+    "O Copom decide o juro básico do Brasil."
+   ],
+   "ajuste": [
+    "Ajuste da dificuldade",
+    "A rede recalcula a dificuldade de minerar. A data é estimada pelo ritmo dos blocos."
+   ]
+  },
+  "pesquisa": [
+   {
+    "nivel": "B",
+    "texto": "um estudo viu que, no passado, o bitcoin não reagia logo aos anúncios de juro do banco central dos EUA. Desde o fim de 2020, ele reage como outros ativos de risco, e juro mais alto que o esperado passou a derrubar o preço.",
+    "refs": [
+     "karau"
+    ]
+   }
+  ]
+ },
+ "volta": {
+  "pergunta": "Bolsa, ouro, dólar e juro andam junto com o bitcoin?",
+  "apresenta": "A resposta muda com o tempo. Por isso, cada comparação usa as últimas 52 semanas e mostra também o que já aconteceu desde 2014.",
+  "mercados": {
+   "nasdaq": [
+    "Nasdaq 100",
+    "Bolsa",
+    "As cem maiores empresas não financeiras da bolsa Nasdaq, quase todas de tecnologia."
+   ],
+   "ouro": [
+    "Ouro",
+    "Ouro",
+    "O contrato futuro de ouro, em dólares."
+   ],
+   "dolar": [
+    "Dólar",
+    "Dólar",
+    "O índice DXY: o dólar contra seis moedas."
+   ],
+   "juro10": [
+    "Juro dos EUA de 10 anos",
+    "Juro 10a",
+    "O juro que o governo dos EUA paga em títulos de dez anos."
+   ],
+   "sp500": [
+    "S&P 500",
+    "S&P 500",
+    "Quinhentas das maiores empresas dos EUA."
+   ],
+   "juro2": [
+    "Juro dos EUA de 2 anos",
+    "Juro 2a",
+    "O juro de dois anos, que segue de perto o que se espera do banco central."
+   ],
+   "vix": [
+    "VIX",
+    "VIX",
+    "O tamanho da oscilação da bolsa dos EUA que os preços das opções embutem."
+   ],
+   "petroleo": [
+    "Petróleo",
+    "Petróleo",
+    "O contrato futuro do petróleo WTI, em dólares."
+   ]
+  },
+  "como": "A correlação fica entre −1 e 1. Perto de 1, os dois costumam subir e cair nas mesmas semanas; perto de −1, um sobe quando o outro cai. Na faixa do meio, o resultado não se separa do acaso.",
+  "limite": "Correlação não diz quem move quem, e as oito comparações são parecidas entre si: bolsa, VIX e juros respondem às mesmas notícias.",
+  "partida": "Cada linha começa em 100 na mesma sexta-feira. O bitcoin oscila muito mais, e o resultado depende de onde a conta começa: troque o período e veja.",
+  "quadro": {
+   "fed": "Juro básico dos EUA",
+   "juro2": "Juro dos EUA de 2 anos",
+   "juro10": "Juro dos EUA de 10 anos",
+   "inflacao_eua": "Inflação dos EUA em 12 meses",
+   "m2": "Dinheiro nos EUA (M2), em 12 meses",
+   "balanco": "Balanço do Fed, em 12 meses",
+   "selic": "Selic",
+   "ipca": "Inflação do Brasil em 12 meses"
+  },
+  "quadro_como": "M2 é o dinheiro em circulação e em depósitos. O balanço do Fed é o total de títulos e empréstimos do banco central: quando encolhe, ele está tirando dinheiro do sistema.",
+  "dinheiro": [
+   "Duas linhas que sobem parecem andar juntas",
+   "Um gráfico popular põe o dinheiro em circulação (M2) ao lado do preço do bitcoin. A semelhança impressiona, mas quase tudo o que cresce com o tempo passa nesse teste. A pergunta melhor é outra: nos meses em que o dinheiro cresceu mais, o preço também subiu mais?"
+  ],
+  "ether": "A linha é o preço do ether em bitcoins. Quando ela cai, o ether rendeu menos que o bitcoin.",
+  "pesquisa": [
+   {
+    "nivel": "B",
+    "texto": "uma nota do FMI mediu a correlação diária entre o bitcoin e o S&P 500: 0,01 de 2017 a 2019 e 0,36 em 2020 e 2021.",
+    "refs": [
+     "iyer"
+    ]
+   },
+   {
+    "nivel": "B",
+    "texto": "outro estudo mediu a reação do bitcoin a surpresas de juro, de 2010 a 2019. Ela existe, mas mudou de direção com o tempo e difere entre o banco central dos EUA e o da Europa.",
+    "refs": [
+     "pietrzak"
+    ]
+   },
+   {
+    "nivel": "controverso",
+    "texto": "se o bitcoin protege quem tem ações em uma crise. Um estudo de 2024 diz que sim, sobretudo na pandemia. Outro, de 2025, com dados de 2018 a 2022, chama o bitcoin de abrigo fraco e aponta o ouro como o melhor.",
+    "refs": [
+     "liuyuan",
+     "kumar"
+    ]
+   }
+  ]
  }
 }

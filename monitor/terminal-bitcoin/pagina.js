@@ -4,17 +4,17 @@
 (() => {
   "use strict";
   const {montar, par, faixa} = window.ContasDoTerminal, {esc, criar, redesenhar} = window.GraficoPorMercado, perguntas = window.PerguntasPorMercado, {tabela, carregar} = window.ComumPorMercado, S = window.SalaDePrecos, M = window.SalaDeMineracao, L = window.SalaDeLaboratorio;
+  const PRONTAS = [["laboratorio", L], ["hoje", window.SalaDeHoje], ["volta", window.SalaDeMercado]];   // salas que só dependem do próprio pedaço dos dados
   const $ = (id) => document.getElementById(id), principal = $("terminal"), ficha = $("ficha");
   const DADOS = ["localhost", "127.0.0.1"].includes(location.hostname) ? "./_amostra/terminal.json" : "https://raw.githubusercontent.com/nilsonjacobcosta/market-lab/dados-terminal/terminal.json";
   const TONS = ["quase nada em comum", "pouco", "parte", "muito", "quase a mesma história"];
   const pedido = new URLSearchParams(location.search), MODOS = ["iniciante", "avancado", "mesa"];
   let modo = MODOS.includes(pedido.get("modo")) ? pedido.get("modo") : "iniciante";
   const SALAS = [["hoje", "Hoje"], ["preco", "Preço e custos"], ["rede", "Rede"], ["mineracao", "Mineração e blocos"], ["volta", "Mercado em volta"], ["compra", "Quem compra"], ["derivativos", "Derivativos"], ["laboratorio", "Laboratório"]];
-  const BREVE = {hoje: [4, "O que mudou desde ontem?", ["Preço e relógio do ciclo em uma tela", "O que mudou de posição desde a véspera", "Agenda da semana, só com os eventos que importam"]],
-    volta: [4, "Juros, dólar e outras moedas andam junto com o Bitcoin?", ["Bitcoin contra juros, dólar, ouro e bolsa", "Liquidez e inflação", "Dominância e ether"]],
+  const BREVE = {
     compra: [5, "Fundos e empresas estão comprando?", ["Empresas com bitcoin em caixa e o custo médio delas", "Documentos oficiais", "Fluxo dos fundos, se a licença permitir"]],
     derivativos: [5, "Quanto do movimento é aposta com dinheiro emprestado?", ["Taxa dos contratos perpétuos", "Contratos abertos e liquidações", "Opções e volatilidade, se a licença permitir"]]};
-  const INICIAL = "preco";
+  const INICIAL = "hoje";
   // endereços de antes das salas continuam valendo: ?modo=avancado e #mvrv abrem a sala Rede
   let sala = SALAS.some((x) => x[0] === pedido.get("sala")) ? pedido.get("sala") : pedido.get("modo") || location.hash ? "rede" : INICIAL;
 
@@ -43,7 +43,7 @@
       <section class="parte p-que" aria-labelledby="h-que"><div class="tit"><h2 id="h-que">As quatro quedas, uma sobre a outra</h2><button type="button" class="ampliar">Ampliar</button></div><p class="frase-que"></p><div class="graf-queda"></div></section>
       </div></div>
     <div class="sala" id="sala-mineracao" data-de="mineracao"></div>
-    <div class="sala" id="sala-laboratorio" data-de="laboratorio"></div>
+    ${PRONTAS.map(([id]) => `<div class="sala" id="sala-${id}" data-de="${id}"></div>`).join("")}
     <div class="sala" id="sala-rede" data-de="rede">
     <div class="barra"><h2 id="h-familias">Os indicadores, por pergunta</h2><p id="modo-texto"></p><p class="ressalva">${esc(r.modos.cuidado)}</p></div>
     <div class="familias" role="region" aria-labelledby="h-familias"></div>
@@ -76,7 +76,7 @@
     const $1 = (s) => principal.querySelector(s);
 
     /* ---------- modo ---------- */
-    const p = S.montar(textos, base, dados), k = M.montar(textos, base, dados), l = (() => { try { return L.montar(textos, base, dados); } catch (erro) { console.error(erro); return null; } })(), estado = {anos: 5, log: true, fixo: false, ligadas: new Set(["mvrv", "sth_mvrv", "lth_mvrv", "tmm", "p200w"]), linhas: () => modo === "iniciante" ? ["mvrv", "p200w"] : [...estado.ligadas]};
+    const p = S.montar(textos, base, dados), k = M.montar(textos, base, dados), estado = {anos: 5, log: true, fixo: false, ligadas: new Set(["mvrv", "sth_mvrv", "lth_mvrv", "tmm", "p200w"]), linhas: () => modo === "iniciante" ? ["mvrv", "p200w"] : [...estado.ligadas]};
     const salasComFicha = [[S, p], [M, k]].filter(([, x]) => x), dona = (id) => salasComFicha.find(([, x]) => Object.hasOwn(x.fichas, id));
     if (!pedido.get("sala") && dona(location.hash.slice(1))) sala = dona(location.hash.slice(1))[1].sala;   // a ficha abre sobre a sala dela
     const guardar = () => {
@@ -145,12 +145,13 @@
     let desenharMinas = () => {};
     if (k) { minas.innerHTML = M.html(k); desenharMinas = M.ligar(minas, k); }
     else minas.innerHTML = `<header class="cab-sala"><h2>${esc(textos.mineracao.pergunta)}</h2><p>Os números desta sala chegam na próxima coleta.</p></header>`;
-    /* ---------- sala Laboratório ---------- */
-    const lab = $("sala-laboratorio");
-    let desenharLab = () => {};
-    let pronta = false;      // um erro só desta sala não derruba as outras
-    try { if (l) { lab.innerHTML = L.html(l); desenharLab = L.ligar(lab, l); pronta = true; } } catch (erro) { console.error(erro); }
-    if (!pronta) lab.innerHTML = `<header class="cab-sala"><h2>${esc(textos.laboratorio.pergunta)}</h2><p>Os números desta sala chegam na próxima coleta.</p></header>`;
+    /* ---------- Hoje, Mercado em volta e Laboratório: um erro em uma delas não derruba as outras ---------- */
+    const desenharProntas = PRONTAS.map(([id, X]) => {
+      const el = $(`sala-${id}`);
+      try { const x = X.montar(textos, base, dados); if (x) { if (id === "hoje") x.nomes = textos.volta.mercados; el.innerHTML = X.html(x); return X.ligar(el, x); } } catch (erro) { console.error(erro); }
+      el.innerHTML = `<header class="cab-sala"><h2>${esc(textos[id].pergunta)}</h2><p>Os números desta sala não vieram nesta coleta. As outras salas seguem valendo.</p></header>`;
+      return () => {};
+    });
     principal.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.modo) mudarModo(b.dataset.modo);
@@ -277,6 +278,6 @@
     $("cmd").addEventListener("submit", (e) => { e.preventDefault(); const l = procurar(); if (!l.length) q.focus(); else if (l[0].sala) irPara(l[0].sala); else abrir(l[0].id); });
     const irPara = (id) => { achados.hidden = true; q.value = ""; mudarSala(id, true); };
     achados.addEventListener("click", (e) => { const b = e.target.closest("[data-ir]"); if (b) irPara(b.dataset.ir); });
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { redesenhar(); desenharPreco(); desenharMinas(); desenharLab(); });
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { redesenhar(); desenharPreco(); desenharMinas(); desenharProntas.forEach((f) => f()); });
   }, DADOS);
 })();
