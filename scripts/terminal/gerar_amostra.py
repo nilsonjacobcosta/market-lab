@@ -122,7 +122,9 @@ def mercados(s: dict[str, list]) -> dict:
     dom = c.domingos(c.indice("2014-09-21"), len(s["price_close"]) - 1)
     erro = lambda v: c.arredondar(v * math.exp(r.gauss(0, 0.004)), 4)  # noqa: E731
     return {"series": {"btc_usd": {"pontos": [[c.dia(i - 6), erro(s["price_close"][i])] for i in dom]},
-                       "btc_realizado": {"pontos": [[c.dia(i), erro(s["realized_price"][i])] for i in dom]}}}
+                       "btc_realizado": {"pontos": [[c.dia(i), erro(s["realized_price"][i])] for i in dom]},
+                       "fx_usdbrl": {"pontos": [[c.dia(i - 6), round(1.7 + 4 * i / dom[-1] + 0.4 * math.sin(i / 200), 4)] for i in c.domingos(c.indice("2011-12-04"), dom[-1])]},
+                       "juros_br_selic": {"pontos": [[c.dia(i), 11.0 if i % 1400 < 700 else 6.5] for i in c.domingos(c.indice("2011-12-04"), dom[-1])]}}}
 
 
 def gerar(agora: dt.datetime = AGORA) -> dict:

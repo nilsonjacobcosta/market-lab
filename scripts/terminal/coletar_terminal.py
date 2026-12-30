@@ -30,6 +30,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import contas as c  # noqa: E402
+import laboratorio  # noqa: E402
 import mineracao  # noqa: E402
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -351,6 +352,7 @@ def montar(cat: dict, brutas: dict[str, list], agora_utc: dt.datetime, mercados:
         "referencias": referencias(cat, s, ind, semanas, recentes),
         "ciclos": ciclos(cat, s),
         "mineracao": mineracao.montar(s, c.indice(DESDE_GRAFICO), semanas, recentes, DESDE_GRAFICO),
+        "laboratorio": laboratorio.montar(s, topos(s), c.indice(DESDE_GRAFICO), halvings, semanas, mercados),
     }
 
 

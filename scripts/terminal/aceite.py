@@ -30,6 +30,8 @@ import os
 import sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, AQUI)
+import laboratorio  # noqa: E402
 CATALOGO = os.path.join(AQUI, "catalogo.json")
 ATRASO_MAXIMO, SEGUNDA_FONTE_VELHA = 3, 21   # dias
 SEM_VALOR = 0.01                        # parte dos pontos de uma série que pode faltar
@@ -38,7 +40,7 @@ SALTO = 3
 LIMITE_PRECO, LIMITE_CUSTO = 10, 5      # % de diferença na última semana em comum com a segunda fonte
 MUDOU, PARTE_QUE_MUDOU = 0.02, 0.02
 CAMPOS = ("gerado_utc", "gerado_brt", "ultimo_dia", "fonte", "halvings", "preco", "niveis", "indicadores", "no_quarto_mais_baixo",
-          "correlacao", "conferencia", "semanal", "diario", "referencias", "ciclos", "mineracao")
+          "correlacao", "conferencia", "semanal", "diario", "referencias", "ciclos", "mineracao", "laboratorio")
 
 
 def _numero(x) -> bool:
@@ -170,6 +172,25 @@ def _mineracao(d: dict, cat: dict, tamanhos: dict[str, int]) -> list[str]:
     return erros
 
 
+def _laboratorio(d: dict, semanas: int) -> list[str]:
+    """A sala Laboratório: contagens que fecham, partes de 0 a 100 e séries em reais do tamanho das semanas."""
+    erros, m = [], d["laboratorio"]
+    if [r["id"] for r in m["regras"]] != list(laboratorio.REGRAS):
+        erros.append("laboratório: as regras não são as do protocolo")
+    for r in m["regras"]:
+        for p, x in r["prazos"].items():
+            completos = sum(k["prazos"][p] is not None for k in r["casos"])
+            partes = [x["base"]["abaixo"]] + ([x["sorte"]] if x.get("sorte") is not None else [])
+            if x["n"] != completos or any(not 0 <= y <= 100 for y in partes) or (x["n"] and not (0 <= x["alarmes"] <= x["n"] and 0 <= x["sustos"] <= x["n"])):
+                erros.append(f"laboratório, {r['id']}, {p} dias: contagem incoerente")
+    if set(m["quedas"]) != {str(x) for x in laboratorio.QUEDAS} or not -100 < m["queda_hoje"] <= 0.1:
+        erros.append("laboratório: quedas fora do esperado")
+    reais = m["reais"]
+    if reais and (len(reais["dolar"]) != semanas or len(reais["selic"]) != semanas or not all(0.5 <= x <= 50 for x in reais["dolar"]) or any(b < a for a, b in zip(reais["selic"], reais["selic"][1:]))):
+        erros.append("laboratório: dólar ou Selic com buraco, tamanho ou valor fora do esperado")
+    return erros
+
+
 def validar(d: dict, cat: dict, hoje: dt.date, anterior: dict | None = None, amostra: bool = False,
             aceitar_revisao: bool = False) -> list[str]:
     """Motivos de reprovação (vazia = aprovado)."""
@@ -209,7 +230,7 @@ def validar(d: dict, cat: dict, hoje: dt.date, anterior: dict | None = None, amo
             erros += _serie(f"{parte}, {k}", v, tamanho, faixas[k], k == "p200w" and parte == "semanal", parte == "diario")
     if not erros:
         erros += _referencias(d, cat, tamanhos, faixas)
-    erros += _ciclos(d) + _mineracao(d, cat, tamanhos)
+    erros += _ciclos(d) + _mineracao(d, cat, tamanhos) + _laboratorio(d, tamanhos["semanal"])
     n = len(itens)
     corr = d["correlacao"]
     if sorted(corr["ordem"]) != sorted(itens) or sorted(x for g in corr["grupos"] for x in g) != sorted(itens):
