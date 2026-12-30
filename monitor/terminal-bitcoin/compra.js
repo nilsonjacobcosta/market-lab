@@ -37,7 +37,7 @@
     const f = k.fundos; if (!f) return `<p>${esc(k.T.vencido)}</p>`;
     const s = (c) => f.itens.reduce((a, x) => a + x[c], 0), dif = s("agora") - s("antes");
     return `<p>De ${dataBR(tDe(f.de))} a ${dataBR(tDe(f.ate))}, os ${num(f.itens.length)} fundos juntos ${dif === 0 ? "ficaram com a mesma quantidade" : `${dif < 0 ? "perderam" : "ganharam"} ${com(dif)} bitcoins e ficaram com ${num(s("agora"))}`}.</p>
-      ${raiz.ComumPorMercado.tabela(["Fundo", dataBR(tDe(f.de)), dataBR(tDe(f.ate)), "Mudança"], [...f.itens.map((x) => [x.nome, num(x.antes), num(x.agora), sinal(x.agora - x.antes)]), ["Soma", num(s("antes")), num(s("agora")), sinal(dif)]])}
+      <div class="rol" tabindex="0" role="region" aria-label="Bitcoins de cada fundo">${raiz.ComumPorMercado.tabela(["Fundo", dataBR(tDe(f.de)), dataBR(tDe(f.ate)), "Mudança"], [...f.itens.map((x) => [x.nome, num(x.antes), num(x.agora), sinal(x.agora - x.antes)]), ["Soma", num(s("antes")), num(s("agora")), sinal(dif)]])}</div>
       <p class="nota">Relatórios trimestrais na SEC: ${f.itens.map((x) => `<a href="${esc(x.url)}" rel="noopener">${esc(x.nome.replace(/.*\((.+)\)$/, "$1"))}</a>`).join(", ")}. ${esc(k.T.fundos)}</p>`;
   }
   function html(k) {
