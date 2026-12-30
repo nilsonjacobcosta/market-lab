@@ -12,7 +12,7 @@
   }
   function resumo(m, t) {
     const x = extremos(m), n = (k) => t.faixas[k][1];
-    return x ? `Em 30 dias, os endereços ${n(x[0][0])} passaram a somar ${com(x[0][1].mudou[30])} moedas a mais, e os ${n(x[1][0])}, ${com(x[1][1].mudou[30])} a menos. Parte disso é só endereço que mudou de faixa.` : `Existem ${num(m.total)} bitcoins, guardados em endereços de todos os tamanhos.`;
+    return x ? `Em 30 dias, os endereços ${n(x[0][0])} passaram a somar ${com(x[0][1].mudou[30])} moedas a mais, e os ${n(x[1][0])}, ${com(x[1][1].mudou[30])} a menos. Parte disso pode ser só endereço que mudou de faixa.` : `Existem ${num(m.total)} bitcoins, guardados em endereços de todos os tamanhos.`;
   }
   function montar(t, base, d) {
     if (!d.compra) return null;
