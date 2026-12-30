@@ -59,7 +59,8 @@ Descrição de cada série: `https://bitview.space/api/series/NOME`.
 4. **Aviso "a segunda fonte parou":** a publicação segue, e a página diz até quando preço e custo foram conferidos. A causa está na coleta de Mercados e ciclos (RB 10).
 5. **"o bloco grande se dividiu" na página:** não é erro. A conta do dia deixou de juntar os 11 indicadores da primeira família. Se durar meses, reveja as famílias em `textos.json`.
 
-6. **Documentos da SEC.** Abra no navegador a lista de documentos da empresa ou do fundo em `sec.gov` e copie, um a um:
+6. **Documentos da SEC.** O caminho curto é o botão "Atualizar números…", na sala Quem compra. Ele abre um formulário no GitHub (*Run workflow*): digite os números e os links, e a rotina confere, testa e abre um pedido de aprovação. O site só muda depois do merge e da coleta seguinte. Rotinas: `sec-strategy.yml` e `sec-fundos.yml`; as regras estão em `scripts/terminal/atualizar_documentos.py`. Se o GitHub não deixar a rotina abrir o pedido, ela dá o link; para liberar, *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*.
+   O que procurar em cada documento: abra no navegador a lista de documentos da empresa ou do fundo em `sec.gov` e copie, um a um:
    - Strategy: o 8-K mais recente com a tabela de bitcoins (quantidade, custo total e custo médio) e a data a que ele se refere. Em fevereiro, acrescente o fim do ano em `fins_de_ano`.
    - Fundos (IBIT, FBTC, GBTC e Grayscale Mini): no 10-Q ou 10-K, os bitcoins no fim do trimestre e no fim do ano anterior. Os quatro têm de ter a mesma data.
    - Troque os links e `conferido_em`. O aceite confere se custo total ÷ bitcoins dá o custo médio.

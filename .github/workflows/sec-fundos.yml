@@ -1,0 +1,101 @@
+name: "SEC — atualizar os números dos quatro fundos"
+
+# Botão do Terminal do Bitcoin, sala Quem compra. A pessoa lê o documento na SEC e digita aqui; a rotina não acessa a SEC,
+# que recusa a rede do GitHub. Só quem tem permissão no repositório vê "Run workflow".
+on:
+  workflow_dispatch:
+    inputs:
+      data:
+        description: "Último dia do trimestre, como 31/12/2026"
+        required: true
+        type: string
+      ibit:
+        description: "Bitcoins do IBIT nesse dia"
+        required: true
+        type: string
+      fbtc:
+        description: "Bitcoins do FBTC nesse dia"
+        required: true
+        type: string
+      gbtc:
+        description: "Bitcoins do GBTC nesse dia"
+        required: true
+        type: string
+      mini:
+        description: "Bitcoins do Grayscale Mini nesse dia"
+        required: true
+        type: string
+      link_ibit:
+        description: "Endereço do documento do IBIT na SEC"
+        required: true
+        type: string
+      link_fbtc:
+        description: "Endereço do documento do FBTC na SEC"
+        required: true
+        type: string
+      link_gbtc:
+        description: "Endereço do documento do GBTC na SEC"
+        required: true
+        type: string
+      link_mini:
+        description: "Endereço do documento do Grayscale Mini na SEC"
+        required: true
+        type: string
+      certo:
+        description: "É isso mesmo: marque só se a rotina estranhar uma mudança grande e você já conferiu"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: documentos-sec
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Conferir e gravar o que foi digitado
+        env:   # sempre por variável, nunca dentro do comando
+          RESUMO: ${{ runner.temp }}/resumo.md
+          DATA: ${{ inputs.data }}
+          IBIT: ${{ inputs.ibit }}
+          FBTC: ${{ inputs.fbtc }}
+          GBTC: ${{ inputs.gbtc }}
+          MINI: ${{ inputs.mini }}
+          LINK_IBIT: ${{ inputs.link_ibit }}
+          LINK_FBTC: ${{ inputs.link_fbtc }}
+          LINK_GBTC: ${{ inputs.link_gbtc }}
+          LINK_MINI: ${{ inputs.link_mini }}
+          CERTO: ${{ inputs.certo }}
+        run: |
+          python3 scripts/terminal/atualizar_documentos.py fundos || { cat "$RESUMO" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+      - name: Testes
+        run: python3 -m unittest tests/test_terminal_coleta.py tests/test_terminal.py
+      - name: Abrir o pedido de aprovação (nada muda no site até o merge)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUMO: ${{ runner.temp }}/resumo.md
+        run: |
+          ramo="sec-fundos-${GITHUB_RUN_ID}"
+          titulo="Terminal: números dos quatro fundos nos documentos da SEC"
+          git config user.name "market-lab bot" && git config user.email "actions@users.noreply.github.com"
+          git switch -qc "$ramo" && git commit -qam "$titulo" && git push -q origin "$ramo"
+          printf '\nNúmeros digitados à mão no formulário. Antes do merge, abra os links e confira. Os testes do Terminal passaram nesta execução.\n' >> "$RESUMO"
+          cat "$RESUMO" >> "$GITHUB_STEP_SUMMARY"
+          if url=$(gh pr create --base main --head "$ramo" --title "$titulo" --body-file "$RESUMO" 2>erro.txt); then
+            printf '\n### Falta aprovar\n\n[Abrir o pedido](%s), conferir e clicar em **Merge**.\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+          else
+            cat erro.txt
+            printf '\n### Falta aprovar\n\nO GitHub não deixou a rotina abrir o pedido. [Abra-o por aqui](https://github.com/%s/compare/main...%s?expand=1), confira e clique em **Merge**.\n' "$GITHUB_REPOSITORY" "$ramo" >> "$GITHUB_STEP_SUMMARY"
+          fi
