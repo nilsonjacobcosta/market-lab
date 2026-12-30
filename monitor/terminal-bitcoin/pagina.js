@@ -79,6 +79,7 @@
     const p = S.montar(textos, base, dados), k = M.montar(textos, base, dados), estado = {anos: 5, log: true, fixo: false, ligadas: new Set(["mvrv", "sth_mvrv", "lth_mvrv", "tmm", "p200w"]), linhas: () => modo === "iniciante" ? ["mvrv", "p200w"] : [...estado.ligadas]};
     const salasComFicha = [[S, p], [M, k]].filter(([, x]) => x), dona = (id) => salasComFicha.find(([, x]) => Object.hasOwn(x.fichas, id));
     if (!pedido.get("sala") && dona(location.hash.slice(1))) sala = dona(location.hash.slice(1))[1].sala;   // a ficha abre sobre a sala dela
+    if (!pedido.get("sala") && sala === "hoje" && !dados.hoje) sala = "preco";   // sem os números dela, a primeira visita não abre uma sala vazia
     const guardar = () => {
       const u = new URL(location.href), v = u.searchParams;
       if (sala === INICIAL && modo === "iniciante") v.delete("sala"); else v.set("sala", sala);
@@ -104,7 +105,7 @@
       const f = $1(".familias");
       f.classList.toggle("avancado", modo === "avancado"); f.classList.toggle("mesa", modo === "mesa");
       f.innerHTML = modo === "mesa" ? mesaRede() : r.familias.map(familia).join("");
-      desenharPreco();
+      desenharPreco(); desenharProntas.forEach((x) => x(modo));
     }
     function mudarSala(nova, foco) {
       const cheia = $1(".cheia"); if (cheia) ampliar(cheia);
@@ -278,6 +279,6 @@
     $("cmd").addEventListener("submit", (e) => { e.preventDefault(); const l = procurar(); if (!l.length) q.focus(); else if (l[0].sala) irPara(l[0].sala); else abrir(l[0].id); });
     const irPara = (id) => { achados.hidden = true; q.value = ""; mudarSala(id, true); };
     achados.addEventListener("click", (e) => { const b = e.target.closest("[data-ir]"); if (b) irPara(b.dataset.ir); });
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { redesenhar(); desenharPreco(); desenharMinas(); desenharProntas.forEach((f) => f()); });
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { redesenhar(); desenharPreco(); desenharMinas(); desenharProntas.forEach((f) => f(modo)); });
   }, DADOS);
 })();

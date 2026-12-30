@@ -9,12 +9,16 @@
 
   // -1, 0 ou 1: em que direção, ou nenhuma que se separe do acaso
   const lado = (r, limiar) => r > limiar ? 1 : r < -limiar ? -1 : 0;
-  const LADO = {1: "Mesma direção", 0: "Sem relação clara", "-1": "Direções contrárias"};
+  // o tamanho vem antes da direção: 0,29 passa da faixa do acaso, mas é pouco
+  const leitura = (r, limiar) => { const l = lado(r, limiar), a = Math.abs(r); return !l ? "Sem relação clara" : `Relação ${a < 0.5 ? "fraca" : a < 0.7 ? "média" : "estreita"}, ${l > 0 ? "mesma direção" : "direção contrária"}`; };
 
   function resumo(v, nomes) {
     const l = Object.entries(v.mercados).filter(([k]) => !nomes || nomes[k]), com = l.filter(([, x]) => lado(x.correlacao, v.limiar)), n = (k) => nomes ? nomes[k][0] : k;
     if (!l.length) return "Nenhum mercado veio nesta coleta.";
-    return com.length ? `Nas últimas ${v.janela} semanas, ${com.length} de ${l.length} mercados ${com.length === 1 ? "teve" : "tiveram"} relação clara com o bitcoin: ${lista(com.map(([k, x]) => `${n(k)} (${lado(x.correlacao, v.limiar) > 0 ? "mesma direção" : "direção contrária"})`))}.` : `Nas últimas ${v.janela} semanas, nenhum dos ${l.length} mercados teve relação clara com o bitcoin.`;
+    const quando = `Nas últimas ${num(v.janela)} semanas`, passou = "da faixa do acaso na comparação com o bitcoin";
+    if (l.length === 1) return `${quando}, ${n(l[0][0])} ${com.length ? "passou" : "não passou"} ${passou}.`;
+    // com várias comparações, uma ou duas passarem por acaso é comum
+    return com.length ? `${quando}, ${num(com.length)} de ${num(l.length)} mercados ${com.length === 1 ? "passou" : "passaram"} ${passou}: ${lista(com.map(([k, x]) => `${n(k)} (${leitura(x.correlacao, v.limiar).replace("Relação", "relação")})`))}.${com.length < 3 && l.length > 4 ? ` Em ${num(l.length)} comparações, ${com.length === 1 ? "uma passar" : "duas passarem"} por acaso não é raro.` : ""}` : `${quando}, nenhum dos ${num(l.length)} mercados passou ${passou}.`;
   }
 
   function montar(t, base, d) {
@@ -35,29 +39,31 @@
 
   const x100 = (r) => ((r + 1) * 50).toFixed(1);
   function mercado(k, id) {
-    const x = k.v.mercados[id], [nome, , oque] = k.T.mercados[id], l = lado(x.correlacao, k.v.limiar), atrasado = tDe(x.em) < k.fim ? ` Último dado: ${dataBR(tDe(x.em))}.` : "";
+    const x = k.v.mercados[id], [nome, , oque] = k.T.mercados[id], atrasado = tDe(x.em) < k.fim ? ` Último dado: ${dataBR(tDe(x.em))}.` : "";
     return `<li class="merc${k.ids.indexOf(id) >= INICIAIS ? " so-av2" : ""}"><div><b>${esc(nome)}</b><small>${esc(oque)}${atrasado}</small></div>
-      <div class="diz-merc"><strong>${LADO[l]}</strong><small>${num(x.juntas)} de ${num(x.semanas)} semanas para o mesmo lado</small></div>
+      <div class="diz-merc"><strong>${leitura(x.correlacao, k.v.limiar)}</strong><small>${num(x.juntas)} de ${num(x.semanas)} semanas para o mesmo lado</small></div>
       <div class="escala" role="img" aria-label="Correlação de ${sinal(x.correlacao, 2)}, de −1 a 1. Desde 2014, foi de ${sinal(x.menor, 2)} a ${sinal(x.maior, 2)}."><i class="faixa0" style="left:${x100(-k.v.limiar)}%;width:${(k.v.limiar * 100).toFixed(1)}%"></i><i class="passou" style="left:${x100(x.menor)}%;width:${((x.maior - x.menor) * 50).toFixed(1)}%"></i><i class="agora-m" style="left:${x100(x.correlacao)}%"></i></div><span class="num-merc">${sinal(x.correlacao, 2)}</span></li>`;
   }
+  // o prazo é conferido também aqui: com a coleta parada, o número envelhece na página
+  const FOLGA = 3, emDia = (x) => Date.now() - tDe(x.em) <= (x.prazo + FOLGA) * DIA;
   const UNIDADE = (v) => `${sinal(v, 2)}%`;
   function quadro(k) {
-    const l = Object.keys(k.T.quadro).filter((q) => k.v.quadro[q]), mensal = new Set(["inflacao_eua", "m2", "ipca"]);
+    const l = Object.keys(k.T.quadro).filter((q) => k.v.quadro[q] && emDia(k.v.quadro[q])), mensal = new Set(["inflacao_eua", "m2", "ipca"]);
     if (!l.length) return "<p>Estes números não vieram nesta coleta.</p>";
     return raiz.ComumPorMercado.tabela(["Número", "Agora", "Um ano antes", "Dado de"], l.map((q) => { const x = k.v.quadro[q]; return [k.T.quadro[q], UNIDADE(x.valor), x.ha_um_ano == null ? "–" : UNIDADE(x.ha_um_ano), mensal.has(q) ? mesAno(tDe(x.em)) : dataBR(tDe(x.em))]; }));
   }
 
   function html(k) {
-    const {T, v} = k, estudo = (id) => { const x = k.refs[id]; return `${esc(x.texto)}, <a href="https://doi.org/${esc(x.doi)}" rel="noopener">DOI ${esc(x.doi)}</a>`; }, m = v.dinheiro, e = v.cripto.ether, p = v.cripto.parte;
+    const {T, v} = k, estudo = (id) => { const x = k.refs[id]; return `${esc(x.texto)}, ${x.doi ? `<a href="https://doi.org/${esc(x.doi)}" rel="noopener">DOI ${esc(x.doi)}</a>` : `<a href="${esc(x.url)}" rel="noopener">página do texto</a>`}`; }, m = v.dinheiro, e = v.cripto.ether, p = v.cripto.parte && emDia(v.cripto.parte) ? v.cripto.parte : null;
     const cab = (id, titulo, amplia = true) => `<div class="tit"><h2 id="${id}">${titulo}</h2>${amplia ? '<button type="button" class="ampliar">Ampliar</button>' : ""}</div>`;
     const seg = (nome, rotulo, l, atual) => `<div class="seg" role="group" aria-label="${rotulo}" data-volta="${nome}">${l.map(([a, b, c]) => `<button type="button" data-v="${a}" aria-pressed="${String(a) === String(atual)}"${c ? ` class="${c}"` : ""}>${b}</button>`).join("")}</div>`;
     const forte = (r, lim) => Math.abs(r) > lim;
     return `<header class="cab-sala"><h2>${esc(T.pergunta)}</h2><p>${esc(T.apresenta)}</p><p>${esc(resumo(v, T.mercados))}${k.ids.length > INICIAIS ? `<span class="so-ini"> Neste modo aparecem ${INICIAIS} deles; no Avançado, todos.</span>` : ""}</p></header><div class="grade-volta">
       <section class="parte v-juntos" aria-labelledby="h-vjuntos">${cab("h-vjuntos", "Andam junto?")}<ul class="mercs">${k.ids.map((id) => mercado(k, id)).join("")}</ul>
-        <p class="chave" aria-hidden="true"><span><i class="k-agora"></i>últimas ${v.janela} semanas</span><span><i class="k-passou"></i>do menor ao maior desde 2014</span><span><i class="k-faixa"></i>não se separa do acaso</span></p>
+        <p class="chave" aria-hidden="true"><span><i class="k-agora"></i>últimas ${num(v.janela)} semanas</span><span><i class="k-passou"></i>do menor ao maior desde 2014</span><span><i class="k-faixa"></i>não se separa do acaso</span></p>
         <p class="nota">${esc(T.como)} <span class="so-av2">${esc(T.limite)} A faixa do meio fica entre −${num(v.limiar, 2)} e ${num(v.limiar, 2)}; em uma comparação só, o acaso passa dela em cerca de uma de cada 20 vezes.</span>${k.faltam.length ? ` Não vieram nesta coleta: ${esc(lista(k.faltam.map((q) => T.mercados[q][0])))}.` : ""} Semanas fechadas na sexta-feira, até ${dataBR(k.fim)}.</p></section>
-      <section class="parte v-tempo" aria-labelledby="h-vtempo">${cab("h-vtempo", "Como isso mudou")}<div class="controles">${seg("mercado", "Mercado", k.ids.map((id, i) => [id, esc(T.mercados[id][1]), i >= INICIAIS ? "so-av2" : ""]), k.ids[0])}</div><p data-o="tempo" aria-live="polite"></p><div data-g="tempo"></div><p class="nota">Correlação com o bitcoin nas ${v.janela} semanas anteriores a cada data. Entre os tracejados, não se separa do acaso.</p></section>
-      ${Object.keys(k.precos).length > 1 ? `<section class="parte v-partida" aria-labelledby="h-vpartida">${cab("h-vpartida", "Do mesmo ponto de partida")}<div class="controles">${seg("anos", "Período", [[1, JANELAS[1]], [5, JANELAS[5]], [0, JANELAS[0]]], 5)}</div><div data-g="partida"></div><div data-o="partida"></div><p class="nota">${esc(T.partida)} Em dólares, sem dividendos, custos nem inflação. Escala logarítmica.</p></section>` : ""}
+      <section class="parte v-tempo" aria-labelledby="h-vtempo">${cab("h-vtempo", "Como isso mudou")}<div class="controles">${seg("mercado", "Mercado", k.ids.map((id, i) => [id, esc(T.mercados[id][1]), i >= INICIAIS ? "so-av2" : ""]), k.ids[0])}</div><p data-o="tempo" aria-live="polite"></p><div data-g="tempo"></div><p class="nota">Correlação com o bitcoin nas ${num(v.janela)} semanas anteriores a cada data. Entre os tracejados, não se separa do acaso.</p></section>
+      ${Object.keys(k.precos).length > 1 ? `<section class="parte v-partida" aria-labelledby="h-vpartida">${cab("h-vpartida", "Do mesmo ponto de partida")}<div class="controles">${seg("anos", "Período", [[1, JANELAS[1]], [5, JANELAS[5]], [0, JANELAS[0]]], 5)}</div><div data-g="partida"></div><div data-o="partida" aria-live="polite"></div><p class="nota">${esc(T.partida)} Em dólares, sem dividendos, custos nem inflação. Escala logarítmica.</p></section>` : ""}
       <section class="parte v-quadro" aria-labelledby="h-vquadro">${cab("h-vquadro", "Juro, inflação e dinheiro", false)}<div class="rol" tabindex="0" role="region" aria-label="Juro, inflação e dinheiro">${quadro(k)}</div><p class="nota">${esc(T.quadro_como)} Dado vencido não aparece.</p></section>
       ${m ? `<section class="parte v-m2" aria-labelledby="h-vm2">${cab("h-vm2", esc(T.dinheiro[0]), false)}<p>${esc(T.dinheiro[1])}</p><dl class="tres"><div><dt>Comparando os níveis</dt><dd>${sinal(m.niveis, 2)}</dd><small>o tamanho do M2 e o preço, mês a mês</small></div><div><dt>Comparando as mudanças</dt><dd>${sinal(m.mudancas, 2)}</dd><small>de um mês para o outro</small></div></dl>
         <p>${forte(m.mudancas, m.limiar) ? "Nas mudanças, a relação se separa do acaso, mas isso não diz qual dos dois move o outro." : `Nas mudanças, a relação não se separa do acaso${forte(m.niveis, m.limiar) ? ": a semelhança do gráfico vem quase toda de os dois terem crescido no mesmo período" : ""}.`}</p><p class="nota">${num(m.meses)} meses, até ${mesAno(tDe(m.ate))}. Só o M2 dos EUA, no mesmo mês; efeitos com atraso de alguns meses não foram testados aqui.</p></section>` : ""}
@@ -87,13 +93,13 @@
       ler: (x, l) => ({titulo: dataBR(x), linhas: l.map(([, y]) => ["1 ether", `${num(y, 4)}${NB}bitcoin`])})}), () => "Preço do ether em bitcoins, por semana. Use as setas para ler.");
     const escrever = () => {
       const m = v.mercados[e.mercado]; host.querySelectorAll("[data-volta]").forEach((s) => s.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === String(e[s.dataset.volta])))));
-      o("tempo").textContent = `Desde 2014, ${T.mercados[e.mercado][0]} e bitcoin andaram na mesma direção em ${num(m.tempo_acima)}% do tempo, em direções contrárias em ${num(m.tempo_abaixo)}%, e sem relação clara no resto.`;
-      if (g("partida")) { conta = partida(k.precos, k.fim, e.anos); o("partida").innerHTML = raiz.ComumPorMercado.tabela(["Mercado", "No período", "Maior queda"], Object.entries(conta.linhas).map(([id, x]) => [nome(id, 0), `${comMais(x.ganho, 0)}%`, `${sinal(x.queda, 0)}%`])); }
+      o("tempo").textContent = `${T.mercados[e.mercado][0]}: desde 2014, a relação com o bitcoin passou da faixa do acaso, na mesma direção, em ${num(m.tempo_acima)}% das semanas e, na direção contrária, em ${num(m.tempo_abaixo)}%.`;
+      if (g("partida")) { conta = partida(k.precos, k.fim, e.anos); o("partida").innerHTML = raiz.ComumPorMercado.tabela(["Mercado", "No período", "Maior queda, por semana"], Object.entries(conta.linhas).map(([id, x]) => [nome(id, 0), `${comMais(x.ganho, 0)}%`, `${sinal(x.queda, 0)}%`])); }
     };
     const pintar = (so) => desenhos.forEach(([n, f]) => { if (!so || n === so) f(); });
     escrever(); pintar();
     host.addEventListener("click", (ev) => { const b = ev.target.closest("button"), s = b && b.closest("[data-volta]"); if (!s) return; const n = s.dataset.volta; e[n] = n === "anos" ? +b.dataset.v : b.dataset.v; escrever(); pintar(n === "anos" ? "partida" : "tempo"); });
-    return () => pintar();
+    return (modo) => { if (modo === "iniciante" && k.ids.indexOf(e.mercado) >= INICIAIS) { e.mercado = k.ids[0]; escrever(); } pintar(); };
   }
-  raiz.SalaDeMercado = {montar, html, ligar, ficha: () => null, resumo, partida, lado};
+  raiz.SalaDeMercado = {montar, html, ligar, ficha: () => null, resumo, partida, lado, leitura};
 })(this);

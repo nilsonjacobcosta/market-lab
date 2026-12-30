@@ -17,13 +17,16 @@ AVISO_AGENDA = 45                           # dias: agenda que termina antes dis
 
 def variacoes(preco: list) -> dict:
     fim = len(preco) - 1
-    antes = lambda n: next((preco[i] for i in range(fim - n, fim - n - 4, -1) if preco[i] is not None), None)  # noqa: E731
+    # a véspera tem de ser a véspera; nos períodos longos, um furo na fonte usa até três dias antes
+    antes = lambda n: next((preco[i] for i in range(fim - n, fim - n - (1 if n == 1 else 4), -1) if preco[i] is not None), None)  # noqa: E731
     return {str(n): None if antes(n) is None else round((preco[fim] / antes(n) - 1) * 100, 2) for n in (1, 7, 30, 365)}
 
 
-def tamanho_do_dia(preco: list) -> dict:
+def tamanho_do_dia(preco: list) -> dict | None:
     """Em quantos dos 365 dias anteriores a mudança do dia foi menor que a de hoje, para mais ou para menos."""
     fim = len(preco) - 1
+    if preco[fim - 1] is None:
+        return None
     m = [abs(preco[i] / preco[i - 1] - 1) for i in range(fim - 365, fim + 1) if None not in (preco[i], preco[i - 1])]
     return {"menores": sum(x < m[-1] for x in m[:-1]), "dias": len(m) - 1, "tipico": round(sorted(m[:-1])[(len(m) - 1) // 2] * 100, 2)}
 

@@ -259,6 +259,7 @@
  "sem_estudo": "medida criada por analistas do setor. Em busca de 25/12/2026, não localizamos estudo revisado por pares que a teste.",
  "refs": {
   "karau": {"texto": "Karau (2023), Journal of International Money and Finance, 137, 102880", "doi": "10.1016/j.jimonfin.2023.102880"},
+  "adrian": {"texto": "Adrian, Iyer e Qureshi (2022), FMI, blog oficial, 11/01/2022", "url": "https://www.imf.org/en/blogs/articles/2022/01/11/crypto-prices-move-more-in-sync-with-stocks-posing-new-risks"},
   "iyer": {"texto": "Iyer (2022), FMI, Global Financial Stability Notes, 2022/01", "doi": "10.5089/9781616358068.065"},
   "pietrzak": {"texto": "Pietrzak (2023), Annals of Finance, 19, 545–559", "doi": "10.1007/s10436-023-00432-3"},
   "liuyuan": {"texto": "Liu e Yuan (2024), International Review of Financial Analysis, 96, 103663", "doi": "10.1016/j.irfa.2024.103663"},
@@ -789,7 +790,7 @@
   }
  },
  "hoje": {
-  "pergunta": "O que mudou desde ontem?",
+  "pergunta": "O que mudou no último dia?",
   "apresenta": "O último dia completo em uma tela: o tamanho do movimento, o que trocou de lado e o que está marcado para as próximas semanas.",
   "nada": "Nada trocou de lado nem de posição.",
   "como": "A lista mostra só trocas: um indicador que cruza a própria linha, ou que entra ou sai do quarto mais baixo ou mais alto do histórico, e o preço que cruza um nível. Uma troca descreve o que aconteceu e não diz o que vem depois.",
@@ -810,13 +811,13 @@
    ],
    "ajuste": [
     "Ajuste da dificuldade",
-    "A rede recalcula a dificuldade de minerar. A data é estimada pelo ritmo dos blocos."
+    "A rede recalcula a dificuldade de minerar. A data supõe um bloco a cada 10 minutos."
    ]
   },
   "pesquisa": [
    {
     "nivel": "B",
-    "texto": "um estudo viu que, no passado, o bitcoin não reagia logo aos anúncios de juro do banco central dos EUA. Desde o fim de 2020, ele reage como outros ativos de risco, e juro mais alto que o esperado passou a derrubar o preço.",
+    "texto": "um estudo viu que, no passado, o bitcoin não reagia logo aos anúncios de juro do banco central dos EUA e, com o tempo, tendia a subir depois de um aperto. Desde o fim de 2020, ele reage como outros ativos de risco, e juro mais alto que o esperado passou a derrubar o preço.",
     "refs": [
      "karau"
     ]
@@ -869,7 +870,7 @@
    ]
   },
   "como": "A correlação fica entre −1 e 1. Perto de 1, os dois costumam subir e cair nas mesmas semanas; perto de −1, um sobe quando o outro cai. Na faixa do meio, o resultado não se separa do acaso.",
-  "limite": "Correlação não diz quem move quem, e as oito comparações são parecidas entre si: bolsa, VIX e juros respondem às mesmas notícias.",
+  "limite": "Correlação não diz quem move quem, e várias dessas comparações se parecem entre si: bolsa, VIX e juros respondem às mesmas notícias.",
   "partida": "Cada linha começa em 100 na mesma sexta-feira. O bitcoin oscila muito mais, e o resultado depende de onde a conta começa: troque o período e veja.",
   "quadro": {
    "fed": "Juro básico dos EUA",
@@ -884,16 +885,14 @@
   "quadro_como": "M2 é o dinheiro em circulação e em depósitos. O balanço do Fed é o total de títulos e empréstimos do banco central: quando encolhe, ele está tirando dinheiro do sistema.",
   "dinheiro": [
    "Duas linhas que sobem parecem andar juntas",
-   "Um gráfico popular põe o dinheiro em circulação (M2) ao lado do preço do bitcoin. A semelhança impressiona, mas quase tudo o que cresce com o tempo passa nesse teste. A pergunta melhor é outra: nos meses em que o dinheiro cresceu mais, o preço também subiu mais?"
+   "Um gráfico popular põe o dinheiro em circulação (M2) ao lado do preço do bitcoin. Mas quase tudo o que cresce com o tempo fica parecido em um gráfico assim. A pergunta melhor é outra: nos meses em que o dinheiro cresceu mais, o preço também subiu mais?"
   ],
   "ether": "A linha é o preço do ether em bitcoins. Quando ela cai, o ether rendeu menos que o bitcoin.",
   "pesquisa": [
    {
     "nivel": "B",
-    "texto": "uma nota do FMI mediu a correlação diária entre o bitcoin e o S&P 500: 0,01 de 2017 a 2019 e 0,36 em 2020 e 2021.",
-    "refs": [
-     "iyer"
-    ]
+    "texto": "o FMI mediu a correlação diária entre o bitcoin e o S&P 500: 0,01 de 2017 a 2019 e 0,36 em 2020 e 2021.",
+    "refs": ["adrian", "iyer"]
    },
    {
     "nivel": "B",
@@ -904,7 +903,7 @@
    },
    {
     "nivel": "controverso",
-    "texto": "se o bitcoin protege quem tem ações em uma crise. Um estudo de 2024 diz que sim, sobretudo na pandemia. Outro, de 2025, com dados de 2018 a 2022, chama o bitcoin de abrigo fraco e aponta o ouro como o melhor.",
+    "texto": "se o bitcoin protege em uma crise. Um estudo de 2024, com ações, títulos e moedas, diz que sim, sobretudo na pandemia. Outro, de 2025, com dados de 2018 a 2022, chama o bitcoin de abrigo fraco e aponta o ouro como o melhor.",
     "refs": [
      "liuyuan",
      "kumar"

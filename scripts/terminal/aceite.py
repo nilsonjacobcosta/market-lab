@@ -39,6 +39,7 @@ SEM_VALOR = 0.01                        # parte dos pontos de uma série que pod
 FOLGA_NIVEL = 0.005
 SALTO = 3
 LIMITE_PRECO, LIMITE_CUSTO = 10, 5      # % de diferença na última semana em comum com a segunda fonte
+SEM_PRECO = 0.05                        # parte das semanas que pode faltar em um mercado da sala Mercado em volta
 SALTO_DOLAR = 0.2                       # em uma semana; desde 2012, a maior mudança foi de 9,6%
 MUDOU, PARTE_QUE_MUDOU = 0.02, 0.02
 CAMPOS = ("gerado_utc", "gerado_brt", "ultimo_dia", "fonte", "halvings", "preco", "niveis", "indicadores", "no_quarto_mais_baixo",
@@ -230,11 +231,29 @@ def _volta(d: dict) -> list[str]:
         r = [y for y in x["serie"] if y is not None]
         if len(x["serie"]) != n or not r or any(not -1 <= y <= 1 for y in r) or (x["menor"], x["maior"]) != (min(r), max(r)) or not 0 <= x["juntas"] <= x["semanas"] <= m["janela"]:
             erros.append(f"mercado em volta, {k}: correlação incoerente")
-    if any(len(v) != n or v[-1] is None or any(x is not None and not x > 0 for x in v) for v in m["precos"].values()):
+    # um mercado pode parar por até três semanas sem sair da sala: os últimos pontos dele ficam vazios
+    if any(len(v) != n or sum(x is None for x in v) > SEM_PRECO * n or any(x is not None and not x > 0 for x in v) for v in m["precos"].values()):
         erros.append("mercado em volta: série de preço com tamanho ou valor fora do esperado")
     if any(not _numero(x["valor"]) or not -60 <= x["valor"] <= 100 or x["em"] > d["ultimo_dia"] for x in m["quadro"].values()):
         erros.append("mercado em volta: juro, inflação ou dinheiro fora do esperado")
     return erros
+
+
+SALAS_SOLTAS = {"laboratorio": ("Laboratório", lambda d: _laboratorio(d, len(d["semanal"]["valores"]["preco"]))), "hoje": ("Hoje", _hoje), "volta": ("Mercado em volta", _volta)}
+
+
+def tirar_salas_com_erro(d: dict) -> list[str]:
+    """Tira do arquivo as salas que não passam na própria conferência, para não segurarem as outras. Devolve os avisos."""
+    avisos = []
+    for k, (nome, conferir) in SALAS_SOLTAS.items():
+        try:
+            erros = conferir(d)
+        except Exception as e:  # noqa: BLE001
+            erros = [f"{type(e).__name__}: {e}"]
+        if erros:
+            d[k] = None
+            avisos.append(f"{nome} fora desta coleta: {'; '.join(erros[:3])}")
+    return avisos
 
 
 def casos_que_sumiram(d: dict, anterior: dict) -> list[str]:

@@ -241,3 +241,10 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 - Revisão por dois avaliadores de IA que não viram a construção, um deles com código próprio para as contas. Nenhum erro grave. Corrigidos: a leitura "acima da maioria" virou "acima de 90%"; dólar ou Selic parados não são mais repetidos; valor inválido nos aportes não deixa o resultado antigo na tela; um erro só desta sala não para a coleta nem a página; o aceite refaz os resumos a partir dos casos.
 - O arquivo publicado antes não tem os campos novos: até a primeira coleta depois do merge, a sala avisa e as outras seguem.
 - Falta conferir em celular real, em leitor de tela e no Safari.
+
+## 29/12/2026 — Terminal do Bitcoin: salas Hoje e Mercado em volta
+- Seis das oito salas prontas. **Hoje**, que passa a abrir primeiro: variação do último dia, o que trocou de lado em 7 dias, agenda e uma linha de cada sala. **Mercado em volta**: correlação de 52 semanas com oito mercados, quadro de juro, inflação e dinheiro, M2 contra o preço e ether em bitcoins. Contas em `scripts/terminal/hoje.py` e `volta.py`; nenhuma fonte nova de dados.
+- As datas da agenda são copiadas à mão em `scripts/terminal/agenda.json`, conferidas em 29/12/2026 nos calendários do Fed e do BLS e no Comunicado 45.452 do Banco Central. Revisão todo mês de dezembro.
+- Revisão por dois avaliadores de IA que não viram a construção. Os achados mais sérios, já corrigidos: uma série externa parada segurava a publicação do Terminal inteiro, e a sala Hoje abriria vazia até a primeira coleta. Agora, sala com erro sai sozinha, com aviso na rotina, e sem os números de Hoje a página abre em Preço e custos.
+- Conferência das correlações, dos retornos e das trocas de quatro indicadores com outro programa.
+- Falta conferir em celular real, em leitor de tela e no Safari.

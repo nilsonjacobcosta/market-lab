@@ -577,6 +577,8 @@ class HojeTests(unittest.TestCase):
         x = hoje.tamanho_do_dia(p)
         self.assertEqual((hoje.variacoes(p)["1"], x["menores"], x["dias"]), (3.0, 365, 365), "o maior movimento da janela")
         self.assertIsNone(hoje.variacoes([1.0] * 400 + [None] * 5 + [2.0])["1"], "sem véspera por mais de três dias, sem variação")
+        q = [100.0] * 400 + [None, 110.0]
+        self.assertEqual((hoje.variacoes(q)["1"], hoje.variacoes(q)["7"], hoje.tamanho_do_dia(q)), (None, 10.0, None), "a véspera tem de ser a véspera")
 
     def test_trocas(self):
         self.assertEqual(hoje.trocas(["a"] * 20 + ["b", None, "b", "c"], 100), (100, "c", "b"))
@@ -585,15 +587,18 @@ class HojeTests(unittest.TestCase):
         self.assertEqual(hoje.quantas(["a", None, "b", "a", "a"]), 2)
 
     def test_agenda(self):
-        self.assertEqual(hoje.agenda(c.indice("2027-03-17"))["eventos"][0], {"tipo": "cpi", "utc": "2027-04-13T12:30Z"}, "horário de verão de Nova York; o dia já completo não aparece")
-        a = hoje.agenda(c.indice("2026-12-29"))
-        for x in ({"tipo": "fed", "utc": "2027-01-27T19:00Z"}, {"tipo": "copom", "utc": "2027-01-27T21:30Z"}):
-            self.assertIn(x, a["eventos"])
-        self.assertEqual((a["acabando"], set(hoje.agenda(c.indice("2027-11-30"))["acabando"])), ([], {"fed", "cpi", "copom"}))
-        for k, x in json.loads(Path(hoje.AGENDA).read_text(encoding="utf-8"))["tipos"].items():
-            self.assertEqual(x["datas"], sorted(set(x["datas"])), k)
-            if k != "cpi":
-                self.assertEqual({dt.date.fromisoformat(d).weekday() for d in x["datas"]}, {2}, "a decisão sai na quarta-feira")
+        with tempfile.TemporaryDirectory() as p:
+            arq = Path(p) / "a.json"
+            tipo = lambda fuso, hora, *datas: {"fuso": fuso, "hora": hora, "fonte": "F", "url": "https://x", "datas": list(datas)}  # noqa: E731
+            arq.write_text(json.dumps({"conferido_em": "2026-12-29", "tipos": {"cpi": tipo("America/New_York", "08:30", "2027-01-13", "2027-04-13"), "copom": tipo("America/Sao_Paulo", "18:30", "2027-01-27")}}), encoding="utf-8")
+            a = hoje.agenda(c.indice("2027-01-13"), str(arq))
+        self.assertEqual(a["eventos"], [{"tipo": "copom", "utc": "2027-01-27T21:30Z"}, {"tipo": "cpi", "utc": "2027-04-13T12:30Z"}], "horário de verão de Nova York; o dia já completo não aparece")
+        self.assertEqual(a["acabando"], ["copom"])
+
+    def test_a_agenda_de_verdade_e_legivel(self):
+        x = json.loads(Path(hoje.AGENDA).read_text(encoding="utf-8"))["tipos"]
+        self.assertTrue(all(v["datas"] == sorted(set(v["datas"])) and v["url"].startswith("https://") for v in x.values()))
+        self.assertIn({"tipo": "fed", "utc": "2027-01-27T19:00Z"}, hoje.agenda(c.indice("2026-12-29"))["eventos"])
 
 
 class VoltaTests(unittest.TestCase):
@@ -625,13 +630,35 @@ class VoltaTests(unittest.TestCase):
 
     def test_aceite_das_salas_novas(self):
         for mudar, trecho in ((lambda d: d["hoje"]["variacoes"].update({"1": 50}), "variação do dia"), (lambda d: d["hoje"]["agenda"]["eventos"].insert(0, {"tipo": "fed", "utc": "2026-01-01T10:00Z"}), "já passou"),
-                              (lambda d: d["volta"]["mercados"]["ouro"]["serie"].pop(), "ouro: correlação"), (lambda d: d["volta"]["precos"]["ouro"].__setitem__(-1, None), "série de preço"),
+                              (lambda d: d["volta"]["mercados"]["ouro"]["serie"].pop(), "ouro: correlação"), (lambda d: d["volta"]["precos"]["ouro"].__setitem__(-1, -3), "série de preço"),
                               (lambda d: d["volta"]["quadro"]["fed"].update(valor=400), "juro, inflação")):
             d = publicavel(); mudar(d)
             erros = aceite.validar(d, CAT, HOJE)
             self.assertTrue(any(trecho in e for e in erros), f"esperava {trecho!r} em {erros}")
+            avisos = aceite.tirar_salas_com_erro(d)
+            self.assertEqual((len(avisos), aceite.validar(d, CAT, HOJE)), (1, []), "a sala com erro sai, e as outras são publicadas")
         d = publicavel(); d["hoje"] = d["volta"] = None
         self.assertEqual(aceite.validar(d, CAT, HOJE), [])
+
+    def test_mercado_parado_nao_segura_a_coleta(self):
+        s, m = t.dias_completos(BRUTAS, HOJE), gerar_amostra.mercados(BRUTAS)
+        m["series"]["idx_nasdaq100"]["pontos"] = m["series"]["idx_nasdaq100"]["pontos"][:-2]
+        d = publicavel(); d["volta"] = volta.montar(s["price_close"], m)
+        self.assertIsNone(d["volta"]["precos"]["nasdaq"][-1])
+        self.assertLess(d["volta"]["mercados"]["nasdaq"]["em"], d["volta"]["ate"])
+        self.assertEqual(aceite.validar(d, CAT, HOJE), [])
+        self.assertIsNone(volta.montar(s["price_close"], {**m, "gerado_utc": "2026-11-20T12:00+00:00"}), "mercados.json parado há mais de três semanas")
+
+    def test_cotacao_do_meio_da_semana_nao_vira_fechamento(self):
+        s, m = t.dias_completos(BRUTAS, HOJE), gerar_amostra.mercados(BRUTAS)
+        certo = volta.montar(s["price_close"], m)["mercados"]["ouro"]
+        m["series"]["com_ouro"]["coletado_utc"] = "2026-12-15T12:00+00:00"
+        self.assertEqual((certo["em"], volta.montar(s["price_close"], m)["mercados"]["ouro"]["em"]), ("2026-12-18", "2026-12-11"))
+
+    def test_um_ano_antes_e_o_mesmo_mes(self):
+        i = c.indice
+        self.assertEqual(volta.ha_um_ano([(i("2025-11-01"), 1), (i("2026-11-01"), 2)]), 1)
+        self.assertIsNone(volta.ha_um_ano([(i("2025-10-01"), 1), (i("2025-12-01"), 1), (i("2026-11-01"), 2)]), "falta o mês: não vale o vizinho")
 
 
 class AceiteTests(unittest.TestCase):

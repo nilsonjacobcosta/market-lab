@@ -10,13 +10,15 @@ Manter o `terminal.json` da branch `dados-terminal` com o último dia completo, 
 ## 2. Quando fazer (gatilhos)
 - Por evento: workflow "Atualizar Terminal do Bitcoin" vermelho, ou a página com "ATENÇÃO: a última coleta tem N dias" (a partir de 5 dias).
 - Uma execução vermelha isolada não pede ação: há duas por dia, e a segunda cobre a primeira.
-- Trimestral: reler os termos do Bitview (`https://bitview.space/terms`) e confirmar que os dados seguem sob CC BY 4.0.
+- Todo mês de dezembro: acrescentar em `scripts/terminal/agenda.json` as datas do ano seguinte (Fed, BLS e Copom), lidas nos endereços que estão no próprio arquivo, e mudar `conferido_em`. A página e um aviso da rotina dizem quando faltam menos de 45 dias para uma lista acabar.
+- Trimestral: conferir se algum desses órgãos mudou uma data; e reler os termos do Bitview (`https://bitview.space/terms`) e confirmar que os dados seguem sob CC BY 4.0.
 
 ## 3. Arquivos afetados
 | Arquivo | Campos que mudam | Quem lê |
 |---|---|---|
 | `scripts/terminal/catalogo.json` | séries, contas, faixas | coleta, aceite e testes |
 | `scripts/terminal/aceite.py` | limites do aceite | workflow |
+| `scripts/terminal/agenda.json` | datas dos eventos | coleta |
 | branch `dados-terminal`, arquivo `terminal.json` | publicado pelo workflow | `monitor/terminal-bitcoin/` |
 
 ## 4. Fontes, em ordem de confiança
@@ -35,8 +37,9 @@ Descrição de cada série: `https://bitview.space/api/series/NOME`.
    - "não bate com preço ÷", "não bate com a média", "não bate com a série da fonte" ou "mudou de unidade": a fonte mudou uma definição. Leia a descrição da série, corrija a conta em `coletar_terminal.py` e a regra na ficha, em `textos.json`. Não afrouxe a conferência para passar.
    - "não bate com a conta refeita" ou "linha de referência sem conferência": o mesmo caso, para True Market Mean, CVDD, Vaulted, Balanced, Delta e média de 50 semanas. A conta está em `refazer_referencias`, e a regra na ficha, em `referencias` de `textos.json`.
    - "hashrate_sma_… não bate", "hash_price não bate", "fee_share_1m não bate" ou "a contagem de blocos andou para trás": o mesmo caso, para a sala Mineração e blocos. As contas estão em `mineracao.py`.
-   - Aviso "Laboratório fora desta coleta": a publicação das outras salas segue. Leia o erro no registro da execução.
+   - Aviso "Laboratório", "Hoje" ou "Mercado em volta" "fora desta coleta": a publicação das outras salas segue. Leia o erro no registro da execução.
    - "laboratório: …", no aceite: as contas estão em `laboratorio.py`, e a regra de cada uma, em `monitor/terminal-bitcoin/protocolo-laboratorio.md`. Não mude uma regra para o resultado mudar; se houver erro, corrija e registre no fim do protocolo, com data e motivo.
+   - "hoje: …" ou "mercado em volta, …", no aceite: as contas estão em `hoje.py` e `volta.py`. A coleta tira a sala com erro e publica as outras; o motivo está no aviso da execução. Mercado que some da página está sem dado recente em `mercados.json`; ver RB 10.
    - "nenhum recorde ficou mais de um ano": a série de maior preço mudou. Compare `price_drawdown` com o site do Bitview.
    - "domingos sem valor em algum indicador": a fonte está com muitos furos. Alguns dias sem valor passam (até 2% dos domingos). Se durar mais de uma semana, veja na descrição da série se ela mudou de começo e avise na página antes de aumentar `SEM_VALOR`.
 3. **Aceite ("REPROVADO")**

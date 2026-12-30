@@ -18,7 +18,8 @@ LIMIAR = round(1.96 / math.sqrt(JANELA - 1), 2)
 MERCADOS = {"nasdaq": ("idx_nasdaq100", "preco"), "ouro": ("com_ouro", "preco"), "dolar": ("fx_dxy", "preco"), "juro10": ("juros_eua_10a", "juro"),
             "sp500": ("idx_sp500", "preco"), "juro2": ("juros_eua_2a", "juro"), "vix": ("risco_vix", "preco"), "petroleo": ("com_wti", "preco")}
 NO_GRAFICO = ("nasdaq", "ouro", "dolar")    # séries de preço que a página põe no mesmo ponto de partida
-# id → (série, dias que o dado pode ter sem ser tratado como vencido). Mês é datado no dia 1º e sai de 10 a 60 dias depois do fim dele
+# id → (série, dias que o dado pode ter sem ser tratado como vencido). O dado mensal é datado no dia 1º do mês; o mais lento, o M2, sai
+# na quarta terça-feira do mês seguinte, e o anterior chega a ter 89 dias
 QUADRO = {"fed": ("juros_eua_fed", 14), "juro2": ("juros_eua_2a", 14), "juro10": ("juros_eua_10a", 14), "inflacao_eua": ("infl_eua_12m", 100),
           "m2": ("liq_eua_m2_var12m", 100), "balanco": ("liq_fed_balanco_var12m", 21), "selic": ("juros_br_selic", 14), "ipca": ("infl_br_12m", 100)}
 ATRASO_SEMANAS, ATRASO_CRIPTO = 21, 7
@@ -26,6 +27,19 @@ ATRASO_SEMANAS, ATRASO_CRIPTO = 21, 7
 
 def pontos(mercados: dict | None, sid: str) -> list[tuple[int, float]]:
     return sorted((c.indice(d), v) for d, v in ((mercados or {}).get("series", {}).get(sid) or {}).get("pontos") or [] if v is not None)
+
+
+def ultimo_dia_fechado(mercados: dict, sid: str, fim: int) -> int:
+    """Último dia que já tinha terminado quando a série foi lida. Uma série que ficou de uma coleta anterior guarda uma cotação
+    do meio da semana, que não pode passar por fechamento."""
+    lidos = [x[:10] for x in (mercados.get("gerado_utc"), (mercados["series"].get(sid) or {}).get("coletado_utc")) if x]
+    return min([fim] + [c.indice(x) - 1 for x in lidos])
+
+
+def ha_um_ano(p: list[tuple[int, float]]) -> float | None:
+    """Valor de um ano antes do último ponto, com até 7 dias de diferença. Sem ele, None: não vale o de outro mês."""
+    perto = [(abs(i - p[-1][0] + 365), v) for i, v in p if abs(i - p[-1][0] + 365) <= 7]
+    return min(perto)[1] if perto else None
 
 
 def sextas(p: list[tuple[int, float]], ultima: int) -> dict[int, float]:
@@ -68,8 +82,7 @@ def mercado(v: list, btc: list, tipo: str, ultima: int) -> dict | None:
     if r[-1] is None and r[-2] is None:
         return None
     juntas = [(a, b) for a, b in list(zip(x, y))[-JANELA:] if None not in (a, b) and a and b]
-    antes = next((v[i] for i in range(com[-1] - 52, com[-1] - 56, -1) if i >= 0 and v[i] is not None), None)
-    return {"valor": c.arredondar(v[com[-1]], 6), "em": c.dia(ultima - 7 * (len(v) - 1 - com[-1])), "ha_um_ano": None if antes is None else c.arredondar(antes, 6),
+    return {"valor": c.arredondar(v[com[-1]], 6), "em": c.dia(ultima - 7 * (len(v) - 1 - com[-1])),
             "correlacao": round(r[-1] if r[-1] is not None else r[-2], 2), "juntas": sum((a > 0) == (b > 0) for a, b in juntas), "semanas": len(juntas),
             "menor": round(min(validas), 2), "maior": round(max(validas), 2), "tempo_acima": round(100 * sum(z > LIMIAR for z in validas) / len(validas)),
             "tempo_abaixo": round(100 * sum(z < -LIMIAR for z in validas) / len(validas)), "serie": [None] + [None if z is None else round(z, 2) for z in r]}
@@ -82,8 +95,8 @@ def quadro(m: dict | None, fim: int) -> dict:
         p = [x for x in pontos(m, sid) if x[0] <= fim]
         if not p or fim - p[-1][0] > prazo:
             continue
-        ano = [v for i, v in p if i <= p[-1][0] - 364]
-        out[k] = {"valor": round(p[-1][1], 2), "em": c.dia(p[-1][0]), "ha_um_ano": round(ano[-1], 2) if ano else None}
+        ano = ha_um_ano(p)
+        out[k] = {"valor": round(p[-1][1], 2), "em": c.dia(p[-1][0]), "ha_um_ano": None if ano is None else round(ano, 2), "prazo": prazo}
     return out
 
 
@@ -101,20 +114,24 @@ def dinheiro_e_preco(m: dict | None, preco: list, fim: int) -> dict | None:
     if len(seguidos) < 60:
         return None
     r = lambda a, b: round(c.pearson(c.postos(a), c.postos(b)), 2)  # noqa: E731
-    return {"niveis": r([x[1] for x in pares], [x[2] for x in pares]), "mudancas": r([math.log(b[1] / a[1]) for a, b in seguidos], [math.log(b[2] / a[2]) for a, b in seguidos]),
-            "meses": len(pares), "limiar": round(1.96 / math.sqrt(len(seguidos) - 1), 2), "ate": c.dia(pares[-1][0])}
+    x, y = [math.log(b[1] / a[1]) for a, b in seguidos], [math.log(b[2] / a[2]) for a, b in seguidos]
+    # um mês parecido com o anterior traz menos informação nova: o limite cresce com a autocorrelação das duas séries
+    repete = max(0.0, r(x[1:], x[:-1]) * r(y[1:], y[:-1]))
+    efetivos = len(x) * (1 - repete) / (1 + repete)
+    return {"niveis": r([z[1] for z in pares], [z[2] for z in pares]), "mudancas": r(x, y), "meses": len(pares), "limiar": round(1.96 / math.sqrt(efetivos - 1), 2), "ate": c.dia(pares[-1][0])}
 
 
 def cripto(m: dict | None, fim: int) -> dict:
     """Ether em bitcoins, por semana, e a parte do bitcoin no valor de todas as criptomoedas."""
     out, eth, dom = {}, pontos(m, "eth_btc"), [x for x in pontos(m, "cripto_dominancia_btc") if x[0] <= fim]
-    barras = [(i + 6, v) for i, v in eth if dt.date.fromisoformat(c.dia(i)).weekday() == 0 and i + 6 <= fim]   # a barra fecha no domingo
+    ate = ultimo_dia_fechado(m, "eth_btc", fim) if eth else fim
+    barras = [(i + 6, v) for i, v in eth if dt.date.fromisoformat(c.dia(i)).weekday() == 0 and i + 6 <= ate]   # a barra fecha no domingo
     if len(barras) > 104 and fim - barras[-1][0] <= ATRASO_SEMANAS:
         maior = max((v, i) for i, v in barras)
         out["ether"] = {"valor": c.arredondar(barras[-1][1], 5), "em": c.dia(barras[-1][0]), "maior": c.arredondar(maior[0], 5), "maior_em": c.dia(maior[1]),
-                        "ha_um_ano": c.arredondar([v for i, v in barras if i <= barras[-1][0] - 364][-1], 5), "serie": [[c.dia(i), c.arredondar(v, 4)] for i, v in barras]}
+                        "serie": [[c.dia(i), c.arredondar(v, 4)] for i, v in barras]}
     if dom and fim - dom[-1][0] <= ATRASO_CRIPTO:
-        out["parte"] = {"valor": round(dom[-1][1], 1), "em": c.dia(dom[-1][0]), "desde": c.dia(dom[0][0])}
+        out["parte"] = {"valor": round(dom[-1][1], 1), "em": c.dia(dom[-1][0]), "desde": c.dia(dom[0][0]), "prazo": ATRASO_CRIPTO}
     return out
 
 
@@ -123,14 +140,15 @@ def montar(preco: list, mercados: dict | None) -> dict | None:
     fim = len(preco) - 1
     if not mercados:
         return None
-    # a barra da semana só vale depois que ela fechou: a coleta de mercados.json tem de ser de depois da sexta-feira
-    coletado = c.indice(mercados["gerado_utc"][:10]) if mercados.get("gerado_utc") else fim + 1
-    ultima = min(fim, coletado - 1)
-    ultima -= (dt.date.fromisoformat(c.dia(ultima)).weekday() - 4) % 7
+    # a barra da semana só vale depois que ela fechou: a leitura tem de ser de depois da sexta-feira
+    sexta = lambda i: i - (dt.date.fromisoformat(c.dia(i)).weekday() - 4) % 7  # noqa: E731
+    ultima = sexta(ultimo_dia_fechado(mercados, "", fim))
+    if fim - ultima > ATRASO_SEMANAS:
+        return None                         # mercados.json parado: "as últimas 52 semanas" deixaria de ser verdade
     dias = list(range(c.indice(DESDE), ultima + 1, 7))
     btc, brutos = [preco[i] for i in dias], {}
     for k, (sid, tipo) in MERCADOS.items():
-        s = sextas(pontos(mercados, sid), ultima)
+        s = sextas(pontos(mercados, sid), min(ultima, sexta(ultimo_dia_fechado(mercados, sid, fim))))
         brutos[k] = [s.get(i) for i in dias]
     lidos = {k: mercado(brutos[k], btc, tipo, ultima) for k, (_, tipo) in MERCADOS.items()}
     lidos = {k: v for k, v in lidos.items() if v}

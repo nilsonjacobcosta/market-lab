@@ -6,7 +6,23 @@
 
 Os terminais de Bitcoin mostram dezenas de indicadores lado a lado, sem dizer quais repetem a mesma informação, quais já foram testados por alguém e o que cada um não diz. Esta página faz o caminho de quem estuda:
 
-A página tem oito salas, uma por pergunta. Quatro estão prontas; as outras aparecem em itálico, com a lista do que está planejado.
+A página tem oito salas, uma por pergunta. Seis estão prontas; as outras aparecem em itálico, com a lista do que está planejado.
+
+**Sala Hoje** (é a que abre primeiro)
+
+- **O preço do último dia completo,** as variações e o tamanho do movimento diante dos 365 dias anteriores.
+- **O que trocou de lado:** os indicadores que cruzaram a própria linha ou mudaram de quarto do histórico, e o preço que cruzou um nível, em 7 dias.
+- **Agenda:** decisões do Fed e do Copom, inflação dos EUA e próximo ajuste da dificuldade, em horário de Brasília. O que já passou some, mesmo com a coleta atrasada.
+- **Em cada sala:** uma linha com o número principal das outras.
+
+**Sala Mercado em volta**
+
+- **Andam junto?** A correlação das últimas 52 semanas entre o bitcoin e oito mercados (quatro no modo Iniciante), com o menor e o maior valor desde 2014 e a faixa que não se separa do acaso.
+- **Como isso mudou:** a mesma correlação ao longo do tempo.
+- **Do mesmo ponto de partida:** bitcoin, Nasdaq 100, ouro e dólar em 100 na mesma data.
+- **Juro, inflação e dinheiro:** o último valor e o de um ano antes, cada um com a data. Dado vencido não aparece.
+- **Duas linhas que sobem parecem andar juntas:** M2 dos EUA e preço, comparados em nível e em mudança.
+- **Dentro das criptomoedas:** o ether em bitcoins e a parte do bitcoin no total.
 
 **Sala Preço e custos**
 
@@ -54,13 +70,15 @@ Endereços diretos: `?sala=rede` abre uma sala, `?modo=avancado` e `?modo=mesa` 
 | `contas.js` | Junta textos e dados e monta a escada, as famílias, o mapa, a conferência, as fichas e a busca. Sem DOM e sem rede |
 | `precos.js` | A sala Preço e custos: tabela, relógio, quedas e fichas das linhas de referência |
 | `mineracao.js` | A sala Mineração e blocos: cartões, gráficos e fichas |
+| `hoje.js` | A sala Hoje: trocas, agenda e uma linha de cada sala |
+| `volta.js` | A sala Mercado em volta: correlações, gráficos e quadro |
 | `laboratorio.js` | A sala Laboratório: textos do teste, quedas e a conta dos aportes, que depende do que a pessoa escolhe |
 | `protocolo-laboratorio.md` | O que o Laboratório testa e como, fixado antes dos resultados. Mudança entra no fim, com data e motivo |
 | `linhas.js` | Gráfico de várias linhas em SVG, com o nome na ponta e leitura pelo teclado |
 | `pagina.js` | Escreve a página, cuida das salas, do modo, da busca e das fichas |
 | `estilo.css` e `salas.css` | Os tons do laranja do Bitcoin e as peças próprias; as salas e os modos |
 | `../por-mercado/` | Peças comuns: `grafico.js`, `cartoes.js`, `calculos.js`, `perguntas.js`, `comum.js`, `estilo.css` e os nomes dos níveis de evidência |
-| `../../scripts/terminal/` | A coleta: `catalogo.json` (de que séries sai cada indicador), `contas.py`, `mineracao.py` e `laboratorio.py` (contas dessas duas salas), `coletar_terminal.py`, `aceite.py` e `gerar_amostra.py` |
+| `../../scripts/terminal/` | A coleta: `catalogo.json` (de que séries sai cada indicador), `contas.py`, `mineracao.py`, `laboratorio.py`, `hoje.py` e `volta.py` (contas dessas salas), `agenda.json` (datas da agenda, com a fonte de cada uma), `coletar_terminal.py`, `aceite.py` e `gerar_amostra.py` |
 
 Uma mudança nas peças de `../por-mercado/` pede os testes das cinco páginas que as usam.
 
@@ -90,9 +108,14 @@ Uma mudança nas peças de `../por-mercado/` pede os testes das cinco páginas q
 - **Parte das taxas.** Taxas ÷ tudo o que os mineradores receberam, em bitcoins, em 30 dias.
 - **Quanto rende minerar (hashprice).** Média de 7 dias da receita em dólares ÷ força média de 7 dias, em PH/s. A fonte publica o valor de cada dia, que oscila mais. Até dois dias sem valor em uma semana não apagam a média dela.
 - **Halving e ajuste.** Regras da rede: a cada 210.000 e a cada 2.016 blocos. A altura é a do último bloco do dia completo, e a data usa 10 minutos por bloco.
-- **Teste de regras.** A condição só conta depois de 91 dias seguidos sem valer, e a entrada é no fechamento do dia seguinte. Alarme falso: preço abaixo da entrada no fim do prazo. Susto: 20% ou mais abaixo dela em algum fechamento do caminho. A regra completa está no protocolo. Se a conta desta sala falhar, as outras são publicadas sem ela, e a página avisa.
+- **Teste de regras.** A condição só conta depois de 91 dias seguidos sem valer, e a entrada é no fechamento do dia seguinte. Alarme falso: preço abaixo da entrada no fim do prazo. Susto: 20% ou mais abaixo dela em algum fechamento do caminho. A regra completa está no protocolo. Se a conta ou a conferência do Laboratório, de Hoje ou de Mercado em volta falhar, as outras salas são publicadas sem ela, e a página avisa.
 - **Sorteios.** Cada um tem tantas datas quantos foram os casos completos, com pelo menos 91 dias entre elas, na mesma amostra. Compara-se a mediana dos retornos. A semente é fixa; o número pode mudar um pouco de um dia para o outro, porque a amostra cresce.
 - **Aportes.** Um por mês, no primeiro domingo, ao preço do Bitcoin em dólares × o dólar em reais no fechamento daquela semana. A Selic é a taxa definida pelo Copom, rendendo por dia corrido. Sem imposto, custos nem inflação.
+- **Trocas.** Contam a passagem de um dia para o outro; dia sem dado é pulado. O quarto do histórico usa só o que existia até cada dia, desde 2014. Os três NUPL ficam de fora, porque trocam no mesmo dia que o MVRV correspondente. Com quatro trocas ou mais em 30 dias, a página diz que ele oscila.
+- **Semana de sexta a sexta.** Em Mercado em volta, cada mercado entra pelo fechamento de sexta-feira (o de quinta, se a sexta for feriado), e o bitcoin, pelo fechamento de sexta em UTC. Semana aberta não entra.
+- **Correlação com outros mercados.** De postos (Spearman), entre as mudanças de uma semana para a outra: em % para preços, em pontos percentuais para juros. Pede 90% das 52 semanas. A faixa do meio é ±1,96 ÷ √51, ou 0,27; abaixo de 0,5, a relação é chamada de fraca, e de 0,7 em diante, de estreita. Com oito comparações, uma ou duas passarem por acaso é comum. A cotação de uma série que ficou parada no meio da semana não conta como fechamento.
+- **M2 e preço.** M2 dos EUA contra o preço médio do mesmo mês, desde 2014: a correlação dos níveis e a das mudanças de um mês para o outro. O limite do acaso sobe com a autocorrelação das duas séries. Efeitos com atraso não são testados.
+- **Dado vencido.** Juro diário, depois de 14 dias; balanço do Fed, de 21; número mensal, de 100 dias a partir do começo do mês a que ele se refere; mercado da comparação, de 21, e a sala inteira também, se `mercados.json` parar. A página confere os prazos do quadro de novo ao abrir.
 - **Leitura do gráfico.** Em 5 anos e em Tudo, há um ponto por semana, e o cursor para no fechamento mais próximo, sem inventar preço entre dois pontos. Em 12 meses, um ponto por dia.
 - **Quase igual.** Na escada e na tabela de níveis, a referência que está a uma distância menor que a diferença entre as duas fontes de preço em 95% das semanas. Na ficha do MVRV e na do NUPL, a mesma margem evita dizer de que lado do empate o preço está.
 
@@ -102,8 +125,11 @@ Uma mudança nas peças de `../por-mercado/` pede os testes das cinco páginas q
 |---|---|---|
 | [Bitview](https://bitview.space) (Bitcoin Research Kit) | todas as séries, lidas uma vez por dia em `bitview.space/api/series/bulk` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): crédito na página, com o aviso de que há contas próprias sobre os dados |
 | Coin Metrics | custo médio, para a conferência; série já publicada em [Mercados e ciclos](../mercados/README.md) | [CC BY-NC 4.0](https://raw.githubusercontent.com/coinmetrics/data/master/LICENSE), uso não comercial |
-| Yahoo Finance | preço, para a conferência, e o dólar em reais dos aportes; idem | não é a fonte oficial das bolsas; ver o README de Mercados e ciclos |
-| Banco Central do Brasil (SGS 432) | taxa Selic definida pelo Copom, para os aportes; idem | ver o README de Mercados e ciclos |
+| Yahoo Finance | preço, para a conferência; dólar em reais dos aportes; bolsa, ouro, dólar, VIX, petróleo e ether; idem | não é a fonte oficial das bolsas; ver o README de Mercados e ciclos |
+| Banco Central do Brasil (SGS) | taxa Selic definida pelo Copom e inflação; idem | ver o README de Mercados e ciclos |
+| Tesouro dos EUA, Federal Reserve, Fed de Nova York e BLS | juros, M2, balanço do Fed e inflação dos EUA; idem | ver o README de Mercados e ciclos |
+| CoinPaprika | parte do bitcoin no valor das criptomoedas; idem | ver o README de Mercados e ciclos |
+| Fed, BLS e Banco Central do Brasil | datas da agenda, copiadas à mão em `agenda.json` | endereço de cada calendário no arquivo |
 
 As pesquisas citadas têm autor, ano, periódico e DOI em `textos.json`, com o nível de evidência por extenso. Os números delas vieram do texto ou do resumo de cada artigo, em 25/12/2026 (os do CVDD e os da mineração, em 29/12/2026), em parte por ferramenta que resume páginas; não foram recalculados.
 
@@ -124,6 +150,7 @@ Na sala Mineração e blocos, um número tem comparação de fora: o [relatório
 
 - A força de mineração é uma estimativa: a rede não informa quantas máquinas existem, e o valor de poucos dias oscila com a sorte.
 - A fila de transações ao vivo ficou de fora. Os termos do explorador mempool.space, lidos em 29/12/2026, não dizem se os dados podem ser republicados.
+- A agenda deixa de fora a reunião do Fed de 26 e 27/10/2027: o calendário a descreve como de estratégia, sem dizer se haverá decisão de juros.
 - O Laboratório olha para trás, com poucos ciclos: das 13 regras, várias têm menos de 10 casos completos, e a página não conclui nada sobre elas. Quem escolheu as regras já conhecia a história do preço. O protocolo impede mudar a regra depois do resultado, não esse conhecimento.
 - Só o preço e o custo médio têm segunda fonte. As outras séries vêm só do Bitview. Refazer as linhas de referência confere a conta, não os dados de origem.
 - CVDD, Vaulted, Balanced e Delta são modelos: ninguém pagou esses preços. Dos cinco níveis com ficha própria, só o CVDD aparece em estudo revisado por pares que localizamos (busca de 29/12/2026), com três entradas.

@@ -29,6 +29,7 @@ import urllib.request
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import aceite  # noqa: E402
 import contas as c  # noqa: E402
 import hoje  # noqa: E402
 import laboratorio  # noqa: E402
@@ -388,6 +389,10 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001 - tudo ou nada: o arquivo publicado antes continua valendo
         print(f"NÃO GRAVADO: {type(e).__name__}: {e}", file=sys.stderr)
         return 1
+    for aviso in aceite.tirar_salas_com_erro(dados):
+        print(f"::warning::{aviso}", file=sys.stderr)
+    if dados["hoje"] and dados["hoje"]["agenda"]["acabando"]:
+        print(f"::warning::agenda perto do fim ({', '.join(dados['hoje']['agenda']['acabando'])}): ver o RB 14", file=sys.stderr)
     os.makedirs(os.path.dirname(os.path.abspath(SAIDA)), exist_ok=True)
     with open(SAIDA, "w", encoding="utf-8") as f:
         json.dump(dados, f, ensure_ascii=False, separators=(",", ":"))

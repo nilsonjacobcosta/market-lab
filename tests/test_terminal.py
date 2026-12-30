@@ -200,7 +200,7 @@ class PesquisaTests(unittest.TestCase):
         for k, r in T["refs"].items():
             self.assertRegex(r["texto"], r"\((19|20)\d{2}\), \S", k)
             self.assertRegex(r.get("doi") or r["url"], r"^10\.\d{4,9}/\S+$|^https://\S+$", k)
-            self.assertEqual("doi" in r, "preprint" not in r["texto"], f"{k}: preprint não passa por estudo publicado")
+            self.assertEqual("doi" in r, not re.search("preprint|blog oficial", r["texto"]), f"{k}: preprint não passa por estudo publicado")
 
 
 class RedacaoTests(unittest.TestCase):

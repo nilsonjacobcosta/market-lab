@@ -27,7 +27,7 @@
     if (x.tipo === "linha") return `Passou para ${x.para === "abaixo" ? "baixo" : "cima"} de ${num(k.nome(x.id).linha[0])}${k.nome(x.id).formato === "%" ? "%" : ""} (${k.nome(x.id).linha[1]}).`;
     return x.para === "meio" ? `Saiu do ${LUGAR[x.de]}.` : `Entrou no ${LUGAR[x.para]}.`;
   }
-  const item = (k, x) => `<li><button type="button" class="troca" data-ficha="${esc(x.id)}"><b>${esc(k.nome(x.id).nome)}</b><span class="termo">${esc(k.nome(x.id).termo)}</span><span class="diz">${esc(frase(k, x))}${x.vezes >= VAIVEM ? ` <small>Vai e volta: ${num(x.vezes)} trocas em ${num(k.h.vezes_em)} dias.</small>` : ""}</span></button></li>`;
+  const item = (k, x) => `<li><button type="button" class="troca" data-ficha="${esc(x.id)}"><b>${esc(k.nome(x.id).nome)}</b><span class="termo">${esc(k.nome(x.id).termo)}</span><span class="diz">${esc(frase(k, x))}${x.vezes >= VAIVEM ? ` <small>Oscila: ${num(x.vezes)} trocas em ${num(k.h.vezes_em)} dias.</small>` : ""}</span></button></li>`;
   function trocas(k) {
     const ontem = k.mudancas.filter((x) => tDe(x.dia) === k.fim), resto = k.mudancas.filter((x) => tDe(x.dia) !== k.fim), porDia = [...new Set(resto.map((x) => x.dia))];
     return `<h3>No último dia, ${dataBR(k.fim)}</h3>${ontem.length ? `<ul class="trocas">${ontem.map((x) => item(k, x)).join("")}</ul>` : `<p>${esc(k.T.nada)}</p>`}
@@ -56,11 +56,11 @@
     const {d, h, T} = k, v = h.variacoes, t = h.tamanho, dist = (d.preco / d.niveis.drawdown.valor - 1) * 100, JAN = {7: "em 7 dias", 30: "em 30 dias", 365: "em 1 ano"};
     const estudo = (id) => { const x = k.refs[id]; return `${esc(x.texto)}, <a href="https://doi.org/${esc(x.doi)}" rel="noopener">DOI ${esc(x.doi)}</a>`; };
     const cab = (id, titulo, amplia) => `<div class="tit"><h2 id="${id}">${titulo}</h2>${amplia ? '<button type="button" class="ampliar">Ampliar</button>' : ""}</div>`;
-    const tamanho = v[1] == null ? "" : `<p>${t.menores === t.dias ? `Foi o maior movimento de um dia em ${dias(t.dias)}` : `O movimento do dia foi maior que o de ${num(t.menores)} dos ${num(t.dias)} dias anteriores`}. O típico, para cima ou para baixo, é de ${num(t.tipico, 1)}%.</p>`;
+    const tamanho = v[1] == null || !t ? "" : `<p>${t.menores === 0 ? `Nenhum dos ${num(t.dias)} dias anteriores teve um movimento menor` : t.menores === t.dias ? `Foi o maior movimento de um dia em ${dias(t.dias)}` : `O movimento do dia foi maior que o de ${num(t.menores)} dos ${num(t.dias)} dias anteriores`}. O típico, para cima ou para baixo, é de ${num(t.tipico, 1)}%.</p>`;
     return `<header class="cab-sala"><h2>${esc(T.pergunta)}</h2><p>${esc(T.apresenta)}</p></header><div class="grade-hoje">
       <div class="coluna"><section class="parte h-preco" aria-labelledby="h-hpreco">${cab("h-hpreco", `Bitcoin em ${dataBR(k.fim)}`, true)}
         <p class="grande"><strong>${dol(d.preco)}</strong> ${v[1] == null ? "Sem o fechamento da véspera na fonte." : `${pc(v[1])} desde a véspera.`}</p>${tamanho}
-        <dl class="tres">${Object.keys(JAN).filter((n) => v[n] != null).map((n) => `<div><dt>${JAN[n]}</dt><dd>${pc(v[n])}</dd></div>`).join("")}<div><dt>do maior preço</dt><dd>${dist > -0.05 ? "recorde" : pc(dist)}</dd><small>${dataBR(tDe(d.niveis.drawdown.em))}</small></div></dl><div data-g="preco"></div></section>
+        <dl class="tres">${Object.keys(JAN).filter((n) => v[n] != null).map((n) => `<div><dt>${JAN[n]}</dt><dd>${pc(v[n])}</dd></div>`).join("")}<div><dt>do maior preço</dt><dd>${d.niveis.drawdown.em === d.ultimo_dia ? "recorde" : pc(dist)}</dd><small>${dataBR(tDe(d.niveis.drawdown.em))}</small></div></dl><div data-g="preco"></div></section>
       <section class="parte h-mudou" aria-labelledby="h-hmudou">${cab("h-hmudou", "O que trocou de lado", false)}${trocas(k)}<p class="nota">${esc(T.como)} <span class="so-av2">${esc(T.repetidos)}</span></p></section></div>
       <div class="coluna"><section class="parte h-agenda" aria-labelledby="h-hagenda">${cab("h-hagenda", "Agenda", false)}${agenda(k)}
         <div class="pesquisa"><b>O que a pesquisa diz</b>${T.pesquisa.map((p) => `<p>${esc(`Nível ${p.nivel} (${k.base.niveis[p.nivel]})`)}: ${esc(p.texto)}</p><p class="nota">${p.refs.map(estudo).join("; ")}.</p>`).join("")}</div></section>
