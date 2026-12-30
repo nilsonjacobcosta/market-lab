@@ -118,8 +118,8 @@ test("sem dados, com dado a menos ou com a segunda fonte parada, a página diz o
 
 const sala = (p) => p.$("[data-sala][aria-current]").dataset.sala, visiveis = (p) => p.$$(".sala").filter((x) => !x.hidden).map((x) => x.dataset.de);
 
-test("salas: a primeira visita abre Preço e custos, os endereços antigos abrem Rede, e só uma aparece por vez", async () => {
-  for (const [endereco, esperada] of [["", "preco"], ["?modo=avancado", "rede"], ["#mvrv", "rede"], ["?sala=rede", "rede"], ["?sala=laboratorio", "laboratorio"], ["?sala=__proto__", "preco"]]) {
+test("salas: a primeira visita abre Hoje, os endereços antigos abrem Rede, e só uma aparece por vez", async () => {
+  for (const [endereco, esperada] of [["", "hoje"], ["?modo=avancado", "rede"], ["#mvrv", "rede"], ["?sala=rede", "rede"], ["?sala=laboratorio", "laboratorio"], ["?sala=__proto__", "hoje"]]) {
     const p = await abrir(endereco); assert.deepEqual([sala(p), visiveis(p), p.erros], [esperada, [esperada], []], endereco);
   }
   const p = await abrir(); assert.ok(!p.w.location.search, "a visita comum tem o endereço limpo");
@@ -268,5 +268,47 @@ test("aportes: contas à mão, valor inválido ignorado e coleta sem o dólar", 
   trocar(mes, "11"); trocar(ano, [...ano.options].at(-1).value); assert.ok(!mes.selectedOptions[0].disabled, "o mês mostrado é o da conta"); assert.deepEqual(p.erros, []);
   const d = structuredClone(DADOS); d.laboratorio.reais = null; const q = await abrir("?sala=laboratorio", {dados: d}); assert.match(q.$(".l-reais").textContent, /não vieram/); assert.deepEqual(q.erros, []);
   const novo = structuredClone(DADOS); novo.laboratorio.regras.push({...novo.laboratorio.regras[0], id: "nova"}); const y = await abrir("?sala=laboratorio", {dados: novo}); assert.ok(!y.$('option[value="nova"]'), "regra sem texto não aparece nem derruba a página"); assert.ok(y.$(".l-regra"));
-  delete d.laboratorio; const z = await abrir("?sala=laboratorio", {dados: d}); assert.match(z.$("#sala-laboratorio").textContent, /chegam na próxima coleta/); assert.deepEqual(z.erros, []);
+  delete d.laboratorio; const z = await abrir("?sala=laboratorio", {dados: d}); assert.match(z.$("#sala-laboratorio").textContent, /não vieram nesta coleta/); assert.deepEqual(z.erros, []);
+});
+
+test("Hoje: a variação, só trocas com ficha, e nada que já passou na agenda", async () => {
+  const d = structuredClone(DADOS), dia = 864e5, iso = (ms) => new Date(ms).toISOString().slice(0, 16) + "Z", agora = Date.now();
+  d.hoje.variacoes = {1: -1.49, 7: 0.04, 30: 12.3, 365: null};
+  d.hoje.mudancas = [{id: "mvrv", tipo: "linha", dia: d.ultimo_dia, para: "abaixo", de: "acima", vezes: 5}, {id: "cvdd", tipo: "nivel", dia: "2026-12-22", para: "acima", de: "abaixo", vezes: 1}, {id: "novo", tipo: "linha", dia: d.ultimo_dia, para: "acima", de: "abaixo", vezes: 1}];
+  d.hoje.agenda.eventos = [{tipo: "cpi", utc: iso(agora - 6e4)}, {tipo: "fed", utc: iso(agora + 5 * dia)}, {tipo: "copom", utc: iso(agora + 300 * dia)}, {tipo: "outro", utc: iso(agora + dia)}]; d.hoje.agenda.acabando = ["cpi"];
+  const p = await abrir("", {dados: d}), t = p.$("#sala-hoje").textContent; assert.deepEqual(p.erros, []);
+  assert.match(t, /−1,5% desde a véspera/); assert.match(t, /em 7 dias0,0%/, "quase nada aparece sem sinal"); assert.match(t, /\+12%/); assert.doesNotMatch(t, /em 1 ano|undefined|NaN|null/);
+  assert.equal(p.$$(".troca").length, 2, "item sem ficha não aparece"); assert.match(t, /Passou para baixo de 1 \(empate\)\./); assert.match(t, /Oscila: 5 trocas em 30 dias/); assert.match(t, /O preço passou para cima desta linha/);
+  const nomes = p.$$(".agenda li > span:last-child b").map((x) => x.textContent); assert.ok(nomes.includes("Decisão de juro nos EUA") && !nomes.includes("Inflação nos EUA")); assert.match(t, /Ainda faltam as próximas datas de inflação nos EUA/);
+  await p.tocar(p.$('.troca[data-ficha="mvrv"]')); assert.equal(p.titulo(), "MVRV"); await p.voltar(); await p.tocar(p.$('.salas-hoje [data-sala="rede"]')); assert.equal(p.w.location.search, "?sala=rede");
+  d.hoje.mudancas = []; const q = await abrir("", {dados: d}); assert.equal(q.$("#sala-hoje").textContent.split("Nada trocou de lado nem de posição.").length, 3);
+});
+
+test("Mercado em volta: a leitura segue o limiar, o período troca, e o que falta é dito", async () => {
+  const d = structuredClone(DADOS), v = d.volta, m = v.mercados;
+  for (const k of ["juro10", "sp500", "juro2", "vix"]) m[k].correlacao = 0;
+  m.nasdaq.correlacao = 0.28; m.ouro.correlacao = 0.27; m.dolar.correlacao = -0.4; delete m.petroleo; delete v.quadro.selic; Object.assign(v.dinheiro, {niveis: 0.93, mudancas: 0.1, limiar: 0.16});
+  const p = await abrir("?sala=volta&modo=avancado", {dados: d}), t = p.$("#sala-volta").textContent; assert.deepEqual(p.erros, []);
+  assert.deepEqual(p.$$(".diz-merc strong").slice(0, 3).map((x) => x.textContent), ["Relação fraca, mesma direção", "Sem relação clara", "Relação fraca, direção contrária"]);
+  assert.match(t, /2 de 7 mercados passaram da faixa do acaso na comparação com o bitcoin: Nasdaq 100 \(relação fraca, mesma direção\) e Dólar \(relação fraca, direção contrária\)\. Em 7 comparações, duas passarem por acaso não é raro/); assert.match(t, /Não vieram nesta coleta: Petróleo/);
+  assert.ok(!p.$$(".v-quadro tbody th").some((x) => x.textContent === "Selic")); assert.match(t, /a semelhança do gráfico vem quase toda de os dois terem crescido/); assert.doesNotMatch(t, /undefined|NaN|null/);
+  const antes = p.$('[data-o="partida"]').textContent; await p.tocar(p.$('[data-volta="anos"] [data-v="1"]')); assert.notEqual(p.$('[data-o="partida"]').textContent, antes);
+  await p.tocar(p.$('[data-volta="mercado"] [data-v="ouro"]')); assert.match(p.$('[data-o="tempo"]').textContent, /Ouro/); assert.deepEqual(p.erros, []);
+  const {partida, lado} = p.w.SalaDeMercado, S = 7 * 864e5, r = partida({bitcoin: [[0, 1], [S, 2], [2 * S, 1], [3 * S, 4]], ouro: [[S, 10], [2 * S, 5], [3 * S, 10]]}, 3 * S, 0).linhas;
+  assert.deepEqual([r.bitcoin.ganho, r.bitcoin.queda, r.ouro.ganho, r.ouro.queda], [100, -50, 0, -50]); assert.deepEqual([lado(0.28, 0.27), lado(0.27, 0.27), lado(-0.3, 0.27)], [1, 0, -1]);
+});
+
+test("Hoje e Mercado em volta: sem os dados delas, avisam, e as outras salas seguem", async () => {
+  const d = structuredClone(DADOS); d.hoje = null; delete d.volta; const p = await abrir("", {dados: d}); assert.deepEqual(p.erros, []);
+  assert.equal(p.$(".salas [aria-current]").dataset.sala, "preco", "a primeira visita não abre uma sala vazia");
+  for (const s of ["hoje", "volta"]) assert.match(p.$("#sala-" + s).textContent, /não vieram nesta coleta/);
+  assert.equal(p.$$(".lin").length, 20); assert.ok(p.$(".l-regra"));
+});
+
+test("Mercado em volta: coleta parada esconde o quadro, e voltar ao Iniciante volta a um mercado que ele mostra", async () => {
+  const d = structuredClone(DADOS); d.volta.quadro.fed.em = "2020-01-01"; const p = await abrir("?sala=volta&modo=avancado", {dados: d});
+  assert.ok(!p.$$(".v-quadro tbody th").some((x) => x.textContent === "Juro básico dos EUA"), "vencido não aparece");
+  await p.tocar(p.$('[data-volta="mercado"] [data-v="vix"]')); await p.tocar(p.$('[data-modo="iniciante"]')); assert.equal(p.$('[data-volta="mercado"] [aria-pressed="true"]').dataset.v, "nasdaq"); assert.deepEqual(p.erros, []);
+  const {leitura, resumo} = p.w.SalaDeMercado; assert.deepEqual([0.3, -0.6, 0.8, 0.1].map((x) => leitura(x, 0.27)), ["Relação fraca, mesma direção", "Relação média, direção contrária", "Relação estreita, mesma direção", "Sem relação clara"]);
+  assert.match(resumo({janela: 52, limiar: 0.27, mercados: {a: {correlacao: 0}}}), /a não passou da faixa/);
 });

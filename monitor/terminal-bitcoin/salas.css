@@ -172,3 +172,26 @@ html{scroll-padding-top:130px}
   .l-quedas .seg{display:grid;grid-template-columns:repeat(3,1fr)}
 }
 .l-antes .pesquisa{margin-top:20px}
+
+/* Salas Hoje e Mercado em volta */
+[data-modo]:not([data-modo=iniciante]) .so-ini{display:none}.coluna{display:flex;flex-direction:column;gap:inherit;min-width:0}
+.grade-hoje,.grade-volta{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);align-items:start}
+:is(.grade-hoje,.grade-volta) h3{font-size:1rem;margin:16px 0 0}:is(.grade-hoje,.grade-volta) .parte>p,.v-partida .dados{margin-top:10px}
+:is(.grade-hoje,.grade-volta) .pesquisa{margin-top:16px}.v-pesq .pesquisa{margin-top:10px}
+:is(.trocas,.agenda,.salas-hoje,.mercs){list-style:none;margin:8px 0 0;padding:0}
+.troca{font:inherit;color:inherit;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 6px;min-height:44px;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px}
+.troca:hover{background:var(--card-2)}.troca .diz{grid-column:1/-1;color:var(--txt-2)}.troca small{display:block;color:var(--mut)}
+.dia-troca{font-size:.9rem;color:var(--mut);margin-top:10px!important}
+.agenda li{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:2px 14px;padding:10px 0;border-top:1px solid var(--line)}.agenda small{display:block;color:var(--txt-2);font-size:.9rem;line-height:1.4}
+.salas-hoje li{padding:4px 0 10px;border-top:1px solid var(--line)}
+.merc{display:grid;grid-template-columns:minmax(0,1.3fr) 11.5rem minmax(120px,1fr) 3.2rem;gap:4px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.merc small{display:block;color:var(--txt-2);font-size:.88rem;line-height:1.35}.num-merc{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.escala{position:relative;height:22px;background:var(--card-2);border-radius:3px}.escala i{position:absolute;top:0;bottom:0}
+.escala .faixa0,.chave .k-faixa{background:var(--q1);box-shadow:inset 0 0 0 1px var(--mut)}.v-tempo .seg{flex-wrap:wrap}.escala .passou{top:9px;bottom:9px;background:var(--mut)}.escala .agora-m{top:-3px;bottom:-3px;width:6px;margin-left:-3px;background:var(--marca);border-radius:2px;box-shadow:0 0 0 2px var(--card)}
+.chave .k-agora{background:var(--marca);width:6px;height:16px}.chave .k-passou{background:var(--mut);height:4px}
+[data-modo=mesa] :is(.grade-hoje,.grade-volta){gap:12px}[data-modo=mesa] :is(.troca,.agenda li,.merc){padding-top:5px;padding-bottom:5px}[data-modo=mesa] .merc div:first-child small{display:none}
+@media (min-width:1000px){:is(.grade-hoje,.grade-volta){grid-template-columns:repeat(2,minmax(0,1fr))}.v-juntos{grid-column:1/-1}}
+@media (max-width:760px){
+  .merc{grid-template-columns:minmax(0,1fr) auto}.merc>div:first-child{grid-column:1/-1}.merc .escala{grid-column:1/-1;grid-row:3}.merc .num-merc{grid-row:2;grid-column:2}
+  .agenda li{grid-template-columns:minmax(0,1fr)}.v-tempo .seg{display:grid;grid-template-columns:repeat(2,1fr)}.troca{grid-template-columns:minmax(0,1fr)}
+}

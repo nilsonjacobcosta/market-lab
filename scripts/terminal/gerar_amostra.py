@@ -121,7 +121,30 @@ def mercados(s: dict[str, list]) -> dict:
     r = random.Random(SEMENTE + 1)
     dom = c.domingos(c.indice("2014-09-21"), len(s["price_close"]) - 1)
     erro = lambda v: c.arredondar(v * math.exp(r.gauss(0, 0.004)), 4)  # noqa: E731
-    return {"series": {"btc_usd": {"pontos": [[c.dia(i - 6), erro(s["price_close"][i])] for i in dom]},
+    sab = [i for i in c.domingos(c.indice("2012-01-01"), dom[-1])]
+
+    def passeio(inicio: float, passo: float, soma: float = 0.0) -> list[list]:
+        """Um mercado qualquer, com a barra datada no sábado, como nos índices."""
+        out, x = [], inicio
+        for i in sab:
+            x *= math.exp(r.gauss(soma, passo))
+            out.append([c.dia(i - 8), c.arredondar(x, 5)])
+        return out
+
+    def juro(base: float, amplitude: float, dia: int = -2) -> list[list]:
+        return [[c.dia(i + dia), round(base + amplitude * math.sin(i / 300) + r.gauss(0, 0.05), 3)] for i in sab]
+
+    fim = dt.date.fromisoformat(c.dia(dom[-1]))
+    meses = [f"{a}-{m:02d}-01" for a in range(2012, fim.year + 1) for m in range(1, 13) if (a, m) < (fim.year, fim.month)]
+    mes = lambda base, amp: [[d, round(base + amp * math.sin(j / 9), 3)] for j, d in enumerate(meses)]  # noqa: E731
+    volta = {"idx_nasdaq100": passeio(2300, 0.024, 0.003), "idx_sp500": passeio(1260, 0.02, 0.002), "fx_dxy": passeio(80, 0.009), "risco_vix": passeio(18, 0.05),
+             "com_ouro": [[c.dia(c.indice(d) + 2), v] for d, v in passeio(1600, 0.02, 0.001)], "com_wti": [[c.dia(c.indice(d) + 2), v] for d, v in passeio(99, 0.03)],
+             "eth_btc": [[c.dia(i - 6), round(0.05 + 0.03 * math.sin(i / 250), 5)] for i in sab if i >= c.indice("2017-11-12")],
+             "juros_eua_2a": juro(2.5, 2), "juros_eua_10a": juro(3, 1.5), "juros_eua_fed": juro(2.5, 2), "liq_fed_balanco_var12m": juro(3, 9, -4),
+             "infl_eua_12m": mes(3, 2), "infl_br_12m": mes(5, 2), "liq_eua_m2_var12m": mes(6, 4), "liq_eua_m2": [[d, round(9700 * 1.005 ** j * math.exp(r.gauss(0, 0.002)), 1)] for j, d in enumerate(meses)],
+             "cripto_dominancia_btc": [[c.dia(dom[-1] - j), 52.0 + j / 10] for j in range(5, -1, -1)]}
+    return {"gerado_utc": c.dia(len(s["price_close"])) + "T12:00+00:00",
+            "series": {**{k: {"pontos": v} for k, v in volta.items()}, "btc_usd": {"pontos": [[c.dia(i - 6), erro(s["price_close"][i])] for i in dom]},
                        "btc_realizado": {"pontos": [[c.dia(i), erro(s["realized_price"][i])] for i in dom]},
                        "fx_usdbrl": {"pontos": [[c.dia(i - 6), round(1.7 + 4 * i / dom[-1] + 0.4 * math.sin(i / 200), 4)] for i in c.domingos(c.indice("2011-12-04"), dom[-1])]},
                        "juros_br_selic": {"pontos": [[c.dia(i), 11.0 if i % 1400 < 700 else 6.5] for i in c.domingos(c.indice("2011-12-04"), dom[-1])]}}}

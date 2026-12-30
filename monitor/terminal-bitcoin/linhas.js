@@ -48,7 +48,7 @@
       // nomes na ponta: afastados uns dos outros, com um fio até a linha
       const longe = (l) => X(l.vis[l.vis.length - 1][0]) < mE + pw - 60;
       linhas.filter(longe).forEach((l) => { const p = l.vis[l.vis.length - 1]; s += `<text class="ponta" x="${X(p[0]) + 7}" y="${Y(p[1]) - 9}" fill="var(${l.corTexto || l.cor})">${esc(estreito ? l.curto : l.nome)}</text>`; });
-      const pontas = linhas.filter((l) => !longe(l)).map((l) => { const p = l.vis[l.vis.length - 1]; return {l, px: X(p[0]), py: Y(p[1])}; }).sort((a, b) => a.py - b.py), alto = Math.min(16, ph / Math.max(1, pontas.length));
+      const pontas = linhas.filter((l) => l.nome && !longe(l)).map((l) => { const p = l.vis[l.vis.length - 1]; return {l, px: X(p[0]), py: Y(p[1])}; }).sort((a, b) => a.py - b.py), alto = Math.min(16, ph / Math.max(1, pontas.length));
       let ant = -Infinity;
       pontas.forEach((q) => { q.y = Math.max(q.py, ant + alto); ant = q.y; });
       let lim = mT + ph;

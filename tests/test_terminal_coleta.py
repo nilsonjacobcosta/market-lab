@@ -22,7 +22,7 @@ PASTA = RAIZ / "scripts" / "terminal"
 
 def carregar():
     """Importa os módulos da pasta sem deixar rastro: scripts/mercados também tem um aceite.py, e os testes rodam juntos."""
-    antes, nomes = sys.path[:], ("aceite", "contas", "laboratorio", "mineracao", "coletar_terminal", "gerar_amostra")
+    antes, nomes = sys.path[:], ("aceite", "contas", "hoje", "laboratorio", "mineracao", "volta", "coletar_terminal", "gerar_amostra")
     guardados = {n: sys.modules.pop(n) for n in nomes if n in sys.modules}
     sys.path.insert(0, str(PASTA))
     try:
@@ -34,7 +34,7 @@ def carregar():
         sys.path[:] = antes
 
 
-aceite, c, lab, mineracao, t, gerar_amostra = carregar()
+aceite, c, hoje, lab, mineracao, volta, t, gerar_amostra = carregar()
 lab.SORTEIOS = 200   # bastam para os testes; o protocolo usa 10.000
 CAT = json.loads((PASTA / "catalogo.json").read_text(encoding="utf-8"))
 AGORA = gerar_amostra.AGORA
@@ -549,7 +549,7 @@ class LaboratorioTests(unittest.TestCase):
 
     def test_erro_so_do_laboratorio_nao_para_a_coleta(self):
         with mock.patch.object(t.laboratorio, "montar", side_effect=KeyError("x")), mock.patch("sys.stderr"):
-            self.assertIsNone(t.sala_laboratorio(t.dias_completos(BRUTAS, HOJE), [], [], None))
+            self.assertIsNone(t.sala("Laboratório", lambda: t.laboratorio.montar()))
         d = publicavel(); d["laboratorio"] = None
         self.assertEqual(aceite.validar(d, CAT, HOJE, anterior=publicavel()), [])
 
@@ -569,6 +569,96 @@ class LaboratorioTests(unittest.TestCase):
             self.assertTrue(any(trecho in e for e in erros), f"esperava {trecho!r} em {erros}")
         d = publicavel(); d["laboratorio"]["reais"] = None
         self.assertEqual(aceite.validar(d, CAT, HOJE), [], "sem o dólar, a página esconde os aportes, e a coleta segue")
+
+
+class HojeTests(unittest.TestCase):
+    def test_variacoes_e_tamanho_do_dia(self):
+        p = [100.0] * 360 + [101.0, 100.0] * 5 + [100.0, 103.0]
+        x = hoje.tamanho_do_dia(p)
+        self.assertEqual((hoje.variacoes(p)["1"], x["menores"], x["dias"]), (3.0, 365, 365), "o maior movimento da janela")
+        self.assertIsNone(hoje.variacoes([1.0] * 400 + [None] * 5 + [2.0])["1"], "sem véspera por mais de três dias, sem variação")
+        q = [100.0] * 400 + [None, 110.0]
+        self.assertEqual((hoje.variacoes(q)["1"], hoje.variacoes(q)["7"], hoje.tamanho_do_dia(q)), (None, 10.0, None), "a véspera tem de ser a véspera")
+
+    def test_trocas(self):
+        self.assertEqual(hoje.trocas(["a"] * 20 + ["b", None, "b", "c"], 100), (100, "c", "b"))
+        self.assertEqual(hoje.trocas(["a"] + ["b"] * 7, 100), (94, "b", "a"), "o primeiro dos 7 dias entra")
+        self.assertIsNone(hoje.trocas(["a"] + ["b"] * 8, 100), "fora dos últimos 7 dias")
+        self.assertEqual(hoje.quantas(["a", None, "b", "a", "a"]), 2)
+
+    def test_agenda(self):
+        with tempfile.TemporaryDirectory() as p:
+            arq = Path(p) / "a.json"
+            tipo = lambda fuso, hora, *datas: {"fuso": fuso, "hora": hora, "fonte": "F", "url": "https://x", "datas": list(datas)}  # noqa: E731
+            arq.write_text(json.dumps({"conferido_em": "2026-12-29", "tipos": {"cpi": tipo("America/New_York", "08:30", "2027-01-13", "2027-04-13"), "copom": tipo("America/Sao_Paulo", "18:30", "2027-01-27")}}), encoding="utf-8")
+            a = hoje.agenda(c.indice("2027-01-13"), str(arq))
+        self.assertEqual(a["eventos"], [{"tipo": "copom", "utc": "2027-01-27T21:30Z"}, {"tipo": "cpi", "utc": "2027-04-13T12:30Z"}], "horário de verão de Nova York; o dia já completo não aparece")
+        self.assertEqual(a["acabando"], ["copom"])
+
+    def test_a_agenda_de_verdade_e_legivel(self):
+        x = json.loads(Path(hoje.AGENDA).read_text(encoding="utf-8"))["tipos"]
+        self.assertTrue(all(v["datas"] == sorted(set(v["datas"])) and v["url"].startswith("https://") for v in x.values()))
+        self.assertIn({"tipo": "fed", "utc": "2027-01-27T19:00Z"}, hoje.agenda(c.indice("2026-12-29"))["eventos"])
+
+
+class VoltaTests(unittest.TestCase):
+    def test_cada_barra_na_sexta_da_semana_dela(self):
+        i = c.indice
+        p = [(i("2026-12-12"), 1), (i("2026-12-14"), 2), (i("2026-12-24"), 3), (i("2026-12-26"), 4), (i("2026-12-29"), 5)]
+        self.assertEqual(volta.sextas(p, i("2026-12-25")), {i("2026-12-18"): 2, i("2026-12-25"): 3}, "sábado, segunda e quinta vão para a sexta; a semana aberta não entra")
+
+    def test_correlacao(self):
+        x = [math.sin(j * 1.7) for j in range(60)]
+        self.assertEqual([None if r is None else round(r, 9) for r in volta.correlacoes(x, [2 * y for y in x])[50:53]], [None, 1.0, 1.0])
+        self.assertAlmostEqual(volta.correlacoes(x, [-y ** 3 for y in x])[-1], -1)
+        self.assertIsNone(volta.correlacoes(x, [None] * 10 + x[10:])[55], "faltam mais de 10% das semanas")
+        self.assertEqual(volta.mudancas([4.0, 4.5, None], "juro"), [0.5, None])
+
+    def test_dado_vencido_nao_entra(self):
+        fim = c.indice("2026-12-29")
+        m = {"series": {"juros_eua_fed": {"pontos": [["2026-12-14", 4.0]]}, "infl_eua_12m": {"pontos": [["2025-11-01", 2.0], ["2026-11-01", 3.0]]},
+                        "juros_br_selic": {"pontos": [["2026-12-29", 13.0], ["2027-01-10", 9.0]]}, "cripto_dominancia_btc": {"pontos": [["2026-12-20", 50.0]]}}}
+        q = volta.quadro(m, fim)
+        self.assertEqual(set(q), {"inflacao_eua", "selic"}, "15 dias é velho para um juro diário")
+        self.assertEqual((q["inflacao_eua"]["ha_um_ano"], q["selic"]["valor"]), (2.0, 13.0), "data futura não entra")
+        self.assertEqual(volta.cripto(m, fim), {})
+        self.assertIsNone(volta.montar([1.0] * 10, None))
+
+    def test_semana_aberta_na_coleta_de_mercados_nao_entra(self):
+        s = t.dias_completos(BRUTAS, HOJE)
+        self.assertEqual(volta.montar(s["price_close"], {**gerar_amostra.mercados(BRUTAS), "gerado_utc": "2026-12-18T18:00+00:00"})["ate"], "2026-12-11", "coletado na própria sexta, o fechamento dela ainda não existe")
+
+    def test_aceite_das_salas_novas(self):
+        for mudar, trecho in ((lambda d: d["hoje"]["variacoes"].update({"1": 50}), "variação do dia"), (lambda d: d["hoje"]["agenda"]["eventos"].insert(0, {"tipo": "fed", "utc": "2026-01-01T10:00Z"}), "já passou"),
+                              (lambda d: d["volta"]["mercados"]["ouro"]["serie"].pop(), "ouro: correlação"), (lambda d: d["volta"]["precos"]["ouro"].__setitem__(-1, -3), "série de preço"),
+                              (lambda d: d["volta"]["quadro"]["fed"].update(valor=400), "juro, inflação")):
+            d = publicavel(); mudar(d)
+            erros = aceite.validar(d, CAT, HOJE)
+            self.assertTrue(any(trecho in e for e in erros), f"esperava {trecho!r} em {erros}")
+            avisos = aceite.tirar_salas_com_erro(d)
+            self.assertEqual((len(avisos), aceite.validar(d, CAT, HOJE)), (1, []), "a sala com erro sai, e as outras são publicadas")
+        d = publicavel(); d["hoje"] = d["volta"] = None
+        self.assertEqual(aceite.validar(d, CAT, HOJE), [])
+
+    def test_mercado_parado_nao_segura_a_coleta(self):
+        s, m = t.dias_completos(BRUTAS, HOJE), gerar_amostra.mercados(BRUTAS)
+        m["series"]["idx_nasdaq100"]["pontos"] = m["series"]["idx_nasdaq100"]["pontos"][:-2]
+        d = publicavel(); d["volta"] = volta.montar(s["price_close"], m)
+        self.assertIsNone(d["volta"]["precos"]["nasdaq"][-1])
+        self.assertLess(d["volta"]["mercados"]["nasdaq"]["em"], d["volta"]["ate"])
+        self.assertEqual(aceite.validar(d, CAT, HOJE), [])
+        self.assertIsNone(volta.montar(s["price_close"], {**m, "gerado_utc": "2026-11-20T12:00+00:00"}), "mercados.json parado há mais de três semanas")
+
+    def test_cotacao_do_meio_da_semana_nao_vira_fechamento(self):
+        s, m = t.dias_completos(BRUTAS, HOJE), gerar_amostra.mercados(BRUTAS)
+        certo = volta.montar(s["price_close"], m)["mercados"]["ouro"]
+        m["series"]["com_ouro"]["coletado_utc"] = "2026-12-15T12:00+00:00"
+        self.assertEqual((certo["em"], volta.montar(s["price_close"], m)["mercados"]["ouro"]["em"]), ("2026-12-18", "2026-12-11"))
+
+    def test_um_ano_antes_e_o_mesmo_mes(self):
+        i = c.indice
+        self.assertEqual(volta.ha_um_ano([(i("2025-11-01"), 1), (i("2026-11-01"), 2)]), 1)
+        self.assertIsNone(volta.ha_um_ano([(i("2025-10-01"), 1), (i("2025-12-01"), 1), (i("2026-11-01"), 2)]), "falta o mês: não vale o vizinho")
 
 
 class AceiteTests(unittest.TestCase):

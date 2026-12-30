@@ -29,9 +29,12 @@ import urllib.request
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import aceite  # noqa: E402
 import contas as c  # noqa: E402
+import hoje  # noqa: E402
 import laboratorio  # noqa: E402
 import mineracao  # noqa: E402
+import volta  # noqa: E402
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(os.path.dirname(AQUI))
@@ -318,12 +321,12 @@ def segunda_fonte(cat: dict, s: dict[str, list], mercados: dict | None) -> dict 
                                "de": c.dia(juntas[0])}}
 
 
-def sala_laboratorio(s: dict[str, list], halvings: list[str], semanas: list[int], mercados: dict | None) -> dict | None:
-    """O Laboratório só reaproveita o que as outras salas já conferiram: se a conta dele falhar, as outras são publicadas sem ele."""
+def sala(nome: str, conta) -> dict | None:
+    """Salas que só reaproveitam o que as outras já conferiram: se a conta de uma falhar, as outras são publicadas sem ela."""
     try:
-        return laboratorio.montar(s, topos(s), c.indice(DESDE_GRAFICO), halvings, semanas, mercados)
+        return conta()
     except Exception as e:  # noqa: BLE001
-        print(f"::warning::Laboratório fora desta coleta: {type(e).__name__}: {e}", file=sys.stderr)
+        print(f"::warning::{nome} fora desta coleta: {type(e).__name__}: {e}", file=sys.stderr)
         return None
 
 
@@ -361,7 +364,9 @@ def montar(cat: dict, brutas: dict[str, list], agora_utc: dt.datetime, mercados:
         "referencias": referencias(cat, s, ind, semanas, recentes),
         "ciclos": ciclos(cat, s),
         "mineracao": mineracao.montar(s, c.indice(DESDE_GRAFICO), semanas, recentes, DESDE_GRAFICO),
-        "laboratorio": sala_laboratorio(s, halvings, semanas, mercados),
+        "laboratorio": sala("Laboratório", lambda: laboratorio.montar(s, topo, c.indice(DESDE_GRAFICO), halvings, semanas, mercados)),
+        "hoje": sala("Hoje", lambda: hoje.montar(cat, s, ind, c.indice(DESDE_POSICAO))),
+        "volta": sala("Mercado em volta", lambda: volta.montar(s[cat["preco"]], mercados)),
     }
 
 
@@ -384,6 +389,10 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001 - tudo ou nada: o arquivo publicado antes continua valendo
         print(f"NÃO GRAVADO: {type(e).__name__}: {e}", file=sys.stderr)
         return 1
+    for aviso in aceite.tirar_salas_com_erro(dados):
+        print(f"::warning::{aviso}", file=sys.stderr)
+    if dados["hoje"] and dados["hoje"]["agenda"]["acabando"]:
+        print(f"::warning::agenda perto do fim ({', '.join(dados['hoje']['agenda']['acabando'])}): ver o RB 14", file=sys.stderr)
     os.makedirs(os.path.dirname(os.path.abspath(SAIDA)), exist_ok=True)
     with open(SAIDA, "w", encoding="utf-8") as f:
         json.dump(dados, f, ensure_ascii=False, separators=(",", ":"))

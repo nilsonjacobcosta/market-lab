@@ -42,6 +42,7 @@ Dados Abertos da CVM são atualizados **semanalmente**, por isso a conferência 
 | Quando | O quê | Runbook |
 |---|---|---|
 | **Dezembro** (a B3 publicou o calendário de 2026 em 04/12/2025) — a partir de ~05/12, concluir até 20/12 | Trocar os feriados provisórios do ano seguinte pelos oficiais da B3 e criar os provisórios do ano depois | RB 04 |
+| **Dezembro** (próxima vez: até 20/12/2027) | Acrescentar as datas do ano seguinte (Fed, BLS e Copom) à agenda do Terminal do Bitcoin, em `scripts/terminal/agenda.json` | RB 14 |
 | **Setembro** | Painel em tempo real: trocar os contratos DI que passam a vencer em menos de 90 dias (o primeiro é o DI1F2028, em 03/10/2027), reconferir símbolos | RB 11 |
 | **Dia 1º de cada mês** | Workflow `testes-tempo-real.yml` confere vencimentos DI (> 90 dias) | RB 11 |
 | **Trimestral** | Reler os termos do TradingView e registrar a data | RB 11 |
