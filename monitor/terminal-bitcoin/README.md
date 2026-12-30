@@ -95,6 +95,7 @@ Endereços diretos: `?sala=rede` abre uma sala, `?modo=avancado` e `?modo=mesa` 
 | `pagina.js` | Escreve a página, cuida das salas, do modo, da busca e das fichas |
 | `estilo.css` e `salas.css` | Os tons do laranja do Bitcoin e as peças próprias; as salas e os modos |
 | `../../.github/workflows/sec-strategy.yml` e `sec-fundos.yml` | Os formulários dos botões "Atualizar números": a pessoa digita o que leu na SEC, e a rotina abre um pedido de aprovação |
+| `../../.github/workflows/sec-aviso.yml` | O mesmo pedido de aprovação, a partir de uma issue `[SEC]` aberta pela conta do dono do repositório |
 | `../por-mercado/` | Peças comuns: `grafico.js`, `cartoes.js`, `calculos.js`, `perguntas.js`, `comum.js`, `estilo.css` e os nomes dos níveis de evidência |
 | `../../scripts/terminal/` | A coleta: `catalogo.json` (de que séries sai cada indicador), `contas.py`, `mineracao.py`, `laboratorio.py`, `hoje.py`, `volta.py`, `compra.py`, `fundo.py` e `derivativos.py` (contas dessas salas), `agenda.json` (datas da agenda, com a fonte de cada uma), `documentos.json` (bitcoins da empresa e dos fundos, copiados da SEC), `atualizar_documentos.py` (confere o que foi digitado no formulário), `coletar_terminal.py`, `aceite.py` e `gerar_amostra.py` |
 

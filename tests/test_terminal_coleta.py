@@ -767,6 +767,47 @@ class FormularioDaSecTests(unittest.TestCase):
             for bloco in corpo.split("run: |")[1:]:
                 self.assertNotIn("${{ inputs", bloco.split("- name")[0], "o que foi digitado nunca entra no comando")
 
+    AVISO_STRATEGY = """strategy_data: 10/01/2027
+strategy_bitcoins: 856.000
+strategy_custo_total: 64,50
+strategy_custo_medio: 75.350
+strategy_link: https://www.sec.gov/Archives/edgar/data/1050446/1/a.htm
+strategy_fim_de_ano: 855.000
+strategy_link_fim_de_ano: https://www.sec.gov/Archives/edgar/data/0001050446/1/b.htm"""
+    AVISO_FUNDOS = "fundos_data: 31/12/2026\n" + "\n".join(
+        f"fundos_{n}: {q}\nfundos_link_{n}: https://www.sec.gov/Archives/edgar/data/{k}/1/c.htm"
+        for n, q, k in (("ibit", "704.000", 1980994), ("fbtc", "180.000", 1852317), ("gbtc", "125.000", 1588489), ("mini", "63.000", 2015034)))
+
+    @staticmethod
+    def base_aviso():
+        """Fixa, para os testes não dependerem dos números que estão no site."""
+        return {"empresa": {"nome": "Strategy", "em": "2026-12-27", "bitcoins": 855000, "custo_total": 64420000000, "custo_medio": 75340, "url": "u", "fins_de_ano": [["2025-12-31", 672500]], "url_fins_de_ano": "u"},
+                "fundos": {"de": "2025-12-31", "ate": "2026-09-30", "itens": [{"nome": n, "antes": a, "agora": q, "url": "u"} for n, a, q in (("I", 770792, 801033), ("F", 201684, 183167), ("G", 165591, 126988), ("M", 48475, 63087))]}}
+
+    def test_aviso_vale_para_um_ou_para_os_dois(self):
+        hoje = dt.date(2027, 3, 12)
+        d = self.base_aviso(); linhas = sec.aviso(d, {"CORPO": f"```\r\n{self.AVISO_STRATEGY}\r\n\r\n{self.AVISO_FUNDOS}\r\n```"}, hoje)
+        self.assertEqual((d["empresa"]["em"], d["empresa"]["bitcoins"], d["empresa"]["fins_de_ano"][-1]), ("2027-01-10", 856000, ["2026-12-31", 855000]))
+        self.assertEqual((d["fundos"]["ate"], [x["agora"] for x in d["fundos"]["itens"]]), ("2026-12-31", [704000, 180000, 125000, 63000]))
+        self.assertEqual(len(linhas), 12)
+        d = self.base_aviso(); sec.aviso(d, {"CORPO": self.AVISO_STRATEGY}, hoje)
+        self.assertEqual(d["fundos"], self.base_aviso()["fundos"])
+
+    def test_aviso_recusa_o_que_foge_do_modelo(self):
+        a = self.AVISO_STRATEGY
+        for corpo, trecho in (("", "vazio"), (a + "\nobrigado!", "fora do modelo"), (a + "\nstrategy_certo: true", "fora do modelo"), (a + "\nstrategy_data: 11/01/2027", "duas vezes"),
+                              (a.replace("strategy_custo_medio: 75.350\n", ""), "strategy_custo_medio"), (a.replace("data/1050446/", "data/1980994/"), "pasta certa"),
+                              (a.replace("856.000", "85.600"), "Confira"), (self.AVISO_FUNDOS.replace("63.000", "6.300"), "mudança demais")):
+            with self.subTest(trecho), self.assertRaisesRegex(sec.Recusa, trecho):
+                sec.aviso(self.base_aviso(), {"CORPO": corpo}, dt.date(2027, 3, 12))
+
+    def test_aviso_so_vale_da_conta_do_dono_e_nao_publica(self):
+        y = (RAIZ / ".github/workflows/sec-aviso.yml").read_text(encoding="utf-8")
+        self.assertIn("if: github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, '[SEC]')", y)
+        self.assertNotIn("curl", y); self.assertNotIn("pr merge", y); self.assertIn("gh pr create --base main", y)
+        for bloco in y.split("run: |")[1:]:
+            self.assertNotIn("${{", bloco.split("- name")[0].split("env:")[0], "o texto da issue nunca entra no comando")
+
 
 def _zip(*linhas):
     b = io.BytesIO()

@@ -263,3 +263,6 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 ## 30/12/2026 — Terminal do Bitcoin: IBIT todo dia e quadro dos fundos corrigido
 - O quadro dizia que os quatro fundos tinham 12 mil bitcoins a menos que no fim de 2025. Era o retrato de 30/09, já superado: só o IBIT perdeu quase 97 mil entre 30/09 e 28/12. O dono percebeu a defasagem.
 - Agora o IBIT tem número diário (CoinBucha), o quadro trimestral diz há quantos dias é, e a soma dos quatro saiu.
+
+## 30/12/2026 — Terminal do Bitcoin: números da SEC a partir de um aviso
+- O dono achou o formulário trabalhoso. Agora um assistente que lê a SEC pode abrir uma issue `[SEC]` no modelo do RB 14, e a rotina `sec-aviso.yml` confere, testa e prepara o pedido de aprovação. Só vale issue da conta do dono, e o merge continua com ele.
