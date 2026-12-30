@@ -176,7 +176,7 @@ Na sala Mineração e blocos, um número tem comparação de fora: o [relatório
 - A força de mineração é uma estimativa: a rede não informa quantas máquinas existem, e o valor de poucos dias oscila com a sorte.
 - A fila de transações ao vivo ficou de fora. Os termos do explorador mempool.space, lidos em 29/12/2026, não dizem se os dados podem ser republicados.
 - A agenda deixa de fora a reunião do Fed de 26 e 27/10/2027: o calendário a descreve como de estratégia, sem dizer se haverá decisão de juros.
-- Endereço não é pessoa: corretoras e fundos guardam as moedas de muita gente, e uma reorganização interna muda as faixas sem que ninguém compre nada.
+- Endereço não é pessoa: corretoras e fundos guardam as moedas de muita gente, e uma reorganização interna muda as faixas sem nenhuma compra de verdade.
 - Os fluxos diários dos fundos e as listas prontas de empresas ficaram de fora: não localizamos licença que permita republicar.
 - Os derivativos vêm de duas bolsas; o total do mercado é maior. Deribit, OKX, Bybit, Coinbase e o site da CME não permitem republicar sem autorização (termos lidos em 30/12/2026). Por isso não há opções por preço de exercício ou vencimento, nem liquidações.
 - A Binance não informa, na página do índice de volatilidade, o prazo que ele cobre. A comparação com 30 dias é escolha nossa.
