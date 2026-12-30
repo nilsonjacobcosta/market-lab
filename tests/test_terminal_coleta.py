@@ -209,14 +209,16 @@ class LeituraTests(unittest.TestCase):
             saida, mercados, horas = Path(pasta) / "terminal.json", Path(pasta) / "mercados.json", {}
             mercados.write_text(json.dumps(gerar_amostra.mercados(BRUTAS)), encoding="utf-8")
 
-            def baixar(cat):
+            def baixar(cat, nomes=None):
+                if nomes:
+                    return gerar_amostra.saldos(BRUTAS)
                 horas["baixou"] = dt.datetime.now(dt.timezone.utc)
                 time.sleep(0.01)
                 return BRUTAS
 
-            def montar(cat, brutas, agora, segunda):
+            def montar(cat, brutas, agora, segunda, saldos, ler):
                 horas["leu"] = agora
-                return original(cat, brutas, AGORA, segunda)
+                return original(cat, brutas, AGORA, segunda, saldos, gerar_amostra.contratos)
 
             original = t.montar
             with mock.patch.multiple(t, SAIDA=str(saida), MERCADOS=str(mercados), coletar=baixar, montar=montar), contextlib.redirect_stdout(io.StringIO()):
@@ -707,6 +709,8 @@ class DerivativosTests(unittest.TestCase):
                 return json.dumps(cme).encode()
             if "fundingRate" in u:
                 return _zip("calc_time,funding_interval_hours,last_funding_rate", *[f"{i},8,0.0001" for i in range(90)])
+            if "BVOL" in u:
+                return _zip("calc_time,symbol,index_value", *["1,B,60.04"] * 43200)
             return _zip("create_time,symbol,sum_open_interest", *[f"{i // 2},BTCUSDT,{100 + i // 2}" for i in range(576)])
         return buscar
 
@@ -716,9 +720,9 @@ class DerivativosTests(unittest.TestCase):
         self.assertEqual((r["taxa"]["em"], r["taxa"]["valor"]), ("2021-01-01", 10.95), "0,01% três vezes por dia são 10,95% ao ano")
         self.assertEqual((r["abertos"]["em"], r["abertos"]["valor"]), ("2021-02-09", 244), "linha repetida conta uma vez")
         self.assertEqual((r["cme"]["abertos"], r["cme"]["saldo"]["alavancados"], r["cme"]["lados"]["gestores"]["comprado"]), ([510], [-153], 153), "contrato comum vale 5, e o micro, 0,1")
-        self.assertEqual(len(pedidos), 1 + 13 + 24)
+        self.assertEqual(len(pedidos), 2 + 13 + 24); self.assertEqual((r["cme"]["opcoes"], r["esperada"]), (0, None))
         pedidos.clear(); de_novo = derivativos.coletar(self.FIM + 7, r, self.fonte(pedidos))
-        self.assertEqual(len(pedidos), 2, "só a CFTC e a terça-feira nova")
+        self.assertEqual(len(pedidos), 3, "só a CFTC e a terça-feira nova")
         self.assertEqual(de_novo["abertos"]["serie"][:-1], r["abertos"]["serie"])
 
     def test_arquivo_que_falta_e_fonte_que_cai(self):
@@ -731,7 +735,14 @@ class DerivativosTests(unittest.TestCase):
         q = derivativos.coletar(self.FIM + 1, r, cai)
         self.assertEqual((q["cme"], len(q["avisos"])), (r["cme"], 2), "o que já foi publicado continua até vencer")
         self.assertEqual(derivativos.coletar(self.FIM + 90, r, cai)["cme"], None)
-        self.assertIsNone(derivativos.montar({"cme": None, "taxa": None, "abertos": None}, 1.0))
+        self.assertIsNone(derivativos.montar({"cme": None, "taxa": None, "abertos": None, "esperada": None}, 1.0, []))
+
+    def test_oscilacao_esperada_e_ocorrida(self):
+        self.assertEqual(derivativos.esperada_do_dia([{"index_value": "60.04"}] * 43200), 60.0); self.assertIsNone(derivativos.esperada_do_dia([{"index_value": "60"}] * 100))
+        p = [100.0 * (1.02 if i % 2 else 1.0) for i in range(100)]; r = math.log(1.02)
+        self.assertAlmostEqual(derivativos.ocorrida(p, 50), 100 * r * math.sqrt(30 / 29 * 365), delta=0.06); self.assertIsNone(derivativos.ocorrida(p, 100)); self.assertIsNone(derivativos.ocorrida([None] + p, 30))
+        x = derivativos.com_ocorrida({"dias": [c.dia(40), c.dia(60), c.dia(90)], "serie": [90.0, 10.0, 90.0]}, p)
+        self.assertEqual((x["semanas"], x["acima"], len(x["ocorrida"])), (2, 1, 3), "a última ainda não tem os 30 dias seguintes")
 
     def test_aceite_das_duas_salas(self):
         self.assertEqual(aceite.validar(publicavel(), CAT, HOJE), [])

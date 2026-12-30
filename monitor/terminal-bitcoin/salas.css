@@ -197,7 +197,7 @@ html{scroll-padding-top:130px}
 /* Salas Quem compra e Derivativos */
 .faixas{list-style:none;margin:8px 0 0;padding:0}.faixas li{display:grid;grid-template-columns:7.5rem minmax(60px,1fr) 3.6rem minmax(6.5rem,auto);gap:2px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .faixas strong,.faixas .mud{text-align:right;font-variant-numeric:tabular-nums}.faixas .mud small{color:var(--mut)}
-.barra-f{height:14px;background:var(--card-2);border-radius:2px}.barra-f i{display:block;height:100%;background:var(--marca);border-radius:2px}
+.faixas li>*{min-width:0}.barra-f{height:14px;background:var(--card-2);border-radius:2px}.barra-f i{display:block;height:100%;background:var(--marca);border-radius:2px}
 [data-modo]:not([data-modo=iniciante]) .faixas li{grid-template-columns:7.5rem minmax(40px,1fr) 3.6rem minmax(6.5rem,auto) minmax(6.5rem,auto)}
 :is(.c-tempo,.d-saldo) .seg{flex-wrap:wrap}.lista-fora{margin:10px 0 0;padding-left:1.1rem}.lista-fora li{margin:6px 0;color:var(--txt-2)}
 @media (max-width:760px){.faixas li,[data-modo]:not([data-modo=iniciante]) .faixas li{grid-template-columns:minmax(0,1fr) auto}.faixas .barra-f{grid-column:1/-1;grid-row:2}.faixas .mud{text-align:left}:is(.c-tempo,.d-saldo) .seg{display:grid;grid-template-columns:repeat(2,1fr)}}

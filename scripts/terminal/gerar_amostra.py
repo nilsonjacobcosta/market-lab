@@ -173,8 +173,9 @@ def contratos(fim: int) -> dict:
         linhas.append(x)
     meses = [f"{y}-{m:02d}" for y in range(2020, 2027) for m in range(1, 13) if c.indice(f"{y}-{m:02d}-28") < fim - 3]
     tercas = [c.dia(i) for i in range(c.indice("2020-09-01"), fim + 1, 7)]
-    return {"cme": derivativos.cme(linhas, fim), "taxa": derivativos.ultimo({d: round(9 + 12 * math.sin(j / 5), 2) for j, d in enumerate(meses)}, fim, derivativos.PRAZOS["taxa"], lambda d: d + "-01"),
-            "abertos": derivativos.ultimo({d: round(80000 + 30000 * math.sin(j / 30)) for j, d in enumerate(tercas)}, fim, derivativos.PRAZOS["abertos"]), "avisos": []}
+    return {"cme": {**derivativos.cme(linhas, fim), "opcoes": 700}, "taxa": derivativos.ultimo({d: round(9 + 12 * math.sin(j / 5), 2) for j, d in enumerate(meses)}, fim, derivativos.PRAZOS["taxa"], lambda d: d + "-01"),
+            "abertos": derivativos.ultimo({d: round(80000 + 30000 * math.sin(j / 30)) for j, d in enumerate(tercas)}, fim, derivativos.PRAZOS["abertos"]),
+            "esperada": derivativos.ultimo({d: round(55 + 15 * math.sin(j / 9), 1) for j, d in enumerate(tercas[146:])}, fim, derivativos.PRAZOS["esperada"]), "avisos": []}
 
 
 def gerar(agora: dt.datetime = AGORA) -> dict:

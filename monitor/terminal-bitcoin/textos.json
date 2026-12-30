@@ -950,7 +950,7 @@
    ]
   },
   "endereco": "Endereço não é pessoa. Uma corretora ou um fundo guarda em poucos endereços as moedas de muita gente, e uma pessoa pode ter vários. Quando uma corretora reorganiza os próprios endereços, uma faixa ganha e outra perde sem ninguém ter comprado nada.",
-  "recentes": "Mudar de lugar não é o mesmo que ser vendida: passar moedas entre endereços do mesmo dono também conta.",
+  "recentes": "Mudar de lugar não é o mesmo que ser vendida: passar moedas entre endereços do mesmo dono também conta. Um salto em poucas semanas pode ser só uma corretora ou um fundo reorganizando o que guarda.",
   "empresa": "O custo inclui taxas. A lista é copiada à mão, e a data mostra de quando é.",
   "fundos": "Fundo guarda bitcoins em nome de quem tem cotas. Quando a quantidade cai, houve mais resgate do que aplicação; a taxa do fundo também a reduz um pouco.",
   "vencido": "O último documento copiado passou do prazo, e o número saiu da página até a próxima revisão.",
@@ -978,6 +978,7 @@
   "taxa": "O contrato perpétuo não tem data para acabar. Para o preço dele ficar perto do bitcoin, um lado paga uma taxa ao outro algumas vezes por dia. Aqui está a média do mês, passada para um ano. O mês em andamento só entra quando termina.",
   "abertos": "Contrato aberto é o que ainda não foi encerrado. Para cada comprado há um vendido, por isso o tamanho não diz para que lado o mercado aposta. São só duas bolsas: o total do mercado é maior. Na Binance, o valor é a média de um dia por semana.",
   "lados": "Fundo alavancado vendido não é, necessariamente, aposta na queda. Muitos compram o bitcoin, ou cotas de um fundo, e vendem o contrato ao mesmo tempo, para ganhar a diferença entre os dois preços.",
+  "esperada": "Opção é o direito de comprar ou vender por um preço combinado. Quanto maior a oscilação esperada, mais cara ela fica, e o índice da Binance faz a conta ao contrário: do preço da opção chega à oscilação. Ele não diz a direção. É a média de um dia por semana, só das opções da Binance, e a página dela não informa o prazo que o índice cobre.",
   "cftc": "Posição de terça-feira ou do dia útil mais próximo, divulgada dias depois. Soma o contrato comum e o micro.",
   "grupos": {
    "alavancados": [
@@ -1009,7 +1010,7 @@
   "vencido": "Este número não veio ou passou do prazo nesta coleta.",
   "fora": [
    "Liquidações: não há fonte pública que some todas as corretoras. As que divulgam mostram só as próprias, ao vivo.",
-   "Opções e volatilidade esperada: a Deribit, principal bolsa de opções de bitcoin, só permite uso pessoal dos dados dela.",
+   "Opções em detalhe, como preço de exercício, vencimento e a divisão entre alta e queda: o arquivo público da Binance parou em outubro de 2023, e a Deribit, principal bolsa de opções de bitcoin, só permite uso pessoal dos dados dela.",
    "Taxa e contratos de outras corretoras: OKX, Bybit e Coinbase pedem autorização por escrito para republicar. Aqui, a taxa é só da Binance."
   ],
   "pesquisa": [

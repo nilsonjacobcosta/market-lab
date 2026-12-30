@@ -271,11 +271,14 @@ def _derivativos(d: dict) -> list[str]:
             erros.append("derivativos: série da CME incompleta")
         elif any(abs(sum(v[i] for v in x["saldo"].values())) > 0.02 * x["abertos"][i] + 5 for i in range(n)):
             erros.append("derivativos: na CME, comprados e vendidos não se anulam")
-    for k, (a, b) in {"taxa": (-300, 400), "abertos": (5e3, 2e6)}.items():
+    for k, (a, b) in {"taxa": (-300, 400), "abertos": (5e3, 2e6), "esperada": (5, 400)}.items():
         x = m[k]
         if x and (len(x["dias"]) != len(x["serie"]) or x["em"] > d["ultimo_dia"] or any(v is not None and not (_numero(v) and a <= v <= b) for v in x["serie"])
                   or sum(v is None for v in x["serie"]) > SEM_PRECO * len(x["serie"])):
             erros.append(f"derivativos: {k} com buraco ou valor fora do esperado")
+    x = m["esperada"]
+    if x and (len(x["ocorrida"]) != len(x["dias"]) or not 0 <= x["acima"] <= x["semanas"] <= len(x["dias"]) or any(v is not None and not 0 < v < 500 for v in x["ocorrida"])):
+        erros.append("derivativos: oscilação ocorrida incompleta ou fora do esperado")
     return erros
 
 

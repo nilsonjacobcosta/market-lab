@@ -382,7 +382,7 @@ def montar(cat: dict, brutas: dict[str, list], agora_utc: dt.datetime, mercados:
         "hoje": sala("Hoje", lambda: hoje.montar(cat, s, ind, c.indice(DESDE_POSICAO))),
         "volta": sala("Mercado em volta", lambda: volta.montar(s[cat["preco"]], mercados)),
         "compra": sala("Quem compra", lambda: compra.montar(s[cat["preco"]], cortar(saldos, fim), semanas, DESDE_GRAFICO)),
-        "derivativos": sala("Derivativos", lambda: derivativos.montar(ler_derivativos(fim) if ler_derivativos else None, ((saldos or {}).get("supply") or [None] * (fim + 1))[fim])),
+        "derivativos": sala("Derivativos", lambda: derivativos.montar(ler_derivativos(fim) if ler_derivativos else None, ((saldos or {}).get("supply") or [None] * (fim + 1))[fim], s[cat["preco"]])),
     }
 
 
