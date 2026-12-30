@@ -156,6 +156,7 @@ html{scroll-padding-top:130px}
 .campo{display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--txt-2);min-width:0}
 .campo :is(select,input){font:inherit;font-size:1rem;color:var(--txt);background:var(--card);border:1px solid var(--mut);border-radius:6px;padding:8px 10px;min-height:44px;max-width:100%}
 .campo input{width:9rem}.grade-lab .controles{align-items:flex-end}
+.aviso-campo{color:var(--txt);font-weight:600}.aviso-campo:empty{display:none}.grade-lab [hidden]{display:none!important}
 .veredito{border-left:4px solid var(--btc);padding-left:14px;margin-top:14px!important}.veredito strong{display:block;font-size:1.35rem;line-height:1.25;color:var(--txt)}
 .sorte{height:14px;background:var(--card-2);border-radius:3px;margin-top:14px;overflow:hidden;position:relative}.sorte i{position:absolute;inset:0 auto 0 0;background:var(--marca)}
 .sorte::after{content:"";position:absolute;top:0;bottom:0;left:10%;border-left:2px dashed var(--txt)}
@@ -170,3 +171,4 @@ html{scroll-padding-top:130px}
   .empilha td::before{content:attr(data-r);display:block;font-size:.8rem;color:var(--mut)}
   .l-quedas .seg{display:grid;grid-template-columns:repeat(3,1fr)}
 }
+.l-antes .pesquisa{margin-top:20px}

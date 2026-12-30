@@ -538,12 +538,31 @@ class LaboratorioTests(unittest.TestCase):
         r = lab.em_reais(m, semanas)
         self.assertEqual(r["dolar"], [1.8, 1.8, 2.0], "a semana sem barra repete a anterior, e a barra parcial não entra")
         self.assertAlmostEqual(r["selic"][2], 1.1 ** (7 / 365.25) * 1.2 ** (7 / 365.25), places=6)
+        m["series"]["fx_usdbrl"]["pontos"].append(["2012-01-02", None]); m["series"]["juros_br_selic"]["pontos"].append(["2012-01-12", None])
+        self.assertEqual(lab.em_reais(m, semanas), r, "ponto sem valor não derruba a conta")
+        self.assertIsNone(lab.em_reais(m, c.domingos(c.indice("2012-01-01"), c.indice("2012-02-12"))), "dólar parado há quatro semanas não é repetido")
         for sem in (None, {}, {"series": {"fx_usdbrl": m["series"]["fx_usdbrl"]}}):
             self.assertIsNone(lab.em_reais(sem, semanas))
 
+    def test_dia_sem_preco_usa_o_fechamento_seguinte(self):
+        self.assertEqual(lab.sem_buracos([1, None, None, 4, None]), [1, 4, 4, 4, None])
+
+    def test_erro_so_do_laboratorio_nao_para_a_coleta(self):
+        with mock.patch.object(t.laboratorio, "montar", side_effect=KeyError("x")), mock.patch("sys.stderr"):
+            self.assertIsNone(t.sala_laboratorio(t.dias_completos(BRUTAS, HOJE), [], [], None))
+        d = publicavel(); d["laboratorio"] = None
+        self.assertEqual(aceite.validar(d, CAT, HOJE, anterior=publicavel()), [])
+
+    def test_caso_publicado_nao_some(self):
+        d = publicavel(); r = d["laboratorio"]["regras"][11]; r["casos"].pop(0)
+        self.assertIn("placebo_marco", " ".join(aceite.casos_que_sumiram(d, publicavel())))
+        self.assertEqual(aceite.casos_que_sumiram(publicavel(), publicavel()), [])
+
     def test_aceite_da_sala(self):
         for mudar, trecho in ((lambda m: m["regras"].pop(), "não são as do protocolo"), (lambda m: m["regras"][0]["prazos"]["365"].update(n=99), "custo_todos, 365 dias: contagem"),
-                              (lambda m: m["regras"][11]["prazos"]["182"].update(sorte=120), "placebo_marco, 182 dias"), (lambda m: m.update(queda_hoje=5), "quedas fora"),
+                              (lambda m: m["regras"][11]["prazos"]["182"].update(sorte=120), "placebo_marco, 182 dias"), (lambda m: m["regras"][11]["prazos"]["182"].update(sorte=None), "placebo_marco, 182 dias"),
+                              (lambda m: m["regras"][11]["prazos"]["365"].update(mediana=1e9), "placebo_marco, 365 dias"), (lambda m: m["regras"][11]["prazos"]["365"].update(alarmes=99), "placebo_marco, 365 dias"),
+                              (lambda m: m.update(quedas={k: [] for k in m["quedas"]}), "quedas fora"), (lambda m: m["reais"]["dolar"].__setitem__(300, m["reais"]["dolar"][300] * 1.5), "dólar ou Selic"), (lambda m: m.update(queda_hoje=5), "quedas fora"),
                               (lambda m: m["reais"]["dolar"].__setitem__(3, 500), "dólar ou Selic"), (lambda m: m["reais"]["selic"].pop(), "dólar ou Selic")):
             d = publicavel(); mudar(d["laboratorio"])
             erros = aceite.validar(d, CAT, HOJE)

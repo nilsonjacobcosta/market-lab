@@ -1,6 +1,6 @@
 # Protocolo do Laboratório
 
-**Gravado em 29/12/2026, antes de calcular qualquer resultado.** O histórico do repositório mostra a ordem: este arquivo entrou em um commit anterior ao código que faz as contas. Mudança depois disso entra no fim, com data e motivo.
+**Gravado em 29/12/2026, antes de calcular qualquer resultado.** O histórico no GitHub mostra a ordem: este arquivo entrou no [commit e3f48db](https://github.com/nilsonjacobcosta/market-lab/commit/e3f48db5), anterior ao do código que faz as contas. Isso prova a ordem dos registros, não o que se calculou fora dele. Mudança depois disso entra no fim, com data e motivo.
 
 ## Para que serve
 
@@ -56,6 +56,11 @@ Para cada tamanho de queda (30%, 40%, 50%, 60%, 70% e 80% abaixo do maior preço
 - Para o resultado não depender do mês escolhido, a página mostra também todos os começos possíveis com 3 anos de aportes: quantos terminaram abaixo do total aportado e quantos abaixo da Selic.
 - Valores nominais, sem inflação, custos nem imposto.
 
-## Mudanças depois de 29/12/2026
+## Mudanças depois do registro
 
-Nenhuma.
+**29/12/2026, na revisão independente, com os resultados já conhecidos.** Nenhuma regra, prazo, corte ou forma de sorteio mudou, e nenhum resultado mudou.
+
+- **Nome da leitura.** "Melhor que a maioria dos sorteios" virou "Acima de 90% dos sorteios", que é o que o corte de 10% mede. Perto do corte (de 8% a 12%), a página avisa que a leitura pode mudar de um dia para o outro.
+- **Dia sem preço na fonte.** Usa o fechamento seguinte, para um furo não apagar um caso. Um dia sem dado da condição conta como dia sem ela. Nenhum caso atual depende disso.
+- **Detalhes que não estavam escritos.** Nas quedas parecidas, o ano conta do fechamento seguinte ao dia em que o preço chegou lá, e o maior preço é o do pregão, não o do fechamento. Nos começos de 3 anos, os 36 aportes são olhados no mês seguinte ao último. Dólar ou Selic com mais de 21 dias de atraso deixam os aportes fora da página.
+- **O que não mudou, de propósito.** Os sorteios incluem os primeiros 91 dias da amostra, em que uma condição de preço não pode dar caso novo. Tirá-los levaria uma regra que está logo acima do corte para o lado de dentro dele. Mudar isso depois de ver o resultado a favoreceria.

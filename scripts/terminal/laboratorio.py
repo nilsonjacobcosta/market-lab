@@ -18,6 +18,7 @@ SEMENTE = 20261229
 SUSTO = -20.0                               # % abaixo da entrada
 QUEDAS = (30, 40, 50, 60, 70, 80)
 PERIODO_MINERACAO = 14
+ATRASO_REAIS = 21                           # dias que o dólar e a Selic podem ficar para trás do último domingo
 REGRAS = ("custo_todos", "custo_recente", "custo_ativas", "cvdd", "abaixo_200s", "abaixo_200d", "acima_200d", "queda_50", "puell_05",
           "mineracao_volta", "halving", "placebo_marco", "placebo_sexta13")
 
@@ -81,6 +82,15 @@ def casos(s: dict[str, list], de: int, halvings: list[str]) -> dict[str, tuple[i
 # ---------------------------------------------------------------- o que veio depois
 
 
+def sem_buracos(preco: list) -> list:
+    """Dia sem preço na fonte usa o fechamento seguinte: sem isso, um furo na entrada ou no vencimento apagaria o caso para sempre."""
+    out, seguinte = [], None
+    for x in reversed(preco):
+        seguinte = x if x is not None else seguinte
+        out.append(seguinte)
+    return out[::-1]
+
+
 def retornos(preco: list, prazo: int) -> list:
     """Para cada dia de sinal i: retorno, em %, de quem entra no fechamento de i+1 e olha o preço `prazo` dias depois."""
     n = len(preco)
@@ -116,7 +126,7 @@ def testar(preco: list, inicio: int, dias: list[int], prazo: int, ret: list, r: 
 
 
 def regras(s: dict[str, list], de: int, halvings: list[str], vezes: int | None = None) -> list[dict]:
-    preco, vezes = s["price_close"], vezes or SORTEIOS
+    preco, vezes = sem_buracos(s["price_close"]), vezes or SORTEIOS
     ret = {p: retornos(preco, p) for p in PRAZOS}
     out = []
     for k, (inicio, dias) in casos(s, de, halvings).items():
@@ -137,7 +147,7 @@ def quedas(preco: list, maximos: list, de: int) -> dict[str, list[dict]]:
         if m is not None and (topo is None or m > topo * 1.0001):
             topo = m
             recordes.append(i)
-    n, ret, out = len(preco), retornos(preco, 365), {str(x): [] for x in QUEDAS}
+    n, ret, out = len(preco), retornos(sem_buracos(preco), 365), {str(x): [] for x in QUEDAS}
     for a, b in zip(recordes, recordes[1:] + [None]):
         if a < de:
             continue
@@ -160,10 +170,12 @@ def em_reais(mercados: dict | None, semanas: list[int]) -> dict | None:
     """Dólar em reais no fim de cada semana e o acumulado da taxa Selic meta, nos mesmos domingos do gráfico. None sem mercados.json.
     O Yahoo data a barra na segunda-feira; aqui vale o domingo em que ela fecha."""
     series = (mercados or {}).get("series") or {}
-    dolar = {c.indice(d) + 6: v for d, v in (series.get("fx_usdbrl") or {}).get("pontos") or [] if dt.date.fromisoformat(d).weekday() == 0}
-    selic = sorted((c.indice(d), v) for d, v in (series.get("juros_br_selic") or {}).get("pontos") or [])
-    if not any(i in dolar for i in semanas) or not selic or selic[0][0] > semanas[0]:
+    dolar = {c.indice(d) + 6: v for d, v in (series.get("fx_usdbrl") or {}).get("pontos") or [] if v is not None and dt.date.fromisoformat(d).weekday() == 0}
+    selic = sorted((c.indice(d), v) for d, v in (series.get("juros_br_selic") or {}).get("pontos") or [] if v is not None)
+    if not any(i <= semanas[-1] for i in dolar) or not selic or selic[0][0] > semanas[0]:
         return None
+    if semanas[-1] - min(max(i for i in dolar if i <= semanas[-1]), selic[-1][0]) > ATRASO_REAIS:
+        return None                         # parado: melhor a página dizer que não veio do que repetir o último valor
     cambio, indice, acumulado, j, ultimo = [], [], 1.0, 0, None
     for n, i in enumerate(semanas):
         ultimo = dolar.get(i, ultimo)

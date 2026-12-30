@@ -6,7 +6,7 @@
 
 Os terminais de Bitcoin mostram dezenas de indicadores lado a lado, sem dizer quais repetem a mesma informação, quais já foram testados por alguém e o que cada um não diz. Esta página faz o caminho de quem estuda:
 
-A página tem oito salas, uma por pergunta. Três estão prontas; as outras aparecem em itálico, com a lista do que está planejado.
+A página tem oito salas, uma por pergunta. Quatro estão prontas; as outras aparecem em itálico, com a lista do que está planejado.
 
 **Sala Preço e custos**
 
@@ -24,6 +24,16 @@ A página tem oito salas, uma por pergunta. Três estão prontas; as outras apar
 - **Os blocos:** tempo entre eles, espaço usado e transações por dia.
 - **Dificuldade** e **Quanto rende minerar**, nos modos Avançado e Mesa: os últimos 12 ajustes e a receita por PH/s.
 - **Sete fichas,** uma para cada medida.
+
+**Sala Laboratório**
+
+- **Teste uma regra:** 13 regras, entre elas dois placebos, em 6 meses, 1 ano e 2 anos. Primeiro os alarmes falsos e os sustos; depois, a comparação com 10.000 sorteios de datas.
+- **Quando a regra apareceu:** cada caso no gráfico e na tabela, inclusive os que ainda não completaram o prazo.
+- **Todas as regras de uma vez,** nos modos Avançado e Mesa, com quantas passariam só por sorte.
+- **Quedas parecidas:** o que veio depois de quedas de 30% a 80%.
+- **Aportes mensais, em reais,** contra a Selic, com todos os começos possíveis de 3 anos.
+
+O que se testa foi fixado antes dos resultados, em [`protocolo-laboratorio.md`](protocolo-laboratorio.md).
 
 **Sala Rede**
 
@@ -44,11 +54,13 @@ Endereços diretos: `?sala=rede` abre uma sala, `?modo=avancado` e `?modo=mesa` 
 | `contas.js` | Junta textos e dados e monta a escada, as famílias, o mapa, a conferência, as fichas e a busca. Sem DOM e sem rede |
 | `precos.js` | A sala Preço e custos: tabela, relógio, quedas e fichas das linhas de referência |
 | `mineracao.js` | A sala Mineração e blocos: cartões, gráficos e fichas |
+| `laboratorio.js` | A sala Laboratório: textos do teste, quedas e a conta dos aportes, que depende do que a pessoa escolhe |
+| `protocolo-laboratorio.md` | O que o Laboratório testa e como, fixado antes dos resultados. Mudança entra no fim, com data e motivo |
 | `linhas.js` | Gráfico de várias linhas em SVG, com o nome na ponta e leitura pelo teclado |
 | `pagina.js` | Escreve a página, cuida das salas, do modo, da busca e das fichas |
 | `estilo.css` e `salas.css` | Os tons do laranja do Bitcoin e as peças próprias; as salas e os modos |
 | `../por-mercado/` | Peças comuns: `grafico.js`, `cartoes.js`, `calculos.js`, `perguntas.js`, `comum.js`, `estilo.css` e os nomes dos níveis de evidência |
-| `../../scripts/terminal/` | A coleta: `catalogo.json` (de que séries sai cada indicador), `contas.py`, `mineracao.py` (contas da sala de mineração), `coletar_terminal.py`, `aceite.py` e `gerar_amostra.py` |
+| `../../scripts/terminal/` | A coleta: `catalogo.json` (de que séries sai cada indicador), `contas.py`, `mineracao.py` e `laboratorio.py` (contas dessas duas salas), `coletar_terminal.py`, `aceite.py` e `gerar_amostra.py` |
 
 Uma mudança nas peças de `../por-mercado/` pede os testes das cinco páginas que as usam.
 
@@ -78,6 +90,9 @@ Uma mudança nas peças de `../por-mercado/` pede os testes das cinco páginas q
 - **Parte das taxas.** Taxas ÷ tudo o que os mineradores receberam, em bitcoins, em 30 dias.
 - **Quanto rende minerar (hashprice).** Média de 7 dias da receita em dólares ÷ força média de 7 dias, em PH/s. A fonte publica o valor de cada dia, que oscila mais. Até dois dias sem valor em uma semana não apagam a média dela.
 - **Halving e ajuste.** Regras da rede: a cada 210.000 e a cada 2.016 blocos. A altura é a do último bloco do dia completo, e a data usa 10 minutos por bloco.
+- **Teste de regras.** A condição só conta depois de 91 dias seguidos sem valer, e a entrada é no fechamento do dia seguinte. Alarme falso: preço abaixo da entrada no fim do prazo. Susto: 20% ou mais abaixo dela em algum fechamento do caminho. A regra completa está no protocolo. Se a conta desta sala falhar, as outras são publicadas sem ela, e a página avisa.
+- **Sorteios.** Cada um tem tantas datas quantos foram os casos completos, com pelo menos 91 dias entre elas, na mesma amostra. Compara-se a mediana dos retornos. A semente é fixa; o número pode mudar um pouco de um dia para o outro, porque a amostra cresce.
+- **Aportes.** Um por mês, no primeiro domingo, ao preço do Bitcoin em dólares × o dólar em reais no fechamento daquela semana. A Selic é a taxa definida pelo Copom, rendendo por dia corrido. Sem imposto, custos nem inflação.
 - **Leitura do gráfico.** Em 5 anos e em Tudo, há um ponto por semana, e o cursor para no fechamento mais próximo, sem inventar preço entre dois pontos. Em 12 meses, um ponto por dia.
 - **Quase igual.** Na escada e na tabela de níveis, a referência que está a uma distância menor que a diferença entre as duas fontes de preço em 95% das semanas. Na ficha do MVRV e na do NUPL, a mesma margem evita dizer de que lado do empate o preço está.
 
@@ -87,7 +102,8 @@ Uma mudança nas peças de `../por-mercado/` pede os testes das cinco páginas q
 |---|---|---|
 | [Bitview](https://bitview.space) (Bitcoin Research Kit) | todas as séries, lidas uma vez por dia em `bitview.space/api/series/bulk` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): crédito na página, com o aviso de que há contas próprias sobre os dados |
 | Coin Metrics | custo médio, para a conferência; série já publicada em [Mercados e ciclos](../mercados/README.md) | [CC BY-NC 4.0](https://raw.githubusercontent.com/coinmetrics/data/master/LICENSE), uso não comercial |
-| Yahoo Finance | preço, para a conferência; idem | não é a fonte oficial das bolsas; ver o README de Mercados e ciclos |
+| Yahoo Finance | preço, para a conferência, e o dólar em reais dos aportes; idem | não é a fonte oficial das bolsas; ver o README de Mercados e ciclos |
+| Banco Central do Brasil (SGS 432) | taxa Selic definida pelo Copom, para os aportes; idem | ver o README de Mercados e ciclos |
 
 As pesquisas citadas têm autor, ano, periódico e DOI em `textos.json`, com o nível de evidência por extenso. Os números delas vieram do texto ou do resumo de cada artigo, em 25/12/2026 (os do CVDD e os da mineração, em 29/12/2026), em parte por ferramenta que resume páginas; não foram recalculados.
 
@@ -108,7 +124,7 @@ Na sala Mineração e blocos, um número tem comparação de fora: o [relatório
 
 - A força de mineração é uma estimativa: a rede não informa quantas máquinas existem, e o valor de poucos dias oscila com a sorte.
 - A fila de transações ao vivo ficou de fora. Os termos do explorador mempool.space, lidos em 29/12/2026, não dizem se os dados podem ser republicados.
-
+- O Laboratório olha para trás, com poucos ciclos: das 13 regras, várias têm menos de 10 casos completos, e a página não conclui nada sobre elas. Quem escolheu as regras já conhecia a história do preço. O protocolo impede mudar a regra depois do resultado, não esse conhecimento.
 - Só o preço e o custo médio têm segunda fonte. As outras séries vêm só do Bitview. Refazer as linhas de referência confere a conta, não os dados de origem.
 - CVDD, Vaulted, Balanced e Delta são modelos: ninguém pagou esses preços. Dos cinco níveis com ficha própria, só o CVDD aparece em estudo revisado por pares que localizamos (busca de 29/12/2026), com três entradas.
 - O Bitview estima o preço pela própria rede desde 2015, em vez de usar o de uma corretora. A maior diferença semanal contra o Yahoo passou de 16%, em maio de 2017.

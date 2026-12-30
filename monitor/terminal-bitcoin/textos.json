@@ -695,21 +695,21 @@
   "pergunta": "Esta regra teria funcionado?",
   "apresenta": "Olhando para trás, quase toda regra parece boa, porque quem escolhe já viu o gráfico. Aqui, as regras foram escritas antes das contas, os erros aparecem primeiro e cada resultado é comparado com datas sorteadas.",
   "antes": [
-   "As regras, os prazos e os sorteios foram gravados em 29/12/2026, antes de qualquer resultado. Uma regra só conta como caso novo depois de 91 dias seguidos sem valer.",
+   "As regras, os prazos e os sorteios foram gravados em 29/12/2026, antes de qualquer resultado. Uma condição de preço só conta como caso novo depois de 91 dias seguidos sem valer. A volta da mineração e as datas fixas têm definição própria, no protocolo.",
    "A entrada é no fechamento do dia seguinte, porque no próprio dia ninguém conhecia o fechamento. Não entram taxas nem impostos.",
-   "Os sorteios escolhem o mesmo número de datas, com a mesma distância mínima entre elas. Se muitos chegam ao resultado da regra, ela não acrescentou nada."
+   "Os sorteios escolhem o mesmo número de datas, com a mesma distância mínima entre elas. Se muitos chegam a um resultado igual ou acima, não dá para separar a regra da sorte."
   ],
   "pesquisa": [
    {
     "nivel": "B",
-    "texto": "um estudo testou 14.919 regras de análise técnica em cinco séries de criptomoedas, com dados até 2017. Muitas pareceram boas, mesmo com correção pelo número de testes. Nos seis meses seguintes, as do Bitcoin perderam dinheiro, e as de três outras moedas ganharam. Os autores avisam que seis meses são só uma amostra curta.",
+    "texto": "um estudo testou 14.919 regras de análise técnica em cinco séries de criptomoedas, com dados até 2017. Muitas pareceram boas, mesmo com correção pelo número de testes. A regra de maior resultado de cada série foi então seguida por seis meses, em 2018: as do Bitcoin deixaram de dar lucro, e parte das outras moedas continuou dando. Seis meses são uma amostra curta.",
     "refs": [
      "hudson"
     ]
    },
    {
     "nivel": "B",
-    "texto": "outro estudo propõe uma forma de estimar a chance de um teste com dados do passado estar ajustado demais a eles, e mostra que separar um pedaço dos dados para conferir depois não basta.",
+    "texto": "outro estudo propõe uma forma de estimar a chance de um teste com dados do passado estar ajustado demais a eles, e afirma que separar um pedaço dos dados para conferir depois costuma ser pouco confiável.",
     "refs": [
      "bailey"
     ]
@@ -719,27 +719,27 @@
    "custo_todos": {
     "nome": "Preço abaixo do custo médio de todos",
     "condicao": "O preço fica abaixo do custo médio de todos (MVRV menor que 1).",
-    "porque": "Muita gente trata esse nível como hora de comprar."
+    "porque": "Muita gente trata esse nível como hora de comprar. O teste mostra o que veio depois, com os erros primeiro."
    },
    "custo_recente": {
     "nome": "Preço abaixo do custo de quem comprou há pouco",
     "condicao": "O preço fica abaixo do custo médio das moedas movidas há menos de 150 dias.",
-    "porque": "A ideia é que quem comprou há pouco está no prejuízo e já vendeu."
+    "porque": "A ideia é que, com quem comprou há pouco no prejuízo, boa parte de quem queria vender já vendeu."
    },
    "custo_ativas": {
     "nome": "Preço abaixo do custo das moedas mais ativas",
-    "condicao": "O preço fica abaixo do True Market Mean.",
+    "condicao": "O preço fica abaixo do True Market Mean, uma estimativa do custo das moedas que ainda circulam.",
     "porque": "A ideia é a mesma do custo médio, sem as moedas paradas."
    },
    "cvdd": {
     "nome": "Preço abaixo do CVDD",
-    "condicao": "O preço fica abaixo do CVDD.",
+    "condicao": "O preço fica abaixo do CVDD, um modelo que soma o valor das moedas antigas quando elas se movem.",
     "porque": "A linha é usada como piso de ciclo."
    },
    "abaixo_200s": {
     "nome": "Preço abaixo da média de 200 semanas",
     "condicao": "O preço fica abaixo da média dos últimos 1.400 fechamentos.",
-    "porque": "Muita gente trata esse nível como hora de comprar."
+    "porque": "Muita gente trata esse nível como hora de comprar. O teste mostra o que veio depois, com os erros primeiro."
    },
    "abaixo_200d": {
     "nome": "Preço abaixo da média de 200 dias",
@@ -758,7 +758,7 @@
    },
    "puell_05": {
     "nome": "Puell Multiple abaixo de 0,5",
-    "condicao": "Os mineradores recebem menos da metade da média do último ano.",
+    "condicao": "Os mineradores recebem no dia menos da metade da média do último ano.",
     "porque": "Atenção: o limite de 0,5 foi escolhido no setor por quem já conhecia o histórico. É o tipo de regra feita olhando para trás."
    },
    "mineracao_volta": {

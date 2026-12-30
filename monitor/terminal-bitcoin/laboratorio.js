@@ -5,13 +5,14 @@
   "use strict";
   const {esc} = raiz.GraficoPorMercado, {DIA, tDe, marcasLog} = raiz.ContasPorMercado, {num, dataBR} = raiz.CartoesPorMercado, {semanal} = raiz.ContasDoTerminal, {criar} = raiz.LinhasDoTerminal;
   const NB = "\u00a0", pc = (x, casas = 0) => `${x < 0 && Math.abs(x) >= 0.5 / 10 ** casas ? "−" : ""}${num(Math.abs(x), casas)}%`, mais = (x) => (Math.round(x) > 0 ? "+" : "") + pc(x), dias = (n) => `${num(n)} ${n === 1 ? "dia" : "dias"}`;
-  const reais = (v) => `R$${NB}${num(v, 0)}`, MINIMO = 10, CORTE = 10, ANOS3 = 36, PRAZOS = {182: "6 meses", 365: "1 ano", 730: "2 anos"};
+  const reais = (v) => `R$${NB}${num(v, 0)}`, MINIMO = 10, CORTE = 10, PERTO = 2, MAXIMO = 1e6, ANOS3 = 36, PRAZOS = {182: "6 meses", 365: "1 ano", 730: "2 anos"};
   const vezes = (n, um, varios) => `${num(n)} ${n === 1 ? um : varios}`;
 
   // perto do corte de 10%, uma casa a mais: 10,3% não pode aparecer como 10%
-  const parteSorte = (x) => pc(x, x < 1 || Math.abs(x - CORTE) < 1 ? 1 : 0);
+  const parteSemanas = (x) => x > 0 && x < 0.005 ? "menos de 1%" : pc(x * 100);
+  const parteSorte = (x) => x == null ? "–" : pc(x, x < 1 || Math.abs(x - CORTE) < 1 ? 1 : 0);
 
-  function leitura(x) { return !x.n ? "nenhum" : x.n < MINIMO ? "poucos" : x.sorte <= CORTE ? "acima" : "sorte"; }
+  function leitura(x) { return !x.n ? "nenhum" : x.n < MINIMO || x.sorte == null ? "poucos" : x.sorte <= CORTE ? "acima" : "sorte"; }
 
   /* ---------- aportes ---------- */
   // um aporte no primeiro domingo de cada mês, a partir da posição `de`; tudo em reais, sem custos
@@ -38,7 +39,7 @@
 
   function montar(t, base, d) {
     if (!d.laboratorio) return null;
-    const L = d.laboratorio, T = t.laboratorio, inicio = tDe(d.semanal.de), fim = tDe(d.ultimo_dia);
+    const T = t.laboratorio, L = {...d.laboratorio, regras: d.laboratorio.regras.filter((r) => Object.hasOwn(T.regras, r.id))}, inicio = tDe(d.semanal.de), fim = tDe(d.ultimo_dia);
     const comCasos = L.regras.flatMap((r) => Object.values(r.prazos)).filter((x) => x.n >= MINIMO), passaram = comCasos.filter((x) => x.sorte <= CORTE).length;
     const hoje = -L.queda_hoje, tamanhos = Object.keys(L.quedas).map(Number), abre = [...tamanhos].reverse().find((x) => x <= hoje && L.quedas[x].length) || tamanhos[0];
     let R = null;
@@ -57,32 +58,32 @@
     const aberto = abertos ? ` Mais ${vezes(abertos, "caso ainda não completou", "casos ainda não completaram")} o prazo e não ${abertos === 1 ? "entra" : "entram"} na conta.` : "";
     const topo = `<p class="porque"><b>A regra.</b> ${esc(T.condicao)} ${esc(T.porque)}</p>`;
     if (!x.n) return `${topo}<p class="veredito"><strong>Ainda não dá para testar</strong> Nenhum caso completou ${nome} desde ${dataBR(tDe(r.desde))}.${aberto}</p>`;
-    const TITULO = {poucos: "Poucos casos para concluir", sorte: "Não se distingue da sorte", acima: "Acima da maioria dos sorteios"};
-    const FRASE = {poucos: `Foram só ${vezes(x.n, "caso completo", "casos completos")}. Com menos de ${MINIMO}, a página não conclui nada, qualquer que seja o número.`, sorte: `${vezes(x.n, "caso completo", "casos completos")}, e datas sorteadas chegaram a resultados parecidos com frequência.`, acima: `${vezes(x.n, "caso completo", "casos completos")}. Isso não prova que a regra funciona: com muitas regras testadas, cerca de uma em cada dez chega aqui por sorte.`};
-    return `${topo}<p class="veredito"><strong>${TITULO[lei]}</strong> ${FRASE[lei]}${aberto}</p>
+    const TITULO = {poucos: "Poucos casos para concluir", sorte: "Não se distingue da sorte", acima: `Acima de ${100 - CORTE}% dos sorteios`};
+    const FRASE = {poucos: `${x.n === 1 ? "Foi" : "Foram"} só ${vezes(x.n, "caso completo", "casos completos")}. Com menos de ${MINIMO}, a página não conclui nada, qualquer que seja o número.`, sorte: `${vezes(x.n, "caso completo", "casos completos")}, e ${parteSorte(x.sorte)} dos sorteios de datas foram iguais ou ficaram acima da regra.`, acima: `${vezes(x.n, "caso completo", "casos completos")}. Isso não prova que a regra funciona: com muitas regras testadas, cerca de uma em cada dez chega aqui por sorte.`};
+    return `${topo}<p class="veredito"><strong>${TITULO[lei]}</strong> ${FRASE[lei]}${x.n >= MINIMO && x.sorte != null && Math.abs(x.sorte - CORTE) <= PERTO ? ` O resultado está perto do corte de ${CORTE}%: a leitura pode mudar de um dia para o outro sem nenhum fato novo.` : ""}${aberto}</p>
       <h3>Primeiro, o que deu errado</h3>
-      <dl class="tres"><div><dt>Alarmes falsos</dt><dd>${x.alarmes} de ${x.n}</dd><small>terminaram abaixo do preço de entrada</small></div><div><dt>Sustos</dt><dd>${x.sustos} de ${x.n}</dd><small>caíram 20% ou mais no caminho</small></div></dl>
+      <dl class="tres"><div><dt>Alarmes falsos</dt><dd>${num(x.alarmes)} de ${num(x.n)}</dd><small>terminaram abaixo do preço de entrada</small></div><div><dt>Sustos</dt><dd>${num(x.sustos)} de ${num(x.n)}</dd><small>caíram 20% ou mais no caminho</small></div></dl>
       <h3>Depois, o resultado contra a sorte</h3>
-      <dl class="tres"><div><dt>Com a regra</dt><dd>${mais(x.mediana)}</dd><small>em ${nome}, na mediana dos casos</small></div><div><dt>Em um dia qualquer</dt><dd>${mais(x.base.mediana)}</dd><small>na mediana; ${pc(x.base.abaixo)} dos dias terminaram abaixo da entrada</small></div>
+      <dl class="tres"><div><dt>Com a regra</dt><dd>${mais(x.mediana)}</dd><small>em ${nome}, na mediana dos casos: metade ficou acima disso, e metade, abaixo</small></div><div><dt>Em um dia qualquer</dt><dd>${mais(x.base.mediana)}</dd><small>na mediana; ${pc(x.base.abaixo)} dos dias terminaram abaixo da entrada</small></div>
       <div><dt>Sorteios iguais ou acima</dt><dd>${parteSorte(x.sorte)}</dd><small>de ${num(k.L.sorteios)}, com ${vezes(x.n, "data", "datas")} em cada</small></div></dl>
-      <div class="sorte" role="img" aria-label="${parteSorte(x.sorte)} dos sorteios foram iguais ou ficaram acima da regra"><i style="width:${x.sorte}%"></i></div><p class="nota">Quanto maior a barra, mais fácil chegar ao mesmo resultado por sorte. O tracejado marca 10%.</p>`;
+      <div class="sorte" role="img" aria-label="${parteSorte(x.sorte)} dos sorteios foram iguais ou ficaram acima da regra"><i style="width:${Number(x.sorte)}%"></i></div><p class="nota">Quanto maior a barra, mais fácil chegar por sorte a um resultado igual ou acima. O tracejado marca 10%.</p>`;
   }
   function tabelaCasos(k, id, prazo) {
     const r = k.regras[id]; if (!r.casos.length) return "<p>Nenhum caso até hoje.</p>";
     return `<div class="rol" tabindex="0" role="region" aria-label="Cada caso da regra">${raiz.ComumPorMercado.tabela(["A condição apareceu em", `${PRAZOS[prazo]} depois`, "Ponto mais baixo no caminho"], r.casos.map((x) => { const y = x.prazos[prazo]; return [dataBR(tDe(x.dia)), y ? mais(y[0]) : "prazo em andamento", y ? (y[1] < 0 ? pc(y[1]) : "nunca abaixo da entrada") : "–"]; }))}</div>`;
   }
   function placar(k, prazo) {
-    const NOME = {nenhum: "Sem caso completo", poucos: "Poucos casos", sorte: "Não se distingue da sorte", acima: "Acima da maioria"};
-    const linhas = k.L.regras.map((r) => { const x = r.prazos[prazo], l = leitura(x); return `<tr${r.id.startsWith("placebo") ? ' class="placebo"' : ""}><th scope="row"><button type="button" data-regra="${r.id}">${esc(k.T.regras[r.id].nome)}</button></th><td data-r="Casos">${x.n}</td><td data-r="Alarmes falsos">${x.n ? x.alarmes : "–"}</td><td data-r="Mediana">${x.n ? mais(x.mediana) : "–"}</td><td data-r="Sorteios iguais ou acima">${x.n ? parteSorte(x.sorte) : "–"}</td><td data-r="Leitura">${NOME[l]}</td></tr>`; }).join("");
+    const NOME = {nenhum: "Sem caso completo", poucos: "Poucos casos", sorte: "Não se distingue da sorte", acima: `Acima de ${100 - CORTE}% dos sorteios`};
+    const linhas = k.L.regras.map((r) => { const x = r.prazos[prazo], l = leitura(x); return `<tr${r.id.startsWith("placebo") ? ' class="placebo"' : ""}><th scope="row"><button type="button" data-regra="${esc(r.id)}">${esc(k.T.regras[r.id].nome)}</button></th><td data-r="Casos">${num(x.n)}</td><td data-r="Alarmes falsos">${x.n ? num(x.alarmes) : "–"}</td><td data-r="Mediana">${x.n ? mais(x.mediana) : "–"}</td><td data-r="Sorteios iguais ou acima">${x.n ? parteSorte(x.sorte) : "–"}</td><td data-r="Leitura">${NOME[l]}</td></tr>`; }).join("");
     const p = k.placar;
-    return `<p>Contando os três prazos, ${num(p.combinacoes)} combinações têm ${MINIMO} casos ou mais, e ${p.passaram === 1 ? "1 ficou" : `${p.passaram} ficaram`} acima da maioria dos sorteios. Só por sorte, se esperaria cerca de ${num(p.esperadas, 0)}.</p>
+    return `<p>Contando os três prazos, ${p.combinacoes === 1 ? "1 combinação tem" : `${num(p.combinacoes)} combinações têm`} ${MINIMO} casos ou mais, e ${p.passaram === 1 ? "1 ficou" : `${p.passaram} ficaram`} acima de ${100 - CORTE}% dos sorteios. Só por sorte, se esperaria cerca de ${num(p.esperadas, 0)}.</p>
       <div class="rol" tabindex="0" role="region" aria-label="Todas as regras"><table class="dados placar empilha"><thead><tr><th scope="col">Regra</th><th scope="col">Casos</th><th scope="col">Alarmes falsos</th><th scope="col">Mediana</th><th scope="col">Sorteios iguais ou acima</th><th scope="col">Leitura</th></tr></thead><tbody>${linhas}</tbody></table></div>
       <p class="nota">As duas últimas são placebos: não têm razão para funcionar e mostram que tamanho de resultado aparece sem motivo.</p>`;
   }
   function parecidas(k, x) {
     const l = k.L.quedas[x], feitos = l.filter((q) => q.um_ano != null), atual = l.find((q) => q.dias_ate_recorde == null);
-    if (!l.length) return `<p>Desde 2012, nenhuma queda chegou a ${x}%.</p>`;
-    return `<p>Desde 2012, ${l.length === 1 ? "1 queda chegou" : `${l.length} quedas chegaram`} a ${x}% ou mais do maior preço já visto. ${feitos.length ? `Um ano depois de chegar lá, o preço estava abaixo em ${feitos.filter((q) => q.um_ano < 0).length} de ${feitos.length}.` : ""} ${feitos.length < MINIMO ? "São poucos casos, e eles não formam regra." : ""}</p>
+    if (!l.length) return `<p>Nenhuma queda iniciada desde 2012 chegou a ${x}%.</p>`;
+    return `<p>${l.length === 1 ? "1 queda iniciada desde 2012 chegou" : `${num(l.length)} quedas iniciadas desde 2012 chegaram`} a ${x}% ou mais do maior preço já visto. ${feitos.length ? `Um ano depois de chegar lá, o preço estava abaixo em ${feitos.filter((q) => q.um_ano < 0).length} de ${feitos.length}.` : ""} ${feitos.length < MINIMO ? "São poucos casos, e eles não formam regra." : ""}</p>
       <div class="rol" tabindex="0" role="region" aria-label="Quedas de ${x}% ou mais">${empilhar(["Topo", `Chegou a −${x}% em`, "Ainda caiu", "Até o menor fechamento", "1 ano depois", "Até o novo recorde"], l.map((q) => [dataBR(tDe(q.topo)), dataBR(tDe(q.chegou)), q.dias_ate_menor ? pc(q.caiu_mais) : "nada", (q.dias_ate_recorde == null ? "até agora, " : "") + dias(q.dias_ate_menor), q.um_ano == null ? "ainda não" : mais(q.um_ano), q.dias_ate_recorde == null ? "ainda não" : dias(q.dias_ate_recorde)]))}</div>
       ${atual ? `<p class="nota">Na queda atual, o preço está ${pc(k.hoje)} abaixo do maior preço já visto. O menor fechamento dela pode ainda não ter vindo.</p>` : ""}`;
   }
@@ -94,7 +95,7 @@
     const {R} = k, c = R.comecos, dif = r.bitcoin / r.selic - 1;
     return `<p class="grande"><strong>${reais(r.bitcoin)}</strong> em bitcoin, para ${reais(r.total)} aportados em ${vezes(r.n, "mês", "meses")}.</p>
       <p>O mesmo dinheiro na Selic daria ${reais(r.selic)}, sem descontar imposto: o bitcoin ficou ${pc(Math.abs(dif) * 100)} ${dif < 0 ? "abaixo" : "acima"} disso.</p>
-      <p>${r.pior.parte < 0 ? `No pior momento, em ${dataBR(R.dia(r.pior.i))}, o valor estava ${pc(-r.pior.parte * 100)} abaixo do total aportado até ali. Ele ficou abaixo em ${pc(r.abaixo * 100)} das semanas.` : "O valor nunca ficou abaixo do total aportado."}</p>`;
+      <p>${r.pior.parte < 0 ? `No pior momento, em ${dataBR(R.dia(r.pior.i))}, o valor estava ${pc(-r.pior.parte * 100)} abaixo do total aportado até ali. Ele ficou abaixo em ${parteSemanas(r.abaixo)} das semanas.` : "O valor nunca ficou abaixo do total aportado."}</p>`;
   }
   const todosOsComecos = (k) => { const {R} = k, c = R.comecos; return `<p><b>E se o começo fosse outro?</b> Dos ${num(c.n)} meses em que dava para começar e completar 3 anos de aportes, ${num(c.abaixo)} terminaram abaixo do total aportado, e ${num(c.abaixoSelic)}, abaixo da Selic. O pior começo foi ${mesAno(R.dia(c.menor.de))} (${mais(c.menor.ganho * 100)}), e o de maior ganho, ${mesAno(R.dia(c.maior.de))} (${mais(c.maior.ganho * 100)}).</p><p class="nota">Esses começos se sobrepõem: meses vizinhos contam quase a mesma história, e os ganhos enormes são dos primeiros anos.</p>`; };
 
@@ -103,13 +104,13 @@
     return `<header class="cab-sala"><h2>${esc(T.pergunta)}</h2><p>${esc(T.apresenta)}</p></header>
       <div class="grade-lab">
       <section class="parte l-regra" aria-labelledby="h-regra">${cabeca("h-regra", "Teste uma regra", false)}
-        <div class="controles"><label class="campo">Regra<select data-lab="regra">${L.regras.map((r) => `<option value="${r.id}">${esc(T.regras[r.id].nome)}</option>`).join("")}</select></label>${seg("prazo", "Prazo", Object.entries(PRAZOS), 365)}</div>
+        <div class="controles"><label class="campo">Regra<select data-lab="regra">${L.regras.map((r) => `<option value="${esc(r.id)}">${esc(T.regras[r.id].nome)}</option>`).join("")}</select></label>${seg("prazo", "Prazo", Object.entries(PRAZOS), 365)}</div>
         <div class="saida" data-o="regra" aria-live="polite"></div></section>
       <section class="parte l-casos" aria-labelledby="h-casos">${cabeca("h-casos", "Quando a regra apareceu")}<div data-g="casos"></div><p class="nota">Linhas pontilhadas: cada vez que a condição apareceu. A entrada é no fechamento do dia seguinte.</p><div data-o="casos"></div></section>
       <section class="parte l-placar so-av2" aria-labelledby="h-placar">${cabeca("h-placar", "Todas as regras de uma vez")}<div data-o="placar"></div></section>
       <section class="parte l-quedas" aria-labelledby="h-quedas">${cabeca("h-quedas", "O que veio depois de quedas parecidas")}<div class="controles">${seg("queda", "Tamanho da queda", k.tamanhos.map((x) => [x, `−${x}%`]), k.abre)}</div><div data-o="quedas" aria-live="polite"></div></section>
-      <section class="parte l-reais" aria-labelledby="h-reais">${cabeca("h-reais", "Aportes mensais, em reais")}${R ? `<div class="controles"><label class="campo">Por mês, em reais<input type="number" inputmode="numeric" min="1" max="1000000" step="50" value="500" data-lab="valor"></label><label class="campo">Mês do começo<select data-lab="mes">${MESES.map((m, i) => `<option value="${i}">${m}</option>`).join("")}</select></label><label class="campo">Ano<select data-lab="ano">${anos.map((a) => `<option>${a}</option>`).join("")}</select></label></div>
-        <div data-o="aportes" aria-live="polite"></div><div data-g="aportes"></div><div data-o="comecos">${todosOsComecos(k)}</div><p class="nota">Um aporte no primeiro domingo de cada mês, até ${dataBR(R.dia(R.preco.length - 1))}. Valores sem inflação, custos nem imposto. É uma conta sobre o passado, e não uma sugestão de aporte.</p>` : "<p>Nesta coleta, o dólar em reais e a Selic não vieram. Os aportes voltam na próxima.</p>"}</section>
+      <section class="parte l-reais" aria-labelledby="h-reais">${cabeca("h-reais", "Aportes mensais, em reais")}${R ? `<div class="controles"><label class="campo">Por mês, em reais<input type="number" inputmode="numeric" min="1" max="${MAXIMO}" step="any" value="500" data-lab="valor" aria-describedby="valor-aviso"></label><label class="campo">Mês do começo<select data-lab="mes">${MESES.map((m, i) => `<option value="${i}">${m}</option>`).join("")}</select></label><label class="campo">Ano<select data-lab="ano">${anos.map((a) => `<option>${a}</option>`).join("")}</select></label></div><p id="valor-aviso" class="aviso-campo" role="status"></p>
+        <div data-o="aportes" aria-live="polite"></div><div data-g="aportes"></div><div data-o="comecos">${todosOsComecos(k)}</div><p class="nota">Um aporte no primeiro domingo de cada mês, até ${dataBR(R.dia(R.preco.length - 1))}. Valores sem inflação, custos nem imposto. Dólar em reais até ${dataBR(tDe(R.ate))}: Yahoo Finance; Selic: Banco Central do Brasil. É uma conta sobre o passado, e não uma sugestão de aporte.</p>` : "<p>Nesta coleta, o dólar em reais e a Selic não vieram. Os aportes voltam na próxima.</p>"}</section>
       <section class="parte l-antes" aria-labelledby="h-antes">${cabeca("h-antes", "Combinado antes de ver o resultado", false)}${T.antes.map((x) => `<p>${esc(x)}</p>`).join("")}<p><a href="protocolo-laboratorio.md">Ler o protocolo inteiro</a></p>
         <div class="pesquisa"><b>O que a pesquisa diz</b>${T.pesquisa.map((p) => `<p>${esc(`Nível ${p.nivel} (${k.base.niveis[p.nivel]})`)}: ${esc(p.texto)}</p><p class="nota">${p.refs.map(estudo).join("; ")}.</p>`).join("")}</div></section>
       </div>`;
@@ -123,11 +124,13 @@
     const desenharCasos = criar(g1, () => ({x: {de: k.preco[0][0], ate: k.fim, marcas: anosX, fmt: ano}, y: {log: true, fmt: curto, marcas: (a, b) => { const m = marcasLog(a, b, 6); return m.length > 9 ? m.filter((v) => Math.abs(Math.log10(v) % 1) < 1e-9) : m; }},
       marcos: k.regras[e.regra].casos.map((x) => ({x: tDe(x.dia), nome: ""})), linhas: [{id: "preco", nome: "Bitcoin", curto: "Bitcoin", cor: "--txt", largura: 2.2, pts: k.preco}], guia: k.preco,
       ler: (x, l) => ({titulo: dataBR(x), linhas: l.map(([q, v]) => [q.nome, `US$${NB}${num(v, v < 100 ? 2 : 0)}`])})}), () => `Preço do Bitcoin em dólares, em escala logarítmica, com ${vezes(k.regras[e.regra].casos.length, "marca", "marcas")} nos dias em que a condição apareceu. Use as setas para ler.`);
-    let desenharAportes = () => {}, conta = null;
+    let desenharAportes = () => {}, conta = null, espera = 0;
+    // só os meses com pelo menos dois aportes; se o ano escolhido não tem o mês, vale o mais próximo, e o campo mostra a troca
+    const acertarMes = () => { const l = R.meses.slice(0, -1).map((m) => new Date(R.dia(m))).filter((x) => x.getUTCFullYear() === e.ano).map((x) => x.getUTCMonth()); if (!l.includes(e.mes)) e.mes = e.mes > l.at(-1) ? l.at(-1) : l[0]; campo("mes").querySelectorAll("option").forEach((x) => { x.disabled = !l.includes(+x.value); }); campo("mes").value = String(e.mes); };
     const calcular = () => { const i = R.meses.findIndex((m) => { const x = new Date(R.dia(m)); return x.getUTCFullYear() === e.ano && x.getUTCMonth() === e.mes; }), de = Math.min(i < 0 ? R.meses.length - 2 : i, R.meses.length - 2); conta = aportar(R.preco, R.selic, R.meses.slice(de), e.valor, R.preco.length - 1); };
     if (R) {
       const g2 = host.querySelector('[data-g="aportes"]'), linha = (i) => conta.linhas.map((x) => [R.dia(x[0]), x[i]]); g2.classList.add("graf-mina");
-      e.ano = Math.max(new Date(R.dia(R.meses[0])).getUTCFullYear(), new Date(k.fim).getUTCFullYear() - 5); campo("ano").value = String(e.ano); campo("mes").value = "0"; calcular();
+      e.ano = Math.max(new Date(R.dia(R.meses[0])).getUTCFullYear(), new Date(k.fim).getUTCFullYear() - 5); campo("ano").value = String(e.ano); acertarMes(); calcular();
       desenharAportes = criar(g2, () => { const btc = linha(2); return {x: {de: btc[0][0], ate: btc.at(-1)[0], marcas: anosX, fmt: ano}, y: {log: false, min: 0, fmt: curto, marcas: (a, b) => { const p = 10 ** Math.floor(Math.log10(b / 4)), s = [1, 2, 5, 10].map((x) => x * p).find((x) => x >= b / 5), l = []; for (let v = 0; v <= b; v += s) l.push(v); return l; }},
         linhas: [{id: "btc", nome: "Em bitcoin", curto: "Bitcoin", cor: "--marca", corTexto: "--l1", largura: 2.4, pts: btc}, {id: "selic", nome: "Na Selic", curto: "Selic", cor: "--l2", traco: "7 4", pts: linha(3)}, {id: "total", nome: "Aportado", curto: "Aportado", cor: "--txt-2", traco: "2 3", pts: linha(1)}], guia: btc,
         ler: (x, l) => ({titulo: dataBR(x), linhas: l.map(([q, v]) => [q.nome, reais(v)])})}; }, () => `Valor dos aportes em reais: ${reais(conta.bitcoin)} em bitcoin, ${reais(conta.selic)} na Selic e ${reais(conta.total)} aportados. Use as setas para ler.`);
@@ -143,8 +146,11 @@
       e[s.dataset.lab] = +b.dataset.v; pintar();
       if (s.dataset.lab === "queda") o("quedas").innerHTML = parecidas(k, e.queda); else regra();
     });
-    host.addEventListener("change", (ev) => { const n = ev.target.dataset.lab; if (!n) return; if (n === "regra") { e.regra = ev.target.value; regra(); } else if (n === "mes" || n === "ano") { e[n] = +ev.target.value; reaisNaTela(); } });
-    host.addEventListener("input", (ev) => { if (ev.target.dataset.lab !== "valor") return; const v = Number(ev.target.value); if (v >= 1 && v <= 1e6) { e.valor = v; reaisNaTela(); } });
+    host.addEventListener("change", (ev) => { const n = ev.target.dataset.lab; if (!n) return; if (n === "regra") { e.regra = ev.target.value; regra(); } else if (n === "mes" || n === "ano") { e[n] = +ev.target.value; acertarMes(); reaisNaTela(); } });
+    host.addEventListener("input", (ev) => { if (ev.target.dataset.lab !== "valor") return; const v = ev.target.value.trim() === "" ? NaN : Number(ev.target.value), vale = v >= 1 && v <= MAXIMO;
+      ev.target.setAttribute("aria-invalid", String(!vale)); host.querySelector("#valor-aviso").textContent = vale ? "" : `Escreva um valor de ${reais(1)} a ${reais(MAXIMO)}.`;
+      o("aportes").hidden = host.querySelector('[data-g="aportes"]').hidden = !vale;      // sem valor válido, o resultado anterior não fica na tela
+      clearTimeout(espera); if (vale) { e.valor = v; espera = setTimeout(reaisNaTela, 350); } });
     return () => { desenharCasos(); desenharAportes(); };
   }
   raiz.SalaDeLaboratorio = {montar, html, ligar, ficha: () => null, aportar, comecos, primeirosDomingos, leitura};

@@ -76,7 +76,7 @@
     const $1 = (s) => principal.querySelector(s);
 
     /* ---------- modo ---------- */
-    const p = S.montar(textos, base, dados), k = M.montar(textos, base, dados), l = L.montar(textos, base, dados), estado = {anos: 5, log: true, fixo: false, ligadas: new Set(["mvrv", "sth_mvrv", "lth_mvrv", "tmm", "p200w"]), linhas: () => modo === "iniciante" ? ["mvrv", "p200w"] : [...estado.ligadas]};
+    const p = S.montar(textos, base, dados), k = M.montar(textos, base, dados), l = (() => { try { return L.montar(textos, base, dados); } catch (erro) { console.error(erro); return null; } })(), estado = {anos: 5, log: true, fixo: false, ligadas: new Set(["mvrv", "sth_mvrv", "lth_mvrv", "tmm", "p200w"]), linhas: () => modo === "iniciante" ? ["mvrv", "p200w"] : [...estado.ligadas]};
     const salasComFicha = [[S, p], [M, k]].filter(([, x]) => x), dona = (id) => salasComFicha.find(([, x]) => Object.hasOwn(x.fichas, id));
     if (!pedido.get("sala") && dona(location.hash.slice(1))) sala = dona(location.hash.slice(1))[1].sala;   // a ficha abre sobre a sala dela
     const guardar = () => {
@@ -148,8 +148,9 @@
     /* ---------- sala Laboratório ---------- */
     const lab = $("sala-laboratorio");
     let desenharLab = () => {};
-    if (l) { lab.innerHTML = L.html(l); desenharLab = L.ligar(lab, l); }
-    else lab.innerHTML = `<header class="cab-sala"><h2>${esc(textos.laboratorio.pergunta)}</h2><p>Os números desta sala chegam na próxima coleta.</p></header>`;
+    let pronta = false;      // um erro só desta sala não derruba as outras
+    try { if (l) { lab.innerHTML = L.html(l); desenharLab = L.ligar(lab, l); pronta = true; } } catch (erro) { console.error(erro); }
+    if (!pronta) lab.innerHTML = `<header class="cab-sala"><h2>${esc(textos.laboratorio.pergunta)}</h2><p>Os números desta sala chegam na próxima coleta.</p></header>`;
     principal.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.modo) mudarModo(b.dataset.modo);
