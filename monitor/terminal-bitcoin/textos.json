@@ -949,10 +949,10 @@
     "Mais de 10 mil"
    ]
   },
-  "endereco": "Endereço não é pessoa. Uma corretora ou um fundo guarda em poucos endereços as moedas de muita gente, e uma pessoa pode ter vários. Quando uma corretora reorganiza os próprios endereços, uma faixa ganha e outra perde sem ninguém ter comprado nada.",
+  "endereco": "Endereço não é pessoa. Uma corretora ou um fundo guarda em poucos endereços as moedas de muita gente, e uma pessoa pode ter vários. Quando uma corretora reorganiza os próprios endereços, uma faixa cresce e outra diminui sem nenhuma negociação. E um endereço que passa de 990 para 1.010 bitcoins leva os 1.010 para a faixa de cima.",
   "recentes": "Mudar de lugar não é o mesmo que ser vendida: passar moedas entre endereços do mesmo dono também conta. Um salto em poucas semanas pode ser só uma corretora ou um fundo reorganizando o que guarda.",
   "empresa": "O custo inclui taxas. A lista é copiada à mão, e a data mostra de quando é.",
-  "fundos": "Fundo guarda bitcoins em nome de quem tem cotas. Quando a quantidade cai, houve mais resgate do que aplicação; a taxa do fundo também a reduz um pouco.",
+  "fundos": "São quatro fundos escolhidos por nós, e não todos. Fundo guarda bitcoins em nome de quem tem cotas. Quando a quantidade cai, houve mais resgate do que aplicação; a taxa do fundo também a reduz um pouco.",
   "vencido": "O último documento copiado passou do prazo, e o número saiu da página até a próxima revisão.",
   "fora": "Os fluxos diários dos fundos e as listas prontas de empresas não entram: as páginas que os reúnem não trazem licença que permita republicar. Por isso, aqui há só o que está em documento público, um a um.",
   "pesquisa": [
@@ -973,13 +973,13 @@
   ]
  },
  "derivativos": {
-  "pergunta": "Quanto do mercado é aposta com dinheiro emprestado?",
+  "pergunta": "Quem aposta com contratos, e quanto isso custa?",
   "apresenta": "Derivativo é um contrato sobre o preço do bitcoin, sem precisar ter o bitcoin. Com ele, dá para apostar mais do que se tem, na alta ou na queda.",
   "taxa": "O contrato perpétuo não tem data para acabar. Para o preço dele ficar perto do bitcoin, um lado paga uma taxa ao outro algumas vezes por dia. Aqui está a média do mês, passada para um ano. O mês em andamento só entra quando termina.",
   "abertos": "Contrato aberto é o que ainda não foi encerrado. Para cada comprado há um vendido, por isso o tamanho não diz para que lado o mercado aposta. São só duas bolsas: o total do mercado é maior. Na Binance, o valor é a média de um dia por semana.",
-  "lados": "Fundo alavancado vendido não é, necessariamente, aposta na queda. Muitos compram o bitcoin, ou cotas de um fundo, e vendem o contrato ao mesmo tempo, para ganhar a diferença entre os dois preços.",
-  "esperada": "Opção é o direito de comprar ou vender por um preço combinado. Quanto maior a oscilação esperada, mais cara ela fica, e o índice da Binance faz a conta ao contrário: do preço da opção chega à oscilação. Ele não diz a direção. É a média de um dia por semana, só das opções da Binance, e a página dela não informa o prazo que o índice cobre.",
-  "cftc": "Posição de terça-feira ou do dia útil mais próximo, divulgada dias depois. Soma o contrato comum e o micro.",
+  "lados": "Fundo alavancado vendido não é, necessariamente, aposta na queda. Pode ser parte de outra operação: comprar o bitcoin, ou cotas de um fundo, e vender o contrato ao mesmo tempo, para ganhar a diferença entre os dois preços.",
+  "esperada": "Opção é o direito de comprar ou vender por um preço combinado. Quanto maior a oscilação esperada, mais cara ela fica, e o índice da Binance faz a conta ao contrário: do preço da opção chega à oscilação. Ele não diz a direção. É a média de um dia por semana, só das opções da Binance.",
+  "cftc": "Posição de terça-feira ou do dia útil mais próximo, divulgada dias depois. Soma o contrato comum e o micro. As colunas dão menos que os contratos abertos porque a CFTC separa quem está comprado e vendido ao mesmo tempo, em vencimentos diferentes.",
   "grupos": {
    "alavancados": [
     "Fundos alavancados",

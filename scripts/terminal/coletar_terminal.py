@@ -420,6 +420,8 @@ def main() -> int:
         print(f"::warning::agenda perto do fim ({', '.join(dados['hoje']['agenda']['acabando'])}): ver o RB 14", file=sys.stderr)
     if dados["compra"] and dados["compra"]["documentos"]["vencidos"]:
         print(f"::warning::documentos da SEC vencidos ({', '.join(dados['compra']['documentos']['vencidos'])}): ver o RB 14", file=sys.stderr)
+    if dados["compra"] and dados["compra"]["documentos"]["vencendo"]:
+        print(f"::warning::documentos da SEC vencem em menos de 30 dias ({', '.join(dados['compra']['documentos']['vencendo'])}): ver o RB 14", file=sys.stderr)
     os.makedirs(os.path.dirname(os.path.abspath(SAIDA)), exist_ok=True)
     with open(SAIDA, "w", encoding="utf-8") as f:
         json.dump(dados, f, ensure_ascii=False, separators=(",", ":"))

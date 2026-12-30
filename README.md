@@ -61,7 +61,7 @@ market-lab/
 
 ## Licença dos dados
 
-O código segue a licença MIT ([`LICENSE`](LICENSE)). Exceção: os dados derivados da Coin Metrics (preço realizado, MVRV e a tabela de ciclos do painel Mercados e ciclos, e o cartão de custo do Bitcoin em Um mercado por vez) estão sob [CC BY-NC 4.0](https://raw.githubusercontent.com/coinmetrics/data/master/LICENSE), de uso não comercial. Os dados do Terminal de estudo do Bitcoin vêm do [Bitview](https://bitview.space), sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): ao reutilizar, dê o crédito a ele. Na sala Derivativos, as médias feitas com dados do [Binance Vision](https://data.binance.vision/) estão sob [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): uso não comercial, com crédito e a mesma licença.
+O código segue a licença MIT ([`LICENSE`](LICENSE)). Exceção: os dados derivados da Coin Metrics (preço realizado, MVRV e a tabela de ciclos do painel Mercados e ciclos, e o cartão de custo do Bitcoin em Um mercado por vez) estão sob [CC BY-NC 4.0](https://raw.githubusercontent.com/coinmetrics/data/master/LICENSE), de uso não comercial. Os dados do Terminal de estudo do Bitcoin, fora a sala Derivativos, vêm do [Bitview](https://bitview.space), sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): ao reutilizar, dê o crédito a ele. Na sala Derivativos, as médias feitas com dados do [Binance Vision](https://data.binance.vision/) estão sob [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): uso não comercial, com crédito e a mesma licença.
 
 ## Aviso
 

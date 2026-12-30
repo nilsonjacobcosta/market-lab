@@ -12,7 +12,7 @@
   }
   function resumo(m, t) {
     const x = extremos(m), n = (k) => t.faixas[k][1];
-    return x ? `Em 30 dias, os endereços ${n(x[0][0])} ganharam ${com(x[0][1].mudou[30])} moedas, e os ${n(x[1][0])} perderam ${com(x[1][1].mudou[30])}.` : `Existem ${num(m.total)} bitcoins, guardados em endereços de todos os tamanhos.`;
+    return x ? `Em 30 dias, os endereços ${n(x[0][0])} passaram a somar ${com(x[0][1].mudou[30])} moedas a mais, e os ${n(x[1][0])}, ${com(x[1][1].mudou[30])} a menos. Parte disso é só endereço que mudou de faixa.` : `Existem ${num(m.total)} bitcoins, guardados em endereços de todos os tamanhos.`;
   }
   function montar(t, base, d) {
     if (!d.compra) return null;
@@ -28,16 +28,16 @@
   }
   function empresa(k) {
     const e = k.empresa, tabela = raiz.ComumPorMercado.tabela; if (!e) return `<p>${esc(k.T.vencido)}</p>`;
-    const l = [...e.fins_de_ano, [e.em, e.bitcoins]].map(([dia, q], i, v) => [dataBR(tDe(dia)), num(q), i ? sinal(q - v[i - 1][1]) : "–"]).slice(1).reverse(), dif = e.preco_contra_custo;
+    const l = [...e.fins_de_ano, [e.em, e.bitcoins]].map(([dia, q], i, v) => [dataBR(tDe(dia)), num(q), i ? sinal(q - v[i - 1][1]) : "–"]).slice(1).reverse(), dif = e.preco_contra_custo, perto = Math.abs(dif) < 0.5;
     return `<p class="grande"><strong>${num(e.bitcoins)}</strong> bitcoins em ${dataBR(tDe(e.em))}, ou ${num(e.bitcoins / k.m.total * 100, 1)}% de todos os que existem.</p>
-      <p>Ela pagou em média US$${NB}${num(e.custo_medio)} por bitcoin. O preço está ${num(Math.abs(dif), 0)}% ${dif < 0 ? "abaixo" : "acima"} disso.</p>${tabela(["Data", "Bitcoins", "Desde a anterior"], l)}
+      <p>Ela pagou em média US$${NB}${num(e.custo_medio)} por bitcoin. O preço está ${perto ? "praticamente igual a isso" : `${num(Math.abs(dif), 0)}% ${dif < 0 ? "abaixo" : "acima"} disso`}.</p>${tabela(["Data", "Bitcoins", "Desde a anterior"], l)}
       <p class="nota">Documentos da empresa na SEC: <a href="${esc(e.url)}" rel="noopener">${dataBR(tDe(e.em))}</a> e <a href="${esc(e.url_fins_de_ano)}" rel="noopener">fins de ano</a>. ${esc(k.T.empresa)}</p>`;
   }
   function fundos(k) {
     const f = k.fundos; if (!f) return `<p>${esc(k.T.vencido)}</p>`;
     const s = (c) => f.itens.reduce((a, x) => a + x[c], 0), dif = s("agora") - s("antes");
-    return `<p>De ${dataBR(tDe(f.de))} a ${dataBR(tDe(f.ate))}, os ${num(f.itens.length)} fundos juntos ${dif === 0 ? "ficaram com a mesma quantidade" : `${dif < 0 ? "perderam" : "ganharam"} ${com(dif)} bitcoins e ficaram com ${num(s("agora"))}`}.</p>
-      <div class="rol" tabindex="0" role="region" aria-label="Bitcoins de cada fundo">${raiz.ComumPorMercado.tabela(["Fundo", dataBR(tDe(f.de)), dataBR(tDe(f.ate)), "Mudança"], [...f.itens.map((x) => [x.nome, num(x.antes), num(x.agora), sinal(x.agora - x.antes)]), ["Soma", num(s("antes")), num(s("agora")), sinal(dif)]])}</div>
+    return `<p>De ${dataBR(tDe(f.de))} a ${dataBR(tDe(f.ate))}, os ${num(f.itens.length)} fundos juntos ${dif === 0 ? "ficaram com a mesma quantidade" : `ficaram com ${com(dif)} bitcoins ${dif < 0 ? "a menos" : "a mais"}: ${num(s("agora"))} ao todo`}.</p>
+      <div class="rol" tabindex="0" role="region" aria-label="Bitcoins de cada fundo">${raiz.ComumPorMercado.tabela(["Fundo", dataBR(tDe(f.de)), dataBR(tDe(f.ate)), "Mudança"], [...f.itens.map((x) => [x.nome, num(x.antes), num(x.agora), sinal(x.agora - x.antes)]), ["Soma destes fundos", num(s("antes")), num(s("agora")), sinal(dif)]])}</div>
       <p class="nota">Relatórios trimestrais na SEC: ${f.itens.map((x) => `<a href="${esc(x.url)}" rel="noopener">${esc(x.nome.replace(/.*\((.+)\)$/, "$1"))}</a>`).join(", ")}. ${esc(k.T.fundos)}</p>`;
   }
   function html(k) {
@@ -49,8 +49,8 @@
       <section class="parte c-tempo" aria-labelledby="h-ctempo">${cab("h-ctempo", "Como cada faixa mudou", true)}<div class="controles"><div class="seg" role="group" aria-label="Faixa de saldo" data-compra>${k.ids.map((id) => `<button type="button" data-v="${id}">${esc(T.faixas[id][2])}</button>`).join("")}</div></div>
         <p data-o="faixa" aria-live="polite"></p><div data-g="faixa"></div><p class="nota">Parte de todos os bitcoins que existiam em cada semana, em endereços daquele tamanho.</p></section>
       <section class="parte c-empresa" aria-labelledby="h-cempresa">${cab("h-cempresa", k.empresa ? `Uma empresa: ${esc(k.empresa.nome)}` : "Uma empresa", false)}${empresa(k)}</section>
-      <section class="parte c-fundos" aria-labelledby="h-cfundos">${cab("h-cfundos", "Fundos negociados em bolsa nos EUA", false)}${fundos(k)}</section>
-      <section class="parte c-recentes" aria-labelledby="h-crecentes">${cab("h-crecentes", "Moedas que mudaram de lugar há pouco", true)}<p class="grande"><strong>${num(r.parte, 0)}%</strong> das moedas se moveram nos últimos 150 dias.</p><p>${r.mudou[30] == null ? "" : `Em 30 dias, esse grupo ${r.mudou[30] < 0 ? "encolheu" : "cresceu"} ${com(r.mudou[30])} moedas.`} ${esc(T.recentes)}</p><div data-g="recentes"></div></section>
+      <section class="parte c-fundos" aria-labelledby="h-cfundos">${cab("h-cfundos", k.fundos ? `${num(k.fundos.itens.length)} fundos negociados em bolsa nos EUA` : "Fundos negociados em bolsa nos EUA", false)}${fundos(k)}</section>
+      <section class="parte c-recentes" aria-labelledby="h-crecentes">${cab("h-crecentes", "Moedas que mudaram de lugar há pouco", true)}<p class="grande"><strong>${num(r.parte, 0)}%</strong> das moedas se moveram nos últimos 150 dias.</p><p>${r.mudou[30] == null ? "" : `Em 30 dias, esse grupo ${r.mudou[30] === 0 ? "não mudou" : `${r.mudou[30] < 0 ? "encolheu" : "cresceu"} ${com(r.mudou[30])} moedas`}.`} ${esc(T.recentes)}</p><div data-g="recentes"></div></section>
       <section class="parte c-pesq" aria-labelledby="h-cpesq">${cab("h-cpesq", "O que a pesquisa diz, e o que ficou de fora", false)}<div class="pesquisa">${T.pesquisa.map((q) => `<p>${esc(`Nível ${q.nivel} (${k.base.niveis[q.nivel]})`)}: ${esc(q.texto)}</p><p class="nota">${q.refs.map(estudo).join("; ")}.</p>`).join("")}</div><p>${esc(T.fora)}</p></section></div>`;
   }
   function ligar(host, k) {
@@ -61,7 +61,7 @@
       linhas: [{id: n, nome: nome(), curto: nome(), cor: "--marca", corTexto: "--l1", largura: 2.4, pts: pts()}], ler: (x, l) => ({titulo: dataBR(x), linhas: l.map(([, v]) => ["Parte das moedas", `${num(v, 1)}%`])})}), fala); };
     criarEm("faixa", () => k.partes[e.faixa], () => k.T.faixas[e.faixa][2], () => `Parte dos bitcoins em endereços ${k.T.faixas[e.faixa][1]}, por semana, desde 2012. Use as setas para ler.`);
     criarEm("recentes", () => k.recentes, () => "Recentes", () => "Parte dos bitcoins que se moveram nos 150 dias anteriores, por semana, desde 2012. Use as setas para ler.");
-    const escrever = () => { const p = k.partes[e.faixa].map((q) => q[1]), x = k.m.faixas[e.faixa]; host.querySelectorAll("[data-compra] button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === e.faixa)));
+    const escrever = () => { const x = k.m.faixas[e.faixa], p = [...k.partes[e.faixa].map((q) => q[1]), x.parte]; host.querySelectorAll("[data-compra] button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === e.faixa)));
       host.querySelector('[data-o="faixa"]').textContent = `Os endereços ${k.T.faixas[e.faixa][1]} guardam ${num(x.parte, 1)}% das moedas. Desde 2012, a parte foi de ${num(Math.min(...p), 1)}% a ${num(Math.max(...p), 1)}%.`; };
     const pintar = () => Object.values(desenhos).forEach((f) => f());
     escrever(); pintar();

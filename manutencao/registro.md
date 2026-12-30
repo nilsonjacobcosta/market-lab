@@ -253,3 +253,6 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 - As oito salas estão prontas. **Quem compra**: moedas por tamanho de endereço, uma empresa e quatro fundos dos EUA, e moedas movidas há pouco. **Derivativos**: taxa dos contratos perpétuos, contratos abertos, posições por grupo na CME e oscilação esperada pelas opções. Contas em `scripts/terminal/compra.py` e `derivativos.py`.
 - Fontes novas: Binance Vision (só médias, CC BY-NC-SA 4.0) e CFTC, por rotina; SEC, à mão, em `documentos.json`. Termos lidos em 30/12/2026.
 - Fora por falta de permissão para republicar: Deribit, OKX, Bybit, Coinbase, site da CME, Glassnode e CryptoQuant (os termos dela se contradizem).
+- Revisão por um avaliador de IA que não viu a construção. Nenhum erro nas contas que ele pôde refazer. O achado mais sério, já corrigido: com a rede lenta, a sala Derivativos podia gastar o tempo da rotina e impedir a publicação das outras. Agora ela tem limite de 5 minutos e continua na coleta seguinte. Também corrigidos: histórico perdido quando uma série vencia, licença da Binance ausente no arquivo publicado e frases que sugeriam compra e venda.
+- Sem segunda conferência: os números copiados da SEC e os valores da Binance contra os arquivos originais.
+- Falta conferir em celular real, em leitor de tela e no Safari.

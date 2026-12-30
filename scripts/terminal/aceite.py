@@ -294,7 +294,18 @@ def tirar_salas_com_erro(d: dict) -> list[str]:
             erros = conferir(d)
         except Exception as e:  # noqa: BLE001
             erros = [f"{type(e).__name__}: {e}"]
-        if erros:
+        if erros and k == "derivativos":   # tira só a série com erro: as outras não precisam ser baixadas de novo
+            for q in ("cme", "taxa", "abertos", "esperada"):
+                so = {**d, k: {**dict.fromkeys(("cme", "taxa", "abertos", "esperada")), q: d[k].get(q)}}
+                try:
+                    ruim = conferir(so)
+                except Exception:  # noqa: BLE001
+                    ruim = True
+                if ruim:
+                    d[k][q] = None
+            d[k].pop("parte_das_moedas", None)
+            avisos.append(f"{nome}, série fora desta coleta: {'; '.join(erros[:3])}")
+        elif erros:
             d[k] = None
             avisos.append(f"{nome} fora desta coleta: {'; '.join(erros[:3])}")
     return avisos

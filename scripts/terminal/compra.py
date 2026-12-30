@@ -38,7 +38,7 @@ def documentos(preco: float, fim: int, caminho: str = DOCUMENTOS) -> dict:
     with open(caminho, encoding="utf-8") as f:
         d = json.load(f)
     e, f_ = d["empresa"], d["fundos"]
-    out = {"conferido_em": d["conferido_em"], "empresa": None, "fundos": None, "vencidos": []}
+    out = {"conferido_em": d["conferido_em"], "empresa": None, "fundos": None, "vencidos": [], "vencendo": [x["nome"] for x, em, p in ((e, e["em"], VENCE_EMPRESA), ({"nome": "fundos"}, f_["ate"], VENCE_FUNDOS)) if p - 30 < fim - c.indice(em) <= p]}
     if fim - c.indice(e["em"]) <= VENCE_EMPRESA:
         out["empresa"] = {**e, "preco_contra_custo": round((preco / e["custo_medio"] - 1) * 100, 1), "prazo": VENCE_EMPRESA}
     else:

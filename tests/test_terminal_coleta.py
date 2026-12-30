@@ -679,6 +679,7 @@ class CompraTests(unittest.TestCase):
     def test_documento_vencido_sai(self):
         d = compra.documentos(37670.0, c.indice("2026-12-29"))
         self.assertEqual((d["empresa"]["preco_contra_custo"], d["vencidos"]), (-50.0, []))
+        self.assertEqual(compra.documentos(50000.0, c.indice("2027-04-10"))["vencendo"], ["Strategy"])
         d = compra.documentos(50000.0, c.indice("2027-12-29"))
         self.assertEqual((d["empresa"], d["fundos"], len(d["vencidos"])), (None, None, 2))
 
@@ -711,14 +712,14 @@ class DerivativosTests(unittest.TestCase):
                 return _zip("calc_time,funding_interval_hours,last_funding_rate", *[f"{i},8,0.0001" for i in range(90)])
             if "BVOL" in u:
                 return _zip("calc_time,symbol,index_value", *["1,B,60.04"] * 43200)
-            return _zip("create_time,symbol,sum_open_interest", *[f"{i // 2},BTCUSDT,{100 + i // 2}" for i in range(576)])
+            return _zip("create_time,symbol,sum_open_interest", *[f"{i // 2},BTCUSDT,{10000 + i // 2}" for i in range(576)])
         return buscar
 
     def test_leitura_e_contas(self):
         pedidos = []; r = derivativos.coletar(self.FIM, None, self.fonte(pedidos))
         self.assertEqual(r["avisos"], [])
         self.assertEqual((r["taxa"]["em"], r["taxa"]["valor"]), ("2021-01-01", 10.95), "0,01% três vezes por dia são 10,95% ao ano")
-        self.assertEqual((r["abertos"]["em"], r["abertos"]["valor"]), ("2021-02-09", 244), "linha repetida conta uma vez")
+        self.assertEqual((r["abertos"]["em"], r["abertos"]["valor"]), ("2021-02-09", 10144), "linha repetida conta uma vez")
         self.assertEqual((r["cme"]["abertos"], r["cme"]["saldo"]["alavancados"], r["cme"]["lados"]["gestores"]["comprado"]), ([510], [-153], 153), "contrato comum vale 5, e o micro, 0,1")
         self.assertEqual(len(pedidos), 2 + 13 + 24); self.assertEqual((r["cme"]["opcoes"], r["esperada"]), (0, None))
         pedidos.clear(); de_novo = derivativos.coletar(self.FIM + 7, r, self.fonte(pedidos))
@@ -734,8 +735,39 @@ class DerivativosTests(unittest.TestCase):
             raise OSError("fora do ar")
         q = derivativos.coletar(self.FIM + 1, r, cai)
         self.assertEqual((q["cme"], len(q["avisos"])), (r["cme"], 2), "o que já foi publicado continua até vencer")
-        self.assertEqual(derivativos.coletar(self.FIM + 90, r, cai)["cme"], None)
+        velho = derivativos.coletar(self.FIM + 90, r, self.fonte(pedidos := [], ("daily/metrics",)))
+        self.assertEqual(velho["abertos"]["em"], "2021-02-02", "vencida, a série continua no arquivo; a página a esconde")
+        pedidos.clear(); derivativos.coletar(self.FIM + 91, velho, self.fonte(pedidos, ("daily/metrics",)))
+        self.assertLess(len(pedidos), 12, "e não é baixada de novo")
         self.assertIsNone(derivativos.montar({"cme": None, "taxa": None, "abertos": None, "esperada": None}, 1.0, []))
+
+    def test_rede_lenta_para_no_limite_e_continua_depois(self):
+        agora, pedidos = [0.0], []
+        def lenta(u):
+            agora[0] += 40
+            return self.fonte(pedidos)(u)
+        r = derivativos.coletar(self.FIM, None, lenta, lambda: agora[0])
+        self.assertLessEqual(agora[0], derivativos.LIMITE + 120); self.assertTrue(any("o tempo acabou" in a for a in r["avisos"]))
+        feitos = len(r["taxa"]["serie"]); self.assertGreater(feitos, 0)
+        q = derivativos.coletar(self.FIM, r, self.fonte(pedidos)); self.assertEqual((len(q["taxa"]["serie"]), q["avisos"]), (13, []))
+
+    def test_valor_absurdo_e_relatorio_de_opcoes_fora_nao_derrubam_a_sala(self):
+        def torta(u):
+            if "fundingRate-2020-05" in u:
+                return _zip("calc_time,funding_interval_hours,last_funding_rate", *[f"{i},8,9" for i in range(90)])
+            if "yw9f" in u:
+                raise OSError("fora do ar")
+            return self.fonte([])(u)
+        r = derivativos.coletar(self.FIM, None, torta)
+        self.assertEqual((r["taxa"]["serie"][4], r["cme"]["abertos"], r["cme"]["opcoes"], len(r["avisos"])), (None, [510], None, 2))
+
+    def test_semana_sem_um_dos_contratos_nao_entra(self):
+        x = lambda d, k: {"report_date_as_yyyy_mm_dd": d, "cftc_contract_market_code": k, "open_interest_all": "100"}  # noqa: E731
+        r = derivativos.cme([x("2021-01-05", "133741"), x("2021-01-12", "133741"), x("2021-01-12", "133742"), x("2021-01-19", "133741")], self.FIM)
+        self.assertEqual((r["dias"], r["abertos"]), (["2021-01-05", "2021-01-12"], [500, 510]))
+
+    def test_licenca_no_arquivo_publicado(self):
+        self.assertIn("CC BY-NC-SA 4.0", AMOSTRA["derivativos"]["licencas"]["taxa"])
 
     def test_oscilacao_esperada_e_ocorrida(self):
         self.assertEqual(derivativos.esperada_do_dia([{"index_value": "60.04"}] * 43200), 60.0); self.assertIsNone(derivativos.esperada_do_dia([{"index_value": "60"}] * 100))
