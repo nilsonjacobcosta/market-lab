@@ -26,14 +26,12 @@
     return `<ul class="faixas">${k.ids.map((id) => { const x = k.m.faixas[id]; return `<li><b>${esc(k.T.faixas[id][0])}</b><span class="barra-f" aria-hidden="true"><i style="width:${(x.parte / teto * 100).toFixed(1)}%"></i></span><strong>${num(x.parte, 1)}%</strong>
       <span class="mud"><span>${sinal(x.mudou[30])}</span> <small>em 30 dias</small></span><span class="mud so-av2"><span>${sinal(x.mudou[365])}</span> <small>em 1 ano</small></span></li>`; }).join("")}</ul>`;
   }
-  // abre o formulário no GitHub; a página não guarda chave nem dispara nada
-  const botao = (rotina, oQue) => `<p><a class="atualiza" href="https://github.com/nilsonjacobcosta/market-lab/actions/workflows/${rotina}" target="_blank" rel="noopener" title="Abre o formulário no GitHub (só o administrador consegue rodar)">Atualizar ${oQue}<span class="sr"> (abre o formulário no GitHub; só o administrador consegue rodar)</span></a></p>`;
   function empresa(k) {
-    const e = k.empresa, tabela = raiz.ComumPorMercado.tabela; if (!e) return `<p>${esc(k.T.vencido)}</p>${botao("sec-strategy.yml", "números da empresa")}`;
+    const e = k.empresa, tabela = raiz.ComumPorMercado.tabela; if (!e) return `<p>${esc(k.T.vencido)}</p>`;
     const l = [...e.fins_de_ano, [e.em, e.bitcoins]].map(([dia, q], i, v) => [dataBR(tDe(dia)), num(q), i ? sinal(q - v[i - 1][1]) : "–"]).slice(1).reverse(), dif = e.preco_contra_custo, perto = Math.abs(dif) < 0.5;
     return `<p class="grande"><strong>${num(e.bitcoins)}</strong> bitcoins em ${dataBR(tDe(e.em))}, ou ${num(e.bitcoins / k.m.total * 100, 1)}% de todos os que existem.</p>
       <p>Ela pagou em média US$${NB}${num(e.custo_medio)} por bitcoin. O preço está ${perto ? "praticamente igual a isso" : `${num(Math.abs(dif), 0)}% ${dif < 0 ? "abaixo" : "acima"} disso`}.</p>${tabela(["Data", "Bitcoins", "Desde a anterior"], l)}
-      <p class="nota">Documentos da empresa na SEC: <a href="${esc(e.url)}" rel="noopener">${dataBR(tDe(e.em))}</a> e <a href="${esc(e.url_fins_de_ano)}" rel="noopener">fins de ano</a>. ${esc(k.T.empresa)}</p>${botao("sec-strategy.yml", "números da empresa")}`;
+      <p class="nota">Documentos da empresa na SEC: <a href="${esc(e.url)}" rel="noopener">${dataBR(tDe(e.em))}</a> e <a href="${esc(e.url_fins_de_ano)}" rel="noopener">fins de ano</a>. ${esc(k.T.empresa)}</p>`;
   }
   // o fundo que tem número diário; a comparação com o fim do ano usa o documento da SEC
   function fundo(k) {
@@ -45,10 +43,10 @@
       <div data-g="fundo"></div><p class="nota">${esc(k.T.fundo)} Fonte: <a href="${esc(f.url)}" rel="noopener">CoinBucha</a>.</p>`;
   }
   function fundos(k) {
-    const f = k.fundos; if (!f) return `<p>${esc(k.T.vencido)}</p>${botao("sec-fundos.yml", "números dos fundos")}`;
+    const f = k.fundos; if (!f) return `<p>${esc(k.T.vencido)}</p>`;
     return `<p class="retrato"><b>Retrato de ${dataBR(tDe(f.ate))}, há ${num(Math.floor((Date.now() - tDe(f.ate)) / DIA))} dias.</b> A situação de hoje pode ser outra.</p>
       <div class="rol" tabindex="0" role="region" aria-label="Bitcoins de cada fundo">${raiz.ComumPorMercado.tabela(["Fundo", dataBR(tDe(f.de)), dataBR(tDe(f.ate)), "Mudança"], f.itens.map((x) => [x.nome, num(x.antes), num(x.agora), sinal(x.agora - x.antes)]))}</div>
-      <p class="nota">Relatórios trimestrais na SEC: ${f.itens.map((x) => `<a href="${esc(x.url)}" rel="noopener">${esc(x.nome.replace(/.*\((.+)\)$/, "$1"))}</a>`).join(", ")}. ${esc(k.T.fundos)}</p>${botao("sec-fundos.yml", "números dos fundos")}`;
+      <p class="nota">Relatórios trimestrais na SEC: ${f.itens.map((x) => `<a href="${esc(x.url)}" rel="noopener">${esc(x.nome.replace(/.*\((.+)\)$/, "$1"))}</a>`).join(", ")}. ${esc(k.T.fundos)}</p>`;
   }
   function html(k) {
     const {T, m} = k, r = m.recentes, estudo = (id) => { const x = k.refs[id]; return `${esc(x.texto)}, <a href="https://doi.org/${esc(x.doi)}" rel="noopener">DOI ${esc(x.doi)}</a>`; };
