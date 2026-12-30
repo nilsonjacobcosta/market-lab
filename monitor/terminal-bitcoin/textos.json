@@ -258,6 +258,9 @@
  },
  "sem_estudo": "medida criada por analistas do setor. Em busca de 25/12/2026, não localizamos estudo revisado por pares que a teste.",
  "refs": {
+  "mazur": {"texto": "Mazur e Polyzos (2025), Journal of Alternative Investments, 27(4)", "doi": "10.3905/jai.2025.1.239"},
+  "guliyev": {"texto": "Guliyev e Ahmadova (2025), Ledger, 10, 154–172", "doi": "10.5195/ledger.2025.393"},
+  "schmeling": {"texto": "Schmeling, Schrimpf e Todorov (2023), BIS Working Papers, 1087, documento oficial, revisto em 2025", "url": "https://www.bis.org/publ/work1087.htm"},
   "karau": {"texto": "Karau (2023), Journal of International Money and Finance, 137, 102880", "doi": "10.1016/j.jimonfin.2023.102880"},
   "adrian": {"texto": "Adrian, Iyer e Qureshi (2022), FMI, blog oficial, 11/01/2022", "url": "https://www.imf.org/en/blogs/articles/2022/01/11/crypto-prices-move-more-in-sync-with-stocks-posing-new-risks"},
   "iyer": {"texto": "Iyer (2022), FMI, Global Financial Stability Notes, 2022/01", "doi": "10.5089/9781616358068.065"},
@@ -907,6 +910,114 @@
     "refs": [
      "liuyuan",
      "kumar"
+    ]
+   }
+  ]
+ },
+ "compra": {
+  "pergunta": "Quem guarda os bitcoins, e quem aumentou?",
+  "apresenta": "A rede mostra quanto há em cada endereço, mas não de quem ele é. Os documentos oficiais mostram o dono, com atraso.",
+  "faixas": {
+   "ate_1": [
+    "Até 1 bitcoin",
+    "com até 1 bitcoin",
+    "Até 1"
+   ],
+   "de_1_a_10": [
+    "De 1 a 10",
+    "de 1 a 10 bitcoins",
+    "1 a 10"
+   ],
+   "de_10_a_100": [
+    "De 10 a 100",
+    "de 10 a 100 bitcoins",
+    "10 a 100"
+   ],
+   "de_100_a_1mil": [
+    "De 100 a mil",
+    "de 100 a mil bitcoins",
+    "100 a mil"
+   ],
+   "de_1mil_a_10mil": [
+    "De mil a 10 mil",
+    "de mil a 10 mil bitcoins",
+    "Mil a 10 mil"
+   ],
+   "mais_de_10mil": [
+    "Mais de 10 mil",
+    "com mais de 10 mil bitcoins",
+    "Mais de 10 mil"
+   ]
+  },
+  "endereco": "Endereço não é pessoa. Uma corretora ou um fundo guarda em poucos endereços as moedas de muita gente, e uma pessoa pode ter vários. Quando uma corretora reorganiza os próprios endereços, uma faixa ganha e outra perde sem ninguém ter comprado nada.",
+  "recentes": "Mudar de lugar não é o mesmo que ser vendida: passar moedas entre endereços do mesmo dono também conta.",
+  "empresa": "O custo inclui taxas. A lista é copiada à mão, e a data mostra de quando é.",
+  "fundos": "Fundo guarda bitcoins em nome de quem tem cotas. Quando a quantidade cai, houve mais resgate do que aplicação; a taxa do fundo também a reduz um pouco.",
+  "vencido": "O último documento copiado passou do prazo, e o número saiu da página até a próxima revisão.",
+  "fora": "Os fluxos diários dos fundos e as listas prontas de empresas não entram: as páginas que os reúnem não trazem licença que permita republicar. Por isso, aqui há só o que está em documento público, um a um.",
+  "pesquisa": [
+   {
+    "nivel": "B",
+    "texto": "um estudo sobre o começo dos fundos de bitcoin nos EUA viu o dinheiro que entrava neles e o preço andarem juntos. Os autores tratam a entrada como o principal fator do período, que foi curto. Andar junto não prova quem puxou quem.",
+    "refs": [
+     "mazur"
+    ]
+   },
+   {
+    "nivel": "B",
+    "texto": "outro estudo encontrou uma ligação de longo prazo entre o patrimônio desses fundos e o preço. Parte dela é esperada, porque o patrimônio é medido pelo próprio preço.",
+    "refs": [
+     "guliyev"
+    ]
+   }
+  ]
+ },
+ "derivativos": {
+  "pergunta": "Quanto do mercado é aposta com dinheiro emprestado?",
+  "apresenta": "Derivativo é um contrato sobre o preço do bitcoin, sem precisar ter o bitcoin. Com ele, dá para apostar mais do que se tem, na alta ou na queda.",
+  "taxa": "O contrato perpétuo não tem data para acabar. Para o preço dele ficar perto do bitcoin, um lado paga uma taxa ao outro algumas vezes por dia. Aqui está a média do mês, passada para um ano. O mês em andamento só entra quando termina.",
+  "abertos": "Contrato aberto é o que ainda não foi encerrado. Para cada comprado há um vendido, por isso o tamanho não diz para que lado o mercado aposta. São só duas bolsas: o total do mercado é maior. Na Binance, o valor é a média de um dia por semana.",
+  "lados": "Fundo alavancado vendido não é, necessariamente, aposta na queda. Muitos compram o bitcoin, ou cotas de um fundo, e vendem o contrato ao mesmo tempo, para ganhar a diferença entre os dois preços.",
+  "cftc": "Posição de terça-feira ou do dia útil mais próximo, divulgada dias depois. Soma o contrato comum e o micro.",
+  "grupos": {
+   "alavancados": [
+    "Fundos alavancados",
+    "Alavancados",
+    "fundos que operam com dinheiro emprestado, como os hedge funds."
+   ],
+   "gestores": [
+    "Gestores de recursos",
+    "Gestores",
+    "fundos de investimento, de pensão e seguradoras."
+   ],
+   "bancos": [
+    "Bancos e corretoras",
+    "Bancos",
+    "fazem a ponte entre os clientes e costumam ficar do lado oposto ao deles."
+   ],
+   "outros": [
+    "Outros grandes",
+    "Outros",
+    "empresas e investidores grandes que não cabem nos outros grupos."
+   ],
+   "pequenos": [
+    "Participantes pequenos",
+    "Pequenos",
+    "quem tem posição abaixo do tamanho que a CFTC manda informar."
+   ]
+  },
+  "vencido": "Este número não veio ou passou do prazo nesta coleta.",
+  "fora": [
+   "Liquidações: não há fonte pública que some todas as corretoras. As que divulgam mostram só as próprias, ao vivo.",
+   "Opções e volatilidade esperada: a Deribit, principal bolsa de opções de bitcoin, só permite uso pessoal dos dados dela.",
+   "Taxa e contratos de outras corretoras: OKX, Bybit e Coinbase pedem autorização por escrito para republicar. Aqui, a taxa é só da Binance."
+  ],
+  "pesquisa": [
+   {
+    "nivel": "B",
+    "texto": "um texto para discussão do BIS mediu a distância entre o preço do contrato e o do bitcoin. Ela já ficou acima de 10% ao ano, em média, muito mais que em ações ou moedas. Os autores ligam isso a investidores menores que seguem a alta com dinheiro emprestado e à falta de quem faça a operação contrária.",
+    "refs": [
+     "schmeling"
     ]
    }
   ]

@@ -32,6 +32,7 @@ import sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
+import contas as c  # noqa: E402
 import laboratorio  # noqa: E402
 CATALOGO = os.path.join(AQUI, "catalogo.json")
 ATRASO_MAXIMO, SEGUNDA_FONTE_VELHA = 3, 21   # dias
@@ -251,7 +252,7 @@ def _compra(d: dict) -> list[str]:
     if any(len(x["serie"]) != n or any(y is not None and not 0 <= y <= 100 for y in x["serie"]) or x["moedas"] < 0 for x in [*f.values(), m["recentes"]]):
         erros.append("quem compra: parte fora de 0 a 100 ou série de outro tamanho")
     e, q = m["documentos"]["empresa"], m["documentos"]["fundos"]
-    if e and (abs(e["custo_total"] / e["bitcoins"] / e["custo_medio"] - 1) > 0.01 or e["fins_de_ano"][-1][0] >= e["em"] or e["em"] > d["ultimo_dia"]):
+    if e and (abs(e["custo_total"] / e["bitcoins"] / e["custo_medio"] - 1) > 0.01 or e["fins_de_ano"][-1][0] >= e["em"] or c.indice(e["em"]) > c.indice(d["ultimo_dia"]) + 5):   # o documento pode sair com o preço atrasado
         erros.append("quem compra: o custo médio da empresa não bate com o total, ou a data está errada")
     if q and (q["de"] >= q["ate"] or any(not 0 < x[k] < 5e6 for x in q["itens"] for k in ("antes", "agora"))):
         erros.append("quem compra: quantidade ou data dos fundos fora do esperado")

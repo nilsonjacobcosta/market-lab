@@ -13,6 +13,7 @@ import sys
 import tempfile
 import time
 import unittest
+import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -22,7 +23,7 @@ PASTA = RAIZ / "scripts" / "terminal"
 
 def carregar():
     """Importa os módulos da pasta sem deixar rastro: scripts/mercados também tem um aceite.py, e os testes rodam juntos."""
-    antes, nomes = sys.path[:], ("aceite", "contas", "hoje", "laboratorio", "mineracao", "volta", "coletar_terminal", "gerar_amostra")
+    antes, nomes = sys.path[:], ("aceite", "compra", "contas", "derivativos", "hoje", "laboratorio", "mineracao", "volta", "coletar_terminal", "gerar_amostra")
     guardados = {n: sys.modules.pop(n) for n in nomes if n in sys.modules}
     sys.path.insert(0, str(PASTA))
     try:
@@ -34,7 +35,7 @@ def carregar():
         sys.path[:] = antes
 
 
-aceite, c, hoje, lab, mineracao, volta, t, gerar_amostra = carregar()
+aceite, compra, c, derivativos, hoje, lab, mineracao, volta, t, gerar_amostra = carregar()
 lab.SORTEIOS = 200   # bastam para os testes; o protocolo usa 10.000
 CAT = json.loads((PASTA / "catalogo.json").read_text(encoding="utf-8"))
 AGORA = gerar_amostra.AGORA
@@ -659,6 +660,91 @@ class VoltaTests(unittest.TestCase):
         i = c.indice
         self.assertEqual(volta.ha_um_ano([(i("2025-11-01"), 1), (i("2026-11-01"), 2)]), 1)
         self.assertIsNone(volta.ha_um_ano([(i("2025-10-01"), 1), (i("2025-12-01"), 1), (i("2026-11-01"), 2)]), "falta o mês: não vale o vizinho")
+
+
+class CompraTests(unittest.TestCase):
+    def test_faixas_somam_o_total_e_a_menor_sai_por_diferenca(self):
+        m = AMOSTRA["compra"]
+        self.assertAlmostEqual(sum(x["parte"] for x in m["faixas"].values()), 100, delta=0.05)
+        r = compra.resumo([10.0] * 400 + [None, 14.0], [100.0] * 402, 401)
+        self.assertEqual(r, {"moedas": 14, "parte": 14.0, "mudou": {"30": 4, "365": 4}})
+
+    def test_recentes_e_antigas_tem_de_somar_o_total(self):
+        s = gerar_amostra.saldos(BRUTAS); s["lth_supply"][-5] *= 1.1
+        with self.assertRaises(ValueError):
+            compra.montar(BRUTAS["price_close"], s, [0], "2012-01-01")
+
+    def test_documento_vencido_sai(self):
+        d = compra.documentos(37670.0, c.indice("2026-12-29"))
+        self.assertEqual((d["empresa"]["preco_contra_custo"], d["vencidos"]), (-50.0, []))
+        d = compra.documentos(50000.0, c.indice("2027-12-29"))
+        self.assertEqual((d["empresa"], d["fundos"], len(d["vencidos"])), (None, None, 2))
+
+    def test_os_documentos_de_verdade(self):
+        d = json.loads(Path(compra.DOCUMENTOS).read_text(encoding="utf-8")); e = d["empresa"]
+        self.assertAlmostEqual(e["custo_total"] / e["bitcoins"] / e["custo_medio"], 1, delta=0.005)
+        urls = [e["url"], e["url_fins_de_ano"], *[x["url"] for x in d["fundos"]["itens"]]]
+        self.assertTrue(all(u.startswith("https://www.sec.gov/Archives/edgar/data/") for u in urls))
+
+
+def _zip(*linhas):
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        z.writestr("x.csv", "\n".join(linhas))
+    return b.getvalue()
+
+
+class DerivativosTests(unittest.TestCase):
+    FIM = c.indice("2021-02-10")
+
+    def fonte(self, pedidos, sem=()):
+        cme = [{"report_date_as_yyyy_mm_dd": "2021-02-02T00:00:00.000", "cftc_contract_market_code": k, "open_interest_all": "100", "lev_money_positions_long": "10", "lev_money_positions_short": "40", "asset_mgr_positions_long": "30"} for k in ("133741", "133742")]
+        def buscar(u):
+            pedidos.append(u)
+            if any(x in u for x in sem):
+                return None
+            if "cftc" in u:
+                return json.dumps(cme).encode()
+            if "fundingRate" in u:
+                return _zip("calc_time,funding_interval_hours,last_funding_rate", *[f"{i},8,0.0001" for i in range(90)])
+            return _zip("create_time,symbol,sum_open_interest", *[f"{i // 2},BTCUSDT,{100 + i // 2}" for i in range(576)])
+        return buscar
+
+    def test_leitura_e_contas(self):
+        pedidos = []; r = derivativos.coletar(self.FIM, None, self.fonte(pedidos))
+        self.assertEqual(r["avisos"], [])
+        self.assertEqual((r["taxa"]["em"], r["taxa"]["valor"]), ("2021-01-01", 10.95), "0,01% três vezes por dia são 10,95% ao ano")
+        self.assertEqual((r["abertos"]["em"], r["abertos"]["valor"]), ("2021-02-09", 244), "linha repetida conta uma vez")
+        self.assertEqual((r["cme"]["abertos"], r["cme"]["saldo"]["alavancados"], r["cme"]["lados"]["gestores"]["comprado"]), ([510], [-153], 153), "contrato comum vale 5, e o micro, 0,1")
+        self.assertEqual(len(pedidos), 1 + 13 + 24)
+        pedidos.clear(); de_novo = derivativos.coletar(self.FIM + 7, r, self.fonte(pedidos))
+        self.assertEqual(len(pedidos), 2, "só a CFTC e a terça-feira nova")
+        self.assertEqual(de_novo["abertos"]["serie"][:-1], r["abertos"]["serie"])
+
+    def test_arquivo_que_falta_e_fonte_que_cai(self):
+        pedidos = []; r = derivativos.coletar(self.FIM, None, self.fonte(pedidos, ("2021-02-09", "2020-10-06")))
+        self.assertEqual((r["abertos"]["em"], r["abertos"]["serie"][-1]), ("2021-02-02", None))
+        pedidos.clear(); derivativos.coletar(self.FIM, r, self.fonte(pedidos))
+        self.assertTrue(any("2021-02-09" in u for u in pedidos)); self.assertFalse(any("2020-10-06" in u for u in pedidos), "furo antigo não é pedido todo dia")
+        def cai(u):
+            raise OSError("fora do ar")
+        q = derivativos.coletar(self.FIM + 1, r, cai)
+        self.assertEqual((q["cme"], len(q["avisos"])), (r["cme"], 2), "o que já foi publicado continua até vencer")
+        self.assertEqual(derivativos.coletar(self.FIM + 90, r, cai)["cme"], None)
+        self.assertIsNone(derivativos.montar({"cme": None, "taxa": None, "abertos": None}, 1.0))
+
+    def test_aceite_das_duas_salas(self):
+        self.assertEqual(aceite.validar(publicavel(), CAT, HOJE), [])
+        for mudar, trecho in ((lambda d: d["compra"]["faixas"]["ate_1"].update(moedas=5), "não somam"), (lambda d: d["compra"]["documentos"]["empresa"].update(bitcoins=85500), "custo médio"), (lambda d: d["compra"]["recentes"]["serie"].pop(), "outro tamanho"),
+                              (lambda d: d["derivativos"]["cme"]["saldo"]["bancos"].__setitem__(5, 99999), "não se anulam"), (lambda d: d["derivativos"]["taxa"]["serie"].__setitem__(3, 9999), "taxa com buraco"), (lambda d: d["derivativos"]["abertos"].update(serie=[None] * len(d["derivativos"]["abertos"]["serie"])), "abertos com buraco")):
+            d = publicavel(); mudar(d)
+            self.assertTrue(any(trecho in e for e in aceite.validar(d, CAT, HOJE)), trecho)
+            self.assertEqual((len(aceite.tirar_salas_com_erro(d)), aceite.validar(d, CAT, HOJE)), (1, []))
+
+    def test_falha_nos_saldos_nao_para_a_coleta(self):
+        with mock.patch("sys.stderr"):
+            d = t.montar(CAT, BRUTAS, AGORA, None, {"supply": [1.0]}, None)
+        self.assertEqual((d["compra"], d["derivativos"]), (None, None)); self.assertGreater(d["preco"], 0)
 
 
 class AceiteTests(unittest.TestCase):

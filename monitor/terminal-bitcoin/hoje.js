@@ -16,7 +16,7 @@
     const ajuste = d.mineracao && {tipo: "ajuste", ms: fim + DIA + d.mineracao.ajuste.faltam * 6e5, estimado: true};
     const eventos = [...h.agenda.eventos.map((x) => ({tipo: x.tipo, ms: Date.parse(x.utc)})), ...(ajuste ? [ajuste] : [])].filter((x) => t.hoje.eventos[x.tipo] && x.ms > Date.now()).sort((a, b) => a.ms - b.ms);
     const perto = eventos.filter((x) => x.ms < Date.now() + HORIZONTE * DIA);
-    return {sala: "hoje", T: t.hoje, base, refs: t.refs, fichas: {}, d, h, fim, preco: serie(d.diario, "preco"), nome,
+    return {sala: "hoje", t, T: t.hoje, base, refs: t.refs, fichas: {}, d, h, fim, preco: serie(d.diario, "preco"), nome,
       // regra: um item novo na coleta, ainda sem ficha na página, não aparece
       mudancas: h.mudancas.filter((x) => nome(x.id)), eventos: perto.length >= POUCOS ? perto : eventos.slice(0, POUCOS)};
   }
@@ -41,6 +41,8 @@
     l.push(["rede", "Rede", `${num(q.hoje)} dos ${num(q.total)} indicadores ${q.hoje === 1 ? "está" : "estão"} no quarto mais baixo do próprio histórico. Eles repetem boa parte da mesma informação.`]);
     if (m) l.push(["mineracao", "Mineração e blocos", `A força média de 30 dias está ${m.aperto.agora ? "menor" : "maior"} que a de 60. Faltam ${num(m.halving.faltam)} blocos para o halving.`]);
     if (d.volta && raiz.SalaDeMercado) l.push(["volta", "Mercado em volta", raiz.SalaDeMercado.resumo(d.volta, k.nomes)]);
+    if (d.compra && raiz.SalaDeCompra) l.push(["compra", "Quem compra", raiz.SalaDeCompra.resumo(d.compra, k.t.compra)]);
+    if (d.derivativos && raiz.SalaDeDerivativos) l.push(["derivativos", "Derivativos", raiz.SalaDeDerivativos.resumo(d.derivativos)]);
     return `<ul class="salas-hoje">${l.map(([id, n, x]) => `<li><button type="button" class="ver" data-sala="${id}">${n}</button><p>${esc(x)}</p></li>`).join("")}</ul>`;
   }
 
