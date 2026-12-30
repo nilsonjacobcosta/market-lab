@@ -281,7 +281,7 @@ class PaginaTests(unittest.TestCase):
     def test_so_le_dados_do_projeto_e_nada_fica_no_aparelho(self):
         js = " ".join(SCRIPTS.values())
         self.assertEqual(set(re.findall(r"https?://[^\s\"'`<$]+", js)), {"https://raw.githubusercontent.com/nilsonjacobcosta/market-lab/dados-terminal/terminal.json", "https://doi.org/", "http://www.w3.org/2000/svg",
-                          "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br", "https://data.binance.vision/", "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm"}, "o do SVG é só um nome, e os três últimos são links para o leitor")
+                          "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br", "https://data.binance.vision/", "https://github.com/nilsonjacobcosta/market-lab/actions/workflows/", "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm"}, "o do SVG é só um nome, e os outros são links para o leitor")
         self.assertNotRegex(js, r"localStorage|sessionStorage|document\.cookie|eval\(")
         for proibido in ("document.", "window.", "fetch(", "Date.now", "Math.random"):
             self.assertNotIn(proibido, SCRIPTS["contas.js"])

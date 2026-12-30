@@ -18,6 +18,7 @@ on:
       - "tests/terminal_pagina.test.js"
       - ".github/workflows/atualizar-terminal.yml"
       - ".github/workflows/testes-terminal.yml"
+      - ".github/workflows/sec-*.yml"
   workflow_dispatch:
 
 permissions:

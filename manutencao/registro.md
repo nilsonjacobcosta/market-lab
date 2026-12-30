@@ -256,3 +256,6 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 - Revisão por um avaliador de IA que não viu a construção. Nenhum erro nas contas que ele pôde refazer. O achado mais sério, já corrigido: com a rede lenta, a sala Derivativos podia gastar o tempo da rotina e impedir a publicação das outras. Agora ela tem limite de 5 minutos e continua na coleta seguinte. Também corrigidos: histórico perdido quando uma série vencia, licença da Binance ausente no arquivo publicado e frases que sugeriam compra e venda.
 - Sem segunda conferência: os números copiados da SEC e os valores da Binance contra os arquivos originais.
 - Falta conferir em celular real, em leitor de tela e no Safari.
+
+## 30/12/2026 — Terminal do Bitcoin: botão para atualizar os números da SEC
+- Botões na sala Quem compra abrem um formulário no GitHub. A rotina não lê a SEC, que recusa a rede do GitHub: a pessoa digita, e ela confere, testa e abre um pedido de aprovação.

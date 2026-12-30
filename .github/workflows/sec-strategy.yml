@@ -1,0 +1,91 @@
+name: "SEC — atualizar os números da Strategy"
+
+# Botão do Terminal do Bitcoin, sala Quem compra. A pessoa lê o documento na SEC e digita aqui; a rotina não acessa a SEC,
+# que recusa a rede do GitHub. Só quem tem permissão no repositório vê "Run workflow".
+on:
+  workflow_dispatch:
+    inputs:
+      data:
+        description: "Data do número no 8-K, como 27/12/2026"
+        required: true
+        type: string
+      bitcoins:
+        description: "Total de bitcoins (Aggregate BTC Holdings), como 855.000"
+        required: true
+        type: string
+      custo_total:
+        description: "Custo total em bilhões de dólares, como 64,42"
+        required: true
+        type: string
+      custo_medio:
+        description: "Custo médio por bitcoin em dólares, como 75.340"
+        required: true
+        type: string
+      link:
+        description: "Endereço do documento na SEC"
+        required: true
+        type: string
+      fim_de_ano:
+        description: "Só na 1ª vez de cada ano: bitcoins em 31/12 do ano anterior"
+        required: false
+        type: string
+      link_fim_de_ano:
+        description: "Só na 1ª vez de cada ano: endereço do documento que traz esse número"
+        required: false
+        type: string
+      certo:
+        description: "É isso mesmo: marque só se a rotina estranhar uma mudança grande e você já conferiu"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: documentos-sec
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Conferir e gravar o que foi digitado
+        env:   # sempre por variável, nunca dentro do comando
+          RESUMO: ${{ runner.temp }}/resumo.md
+          DATA: ${{ inputs.data }}
+          BITCOINS: ${{ inputs.bitcoins }}
+          CUSTO_TOTAL: ${{ inputs.custo_total }}
+          CUSTO_MEDIO: ${{ inputs.custo_medio }}
+          LINK: ${{ inputs.link }}
+          FIM_DE_ANO: ${{ inputs.fim_de_ano }}
+          LINK_FIM_DE_ANO: ${{ inputs.link_fim_de_ano }}
+          CERTO: ${{ inputs.certo }}
+        run: |
+          python3 scripts/terminal/atualizar_documentos.py empresa || { cat "$RESUMO" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+      - name: Testes
+        run: python3 -m unittest tests/test_terminal_coleta.py tests/test_terminal.py
+      - name: Abrir o pedido de aprovação (nada muda no site até o merge)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUMO: ${{ runner.temp }}/resumo.md
+        run: |
+          ramo="sec-empresa-${GITHUB_RUN_ID}"
+          titulo="Terminal: números da Strategy nos documentos da SEC"
+          git config user.name "market-lab bot" && git config user.email "actions@users.noreply.github.com"
+          git switch -qc "$ramo" && git commit -qam "$titulo" && git push -q origin "$ramo"
+          printf '\nNúmeros digitados à mão no formulário. Antes do merge, abra os links e confira. Os testes do Terminal passaram nesta execução.\n' >> "$RESUMO"
+          cat "$RESUMO" >> "$GITHUB_STEP_SUMMARY"
+          if url=$(gh pr create --base main --head "$ramo" --title "$titulo" --body-file "$RESUMO" 2>erro.txt); then
+            printf '\n### Falta aprovar\n\n[Abrir o pedido](%s), conferir e clicar em **Merge**.\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+          else
+            cat erro.txt
+            printf '\n### Falta aprovar\n\nO GitHub não deixou a rotina abrir o pedido. [Abra-o por aqui](https://github.com/%s/compare/main...%s?expand=1), confira e clique em **Merge**.\n' "$GITHUB_REPOSITORY" "$ramo" >> "$GITHUB_STEP_SUMMARY"
+          fi

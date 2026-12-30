@@ -23,7 +23,7 @@ PASTA = RAIZ / "scripts" / "terminal"
 
 def carregar():
     """Importa os módulos da pasta sem deixar rastro: scripts/mercados também tem um aceite.py, e os testes rodam juntos."""
-    antes, nomes = sys.path[:], ("aceite", "compra", "contas", "derivativos", "hoje", "laboratorio", "mineracao", "volta", "coletar_terminal", "gerar_amostra")
+    antes, nomes = sys.path[:], ("aceite", "atualizar_documentos", "compra", "contas", "derivativos", "hoje", "laboratorio", "mineracao", "volta", "coletar_terminal", "gerar_amostra")
     guardados = {n: sys.modules.pop(n) for n in nomes if n in sys.modules}
     sys.path.insert(0, str(PASTA))
     try:
@@ -35,7 +35,7 @@ def carregar():
         sys.path[:] = antes
 
 
-aceite, compra, c, derivativos, hoje, lab, mineracao, volta, t, gerar_amostra = carregar()
+aceite, sec, compra, c, derivativos, hoje, lab, mineracao, volta, t, gerar_amostra = carregar()
 lab.SORTEIOS = 200   # bastam para os testes; o protocolo usa 10.000
 CAT = json.loads((PASTA / "catalogo.json").read_text(encoding="utf-8"))
 AGORA = gerar_amostra.AGORA
@@ -688,6 +688,60 @@ class CompraTests(unittest.TestCase):
         self.assertAlmostEqual(e["custo_total"] / e["bitcoins"] / e["custo_medio"], 1, delta=0.005)
         urls = [e["url"], e["url_fins_de_ano"], *[x["url"] for x in d["fundos"]["itens"]]]
         self.assertTrue(all(u.startswith("https://www.sec.gov/Archives/edgar/data/") for u in urls))
+
+
+class FormularioDaSecTests(unittest.TestCase):
+    HOJE = dt.date(2027, 2, 12)
+    L = "https://www.sec.gov/Archives/edgar/data/0001050446/000119312527000001/mstr-20270208.htm"
+
+    def base(self):
+        return {"empresa": {"nome": "Strategy", "em": "2026-12-27", "bitcoins": 855000, "custo_total": 64420000000, "custo_medio": 75340, "url": self.L, "fins_de_ano": [["2025-12-31", 672500]], "url_fins_de_ano": self.L},
+                "fundos": {"de": "2025-12-31", "ate": "2026-09-30", "itens": [{"nome": n, "antes": 1000, "agora": 1200, "url": self.L} for n in sec.FUNDOS]}}
+
+    def strategy(self, **m):
+        d = self.base()
+        return d, sec.empresa(d, {"DATA": "07/02/2027", "BITCOINS": "860.000", "CUSTO_TOTAL": "64,80", "CUSTO_MEDIO": "75,349", "LINK": self.L, "FIM_DE_ANO": "856000", "LINK_FIM_DE_ANO": self.L, **m}, self.HOJE)
+
+    def trimestre(self, d, quando, q="1.300", **m):
+        return sec.fundos(d, {"DATA": quando, **{k: q for k in sec.FUNDOS}, **{f"LINK_{k}": self.L for k in sec.FUNDOS}, **m}, dt.date(2027, 6, 1))
+
+    def test_numeros_datas_e_links(self):
+        self.assertEqual([sec.inteiro(x, "") for x in ("855000", "855.000", "855,000", " US$ 75,340 ")], [855000, 855000, 855000, 75340])
+        self.assertEqual((sec.bilhoes("64,42", ""), sec.bilhoes("64.42", "")), (64420000000, 64420000000))
+        self.assertEqual(sec.link("https://www.sec.gov/ix?doc=/Archives/edgar/data/1/2/a.htm", ""), "https://www.sec.gov/Archives/edgar/data/1/2/a.htm")
+        for f, x in ((sec.inteiro, "855,5"), (sec.inteiro, "85.50"), (sec.inteiro, "0"), (sec.inteiro, "-5"), (sec.bilhoes, "64420000000"), (sec.link, "https://exemplo.com/a"), (sec.link, self.L + '" onclick="x')):
+            with self.assertRaises(sec.Recusa, msg=x):
+                f(x, "campo")
+
+    def test_strategy(self):
+        d, linhas = self.strategy()
+        self.assertEqual((d["empresa"]["em"], d["empresa"]["bitcoins"], d["empresa"]["fins_de_ano"][-1]), ("2027-02-07", 860000, ["2026-12-31", 856000])); self.assertEqual(len(linhas), 5)
+        for m, trecho in (({"DATA": "27/12/2026"}, "mais novo"), ({"DATA": "20/02/2027"}, "não chegou"), ({"BITCOINS": "680.000"}, "custo médio digitado"), ({"FIM_DE_ANO": ""}, "Falta o fim de 2026"),
+                          ({"BITCOINS": "8.600.000", "CUSTO_TOTAL": "648"}, "Confira os zeros")):
+            with self.assertRaisesRegex(sec.Recusa, trecho):
+                self.strategy(**m)
+        self.strategy(BITCOINS="8.600.000", CUSTO_TOTAL="648", CERTO="true")
+
+    def test_fundos_a_comparacao_comeca_no_fim_do_ano_anterior(self):
+        d = self.base(); self.trimestre(d, "31/12/2026")
+        self.assertEqual((d["fundos"]["de"], d["fundos"]["itens"][0]["antes"], d["fundos"]["itens"][0]["agora"]), ("2025-12-31", 1000, 1300))
+        self.trimestre(d, "31/03/2027", "1.400")
+        self.assertEqual((d["fundos"]["de"], d["fundos"]["itens"][0]["antes"], d["fundos"]["itens"][0]["agora"]), ("2026-12-31", 1300, 1400))
+        for quando, trecho in (("31/03/2027", "Preencha primeiro"), ("15/12/2026", "último dia do trimestre"), ("30/09/2026", "mais novo")):
+            with self.assertRaisesRegex(sec.Recusa, trecho):
+                self.trimestre(self.base(), quando)
+
+    def test_arquivo_mantem_o_desenho_e_o_resultado_passa_no_aceite(self):
+        texto = Path(sec.ARQUIVO).read_text(encoding="utf-8")
+        self.assertEqual(sec.escrever(json.loads(texto)), texto)
+
+    def test_formularios_so_abrem_pedido_e_nao_leem_a_sec(self):
+        for f in ("sec-strategy.yml", "sec-fundos.yml"):
+            y = (RAIZ / ".github/workflows" / f).read_text(encoding="utf-8")
+            corpo = y.split("jobs:")[1]
+            self.assertNotIn("curl", y); self.assertNotIn("pr merge", y); self.assertIn("gh pr create --base main", y)
+            for bloco in corpo.split("run: |")[1:]:
+                self.assertNotIn("${{ inputs", bloco.split("- name")[0], "o que foi digitado nunca entra no comando")
 
 
 def _zip(*linhas):
