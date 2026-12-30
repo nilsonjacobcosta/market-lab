@@ -30,7 +30,9 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import aceite  # noqa: E402
+import compra  # noqa: E402
 import contas as c  # noqa: E402
+import derivativos  # noqa: E402
 import hoje  # noqa: E402
 import laboratorio  # noqa: E402
 import mineracao  # noqa: E402
@@ -42,6 +44,7 @@ CATALOGO = os.path.join(AQUI, "catalogo.json")
 EVENTOS = os.path.join(RAIZ, "scripts", "mercados", "eventos.json")   # datas dos halvings, as mesmas das outras páginas
 SAIDA = os.environ.get("TERMINAL_SAIDA") or os.path.join(RAIZ, "monitor", "terminal-bitcoin", "data", "terminal.json")
 MERCADOS = os.environ.get("TERMINAL_MERCADOS")
+ANTERIOR = os.environ.get("TERMINAL_ANTERIOR")   # o arquivo publicado: dele vêm os meses e as semanas da Binance que já foram lidos
 BRT = ZoneInfo("America/Sao_Paulo")
 UA = "market-lab/1.0 (+https://github.com/nilsonjacobcosta/market-lab)"
 URL = "https://bitview.space/api/series/bulk?index=day1&series="
@@ -99,8 +102,8 @@ def ler_lote(nomes: list[str], texto: str) -> dict[str, list]:
     return out
 
 
-def coletar(cat: dict, buscar=baixar) -> dict[str, list]:
-    nomes, out = series_do_catalogo(cat), {}
+def coletar(cat: dict, buscar=baixar, nomes: list[str] | None = None) -> dict[str, list]:
+    nomes, out = nomes or series_do_catalogo(cat), {}
     for i in range(0, len(nomes), LOTE):
         lote = nomes[i:i + LOTE]
         out.update(ler_lote(lote, buscar(URL + ",".join(lote))))
@@ -330,8 +333,19 @@ def sala(nome: str, conta) -> dict | None:
         return None
 
 
-def montar(cat: dict, brutas: dict[str, list], agora_utc: dt.datetime, mercados: dict | None = None) -> dict:
-    """Monta o conteúdo de terminal.json a partir das séries baixadas."""
+def cortar(saldos: dict[str, list] | None, fim: int) -> dict[str, list] | None:
+    """As séries de saldos até o mesmo último dia das outras. Lidas à parte: uma falha nelas não para a coleta."""
+    if not saldos:
+        return None
+    curtas = [k for k, v in saldos.items() if len(v) <= fim or v[fim] is None]
+    if curtas:
+        raise ValueError(f"Bitview: sem valor no último dia em {', '.join(curtas)}")
+    return {k: v[:fim + 1] for k, v in saldos.items()}
+
+
+def montar(cat: dict, brutas: dict[str, list], agora_utc: dt.datetime, mercados: dict | None = None, saldos: dict[str, list] | None = None, ler_derivativos=None) -> dict:
+    """Monta o conteúdo de terminal.json a partir das séries baixadas. `saldos` são as séries de compra.py; `ler_derivativos` recebe o
+    último dia completo e devolve o que derivativos.coletar leu."""
     s = dias_completos(brutas, agora_utc.date())
     fim = len(s[cat["preco"]]) - 1
     halvings = [h["data"] for h in ler_json(EVENTOS)["halvings"] if c.indice(h["data"]) <= fim]   # um halving futuro ainda não abriu época
@@ -367,6 +381,8 @@ def montar(cat: dict, brutas: dict[str, list], agora_utc: dt.datetime, mercados:
         "laboratorio": sala("Laboratório", lambda: laboratorio.montar(s, topo, c.indice(DESDE_GRAFICO), halvings, semanas, mercados)),
         "hoje": sala("Hoje", lambda: hoje.montar(cat, s, ind, c.indice(DESDE_POSICAO))),
         "volta": sala("Mercado em volta", lambda: volta.montar(s[cat["preco"]], mercados)),
+        "compra": sala("Quem compra", lambda: compra.montar(s[cat["preco"]], cortar(saldos, fim), semanas, DESDE_GRAFICO)),
+        "derivativos": sala("Derivativos", lambda: derivativos.montar(ler_derivativos(fim) if ler_derivativos else None, ((saldos or {}).get("supply") or [None] * (fim + 1))[fim])),
     }
 
 
@@ -378,6 +394,13 @@ def ler_json(caminho: str | None) -> dict | None:
         return None
 
 
+def ler_derivativos(fim: int) -> dict:
+    lido = derivativos.coletar(fim, (ler_json(ANTERIOR) or {}).get("derivativos"))
+    for aviso in lido["avisos"]:
+        print(f"::warning::{aviso}", file=sys.stderr)
+    return lido
+
+
 def main() -> int:
     cat = ler_json(CATALOGO)
     mercados = ler_json(MERCADOS)
@@ -385,7 +408,9 @@ def main() -> int:
         print(f"[aviso] segunda fonte ilegível: {MERCADOS}", file=sys.stderr)
     agora = dt.datetime.now(dt.timezone.utc)   # antes de baixar: se o dia virar no meio da coleta, vale o de quando ela começou
     try:
-        dados = montar(cat, coletar(cat), agora, mercados)
+        brutas = coletar(cat)
+        saldos = sala("Quem compra", lambda: coletar(cat, nomes=compra.SERIES))
+        dados = montar(cat, brutas, agora, mercados, saldos, ler_derivativos)
     except Exception as e:  # noqa: BLE001 - tudo ou nada: o arquivo publicado antes continua valendo
         print(f"NÃO GRAVADO: {type(e).__name__}: {e}", file=sys.stderr)
         return 1
@@ -393,6 +418,8 @@ def main() -> int:
         print(f"::warning::{aviso}", file=sys.stderr)
     if dados["hoje"] and dados["hoje"]["agenda"]["acabando"]:
         print(f"::warning::agenda perto do fim ({', '.join(dados['hoje']['agenda']['acabando'])}): ver o RB 14", file=sys.stderr)
+    if dados["compra"] and dados["compra"]["documentos"]["vencidos"]:
+        print(f"::warning::documentos da SEC vencidos ({', '.join(dados['compra']['documentos']['vencidos'])}): ver o RB 14", file=sys.stderr)
     os.makedirs(os.path.dirname(os.path.abspath(SAIDA)), exist_ok=True)
     with open(SAIDA, "w", encoding="utf-8") as f:
         json.dump(dados, f, ensure_ascii=False, separators=(",", ":"))

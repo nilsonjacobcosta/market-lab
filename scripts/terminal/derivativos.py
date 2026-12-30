@@ -1,0 +1,141 @@
+"""Contas da sala Derivativos: posições em bitcoin na bolsa de Chicago (CFTC, domínio público) e, da Binance, a média mensal da taxa
+dos contratos perpétuos e os contratos abertos de um dia por semana (Binance Vision, CC BY-NC-SA 4.0).
+
+A licença da Binance aceita publicar estatística agregada e gráfico em página gratuita e sem anúncio, e não aceita oferecer a base:
+por isso só saem médias. O que já foi publicado é reaproveitado, e cada coleta baixa só o que falta.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import io
+import json
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+
+import contas as c
+
+UA = "market-lab/1.0 (+https://github.com/nilsonjacobcosta/market-lab)"
+CFTC = "https://publicreporting.cftc.gov/resource/gpe5-46if.json?" + urllib.parse.urlencode({
+    "$where": "cftc_contract_market_code in ('133741','133742')", "$order": "report_date_as_yyyy_mm_dd", "$limit": 5000})
+CONTRATOS = {"133741": 5.0, "133742": 0.1}  # bitcoins por contrato: o comum e o micro da CME
+GRUPOS = {"gestores": ("asset_mgr_positions_long", "asset_mgr_positions_short"), "alavancados": ("lev_money_positions_long", "lev_money_positions_short"),
+          "bancos": ("dealer_positions_long_all", "dealer_positions_short_all"), "outros": ("other_rept_positions_long", "other_rept_positions_short"),
+          "pequenos": ("nonrept_positions_long_all", "nonrept_positions_short_all")}
+VISION = "https://data.binance.vision/data/futures/um/"
+TAXA = VISION + "monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-{}.zip"
+ABERTOS = VISION + "daily/metrics/BTCUSDT/BTCUSDT-metrics-{}.zip"
+PRIMEIRO_MES, PRIMEIRA_TERCA = "2020-01", "2020-09-01"   # começo de cada arquivo na fonte
+MAIS_NOVOS = 500                            # arquivos por coleta, no máximo
+RELER = 3                                   # um arquivo que faltou só é pedido de novo se for dos últimos meses ou das últimas semanas
+PRAZOS = {"cme": 21, "taxa": 75, "abertos": 21}          # dias; o mês da taxa é datado no dia 1º e sai na primeira segunda-feira do seguinte
+
+
+def baixar(url: str, tentativas: int = 3) -> bytes | None:
+    """None quando o arquivo não existe (404); outra falha se repete e, no fim, para a sala."""
+    for i in range(tentativas):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            if i + 1 == tentativas:
+                raise
+        except Exception:  # noqa: BLE001
+            if i + 1 == tentativas:
+                raise
+        time.sleep(3 * (i + 1))
+    raise AssertionError("inalcançável")
+
+
+def linhas_do_zip(b: bytes) -> list[dict[str, str]]:
+    z = zipfile.ZipFile(io.BytesIO(b))
+    linhas = z.read(z.namelist()[0]).decode("utf-8").splitlines()
+    campos = linhas[0].split(",")
+    return [dict(zip(campos, x.split(","))) for x in linhas[1:] if x]
+
+
+def taxa_do_mes(linhas: list[dict]) -> float | None:
+    """Média do mês, em % ao ano: cada pagamento × quantos cabem em um ano, sem juro composto."""
+    v = [float(x["last_funding_rate"]) * 24 / float(x["funding_interval_hours"]) * 365 * 100 for x in linhas]
+    return round(sum(v) / len(v), 2) if len(v) >= 28 * 2 else None
+
+
+def abertos_do_dia(linhas: list[dict]) -> float | None:
+    """Média do dia, em bitcoins. O arquivo antigo repete linhas: vale uma por horário."""
+    v = {x["create_time"]: float(x["sum_open_interest"]) for x in linhas if x["sum_open_interest"]}
+    return round(sum(v.values()) / len(v)) if len(v) >= 200 else None
+
+
+def completar(datas: list[str], url: str, conta, antigos: dict[str, float | None], buscar, resta: list[int]) -> dict[str, float | None]:
+    out = {}
+    for n, d in enumerate(datas):
+        if antigos.get(d) is not None or (d in antigos and n < len(datas) - RELER):
+            out[d] = antigos[d]
+        elif resta[0] > 0:
+            resta[0] -= 1
+            b = buscar(url.format(d))
+            out[d] = conta(linhas_do_zip(b)) if b else None
+    return out
+
+
+def cme(linhas: list[dict], fim: int) -> dict:
+    """Contratos abertos e saldo (comprado menos vendido) de cada grupo, em bitcoins, somando o contrato comum e o micro."""
+    semanas: dict[str, dict] = {}
+    for x in linhas:
+        d, vezes = x["report_date_as_yyyy_mm_dd"][:10], CONTRATOS[x["cftc_contract_market_code"]]
+        if c.indice(d) > fim:
+            continue
+        s = semanas.setdefault(d, {"abertos": 0.0, **{g: 0.0 for g in GRUPOS}})
+        s["abertos"] += vezes * float(x["open_interest_all"])
+        for g, (a, b) in GRUPOS.items():
+            s[g] += vezes * (float(x.get(a) or 0) - float(x.get(b) or 0))
+    dias = sorted(semanas)
+    u = [x for x in linhas if x["report_date_as_yyyy_mm_dd"][:10] == dias[-1]]
+    lados = {g: {"comprado": round(sum(CONTRATOS[x["cftc_contract_market_code"]] * float(x.get(a) or 0) for x in u)),
+                 "vendido": round(sum(CONTRATOS[x["cftc_contract_market_code"]] * float(x.get(b) or 0) for x in u))} for g, (a, b) in GRUPOS.items()}
+    return {"em": dias[-1], "dias": dias, "abertos": [round(semanas[d]["abertos"]) for d in dias], "saldo": {g: [round(semanas[d][g]) for d in dias] for g in GRUPOS}, "lados": lados, "prazo": PRAZOS["cme"]}
+
+
+def ultimo(serie: dict[str, float | None], fim: int, prazo: int, dia=lambda d: d) -> dict | None:
+    com = [(d, v) for d, v in serie.items() if v is not None]
+    if not com or fim - c.indice(dia(com[-1][0])) > prazo:
+        return None
+    v = [x for _, x in com]
+    return {"em": dia(com[-1][0]), "valor": v[-1], "posicao": round(c.posicao(v, v[-1]), 1), "menor": min(v), "maior": max(v), "dias": [dia(d) for d in serie], "serie": list(serie.values()), "prazo": prazo}
+
+
+def coletar(fim: int, anterior: dict | None, buscar=baixar) -> dict:
+    """Lê as duas fontes. Se uma falhar, a outra segue, e o que já estava publicado dela é mantido até vencer."""
+    antes, resta, out, avisos = anterior or {}, [MAIS_NOVOS], {}, []
+    hoje = dt.date.fromisoformat(c.dia(fim)) + dt.timedelta(1)
+    meses, a, m = [], int(PRIMEIRO_MES[:4]), int(PRIMEIRO_MES[5:])
+    while (a, m) < (hoje.year, hoje.month):
+        meses.append(f"{a}-{m:02d}")
+        a, m = a + m // 12, m % 12 + 1
+    tercas = [c.dia(i) for i in range(c.indice(PRIMEIRA_TERCA), fim + 1, 7)]
+    antigos = lambda k, corte: dict(zip([d[:corte] for d in (antes.get(k) or {}).get("dias", [])], (antes.get(k) or {}).get("serie", [])))  # noqa: E731
+    tarefas = {"cme": lambda: cme(json.loads(buscar(CFTC)), fim),
+               "taxa": lambda: ultimo(completar(meses, TAXA, taxa_do_mes, antigos("taxa", 7), buscar, resta), fim, PRAZOS["taxa"], lambda d: d + "-01"),
+               "abertos": lambda: ultimo(completar(tercas, ABERTOS, abertos_do_dia, antigos("abertos", 10), buscar, resta), fim, PRAZOS["abertos"])}
+    for k, t in tarefas.items():
+        try:
+            out[k] = t()
+        except Exception as e:  # noqa: BLE001
+            avisos.append(f"derivativos, {k}: {type(e).__name__}: {e}")
+            out[k] = antes.get(k)
+        if out[k] and fim - c.indice(out[k]["em"]) > PRAZOS[k]:
+            out[k] = None
+    return {**out, "avisos": avisos}
+
+
+def montar(lido: dict | None, moedas: float | None) -> dict | None:
+    if not lido or not any(lido.get(k) for k in PRAZOS):
+        return None
+    out = {k: lido.get(k) for k in PRAZOS}
+    if out["cme"] and out["abertos"] and moedas:
+        out["parte_das_moedas"] = round(100 * (out["cme"]["abertos"][-1] + out["abertos"]["valor"]) / moedas, 1)
+    return out
