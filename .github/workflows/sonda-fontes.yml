@@ -1,0 +1,13 @@
+name: Sonda temporária de fontes
+on:
+  push:
+    branches: [sonda-fontes]
+permissions:
+  contents: read
+jobs:
+  ler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 _sonda/s.py
