@@ -1,6 +1,6 @@
 name: "SEC — atualizar os números dos quatro fundos"
 
-# Botão do Terminal do Bitcoin, sala Quem compra. A pessoa lê o documento na SEC e digita aqui; a rotina não acessa a SEC,
+# Reserva da rotina sec-aviso.yml, para a sala Quem compra do Terminal do Bitcoin. A pessoa lê o documento na SEC e digita aqui; a rotina não acessa a SEC,
 # que recusa a rede do GitHub. Só quem tem permissão no repositório vê "Run workflow".
 on:
   workflow_dispatch:

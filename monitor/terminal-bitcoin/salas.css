@@ -202,6 +202,4 @@ html{scroll-padding-top:130px}
 :is(.c-tempo,.d-saldo) .seg{flex-wrap:wrap}.lista-fora{margin:10px 0 0;padding-left:1.1rem}.lista-fora li{margin:6px 0;color:var(--txt-2)}
 @media (max-width:760px){.faixas li,[data-modo]:not([data-modo=iniciante]) .faixas li{grid-template-columns:minmax(0,1fr) auto}.faixas .barra-f{grid-column:1/-1;grid-row:2}.faixas .mud{text-align:left}:is(.c-tempo,.d-saldo) .seg{display:grid;grid-template-columns:repeat(2,1fr)}}
 @media (min-width:1000px){.d-esperada{grid-row:span 2}}
-.atualiza{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;color:var(--acc);font-size:.88rem;text-decoration:none}.atualiza:hover{text-decoration:underline}
-@media print{.atualiza{display:none}}
 .retrato{border-left:4px solid var(--marca);padding:4px 12px}

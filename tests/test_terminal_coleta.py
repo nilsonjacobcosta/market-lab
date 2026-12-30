@@ -9,6 +9,7 @@ import datetime as dt
 import io
 import json
 import math
+import re
 import sys
 import tempfile
 import time
@@ -800,6 +801,11 @@ strategy_link_fim_de_ano: https://www.sec.gov/Archives/edgar/data/0001050446/1/b
                               (a.replace("856.000", "85.600"), "Confira"), (self.AVISO_FUNDOS.replace("63.000", "6.300"), "mudança demais")):
             with self.subTest(trecho), self.assertRaisesRegex(sec.Recusa, trecho):
                 sec.aviso(self.base_aviso(), {"CORPO": corpo}, dt.date(2027, 3, 12))
+
+    def test_recusa_do_aviso_leva_aos_formularios_que_existem(self):
+        for rotina in re.findall(r"workflows/([\w-]+\.yml)", sec.FORMULARIOS):
+            self.assertTrue((RAIZ / ".github/workflows" / rotina).exists())
+        self.assertNotIn("actions/workflows", (RAIZ / "monitor/terminal-bitcoin/compra.js").read_text(encoding="utf-8"), "a página pública não leva a formulário que só o dono usa")
 
     def test_aviso_so_vale_da_conta_do_dono_e_nao_publica(self):
         y = (RAIZ / ".github/workflows/sec-aviso.yml").read_text(encoding="utf-8")

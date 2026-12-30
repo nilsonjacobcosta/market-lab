@@ -1,6 +1,6 @@
 name: "SEC — preparar a atualização a partir de um aviso"
 
-# Terceiro caminho para os números da sala Quem compra, além dos dois formulários. O assistente do dono do repositório lê os
+# Caminho normal dos números da SEC na sala Quem compra; os dois formulários são a reserva. O assistente do dono do repositório lê os
 # documentos na SEC e abre uma issue com o título "[SEC]" e uma linha "campo: valor" para cada número (modelo no RB 14).
 # O repositório é público e qualquer pessoa pode abrir issues: só vale a que foi aberta pela conta do dono.
 on:

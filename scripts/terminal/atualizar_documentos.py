@@ -18,6 +18,8 @@ FUNDOS = ("IBIT", "FBTC", "GBTC", "MINI")     # na ordem de documentos.json
 SALTO = 0.5                                   # mudança maior que esta pede a caixa "é isso mesmo"
 
 CAMPOS_EMPRESA = ("DATA", "BITCOINS", "CUSTO_TOTAL", "CUSTO_MEDIO", "LINK")
+_ACOES = "https://github.com/nilsonjacobcosta/market-lab/actions/workflows/"
+FORMULARIOS = f"[Strategy]({_ACOES}sec-strategy.yml) ou [quatro fundos]({_ACOES}sec-fundos.yml)"
 FIM_DE_ANO = ("FIM_DE_ANO", "LINK_FIM_DE_ANO")
 CAMPOS_FUNDOS = ("DATA", *FUNDOS, *(f"LINK_{x}" for x in FUNDOS))
 CIK = {"STRATEGY_LINK": 1050446, "STRATEGY_LINK_FIM_DE_ANO": 1050446,
@@ -180,7 +182,7 @@ def main() -> int:
         linhas = {"empresa": empresa, "fundos": fundos, "aviso": aviso}[qual](d, dict(os.environ), hoje)
     except Recusa as e:
         print(f"::error::{e}")
-        volta = "Abra outro aviso com a correção, ou use os formulários da sala Quem compra." if qual == "aviso" else "Corrija e rode de novo."
+        volta = f"Abra outro aviso com a correção, ou preencha o formulário: {FORMULARIOS}." if qual == "aviso" else "Corrija e rode de novo."
         resumo = f"### Nada foi mudado\n\n{e}\n\n{volta}\n"
         codigo = 1
     else:

@@ -266,3 +266,6 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 
 ## 30/12/2026 — Terminal do Bitcoin: números da SEC a partir de um aviso
 - O dono achou o formulário trabalhoso. Agora um assistente que lê a SEC pode abrir uma issue `[SEC]` no modelo do RB 14, e a rotina `sec-aviso.yml` confere, testa e prepara o pedido de aprovação. Só vale issue da conta do dono, e o merge continua com ele.
+
+## 30/12/2026 — Terminal do Bitcoin: botões da SEC saem da página
+- O aviso mensal virou o caminho normal (testado na issue 148), e os botões só serviam ao dono num site público. Os dois formulários continuam na aba Actions do GitHub, como reserva.
