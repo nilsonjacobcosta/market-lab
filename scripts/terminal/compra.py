@@ -1,5 +1,5 @@
 """Contas da sala Quem compra: moedas por tamanho de endereço e por tempo parado (Bitview) e bitcoins em caixa de uma empresa e de
-quatro fundos (documentos da SEC, copiados à mão em documentos.json). Sem rede.
+quatro fundos (documentos da SEC, copiados à mão em documentos.json). O fundo que tem número diário vem de fundo.py. Sem rede.
 """
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def documentos(preco: float, fim: int, caminho: str = DOCUMENTOS) -> dict:
     return out
 
 
-def montar(preco: list, s: dict[str, list] | None, semanas: list[int], desde: str) -> dict | None:
+def montar(preco: list, s: dict[str, list] | None, semanas: list[int], desde: str, fundo: dict | None = None) -> dict | None:
     if not s:
         return None
     fim, total = len(preco) - 1, s["supply"]
@@ -60,4 +60,4 @@ def montar(preco: list, s: dict[str, list] | None, semanas: list[int], desde: st
         raise ValueError("Bitview: moedas recentes e antigas não somam o total")
     return {"de": desde, "total": round(total[fim]), "faixas": {k: {**resumo(v, total, fim), "serie": partes(v, total, semanas)} for k, v in faixas.items()},
             "enderecos": {k: round(s[v][fim]) for k, v in CONTAGENS.items()},
-            "recentes": {**resumo(s["sth_supply"], total, fim), "serie": partes(s["sth_supply"], total, semanas)}, "documentos": documentos(preco[fim], fim)}
+            "recentes": {**resumo(s["sth_supply"], total, fim), "serie": partes(s["sth_supply"], total, semanas)}, "documentos": documentos(preco[fim], fim), "fundo": fundo}

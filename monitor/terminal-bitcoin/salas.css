@@ -204,3 +204,4 @@ html{scroll-padding-top:130px}
 @media (min-width:1000px){.d-esperada{grid-row:span 2}}
 .atualiza{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;color:var(--acc);font-size:.88rem;text-decoration:none}.atualiza:hover{text-decoration:underline}
 @media print{.atualiza{display:none}}
+.retrato{border-left:4px solid var(--marca);padding:4px 12px}
