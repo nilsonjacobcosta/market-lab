@@ -549,7 +549,7 @@ class LaboratorioTests(unittest.TestCase):
 
     def test_erro_so_do_laboratorio_nao_para_a_coleta(self):
         with mock.patch.object(t.laboratorio, "montar", side_effect=KeyError("x")), mock.patch("sys.stderr"):
-            self.assertIsNone(t.sala_laboratorio(t.dias_completos(BRUTAS, HOJE), [], [], None))
+            self.assertIsNone(t.sala("Laboratório", lambda: t.laboratorio.montar()))
         d = publicavel(); d["laboratorio"] = None
         self.assertEqual(aceite.validar(d, CAT, HOJE, anterior=publicavel()), [])
 

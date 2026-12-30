@@ -1,0 +1,15 @@
+{
+ "descricao": "Agenda da sala Hoje. Só eventos com data publicada por quem os realiza. Hora local de quem divulga; a coleta passa para UTC. Rever em dezembro, quando saem os calendários do ano seguinte (RB 14).",
+ "conferido_em": "2026-12-29",
+ "tipos": {
+  "fed": {"fuso": "America/New_York", "hora": "14:00", "fonte": "Federal Reserve", "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "nota": "Vale o segundo dia da reunião. O Fed trata cada data como provisória até a reunião anterior. A reunião de 26 e 27/10/2027 fica fora: a página a descreve como de estratégia, sem dizer se haverá decisão de juros.",
+   "datas": ["2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09", "2027-07-28", "2027-09-15", "2027-11-17"]},
+  "cpi": {"fuso": "America/New_York", "hora": "08:30", "fonte": "Bureau of Labor Statistics", "url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "nota": "A inflação divulgada é a do mês anterior.",
+   "datas": ["2027-01-13", "2027-02-11", "2027-03-10", "2027-04-13", "2027-05-12", "2027-06-10", "2027-07-14", "2027-08-11", "2027-09-14", "2027-10-14", "2027-11-10", "2027-12-10"]},
+  "copom": {"fuso": "America/Sao_Paulo", "hora": "18:30", "fonte": "Banco Central do Brasil", "url": "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Comunicado&numero=45452",
+   "nota": "Vale o segundo dia da reunião. O comunicado sai a partir das 18h30, segundo o Comunicado 45.452.",
+   "datas": ["2027-01-27", "2027-03-17", "2027-04-28", "2027-06-16", "2027-08-04", "2027-09-22", "2027-10-27", "2027-12-08"]}
+ }
+}

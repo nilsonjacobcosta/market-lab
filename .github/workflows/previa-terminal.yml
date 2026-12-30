@@ -1,0 +1,35 @@
+# TEMPORÁRIO, só nesta branch: coleta de verdade para a prévia privada. Sai antes de qualquer pedido de merge.
+name: Prévia do Terminal (dados)
+on:
+  push:
+    branches: [terminal-hoje-mercado]
+    paths: ["scripts/terminal/**", ".github/workflows/previa-terminal.yml"]
+permissions:
+  contents: write
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Coleta e aceite
+        env:
+          TERMINAL_SAIDA: ${{ github.workspace }}/_prova/terminal.json
+          TERMINAL_MERCADOS: ${{ github.workspace }}/mercados.json
+        run: |
+          base="https://raw.githubusercontent.com/${{ github.repository }}"
+          curl -fsSL "$base/dados-mercados/mercados.json" -o mercados.json
+          curl -fsSL "$base/dados-terminal/terminal.json" -o anterior.json
+          python3 scripts/terminal/coletar_terminal.py
+          python3 scripts/terminal/aceite.py _prova/terminal.json --anterior anterior.json
+      - name: Guardar na branch de prévia (o site não lê dela)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd _prova && git init -q -b previa-terminal-dados
+          git config user.name "market-lab bot" && git config user.email "actions@users.noreply.github.com"
+          git add terminal.json && git commit -qm "Dados da prévia do Terminal"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" previa-terminal-dados
