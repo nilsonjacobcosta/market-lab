@@ -4,16 +4,13 @@
 (() => {
   "use strict";
   const {montar, par, faixa} = window.ContasDoTerminal, {esc, criar, redesenhar} = window.GraficoPorMercado, perguntas = window.PerguntasPorMercado, {tabela, carregar} = window.ComumPorMercado, S = window.SalaDePrecos, M = window.SalaDeMineracao, L = window.SalaDeLaboratorio;
-  const PRONTAS = [["laboratorio", L], ["hoje", window.SalaDeHoje], ["volta", window.SalaDeMercado]];   // salas que só dependem do próprio pedaço dos dados
+  const PRONTAS = [["laboratorio", L], ["hoje", window.SalaDeHoje], ["volta", window.SalaDeMercado], ["compra", window.SalaDeCompra], ["derivativos", window.SalaDeDerivativos]];   // salas que só dependem do próprio pedaço dos dados
   const $ = (id) => document.getElementById(id), principal = $("terminal"), ficha = $("ficha");
   const DADOS = ["localhost", "127.0.0.1"].includes(location.hostname) ? "./_amostra/terminal.json" : "https://raw.githubusercontent.com/nilsonjacobcosta/market-lab/dados-terminal/terminal.json";
   const TONS = ["quase nada em comum", "pouco", "parte", "muito", "quase a mesma história"];
   const pedido = new URLSearchParams(location.search), MODOS = ["iniciante", "avancado", "mesa"];
   let modo = MODOS.includes(pedido.get("modo")) ? pedido.get("modo") : "iniciante";
   const SALAS = [["hoje", "Hoje"], ["preco", "Preço e custos"], ["rede", "Rede"], ["mineracao", "Mineração e blocos"], ["volta", "Mercado em volta"], ["compra", "Quem compra"], ["derivativos", "Derivativos"], ["laboratorio", "Laboratório"]];
-  const BREVE = {
-    compra: [5, "Fundos e empresas estão comprando?", ["Empresas com bitcoin em caixa e o custo médio delas", "Documentos oficiais", "Fluxo dos fundos, se a licença permitir"]],
-    derivativos: [5, "Quanto do movimento é aposta com dinheiro emprestado?", ["Taxa dos contratos perpétuos", "Contratos abertos e liquidações", "Opções e volatilidade, se a licença permitir"]]};
   const INICIAL = "hoje";
   // endereços de antes das salas continuam valendo: ?modo=avancado e #mvrv abrem a sala Rede
   let sala = SALAS.some((x) => x[0] === pedido.get("sala")) ? pedido.get("sala") : pedido.get("modo") || location.hash ? "rede" : INICIAL;
@@ -26,7 +23,7 @@
   const familia = ({pergunta, linhas: [primeira, ...demais], outras}) => `<section class="familia"><h3>${esc(pergunta)}</h3>${linha(primeira)}${!outras ? "" : modo === "avancado" ? demais.map(linha).join("")
     : `<details><summary>${esc(outras)}</summary>${demais.map(linha).join("")}</details>`}</section>`;
 
-  const pagina = (r) => `<div class="barra-salas"><nav class="salas" aria-label="Salas">${SALAS.map(([id, n], i) => `<button type="button" data-sala="${id}" ${BREVE[id] ? 'class="falta"' : ""} title="${BREVE[id] ? "Em breve. " : ""}Tecla ${i + 1}">${n}${BREVE[id] ? '<span class="sr"> (em breve)</span>' : ""}</button>`).join("")}</nav>
+  const pagina = (r) => `<div class="barra-salas"><nav class="salas" aria-label="Salas">${SALAS.map(([id, n], i) => `<button type="button" data-sala="${id}" title="Tecla ${i + 1}">${n}</button>`).join("")}</nav>
       <div class="seg" role="group" aria-label="Modo"><button type="button" data-modo="iniciante">Iniciante</button><button type="button" data-modo="avancado">Avançado</button><button type="button" data-modo="mesa">Mesa</button></div></div>
     <div class="sala" id="sala-preco" data-de="preco"><header class="cab-sala"><h2>O preço está longe de quê?</h2><p id="frase-preco"></p></header>
       <div class="grade-preco">
@@ -54,7 +51,7 @@
         <div class="lado-mapa"><div class="caixa"><strong>${esc(r.mapa.soma.numero)}</strong><p>${esc(r.mapa.soma.texto)}</p></div><p>${esc(r.mapa.quarto)}</p><p>${esc(r.mapa.texto)}</p>${r.mapa.dividiu ? `<p class="atraso">${esc(r.mapa.dividiu)}</p>` : ""}
         <details><summary>Regra da conta e limites</summary>${r.mapa.regra.map((x) => `<p>${esc(x)}</p>`).join("")}</details></div></div>
       <details><summary>Ver os números do mapa</summary><div class="rol" tabindex="0" role="region" aria-label="Correlação de cada par">${tabela(r.mapa.tabela.colunas, r.mapa.tabela.linhas)}</div></details></section>
-    <section class="parte" aria-labelledby="h-conf"><h2 id="h-conf">${esc(r.conferencia.titulo)}</h2>${r.conferencia.parou ? `<p class="atraso">${esc(r.conferencia.parou)}</p>` : ""}${r.conferencia.itens.length ? `<dl class="conf">${r.conferencia.itens.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}<p>${esc(r.conferencia.falta)}</p></section></div>${Object.entries(BREVE).map(([id, [etapa, p, l]]) => `<div class="sala" data-de="${id}"><section class="parte breve"><p class="etapa">Etapa ${etapa}</p><h2>${p}</h2><ul>${l.map((x) => `<li>${x}</li>`).join("")}</ul><p class="nota">Esta sala ainda não foi construída. A lista mostra o que está planejado.</p></section></div>`).join("")}<p class="nota atalhos">No teclado, 1 a 8 trocam de sala, e / leva à busca. <button type="button" data-atalhos>Desligar atalhos</button></p>`;
+    <section class="parte" aria-labelledby="h-conf"><h2 id="h-conf">${esc(r.conferencia.titulo)}</h2>${r.conferencia.parou ? `<p class="atraso">${esc(r.conferencia.parou)}</p>` : ""}${r.conferencia.itens.length ? `<dl class="conf">${r.conferencia.itens.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}<p>${esc(r.conferencia.falta)}</p></section></div><p class="nota atalhos">No teclado, 1 a 8 trocam de sala, e / leva à busca. <button type="button" data-atalhos>Desligar atalhos</button></p>`;
 
   const referencia = (x) => `${esc(x.texto)}, ${x.doi ? `<a href="https://doi.org/${esc(x.doi)}" rel="noopener">DOI ${esc(x.doi)}</a>` : `<a href="${esc(x.url)}" rel="noopener">página do artigo</a>`}`;
   const corpo = (f) => `<p class="pergunta">${esc(f.pergunta)}</p>
@@ -266,7 +263,7 @@
     const q = $("q"), achados = $("achados");
     function procurar() {
       const texto = q.value.trim(), limpo = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), t = limpo(texto);
-      const salas = t.length > 2 ? SALAS.filter(([, n]) => limpo(n).includes(t)).map(([id, n]) => ({sala: id, nome: `Sala ${n}`, termo: BREVE[id] ? "em breve" : "abrir"})) : [];
+      const salas = t.length > 2 ? SALAS.filter(([, n]) => limpo(n).includes(t)).map(([id, n]) => ({sala: id, nome: `Sala ${n}`, termo: "abrir"})) : [];
       const nomes = (id) => { const x = dona(id); return r.nomes[id] || (x && [x[1].fichas[id].nome, x[1].fichas[id].termo]); };
       const l = [...salas, ...(texto ? r.achar(texto) : []).filter(nomes).map((id) => ({id, nome: nomes(id)[0], termo: nomes(id)[1]}))].slice(0, 8);
       achados.hidden = !texto;

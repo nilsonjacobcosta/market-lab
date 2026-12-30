@@ -186,7 +186,7 @@ class PesquisaTests(unittest.TestCase):
                 self.assertTrue(p["texto"] and p["achado"] and p["refs"], k)
         # as frases são montadas em um lugar só, sempre com o parêntese depois da letra
         self.assertIn("`Nível ${p.nivel} (${base.niveis[p.nivel]})`", SCRIPTS["contas.js"])
-        curtos = dict(re.findall(r'(\w+): "(Nível [^"]+)"', SCRIPTS["contas.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"] + SCRIPTS["laboratorio.js"] + SCRIPTS["volta.js"] + SCRIPTS["hoje.js"]))
+        curtos = dict(re.findall(r'(\w+): "(Nível [^"]+)"', SCRIPTS["contas.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"] + SCRIPTS["laboratorio.js"] + SCRIPTS["volta.js"] + SCRIPTS["hoje.js"] + SCRIPTS["compra.js"] + SCRIPTS["derivativos.js"]))
         self.assertLessEqual(set(BASE["niveis"]), set(curtos))
         for n in BASE["niveis"]:
             self.assertRegex(curtos[n], rf"^Nível {n} \(.+\)$")
@@ -194,13 +194,13 @@ class PesquisaTests(unittest.TestCase):
 
     def test_referencias(self):
         citadas = {r for f in FICHAS.values() for r in f["pesquisa"].get("refs", [])}
-        citadas |= {r for sala in ("laboratorio", "hoje", "volta") for p in T[sala]["pesquisa"] for r in p["refs"]}
+        citadas |= {r for sala in ("laboratorio", "hoje", "volta", "compra", "derivativos") for p in T[sala]["pesquisa"] for r in p["refs"]}
         citadas |= {r for f in [*NIVEIS.values(), *MINAS.values()] for r in f["pesquisa"].get("refs", [])}
         self.assertEqual(citadas, set(T["refs"]))
         for k, r in T["refs"].items():
             self.assertRegex(r["texto"], r"\((19|20)\d{2}\), \S", k)
             self.assertRegex(r.get("doi") or r["url"], r"^10\.\d{4,9}/\S+$|^https://\S+$", k)
-            self.assertEqual("doi" in r, not re.search("preprint|blog oficial", r["texto"]), f"{k}: preprint não passa por estudo publicado")
+            self.assertEqual("doi" in r, not re.search("preprint|blog oficial|documento oficial", r["texto"]), f"{k}: preprint não passa por estudo publicado")
 
 
 class RedacaoTests(unittest.TestCase):
@@ -211,7 +211,7 @@ class RedacaoTests(unittest.TestCase):
         self.assertIsNone(VETADAS.search(pagina), VETADAS.search(pagina))
         leia = re.sub(r"[Nn]ão é recomendação de investimento|https?://\S+", "", LEIA)
         self.assertIsNone(VETADAS.search(leia), VETADAS.search(leia))
-        na_tela = " ".join(re.findall(r'"[^"\n]*"|`[^`]*`', SCRIPTS["pagina.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"] + SCRIPTS["laboratorio.js"] + SCRIPTS["hoje.js"] + SCRIPTS["volta.js"] + SCRIPTS["linhas.js"]))
+        na_tela = " ".join(re.findall(r'"[^"\n]*"|`[^`]*`', SCRIPTS["pagina.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"] + SCRIPTS["laboratorio.js"] + SCRIPTS["hoje.js"] + SCRIPTS["volta.js"] + SCRIPTS["compra.js"] + SCRIPTS["derivativos.js"] + SCRIPTS["linhas.js"]))
         self.assertIsNone(VETADAS.search(re.sub(r"<[^>]*>|\$\{[^{}]*\}", " ", na_tela)))
 
     def test_nenhum_valor_de_hoje_escrito_a_mao(self):
@@ -257,7 +257,7 @@ class PaginaTests(unittest.TestCase):
         claro, escuro = temas(CSS)
         self.assertEqual(set(claro), set(escuro))
         definidas = {f"--{v}" for v in set(claro) | set(temas(CSS_BASE)[0])}
-        usadas = set(re.findall(r"var\((--[a-z0-9-]+)\)", CSS + HTML + " ".join(SCRIPTS.values()))) | set(re.findall(r'"(--[a-z0-9-]+)"', SCRIPTS["contas.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"] + SCRIPTS["laboratorio.js"] + SCRIPTS["volta.js"] + SCRIPTS["hoje.js"]))
+        usadas = set(re.findall(r"var\((--[a-z0-9-]+)\)", CSS + HTML + " ".join(SCRIPTS.values()))) | set(re.findall(r'"(--[a-z0-9-]+)"', SCRIPTS["contas.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"] + SCRIPTS["laboratorio.js"] + SCRIPTS["volta.js"] + SCRIPTS["hoje.js"] + SCRIPTS["compra.js"] + SCRIPTS["derivativos.js"]))
         self.assertLessEqual({v for v in usadas if v not in ("--q", "--hoje")}, definidas)
 
     def test_laranja_do_bitcoin_com_contraste(self):
@@ -280,7 +280,8 @@ class PaginaTests(unittest.TestCase):
 
     def test_so_le_dados_do_projeto_e_nada_fica_no_aparelho(self):
         js = " ".join(SCRIPTS.values())
-        self.assertEqual(set(re.findall(r"https?://[^\s\"'`<$]+", js)), {"https://raw.githubusercontent.com/nilsonjacobcosta/market-lab/dados-terminal/terminal.json", "https://doi.org/", "http://www.w3.org/2000/svg"}, "o último é o nome do SVG, não um endereço lido")
+        self.assertEqual(set(re.findall(r"https?://[^\s\"'`<$]+", js)), {"https://raw.githubusercontent.com/nilsonjacobcosta/market-lab/dados-terminal/terminal.json", "https://doi.org/", "http://www.w3.org/2000/svg",
+                          "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br", "https://data.binance.vision/", "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm"}, "o do SVG é só um nome, e os três últimos são links para o leitor")
         self.assertNotRegex(js, r"localStorage|sessionStorage|document\.cookie|eval\(")
         for proibido in ("document.", "window.", "fetch(", "Date.now", "Math.random"):
             self.assertNotIn(proibido, SCRIPTS["contas.js"])

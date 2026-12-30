@@ -68,6 +68,7 @@ jobs:
         env:
           TERMINAL_SAIDA: ${{ github.workspace }}/_prova/terminal.json
           TERMINAL_MERCADOS: ${{ github.workspace }}/mercados.json
+          TERMINAL_ANTERIOR: ${{ github.workspace }}/anterior.json
         run: python3 scripts/terminal/coletar_terminal.py
       - name: Aceite
         run: python3 scripts/terminal/aceite.py _prova/terminal.json --anterior anterior.json

@@ -32,6 +32,7 @@ import sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
+import contas as c  # noqa: E402
 import laboratorio  # noqa: E402
 CATALOGO = os.path.join(AQUI, "catalogo.json")
 ATRASO_MAXIMO, SEGUNDA_FONTE_VELHA = 3, 21   # dias
@@ -43,7 +44,7 @@ SEM_PRECO = 0.05                        # parte das semanas que pode faltar em u
 SALTO_DOLAR = 0.2                       # em uma semana; desde 2012, a maior mudança foi de 9,6%
 MUDOU, PARTE_QUE_MUDOU = 0.02, 0.02
 CAMPOS = ("gerado_utc", "gerado_brt", "ultimo_dia", "fonte", "halvings", "preco", "niveis", "indicadores", "no_quarto_mais_baixo",
-          "correlacao", "conferencia", "semanal", "diario", "referencias", "ciclos", "mineracao", "laboratorio", "hoje", "volta")
+          "correlacao", "conferencia", "semanal", "diario", "referencias", "ciclos", "mineracao", "laboratorio", "hoje", "volta", "compra", "derivativos")
 
 
 def _numero(x) -> bool:
@@ -239,7 +240,50 @@ def _volta(d: dict) -> list[str]:
     return erros
 
 
-SALAS_SOLTAS = {"laboratorio": ("Laboratório", lambda d: _laboratorio(d, len(d["semanal"]["valores"]["preco"]))), "hoje": ("Hoje", _hoje), "volta": ("Mercado em volta", _volta)}
+def _compra(d: dict) -> list[str]:
+    """A sala Quem compra: faixas que somam o total, séries do tamanho das semanas e documentos com números coerentes."""
+    erros, m = [], d["compra"]
+    if m is None:
+        return []
+    n = len(d["semanal"]["valores"]["preco"])
+    f = m["faixas"]
+    if abs(sum(x["moedas"] for x in f.values()) - m["total"]) > 10 or abs(sum(x["parte"] for x in f.values()) - 100) > 0.1 or not 18e6 < m["total"] < 21e6:
+        erros.append("quem compra: as faixas não somam o total de moedas")
+    if any(len(x["serie"]) != n or any(y is not None and not 0 <= y <= 100 for y in x["serie"]) or x["moedas"] < 0 for x in [*f.values(), m["recentes"]]):
+        erros.append("quem compra: parte fora de 0 a 100 ou série de outro tamanho")
+    e, q = m["documentos"]["empresa"], m["documentos"]["fundos"]
+    if e and (abs(e["custo_total"] / e["bitcoins"] / e["custo_medio"] - 1) > 0.01 or e["fins_de_ano"][-1][0] >= e["em"] or c.indice(e["em"]) > c.indice(d["ultimo_dia"]) + 5):   # o documento pode sair com o preço atrasado
+        erros.append("quem compra: o custo médio da empresa não bate com o total, ou a data está errada")
+    if q and (q["de"] >= q["ate"] or any(not 0 < x[k] < 5e6 for x in q["itens"] for k in ("antes", "agora"))):
+        erros.append("quem compra: quantidade ou data dos fundos fora do esperado")
+    return erros
+
+
+def _derivativos(d: dict) -> list[str]:
+    """A sala Derivativos: em cada semana, comprados e vendidos se anulam; taxa e contratos dentro do que já se viu, com folga."""
+    erros, m = [], d["derivativos"]
+    if m is None:
+        return []
+    x = m["cme"]
+    if x:
+        n = len(x["dias"])
+        if len(x["abertos"]) != n or any(len(v) != n for v in x["saldo"].values()) or x["dias"] != sorted(set(x["dias"])) or x["em"] > d["ultimo_dia"] or any(v <= 0 for v in x["abertos"]):
+            erros.append("derivativos: série da CME incompleta")
+        elif any(abs(sum(v[i] for v in x["saldo"].values())) > 0.02 * x["abertos"][i] + 5 for i in range(n)):
+            erros.append("derivativos: na CME, comprados e vendidos não se anulam")
+    for k, (a, b) in {"taxa": (-300, 400), "abertos": (5e3, 2e6), "esperada": (5, 400)}.items():
+        x = m[k]
+        if x and (len(x["dias"]) != len(x["serie"]) or x["em"] > d["ultimo_dia"] or any(v is not None and not (_numero(v) and a <= v <= b) for v in x["serie"])
+                  or sum(v is None for v in x["serie"]) > SEM_PRECO * len(x["serie"])):
+            erros.append(f"derivativos: {k} com buraco ou valor fora do esperado")
+    x = m["esperada"]
+    if x and (len(x["ocorrida"]) != len(x["dias"]) or not 0 <= x["acima"] <= x["semanas"] <= len(x["dias"]) or any(v is not None and not 0 < v < 500 for v in x["ocorrida"])):
+        erros.append("derivativos: oscilação ocorrida incompleta ou fora do esperado")
+    return erros
+
+
+SALAS_SOLTAS = {"laboratorio": ("Laboratório", lambda d: _laboratorio(d, len(d["semanal"]["valores"]["preco"]))), "hoje": ("Hoje", _hoje), "volta": ("Mercado em volta", _volta), "compra": ("Quem compra", _compra),
+                "derivativos": ("Derivativos", _derivativos)}
 
 
 def tirar_salas_com_erro(d: dict) -> list[str]:
@@ -250,7 +294,18 @@ def tirar_salas_com_erro(d: dict) -> list[str]:
             erros = conferir(d)
         except Exception as e:  # noqa: BLE001
             erros = [f"{type(e).__name__}: {e}"]
-        if erros:
+        if erros and k == "derivativos":   # tira só a série com erro: as outras não precisam ser baixadas de novo
+            for q in ("cme", "taxa", "abertos", "esperada"):
+                so = {**d, k: {**dict.fromkeys(("cme", "taxa", "abertos", "esperada")), q: d[k].get(q)}}
+                try:
+                    ruim = conferir(so)
+                except Exception:  # noqa: BLE001
+                    ruim = True
+                if ruim:
+                    d[k][q] = None
+            d[k].pop("parte_das_moedas", None)
+            avisos.append(f"{nome}, série fora desta coleta: {'; '.join(erros[:3])}")
+        elif erros:
             d[k] = None
             avisos.append(f"{nome} fora desta coleta: {'; '.join(erros[:3])}")
     return avisos
@@ -305,7 +360,7 @@ def validar(d: dict, cat: dict, hoje: dt.date, anterior: dict | None = None, amo
             erros += _serie(f"{parte}, {k}", v, tamanho, faixas[k], k == "p200w" and parte == "semanal", parte == "diario")
     if not erros:
         erros += _referencias(d, cat, tamanhos, faixas)
-    erros += _ciclos(d) + _mineracao(d, cat, tamanhos) + _laboratorio(d, tamanhos["semanal"]) + _hoje(d) + _volta(d)
+    erros += _ciclos(d) + _mineracao(d, cat, tamanhos) + _laboratorio(d, tamanhos["semanal"]) + _hoje(d) + _volta(d) + _compra(d) + _derivativos(d)
     n = len(itens)
     corr = d["correlacao"]
     if sorted(corr["ordem"]) != sorted(itens) or sorted(x for g in corr["grupos"] for x in g) != sorted(itens):

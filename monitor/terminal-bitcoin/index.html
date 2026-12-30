@@ -31,7 +31,7 @@
 <details>
 <summary>O que mostra, como ler e o que não mostra</summary>
 <dl>
-<dt>O que mostra</dt><dd>Na sala Hoje: o movimento do último dia, o que trocou de lado e a agenda. Na sala Preço e custos: o preço diante de dez níveis em dólares, há quantos dias foi o topo e as quedas de cada ciclo. Na sala Mineração e blocos: a força que protege a rede, quem paga os mineradores e quanto falta para o próximo halving. Na sala Mercado em volta: se bolsa, ouro, dólar e juro andam junto com o bitcoin, e como isso mudou. Na sala Laboratório: regras conhecidas testadas contra datas sorteadas, o que veio depois de quedas parecidas e aportes mensais em reais. Na sala Rede: 20 indicadores em seis famílias, um mapa de quais contam a mesma história e o que já foi conferido com uma segunda fonte. As salas em itálico ainda não foram construídas.</dd>
+<dt>O que mostra</dt><dd>Na sala Hoje: o movimento do último dia, o que trocou de lado e a agenda. Na sala Preço e custos: o preço diante de dez níveis em dólares, há quantos dias foi o topo e as quedas de cada ciclo. Na sala Mineração e blocos: a força que protege a rede, quem paga os mineradores e quanto falta para o próximo halving. Na sala Mercado em volta: se bolsa, ouro, dólar e juro andam junto com o bitcoin, e como isso mudou. Na sala Quem compra: as moedas por tamanho do endereço, uma empresa e quatro fundos. Na sala Derivativos: o custo de apostar com dinheiro emprestado e quem está de cada lado. Na sala Laboratório: regras conhecidas testadas contra datas sorteadas, o que veio depois de quedas parecidas e aportes mensais em reais. Na sala Rede: 20 indicadores em seis famílias, um mapa de quais contam a mesma história e o que já foi conferido com uma segunda fonte.</dd>
 <dt>Como ler</dt><dd>Comece no modo Iniciante. O Avançado abre as tabelas e todas as linhas, e o Mesa põe o máximo de números em uma tela. Toque em um nível ou indicador para abrir a ficha. A régua mostra onde o valor de hoje está no próprio histórico: à esquerda, o mais baixo; à direita, o mais alto.</dd>
 <dt>O que não mostra</dt><dd>O que o preço fará. Os indicadores descrevem o passado, são poucos ciclos e muitos repetem uns aos outros. Não prevê nem recomenda.</dd>
 </dl>
@@ -40,7 +40,7 @@
   <div class="amostra" id="amostra" role="alert" hidden>DADOS SINTÉTICOS DE TESTE: os números abaixo são inventados e não representam o mercado.</div>
   <main id="terminal"></main>
   <footer>
-    <p><b>Dados:</b> <a href="https://bitview.space" rel="noopener">Bitview (bitview.space)</a>, sob <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. As posições no histórico, os períodos, as comparações e o mapa de correlação são contas do market-lab sobre esses dados.</p>
+    <p><b>Dados:</b> <a href="https://bitview.space" rel="noopener">Bitview (bitview.space)</a>, sob <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. As posições no histórico, os períodos, as comparações e o mapa de correlação são contas do market-lab sobre esses dados. Na sala Derivativos, médias feitas com dados do <a href="https://data.binance.vision/" rel="noopener">Binance Vision</a>, sob <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" rel="noopener">CC BY-NC-SA 4.0</a>, e da CFTC. Na sala Quem compra, documentos entregues à SEC.</p>
     <p><b>Conferência:</b> custo médio da Coin Metrics, sob <a href="https://raw.githubusercontent.com/coinmetrics/data/master/LICENSE" rel="noopener">CC BY-NC 4.0</a>, uso não comercial, e preço do Yahoo Finance, com as séries já publicadas em <a href="../mercados/?conjunto=bitcoin-ciclos">Mercados e ciclos</a>. A licença do código do market-lab não se estende aos dados.</p>
     <p>Para ver o preço no tempo, com os halvings, o custo médio e a bolsa americana: <a href="../por-mercado/?painel=bitcoin">Um mercado por vez, painel Bitcoin</a>.</p>
     <p><b>Regra para crescer:</b> nível ou indicador sem ficha completa não entra.</p>
@@ -64,6 +64,8 @@
 <script src="./mineracao.js"></script>
 <script src="./laboratorio.js"></script>
 <script src="./volta.js"></script>
+<script src="./compra.js"></script>
+<script src="./derivativos.js"></script>
 <script src="./hoje.js"></script>
 <script src="./pagina.js"></script>
 <script src="../../comum/selo.js"></script>

@@ -18,6 +18,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coletar_terminal as t  # noqa: E402
 import contas as c  # noqa: E402
+import derivativos  # noqa: E402
 import mineracao  # noqa: E402
 
 SAIDA_PADRAO = os.path.join(t.RAIZ, "monitor", "terminal-bitcoin", "_amostra", "terminal.json")
@@ -150,9 +151,36 @@ def mercados(s: dict[str, list]) -> dict:
                        "juros_br_selic": {"pontos": [[c.dia(i), 11.0 if i % 1400 < 700 else 6.5] for i in c.domingos(c.indice("2011-12-04"), dom[-1])]}}}
 
 
+def saldos(s: dict[str, list]) -> dict[str, list]:
+    """Moedas por tamanho de endereço e por tempo parado, com partes que mudam devagar e somam o total."""
+    n, total = len(s["price_close"]), [min(20.1e6, 1000.0 + 3600.0 * i) for i in range(len(s["price_close"]))]
+    parte = lambda base, fase: [t_ * (base + 0.02 * math.sin(i / 500 + fase)) for i, t_ in enumerate(total)]  # noqa: E731
+    novas = parte(0.3, 0)
+    return {"supply": total, "sth_supply": novas, "lth_supply": [a - b for a, b in zip(total, novas)], "balance_1_to_10_btc_supply": parte(0.1, 1), "balance_10_to_100_btc_supply": parte(0.21, 2),
+            "balance_100_to_1k_btc_supply": parte(0.25, 3), "balance_1k_to_10k_btc_supply": parte(0.21, 4), "balance_10k_to_100k_btc_supply": parte(0.13, 5), "balance_over_100k_btc_supply": parte(0.03, 6),
+            "balance_over_1k_btc_address_count": [2000.0] * n}
+
+
+def contratos(fim: int) -> dict:
+    """O que derivativos.coletar devolveria, com séries inventadas: na CME, os vendidos são os comprados do outro lado."""
+    linhas = []
+    for j, i in enumerate(range(c.indice("2018-04-10"), fim + 1, 7)):
+        a = 9000 + int(4000 * math.sin(j / 40))
+        x = {"report_date_as_yyyy_mm_dd": c.dia(i) + "T00:00:00.000", "cftc_contract_market_code": "133741", "open_interest_all": str(a)}
+        for g, (compra_, venda) in derivativos.GRUPOS.items():
+            q = {"gestores": (0.4, 0.1), "alavancados": (0.2, 0.6), "bancos": (0.3, 0.1), "outros": (0.05, 0.1), "pequenos": (0.05, 0.1)}[g]
+            x[compra_], x[venda] = str(a * q[0]), str(a * q[1])
+        linhas.append(x)
+    meses = [f"{y}-{m:02d}" for y in range(2020, 2027) for m in range(1, 13) if c.indice(f"{y}-{m:02d}-28") < fim - 3]
+    tercas = [c.dia(i) for i in range(c.indice("2020-09-01"), fim + 1, 7)]
+    return {"cme": {**derivativos.cme(linhas, fim), "opcoes": 700}, "taxa": derivativos.ultimo({d: round(9 + 12 * math.sin(j / 5), 2) for j, d in enumerate(meses)}, derivativos.PRAZOS["taxa"], lambda d: d + "-01"),
+            "abertos": derivativos.ultimo({d: round(80000 + 30000 * math.sin(j / 30)) for j, d in enumerate(tercas)}, derivativos.PRAZOS["abertos"]),
+            "esperada": derivativos.ultimo({d: round(55 + 15 * math.sin(j / 9), 1) for j, d in enumerate(tercas[146:])}, derivativos.PRAZOS["esperada"]), "avisos": []}
+
+
 def gerar(agora: dt.datetime = AGORA) -> dict:
     cat, s = t.ler_json(t.CATALOGO), brutas(agora)
-    d = t.montar(cat, s, agora, mercados(s))
+    d = t.montar(cat, s, agora, mercados(s), saldos(s), contratos)
     d["amostra_sintetica"] = True
     return d
 

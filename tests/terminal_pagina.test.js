@@ -312,3 +312,19 @@ test("Mercado em volta: coleta parada esconde o quadro, e voltar ao Iniciante vo
   const {leitura, resumo} = p.w.SalaDeMercado; assert.deepEqual([0.3, -0.6, 0.8, 0.1].map((x) => leitura(x, 0.27)), ["Relação fraca, mesma direção", "Relação média, direção contrária", "Relação estreita, mesma direção", "Sem relação clara"]);
   assert.match(resumo({janela: 52, limiar: 0.27, mercados: {a: {correlacao: 0}}}), /a não passou da faixa/);
 });
+
+test("Quem compra: faixas, documento vencido fora, e a troca de faixa muda o gráfico", async () => {
+  const d = structuredClone(DADOS), f = d.compra.faixas; for (const x of Object.values(f)) x.mudou[30] = 0; f.mais_de_10mil.mudou[30] = 5000; f.ate_1.mudou[30] = -300; d.compra.documentos.fundos.ate = "2020-01-01";
+  const p = await abrir("?sala=compra&modo=avancado", {dados: d}), t = () => p.$("#sala-compra").textContent; assert.deepEqual(p.erros, []); assert.doesNotMatch(t(), /undefined|NaN|null/);
+  assert.match(t(), /os endereços com mais de 10 mil bitcoins passaram a somar 5\.000 moedas a mais, e os com até 1 bitcoin, 300 a menos/); assert.equal(p.$$(".faixas li").length, 6); assert.match(p.$(".c-fundos").textContent, /passou do prazo/); assert.match(p.$(".c-empresa").textContent, /855\.000 bitcoins/);
+  const antes = p.$('[data-o="faixa"]').textContent; await p.tocar(p.$('[data-compra] [data-v="ate_1"]')); assert.notEqual(p.$('[data-o="faixa"]').textContent, antes); assert.deepEqual(p.erros, []);
+});
+
+test("Derivativos: taxa negativa muda quem paga, fonte que falta é dita, e a licença aparece", async () => {
+  const d = structuredClone(DADOS), m = d.derivativos; m.taxa.valor = -3.2; m.abertos = null; delete m.parte_das_moedas;
+  const p = await abrir("?sala=derivativos&modo=avancado", {dados: d}), t = p.$("#sala-derivativos").textContent; assert.deepEqual(p.erros, []); assert.doesNotMatch(t, /undefined|NaN|null/);
+  assert.match(t, /quem apostava na queda pagou, em média, 3,2% ao ano a quem apostava na alta/); assert.doesNotMatch(t, /Somados, equivalem/); assert.match(t, /CC BY-NC-SA 4\.0/); assert.match(t, /Deribit/);
+  await p.tocar(p.$('[data-grupo] [data-v="outros"]')); await p.tocar(p.$('[data-modo="iniciante"]')); assert.equal(p.$('[data-grupo] [aria-pressed="true"]').dataset.v, "alavancados");
+  delete d.compra; d.derivativos = null; const q = await abrir("", {dados: d}); assert.deepEqual(q.erros, []); for (const s of ["compra", "derivativos"]) assert.match(q.$("#sala-" + s).textContent, /não vieram nesta coleta/);
+  assert.equal(q.$$(".salas-hoje li").length, 4); assert.equal(p.w.SalaDeDerivativos.fraseTaxa({valor: 0.01, em: "2026-11-01"}), "Em novembro de 2026, os pagamentos dos dois lados quase se anularam.");
+});

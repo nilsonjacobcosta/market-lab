@@ -2,7 +2,7 @@
 
 > Material educativo. Nada aqui é recomendação de investimento. Não crie tokens nem credenciais.
 
-**Última revisão deste runbook:** 2026-12-25 · **Responsável:** dono do repositório (ou IA em nova sessão)
+**Última revisão deste runbook:** 2026-12-30 · **Responsável:** dono do repositório (ou IA em nova sessão)
 
 ## 1. Objetivo
 Manter o `terminal.json` da branch `dados-terminal` com o último dia completo, ou deixar a página avisando com clareza quando não estiver.
@@ -11,6 +11,8 @@ Manter o `terminal.json` da branch `dados-terminal` com o último dia completo, 
 - Por evento: workflow "Atualizar Terminal do Bitcoin" vermelho, ou a página com "ATENÇÃO: a última coleta tem N dias" (a partir de 5 dias).
 - Uma execução vermelha isolada não pede ação: há duas por dia, e a segunda cobre a primeira.
 - Todo mês de dezembro: acrescentar em `scripts/terminal/agenda.json` as datas do ano seguinte (Fed, BLS e Copom), lidas nos endereços que estão no próprio arquivo, e mudar `conferido_em`. A página e um aviso da rotina dizem quando faltam menos de 45 dias para uma lista acabar.
+- Trimestral: atualizar `scripts/terminal/documentos.json` (passo 6). A empresa vence 120 dias depois da data do documento, e os fundos, 230; a rotina avisa 30 dias antes, e, vencido, o número sai da página.
+- Trimestral: reler os termos do Binance Vision. A permissão depende de o site seguir gratuito, sem anúncio e sem oferecer a base para download.
 - Trimestral: conferir se algum desses órgãos mudou uma data; e reler os termos do Bitview (`https://bitview.space/terms`) e confirmar que os dados seguem sob CC BY 4.0.
 
 ## 3. Arquivos afetados
@@ -19,12 +21,14 @@ Manter o `terminal.json` da branch `dados-terminal` com o último dia completo, 
 | `scripts/terminal/catalogo.json` | séries, contas, faixas | coleta, aceite e testes |
 | `scripts/terminal/aceite.py` | limites do aceite | workflow |
 | `scripts/terminal/agenda.json` | datas dos eventos | coleta |
+| `scripts/terminal/documentos.json` | bitcoins da empresa e dos fundos, datas, links e `conferido_em` | coleta |
 | branch `dados-terminal`, arquivo `terminal.json` | publicado pelo workflow | `monitor/terminal-bitcoin/` |
 
 ## 4. Fontes, em ordem de confiança
 | Ordem | Fonte | Observação |
 |---|---|---|
 | 1 | Bitview, `https://bitview.space/api/series/bulk?series=…&index=day1` (verificada em 2026-12-25, no GitHub Actions) | sem cadastro; resposta de até 320 mil bytes, por isso as séries vão de duas em duas |
+| 1 | CFTC, conjuntos `gpe5-46if` (futuros) e `yw9f-hn96` (futuros com opções); Binance Vision, `https://data.binance.vision/` (verificados em 2026-12-30, no GitHub Actions) | sem cadastro; só para a sala Derivativos. A primeira coleta baixa cerca de 600 arquivos; as seguintes, só os novos |
 | 2 | Coin Metrics e Yahoo, pela branch `dados-mercados` | só conferência; ver RB 10 |
 
 Descrição de cada série: `https://bitview.space/api/series/NOME`.
@@ -37,9 +41,10 @@ Descrição de cada série: `https://bitview.space/api/series/NOME`.
    - "não bate com preço ÷", "não bate com a média", "não bate com a série da fonte" ou "mudou de unidade": a fonte mudou uma definição. Leia a descrição da série, corrija a conta em `coletar_terminal.py` e a regra na ficha, em `textos.json`. Não afrouxe a conferência para passar.
    - "não bate com a conta refeita" ou "linha de referência sem conferência": o mesmo caso, para True Market Mean, CVDD, Vaulted, Balanced, Delta e média de 50 semanas. A conta está em `refazer_referencias`, e a regra na ficha, em `referencias` de `textos.json`.
    - "hashrate_sma_… não bate", "hash_price não bate", "fee_share_1m não bate" ou "a contagem de blocos andou para trás": o mesmo caso, para a sala Mineração e blocos. As contas estão em `mineracao.py`.
-   - Aviso "Laboratório", "Hoje" ou "Mercado em volta" "fora desta coleta": a publicação das outras salas segue. Leia o erro no registro da execução.
+   - Aviso "Laboratório", "Hoje", "Mercado em volta", "Quem compra" ou "Derivativos" "fora desta coleta": a publicação das outras salas segue. Leia o erro no registro da execução.
    - "laboratório: …", no aceite: as contas estão em `laboratorio.py`, e a regra de cada uma, em `monitor/terminal-bitcoin/protocolo-laboratorio.md`. Não mude uma regra para o resultado mudar; se houver erro, corrija e registre no fim do protocolo, com data e motivo.
    - "hoje: …" ou "mercado em volta, …", no aceite: as contas estão em `hoje.py` e `volta.py`. A coleta tira a sala com erro e publica as outras; o motivo está no aviso da execução. Mercado que some da página está sem dado recente em `mercados.json`; ver RB 10.
+   - "quem compra: …" ou "derivativos: …": as contas estão em `compra.py` e `derivativos.py`. A sala com erro sai, e as outras são publicadas. Uma fonte de derivativos fora do ar não apaga as outras: o que já estava publicado dela segue até vencer. "o tempo acabou": a rede estava lenta, e a próxima coleta continua dali. A primeira pode precisar de duas ou três rodadas. "fora do esperado": o valor do arquivo saiu do teto (`TETOS`) e ficou sem ponto; compare com o arquivo original antes de mudar o teto.
    - "nenhum recorde ficou mais de um ano": a série de maior preço mudou. Compare `price_drawdown` com o site do Bitview.
    - "domingos sem valor em algum indicador": a fonte está com muitos furos. Alguns dias sem valor passam (até 2% dos domingos). Se durar mais de uma semana, veja na descrição da série se ela mudou de começo e avise na página antes de aumentar `SEM_VALOR`.
 3. **Aceite ("REPROVADO")**
@@ -53,6 +58,12 @@ Descrição de cada série: `https://bitview.space/api/series/NOME`.
    - "fora da faixa": valor absurdo ou recorde de verdade. Só mude a faixa do catálogo depois de conferir o valor em outra fonte.
 4. **Aviso "a segunda fonte parou":** a publicação segue, e a página diz até quando preço e custo foram conferidos. A causa está na coleta de Mercados e ciclos (RB 10).
 5. **"o bloco grande se dividiu" na página:** não é erro. A conta do dia deixou de juntar os 11 indicadores da primeira família. Se durar meses, reveja as famílias em `textos.json`.
+
+6. **Documentos da SEC.** Abra no navegador a lista de documentos da empresa ou do fundo em `sec.gov` e copie, um a um:
+   - Strategy: o 8-K mais recente com a tabela de bitcoins (quantidade, custo total e custo médio) e a data a que ele se refere. Em fevereiro, acrescente o fim do ano em `fins_de_ano`.
+   - Fundos (IBIT, FBTC, GBTC e Grayscale Mini): no 10-Q ou 10-K, os bitcoins no fim do trimestre e no fim do ano anterior. Os quatro têm de ter a mesma data.
+   - Troque os links e `conferido_em`. O aceite confere se custo total ÷ bitcoins dá o custo médio.
+   - A SEC recusa rotinas que saem da rede do GitHub. Não contorne: a leitura é à mão.
 
 ## 6. Como validar
 ```bash

@@ -23,7 +23,7 @@ concurrency:
 jobs:
   atualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -50,6 +50,7 @@ jobs:
           # Grava em _novo; o arquivo publicado (_dados) só é trocado depois do aceite.
           TERMINAL_SAIDA: ${{ github.workspace }}/_novo/terminal.json
           TERMINAL_MERCADOS: ${{ github.workspace }}/_mercados/mercados.json
+          TERMINAL_ANTERIOR: ${{ github.workspace }}/_dados/terminal.json
         run: python3 scripts/terminal/coletar_terminal.py
       - name: Aceite (trava da publicação)
         run: python3 scripts/terminal/aceite.py _novo/terminal.json --anterior _dados/terminal.json ${{ inputs.aceitar_revisao && '--aceitar-revisao' || '' }}

@@ -32,7 +32,7 @@
     function desenhar() {
       const W = tela.clientWidth, H = tela.clientHeight;
       if (!W || !H) return;
-      const op = montar(), {x, y} = op, estreito = W < 560, mE = 58, mD = estreito ? 74 : 132, mT = 12, mB = 26, pw = W - mE - mD, ph = H - mT - mB;
+      const op = montar(), {x, y} = op, estreito = W < 560, mE = 58, mD = estreito ? Math.round(Math.min(W * .36, Math.max(74, ...op.linhas.map((l) => (l.curto || "").length * 7.6 + 20)))) : 132, mT = 12, mB = 26, pw = W - mE - mD, ph = H - mT - mB;
       tela.setAttribute("aria-label", descricao(op));
       const linhas = op.linhas.map((l) => ({...l, vis: l.pts.filter((p) => p[0] >= x.de && p[0] <= x.ate)})).filter((l) => l.vis.length);
       let lo = Infinity, hi = -Infinity;
