@@ -2,6 +2,7 @@
 
 Não lê a SEC: ela recusa rotinas que saem da rede do GitHub. Só confere o que foi digitado, grava e escreve um resumo do que mudou.
 Uso: python3 atualizar_documentos.py empresa|fundos  (os campos vêm em variáveis de ambiente, com os nomes do formulário)
+     python3 atualizar_documentos.py aviso           (os campos vêm no texto de uma issue, em CORPO, uma linha "campo: valor" para cada um)
 """
 from __future__ import annotations
 
@@ -15,6 +16,12 @@ ARQUIVO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "documentos.j
 SEC = re.compile(r"^https://www\.sec\.gov/Archives/edgar/data/\d+/[\w./-]+$")
 FUNDOS = ("IBIT", "FBTC", "GBTC", "MINI")     # na ordem de documentos.json
 SALTO = 0.5                                   # mudança maior que esta pede a caixa "é isso mesmo"
+
+CAMPOS_EMPRESA = ("DATA", "BITCOINS", "CUSTO_TOTAL", "CUSTO_MEDIO", "LINK")
+FIM_DE_ANO = ("FIM_DE_ANO", "LINK_FIM_DE_ANO")
+CAMPOS_FUNDOS = ("DATA", *FUNDOS, *(f"LINK_{x}" for x in FUNDOS))
+CIK = {"STRATEGY_LINK": 1050446, "STRATEGY_LINK_FIM_DE_ANO": 1050446,
+       "FUNDOS_LINK_IBIT": 1980994, "FUNDOS_LINK_FBTC": 1852317, "FUNDOS_LINK_GBTC": 1588489, "FUNDOS_LINK_MINI": 2015034}
 
 
 class Recusa(ValueError):
@@ -113,6 +120,43 @@ def fundos(d: dict, c: dict, hoje: dt.date) -> list[list[str]]:
     return linhas
 
 
+def ler_aviso(corpo: str) -> dict[str, dict]:
+    """O texto da issue vira os mesmos campos dos formulários. Linha fora do modelo é recusada, nunca adivinhada."""
+    modelo = {f"{g}_{x}": (g, x) for g, xs in (("STRATEGY", CAMPOS_EMPRESA + FIM_DE_ANO), ("FUNDOS", CAMPOS_FUNDOS)) for x in xs}
+    grupos: dict[str, dict] = {}
+    for bruta in corpo.splitlines():
+        linha = bruta.strip()
+        if not linha or linha.startswith("```"):
+            continue
+        campo, dois_pontos, valor = linha.partition(":")
+        campo, valor = campo.strip().upper(), valor.strip()
+        if not dois_pontos or campo not in modelo:
+            raise Recusa(f"Linha fora do modelo: “{linha[:80]}”.")
+        g, x = modelo[campo]
+        if x in grupos.setdefault(g, {}):
+            raise Recusa(f"O campo {campo.lower()} aparece duas vezes.")
+        if campo in CIK and valor and not re.search(rf"/data/0*{CIK[campo]}/", valor):
+            raise Recusa(f"{campo.lower()}: o endereço não é da pasta certa na SEC (código {CIK[campo]}).")
+        grupos[g][x] = valor
+    if not grupos:
+        raise Recusa("O aviso está vazio.")
+    for g, xs in (("STRATEGY", CAMPOS_EMPRESA), ("FUNDOS", CAMPOS_FUNDOS)):
+        faltam = [f"{g}_{x}".lower() for x in xs if g in grupos and not grupos[g].get(x)]
+        if faltam:
+            raise Recusa(f"Faltam campos: {', '.join(faltam)}.")
+    return grupos
+
+
+def aviso(d: dict, c: dict, hoje: dt.date) -> list[list[str]]:
+    """Empresa, fundos ou os dois. Se um for recusado, nada é gravado. A caixa "é isso mesmo" só existe no formulário."""
+    grupos, linhas = ler_aviso(c.get("CORPO", "")), []
+    if "STRATEGY" in grupos:
+        linhas += [["**Strategy**", "", ""], *empresa(d, grupos["STRATEGY"], hoje)]
+    if "FUNDOS" in grupos:
+        linhas += [["**Quatro fundos**", "", ""], *fundos(d, grupos["FUNDOS"], hoje)]
+    return linhas
+
+
 def escrever(d: dict) -> str:
     """O mesmo desenho do arquivo de antes, para a revisão mostrar só o que mudou."""
     j = lambda x: json.dumps(x, ensure_ascii=False)  # noqa: E731
@@ -126,17 +170,18 @@ def escrever(d: dict) -> str:
 
 def main() -> int:
     qual = sys.argv[1] if len(sys.argv) == 2 else ""
-    if qual not in ("empresa", "fundos"):
-        print("uso: python3 atualizar_documentos.py empresa|fundos", file=sys.stderr)
+    if qual not in ("empresa", "fundos", "aviso"):
+        print("uso: python3 atualizar_documentos.py empresa|fundos|aviso", file=sys.stderr)
         return 2
     hoje = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=3)).date()
     with open(ARQUIVO, encoding="utf-8") as x:
         d = json.load(x)
     try:
-        linhas = {"empresa": empresa, "fundos": fundos}[qual](d, dict(os.environ), hoje)
+        linhas = {"empresa": empresa, "fundos": fundos, "aviso": aviso}[qual](d, dict(os.environ), hoje)
     except Recusa as e:
         print(f"::error::{e}")
-        resumo = f"### Nada foi mudado\n\n{e}\n\nCorrija e rode de novo.\n"
+        volta = "Abra outro aviso com a correção, ou use os formulários da sala Quem compra." if qual == "aviso" else "Corrija e rode de novo."
+        resumo = f"### Nada foi mudado\n\n{e}\n\n{volta}\n"
         codigo = 1
     else:
         d["conferido_em"] = hoje.isoformat()

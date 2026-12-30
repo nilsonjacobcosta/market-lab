@@ -1,0 +1,62 @@
+name: "SEC — preparar a atualização a partir de um aviso"
+
+# Terceiro caminho para os números da sala Quem compra, além dos dois formulários. O assistente do dono do repositório lê os
+# documentos na SEC e abre uma issue com o título "[SEC]" e uma linha "campo: valor" para cada número (modelo no RB 14).
+# O repositório é público e qualquer pessoa pode abrir issues: só vale a que foi aberta pela conta do dono.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: documentos-sec
+
+jobs:
+  preparar:
+    if: github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, '[SEC]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RESUMO: ${{ github.workspace }}/../resumo.md
+      GH_TOKEN: ${{ github.token }}
+      NUMERO: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Conferir e gravar o que veio no aviso
+        env:   # sempre por variável, nunca dentro do comando
+          CORPO: ${{ github.event.issue.body }}
+        run: python3 scripts/terminal/atualizar_documentos.py aviso
+      - name: Testes
+        run: python3 -m unittest tests/test_terminal_coleta.py tests/test_terminal.py
+      - name: Abrir o pedido de aprovação (nada muda no site até o merge)
+        run: |
+          ramo="sec-aviso-${NUMERO}"
+          titulo="Terminal: números da SEC (aviso ${NUMERO})"
+          git config user.name "market-lab bot" && git config user.email "actions@users.noreply.github.com"
+          git switch -qc "$ramo" && git commit -qam "$titulo" && git push -q origin "$ramo"
+          printf '\nNúmeros lidos por um assistente de IA nos documentos da SEC, sem conferência humana. Antes do merge, abra os links e confira. Os testes do Terminal passaram nesta execução.\n\nCloses #%s\n' "$NUMERO" >> "$RESUMO"
+          if url=$(gh pr create --base main --head "$ramo" --title "$titulo" --body-file "$RESUMO" 2>erro.txt); then
+            printf '\n### Falta aprovar\n\n[Abrir o pedido](%s), conferir e clicar em **Merge**.\n' "$url" > falta.md
+          else
+            cat erro.txt
+            printf '\n### Falta aprovar\n\nO GitHub não deixou a rotina abrir o pedido. [Abra-o por aqui](https://github.com/%s/compare/main...%s?expand=1), confira e clique em **Merge**.\n' "$GITHUB_REPOSITORY" "$ramo" > falta.md
+          fi
+          sed -i '/^Closes #/d' "$RESUMO" && cat falta.md >> "$RESUMO"
+      - name: Responder no aviso
+        if: always()
+        run: |
+          [ -s "$RESUMO" ] || echo "A rotina parou antes de conferir os números." > "$RESUMO"
+          [ "$JOB" = success ] || printf '\nA rotina não terminou: [ver o que aconteceu](https://github.com/%s/actions/runs/%s).\n' "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$RESUMO"
+          cat "$RESUMO" >> "$GITHUB_STEP_SUMMARY"
+          gh issue comment "$NUMERO" --body-file "$RESUMO"
+        env:
+          JOB: ${{ job.status }}
