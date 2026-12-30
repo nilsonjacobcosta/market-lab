@@ -27,7 +27,8 @@ A página tem oito salas, uma por pergunta.
 **Sala Quem compra**
 
 - **As moedas por tamanho do endereço:** seis faixas, com a mudança em 30 dias e em 1 ano, e como a parte de cada uma mudou desde 2012.
-- **Uma empresa e quatro fundos:** bitcoins em caixa segundo documentos entregues à SEC, cada número com a data e o link.
+- **O maior fundo, dia a dia:** os bitcoins do IBIT, com a mudança em 30 dias e desde o fim do ano anterior.
+- **Uma empresa e quatro fundos:** bitcoins em caixa segundo documentos entregues à SEC, cada número com a data e o link. O quadro dos fundos é trimestral e diz há quantos dias é.
 - **Moedas que mudaram de lugar há pouco:** a parte movida nos últimos 150 dias.
 
 **Sala Derivativos**
@@ -95,7 +96,7 @@ Endereços diretos: `?sala=rede` abre uma sala, `?modo=avancado` e `?modo=mesa` 
 | `estilo.css` e `salas.css` | Os tons do laranja do Bitcoin e as peças próprias; as salas e os modos |
 | `../../.github/workflows/sec-strategy.yml` e `sec-fundos.yml` | Os formulários dos botões "Atualizar números": a pessoa digita o que leu na SEC, e a rotina abre um pedido de aprovação |
 | `../por-mercado/` | Peças comuns: `grafico.js`, `cartoes.js`, `calculos.js`, `perguntas.js`, `comum.js`, `estilo.css` e os nomes dos níveis de evidência |
-| `../../scripts/terminal/` | A coleta: `catalogo.json` (de que séries sai cada indicador), `contas.py`, `mineracao.py`, `laboratorio.py`, `hoje.py`, `volta.py`, `compra.py` e `derivativos.py` (contas dessas salas), `agenda.json` (datas da agenda, com a fonte de cada uma), `documentos.json` (bitcoins da empresa e dos fundos, copiados da SEC), `atualizar_documentos.py` (confere o que foi digitado no formulário), `coletar_terminal.py`, `aceite.py` e `gerar_amostra.py` |
+| `../../scripts/terminal/` | A coleta: `catalogo.json` (de que séries sai cada indicador), `contas.py`, `mineracao.py`, `laboratorio.py`, `hoje.py`, `volta.py`, `compra.py`, `fundo.py` e `derivativos.py` (contas dessas salas), `agenda.json` (datas da agenda, com a fonte de cada uma), `documentos.json` (bitcoins da empresa e dos fundos, copiados da SEC), `atualizar_documentos.py` (confere o que foi digitado no formulário), `coletar_terminal.py`, `aceite.py` e `gerar_amostra.py` |
 
 Uma mudança nas peças de `../por-mercado/` pede os testes das cinco páginas que as usam.
 
@@ -138,7 +139,7 @@ Uma mudança nas peças de `../por-mercado/` pede os testes das cinco páginas q
 - **Taxa dos perpétuos.** Cada pagamento × quantos cabem em um ano, sem juro composto; média do mês, que só entra depois de terminar.
 - **Contratos abertos.** Na Binance, a média da terça-feira. Na CME, o contrato comum (5 bitcoins) e o micro (0,1), somados. As opções da CME saem do relatório que junta futuros e opções, menos o que só tem futuros; a CFTC converte cada opção no equivalente em futuros.
 - **Oscilação.** A esperada é a média da terça-feira do índice BVOL, da Binance. A ocorrida é o desvio-padrão das variações diárias (em logaritmo) de 30 dias × √365. A contagem de semanas compara a esperada com a dos 30 dias seguintes.
-- **Prazo das salas novas.** CME, contratos abertos e oscilação vencem em 21 dias; a taxa, em 75 a partir do começo do mês; a empresa, em 120; os fundos, em 230. O número vencido sai da página, mesmo com a coleta parada; o histórico continua no arquivo, para não ser baixado de novo. A sala tem 5 minutos por coleta: se a rede estiver lenta, ela para e continua na seguinte, sem segurar as outras.
+- **Prazo das salas novas.** CME, contratos abertos e oscilação vencem em 21 dias; a taxa, em 75 a partir do começo do mês; a empresa, em 120; os fundos, em 230; o número diário do IBIT, em 10. O número vencido sai da página, mesmo com a coleta parada; o histórico continua no arquivo, para não ser baixado de novo. A sala tem 5 minutos por coleta: se a rede estiver lenta, ela para e continua na seguinte, sem segurar as outras.
 - **Leitura do gráfico.** Em 5 anos e em Tudo, há um ponto por semana, e o cursor para no fechamento mais próximo, sem inventar preço entre dois pontos. Em 12 meses, um ponto por dia.
 - **Quase igual.** Na escada e na tabela de níveis, a referência que está a uma distância menor que a diferença entre as duas fontes de preço em 95% das semanas. Na ficha do MVRV e na do NUPL, a mesma margem evita dizer de que lado do empate o preço está.
 
@@ -155,6 +156,7 @@ Uma mudança nas peças de `../por-mercado/` pede os testes das cinco páginas q
 | [Binance Vision](https://data.binance.vision/) | taxa dos perpétuos, contratos abertos e índice de volatilidade, só em médias | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), termos lidos em 30/12/2026: página gratuita, sem anúncio, sem oferecer a base. **As médias publicadas seguem a mesma licença** |
 | [CFTC](https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm) | posições e contratos abertos na CME | informação pública do governo dos EUA; crédito na página |
 | [SEC](https://www.sec.gov) | bitcoins da Strategy e de quatro fundos, copiados à mão em `documentos.json` | documentos públicos; a SEC recusa rotinas que saem da rede do GitHub |
+| [CoinBucha](https://coinbucha.com/data) | posição diária do fundo IBIT, que ela copia do arquivo do próprio fundo | reúso gratuito com crédito e data; os direitos do dado são da origem (termos lidos em 30/12/2026) |
 | Fed, BLS e Banco Central do Brasil | datas da agenda, copiadas à mão em `agenda.json` | endereço de cada calendário no arquivo |
 
 As pesquisas citadas têm autor, ano, periódico e DOI em `textos.json`, com o nível de evidência por extenso. Os números delas vieram do texto ou do resumo de cada artigo, em 25/12/2026 (os do CVDD e os da mineração, em 29/12/2026), em parte por ferramenta que resume páginas; não foram recalculados.
@@ -178,7 +180,7 @@ Na sala Mineração e blocos, um número tem comparação de fora: o [relatório
 - A fila de transações ao vivo ficou de fora. Os termos do explorador mempool.space, lidos em 29/12/2026, não dizem se os dados podem ser republicados.
 - A agenda deixa de fora a reunião do Fed de 26 e 27/10/2027: o calendário a descreve como de estratégia, sem dizer se haverá decisão de juros.
 - Endereço não é pessoa: corretoras e fundos guardam as moedas de muita gente, e uma reorganização interna muda as faixas sem nenhuma compra de verdade.
-- Os fluxos diários dos fundos e as listas prontas de empresas ficaram de fora: não localizamos licença que permita republicar.
+- Só o IBIT tem número diário. Para os outros fundos e para as listas de empresas, não localizamos fonte gratuita que permita mostrar todo dia. Em 28/12/2026, o IBIT já tinha 12% menos bitcoins que no documento de 30/09: o quadro trimestral envelhece depressa.
 - Os derivativos vêm de duas bolsas; o total do mercado é maior. Deribit, OKX, Bybit, Coinbase e o site da CME não permitem republicar sem autorização (termos lidos em 30/12/2026). Por isso não há opções por preço de exercício ou vencimento, nem liquidações.
 - A Binance não informa, na página do índice de volatilidade, o prazo que ele cobre. A comparação com 30 dias é escolha nossa.
 - O Laboratório olha para trás, com poucos ciclos: das 13 regras, várias têm menos de 10 casos completos, e a página não conclui nada sobre elas. Quem escolheu as regras já conhecia a história do preço. O protocolo impede mudar a regra depois do resultado, não esse conhecimento.

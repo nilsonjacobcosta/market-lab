@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coletar_terminal as t  # noqa: E402
 import contas as c  # noqa: E402
 import derivativos  # noqa: E402
+import fundo  # noqa: E402
 import mineracao  # noqa: E402
 
 SAIDA_PADRAO = os.path.join(t.RAIZ, "monitor", "terminal-bitcoin", "_amostra", "terminal.json")
@@ -180,7 +181,7 @@ def contratos(fim: int) -> dict:
 
 def gerar(agora: dt.datetime = AGORA) -> dict:
     cat, s = t.ler_json(t.CATALOGO), brutas(agora)
-    d = t.montar(cat, s, agora, mercados(s), saldos(s), contratos)
+    d = t.montar(cat, s, agora, mercados(s), saldos(s), contratos, lambda ate: fundo.ler(ate, None, lambda _: json.dumps({"funds": {"IBIT": [{"date": c.dia(c.indice(ate) - 60 + i), "btc_held": 800000 - 1500 * i} for i in range(0, 60, 2)]}}))[0])
     d["amostra_sintetica"] = True
     return d
 

@@ -12,6 +12,7 @@ Manter o `terminal.json` da branch `dados-terminal` com o último dia completo, 
 - Uma execução vermelha isolada não pede ação: há duas por dia, e a segunda cobre a primeira.
 - Todo mês de dezembro: acrescentar em `scripts/terminal/agenda.json` as datas do ano seguinte (Fed, BLS e Copom), lidas nos endereços que estão no próprio arquivo, e mudar `conferido_em`. A página e um aviso da rotina dizem quando faltam menos de 45 dias para uma lista acabar.
 - Trimestral: atualizar `scripts/terminal/documentos.json` (passo 6). A empresa vence 120 dias depois da data do documento, e os fundos, 230; a rotina avisa 30 dias antes, e, vencido, o número sai da página.
+- Trimestral: reler os termos de reúso da CoinBucha (`https://coinbucha.com/methodology`).
 - Trimestral: reler os termos do Binance Vision. A permissão depende de o site seguir gratuito, sem anúncio e sem oferecer a base para download.
 - Trimestral: conferir se algum desses órgãos mudou uma data; e reler os termos do Bitview (`https://bitview.space/terms`) e confirmar que os dados seguem sob CC BY 4.0.
 
@@ -45,6 +46,7 @@ Descrição de cada série: `https://bitview.space/api/series/NOME`.
    - "laboratório: …", no aceite: as contas estão em `laboratorio.py`, e a regra de cada uma, em `monitor/terminal-bitcoin/protocolo-laboratorio.md`. Não mude uma regra para o resultado mudar; se houver erro, corrija e registre no fim do protocolo, com data e motivo.
    - "hoje: …" ou "mercado em volta, …", no aceite: as contas estão em `hoje.py` e `volta.py`. A coleta tira a sala com erro e publica as outras; o motivo está no aviso da execução. Mercado que some da página está sem dado recente em `mercados.json`; ver RB 10.
    - "quem compra: …" ou "derivativos: …": as contas estão em `compra.py` e `derivativos.py`. A sala com erro sai, e as outras são publicadas. Uma fonte de derivativos fora do ar não apaga as outras: o que já estava publicado dela segue até vencer. "o tempo acabou": a rede estava lenta, e a próxima coleta continua dali. A primeira pode precisar de duas ou três rodadas. "fora do esperado": o valor do arquivo saiu do teto (`TETOS`) e ficou sem ponto; compare com o arquivo original antes de mudar o teto.
+   - "fundo IBIT: …": a CoinBucha não respondeu, ou trouxe um número estranho. O que estava publicado segue por até 10 dias. Confira a posição na página do fundo antes de mudar um limite em `fundo.py`.
    - "nenhum recorde ficou mais de um ano": a série de maior preço mudou. Compare `price_drawdown` com o site do Bitview.
    - "domingos sem valor em algum indicador": a fonte está com muitos furos. Alguns dias sem valor passam (até 2% dos domingos). Se durar mais de uma semana, veja na descrição da série se ela mudou de começo e avise na página antes de aumentar `SEM_VALOR`.
 3. **Aceite ("REPROVADO")**

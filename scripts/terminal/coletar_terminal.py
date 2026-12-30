@@ -33,6 +33,7 @@ import aceite  # noqa: E402
 import compra  # noqa: E402
 import contas as c  # noqa: E402
 import derivativos  # noqa: E402
+import fundo  # noqa: E402
 import hoje  # noqa: E402
 import laboratorio  # noqa: E402
 import mineracao  # noqa: E402
@@ -343,7 +344,7 @@ def cortar(saldos: dict[str, list] | None, fim: int) -> dict[str, list] | None:
     return {k: v[:fim + 1] for k, v in saldos.items()}
 
 
-def montar(cat: dict, brutas: dict[str, list], agora_utc: dt.datetime, mercados: dict | None = None, saldos: dict[str, list] | None = None, ler_derivativos=None) -> dict:
+def montar(cat: dict, brutas: dict[str, list], agora_utc: dt.datetime, mercados: dict | None = None, saldos: dict[str, list] | None = None, ler_derivativos=None, ler_fundo=None) -> dict:
     """Monta o conteúdo de terminal.json a partir das séries baixadas. `saldos` são as séries de compra.py; `ler_derivativos` recebe o
     último dia completo e devolve o que derivativos.coletar leu."""
     s = dias_completos(brutas, agora_utc.date())
@@ -381,7 +382,7 @@ def montar(cat: dict, brutas: dict[str, list], agora_utc: dt.datetime, mercados:
         "laboratorio": sala("Laboratório", lambda: laboratorio.montar(s, topo, c.indice(DESDE_GRAFICO), halvings, semanas, mercados)),
         "hoje": sala("Hoje", lambda: hoje.montar(cat, s, ind, c.indice(DESDE_POSICAO))),
         "volta": sala("Mercado em volta", lambda: volta.montar(s[cat["preco"]], mercados)),
-        "compra": sala("Quem compra", lambda: compra.montar(s[cat["preco"]], cortar(saldos, fim), semanas, DESDE_GRAFICO)),
+        "compra": sala("Quem compra", lambda: compra.montar(s[cat["preco"]], cortar(saldos, fim), semanas, DESDE_GRAFICO, ler_fundo(c.dia(fim)) if ler_fundo else None)),
         "derivativos": sala("Derivativos", lambda: derivativos.montar(ler_derivativos(fim) if ler_derivativos else None, ((saldos or {}).get("supply") or [None] * (fim + 1))[fim], s[cat["preco"]])),
     }
 
@@ -401,6 +402,13 @@ def ler_derivativos(fim: int) -> dict:
     return lido
 
 
+def ler_fundo(ate: str) -> dict | None:
+    lido, avisos = fundo.ler(ate, ((ler_json(ANTERIOR) or {}).get("compra") or {}).get("fundo"))
+    for aviso in avisos:
+        print(f"::warning::{aviso}", file=sys.stderr)
+    return lido
+
+
 def main() -> int:
     cat = ler_json(CATALOGO)
     mercados = ler_json(MERCADOS)
@@ -410,7 +418,7 @@ def main() -> int:
     try:
         brutas = coletar(cat)
         saldos = sala("Quem compra", lambda: coletar(cat, nomes=compra.SERIES))
-        dados = montar(cat, brutas, agora, mercados, saldos, ler_derivativos)
+        dados = montar(cat, brutas, agora, mercados, saldos, ler_derivativos, ler_fundo)
     except Exception as e:  # noqa: BLE001 - tudo ou nada: o arquivo publicado antes continua valendo
         print(f"NÃO GRAVADO: {type(e).__name__}: {e}", file=sys.stderr)
         return 1

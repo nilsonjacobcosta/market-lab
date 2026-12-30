@@ -259,3 +259,7 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 
 ## 30/12/2026 — Terminal do Bitcoin: botão para atualizar os números da SEC
 - Botões na sala Quem compra abrem um formulário no GitHub. A rotina não lê a SEC, que recusa a rede do GitHub: a pessoa digita, e ela confere, testa e abre um pedido de aprovação.
+
+## 30/12/2026 — Terminal do Bitcoin: IBIT todo dia e quadro dos fundos corrigido
+- O quadro dizia que os quatro fundos tinham 12 mil bitcoins a menos que no fim de 2025. Era o retrato de 30/09, já superado: só o IBIT perdeu quase 97 mil entre 30/09 e 28/12. O dono percebeu a defasagem.
+- Agora o IBIT tem número diário (CoinBucha), o quadro trimestral diz há quantos dias é, e a soma dos quatro saiu.

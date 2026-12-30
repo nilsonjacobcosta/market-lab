@@ -256,6 +256,9 @@ def _compra(d: dict) -> list[str]:
         erros.append("quem compra: o custo médio da empresa não bate com o total, ou a data está errada")
     if q and (q["de"] >= q["ate"] or any(not 0 < x[k] < 5e6 for x in q["itens"] for k in ("antes", "agora"))):
         erros.append("quem compra: quantidade ou data dos fundos fora do esperado")
+    x = m.get("fundo")
+    if x and (x["serie"][-1] != [x["em"], x["bitcoins"]] or x["em"] > d["ultimo_dia"] or [y[0] for y in x["serie"]] != sorted({y[0] for y in x["serie"]}) or any(not 1e5 < y[1] < 3e6 for y in x["serie"])):
+        erros.append("quem compra: série diária do fundo incoerente")
     return erros
 
 

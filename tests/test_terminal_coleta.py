@@ -23,7 +23,7 @@ PASTA = RAIZ / "scripts" / "terminal"
 
 def carregar():
     """Importa os módulos da pasta sem deixar rastro: scripts/mercados também tem um aceite.py, e os testes rodam juntos."""
-    antes, nomes = sys.path[:], ("aceite", "atualizar_documentos", "compra", "contas", "derivativos", "hoje", "laboratorio", "mineracao", "volta", "coletar_terminal", "gerar_amostra")
+    antes, nomes = sys.path[:], ("aceite", "atualizar_documentos", "compra", "contas", "derivativos", "fundo", "hoje", "laboratorio", "mineracao", "volta", "coletar_terminal", "gerar_amostra")
     guardados = {n: sys.modules.pop(n) for n in nomes if n in sys.modules}
     sys.path.insert(0, str(PASTA))
     try:
@@ -35,7 +35,7 @@ def carregar():
         sys.path[:] = antes
 
 
-aceite, sec, compra, c, derivativos, hoje, lab, mineracao, volta, t, gerar_amostra = carregar()
+aceite, sec, compra, c, derivativos, fundo, hoje, lab, mineracao, volta, t, gerar_amostra = carregar()
 lab.SORTEIOS = 200   # bastam para os testes; o protocolo usa 10.000
 CAT = json.loads((PASTA / "catalogo.json").read_text(encoding="utf-8"))
 AGORA = gerar_amostra.AGORA
@@ -216,7 +216,7 @@ class LeituraTests(unittest.TestCase):
                 time.sleep(0.01)
                 return BRUTAS
 
-            def montar(cat, brutas, agora, segunda, saldos, ler):
+            def montar(cat, brutas, agora, segunda, saldos, ler, ler_fundo):
                 horas["leu"] = agora
                 return original(cat, brutas, AGORA, segunda, saldos, gerar_amostra.contratos)
 
@@ -688,6 +688,30 @@ class CompraTests(unittest.TestCase):
         self.assertAlmostEqual(e["custo_total"] / e["bitcoins"] / e["custo_medio"], 1, delta=0.005)
         urls = [e["url"], e["url_fins_de_ano"], *[x["url"] for x in d["fundos"]["itens"]]]
         self.assertTrue(all(u.startswith("https://www.sec.gov/Archives/edgar/data/") for u in urls))
+
+
+class FundoTests(unittest.TestCase):
+    def fonte(self, *v):
+        return lambda u: json.dumps({"funds": {"IBIT": [{"date": d, "btc_held": q} for d, q in v]}}).encode()
+
+    def test_le_junta_e_corta_no_ultimo_dia(self):
+        f, avisos = fundo.ler("2026-12-28", None, self.fonte(("2026-11-20", 760926.2), ("2026-12-01", 725028.9), ("2026-12-28", 704298.8), ("2026-12-29", 704200)))
+        self.assertEqual((f["em"], f["bitcoins"], f["mes_antes"], avisos), ("2026-12-28", 704299, ["2026-11-20", 760926], []))
+        g, _ = fundo.ler("2026-12-30", f, self.fonte(("2026-12-29", 704200)))
+        self.assertEqual((len(g["serie"]), g["em"]), (4, "2026-12-29"), "ponto antigo que saiu da fonte continua")
+
+    def test_fonte_ruim_mantem_o_publicado_e_avisa(self):
+        f, _ = fundo.ler("2026-12-28", None, self.fonte(("2026-12-28", 704299)))
+        def cai(u):
+            raise OSError("fora do ar")
+        for fonte in (cai, self.fonte(("2026-12-29", 7042)), self.fonte(("2026-12-29", 400000)), self.fonte(), lambda u: b"<html>"):
+            g, avisos = fundo.ler("2026-12-29", f, fonte)
+            self.assertEqual((g["bitcoins"], len(avisos)), (704299, 1))
+        self.assertEqual(fundo.ler("2026-12-29", None, cai)[0], None)
+
+    def test_aceite(self):
+        d = publicavel(); d["compra"]["fundo"]["bitcoins"] += 1
+        self.assertIn("quem compra: série diária do fundo incoerente", aceite.validar(d, CAT, HOJE))
 
 
 class FormularioDaSecTests(unittest.TestCase):

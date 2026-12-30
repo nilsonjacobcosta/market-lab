@@ -320,6 +320,14 @@ test("Quem compra: faixas, documento vencido fora, e a troca de faixa muda o gr�
   const antes = p.$('[data-o="faixa"]').textContent; await p.tocar(p.$('[data-compra] [data-v="ate_1"]')); assert.notEqual(p.$('[data-o="faixa"]').textContent, antes); assert.deepEqual(p.erros, []);
 });
 
+test("Quem compra: o IBIT vem do dia, o quadro dos fundos diz a idade, e número diário vencido sai", async () => {
+  const d = structuredClone(DADOS), f = d.compra.fundo, p = await abrir("?sala=compra", {dados: d}), t = p.$("#sala-compra").textContent; assert.deepEqual(p.erros, []); assert.doesNotMatch(t, /undefined|NaN|null/);
+  assert.match(p.$(".c-fundo").textContent, new RegExp(f.bitcoins.toLocaleString("pt-BR").replace(/\./g, "\\.") + " bitcoins em ")); assert.match(p.$(".c-fundo").textContent, /Desde 31\/12\/2025: [\d.]+ a (menos|mais)|Desde 31\/12\/2025: [\d.]+ (a menos|a mais)/);
+  assert.match(p.$(".c-fundos").textContent, /Retrato de 30\/09\/2026, há \d+ dias/); assert.doesNotMatch(p.$(".c-fundos").textContent, /Soma|juntos/);
+  f.em = "2020-01-01"; const q = await abrir("?sala=compra", {dados: d}); assert.deepEqual(q.erros, []); assert.match(q.$(".c-fundo").textContent, /passou do prazo/);
+  delete d.compra.fundo; const r = await abrir("?sala=compra", {dados: d}); assert.deepEqual(r.erros, []);
+});
+
 test("Derivativos: taxa negativa muda quem paga, fonte que falta é dita, e a licença aparece", async () => {
   const d = structuredClone(DADOS), m = d.derivativos; m.taxa.valor = -3.2; m.abertos = null; delete m.parte_das_moedas;
   const p = await abrir("?sala=derivativos&modo=avancado", {dados: d}), t = p.$("#sala-derivativos").textContent; assert.deepEqual(p.erros, []); assert.doesNotMatch(t, /undefined|NaN|null/);
