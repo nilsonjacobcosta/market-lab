@@ -235,3 +235,34 @@ test("mineração: cada botão de ficha tem nome próprio, e o cartão ampliado 
   assert.equal(nomes.length, 7); assert.equal(new Set(nomes).size, 7); assert.equal(p.$(".m-corte .ampliar"), null);
   await p.tocar(p.$(".m-forca .ampliar")); await p.tocar(p.$('.m-forca [data-anos="0"]')); assert.ok(p.$$('[data-anos="0"]').every((b) => b.getAttribute("aria-pressed") === "true")); assert.equal(p.$("[data-aviso-log]").hidden, false);
 });
+
+test("Laboratório: o veredito segue o protocolo, e os erros vêm antes do resultado", async () => {
+  const d = structuredClone(DADOS), r = d.laboratorio.regras[0].prazos["365"], ver = async (mudar) => { Object.assign(r, {n: 12, alarmes: 3, sustos: 4, mediana: 50, sorte: 40}, mudar); const p = await abrir("?sala=laboratorio", {dados: d}); assert.deepEqual(p.erros, []); return p.$('[data-o="regra"]').textContent; };
+  let t = await ver({}); assert.match(t, /Não se distingue da sorte/); assert.ok(t.indexOf("Alarmes falsos") < t.indexOf("Com a regra")); assert.match(t, /3 de 12/);
+  t = await ver({sorte: 10.3}); assert.match(t, /Não se distingue da sorte/); assert.match(t, /10,3%/, "perto do corte, a casa decimal aparece");
+  t = await ver({sorte: 10}); assert.match(t, /Acima da maioria dos sorteios/); assert.match(t, /não prova que a regra funciona/);
+  t = await ver({n: 9, sorte: 0.4}); assert.match(t, /Poucos casos para concluir/, "com poucos casos, nenhum número conclui"); assert.match(t, /0,4%/);
+  for (const k of ["alarmes", "sustos", "mediana", "sorte"]) delete r[k]; Object.assign(r, {n: 0}); const p = await abrir("?sala=laboratorio", {dados: d}); assert.match(p.$('[data-o="regra"]').textContent, /Ainda não dá para testar/);
+});
+
+test("Laboratório: trocar regra, prazo e tamanho da queda muda a tela", async () => {
+  const p = await abrir("?sala=laboratorio&modo=avancado"), L = DADOS.laboratorio, mudar = async (s, v) => { const e = p.$(s); e.value = v; e.dispatchEvent(new p.w.Event("change", {bubbles: true})); await p.esperar(5); };
+  assert.equal(p.$$(".placar tbody tr").length, 13); assert.doesNotMatch(p.$("#sala-laboratorio").textContent, /undefined|NaN|[{}]/);
+  await mudar('[data-lab="regra"]', "placebo_marco"); assert.match(p.$('[data-o="regra"]').textContent, /1º de março de cada ano/);
+  const n = L.regras.find((x) => x.id === "placebo_marco"); assert.equal(p.$$('[data-o="casos"] tbody tr').length, n.casos.length);
+  await p.tocar(p.$('[data-lab="prazo"] [data-v="730"]')); assert.match(p.$('[data-o="regra"]').textContent, new RegExp(`${n.prazos["730"].alarmes} de ${n.prazos["730"].n}`));
+  await p.tocar(p.$('[data-regra="halving"]')); assert.equal(p.$('[data-lab="regra"]').value, "halving");
+  await p.tocar(p.$('[data-lab="queda"] [data-v="30"]')); assert.equal(p.$$('[data-o="quedas"] tbody tr').length, L.quedas["30"].length); assert.deepEqual(p.erros, []);
+});
+
+test("aportes: contas à mão, valor inválido ignorado e coleta sem o dólar", async () => {
+  const p = await abrir("?sala=laboratorio"), {aportar, comecos, primeirosDomingos} = p.w.SalaDeLaboratorio;
+  const r = aportar([10, 5, 5, 20], [1, 1.1, 1.1, 1.21], [0, 2], 100, 3);
+  assert.deepEqual([r.total, r.bitcoin, r.n], [200, 600, 2]); assert.ok(Math.abs(r.selic - (121 + 110)) < 1e-9); assert.equal(r.pior.parte, -0.5); assert.equal(r.pior.i, 1); assert.equal(r.abaixo, 0.5);
+  assert.deepEqual([...primeirosDomingos(10, Date.parse("2012-01-01"))], [0, 5, 9]);
+  const n = 40, c = comecos(Array(n).fill(2), Array.from({length: n}, (_, i) => 1 + i / 100), [...Array(n).keys()]); assert.deepEqual([c.n, c.abaixo, c.abaixoSelic], [4, 0, 4]);
+  const v = p.$('[data-lab="valor"]'), antes = p.$('[data-o="aportes"]').textContent, digitar = (x) => { v.value = x; v.dispatchEvent(new p.w.Event("input", {bubbles: true})); };
+  digitar(""); digitar("-5"); assert.equal(p.$('[data-o="aportes"]').textContent, antes); digitar("1000"); assert.notEqual(p.$('[data-o="aportes"]').textContent, antes);
+  const d = structuredClone(DADOS); d.laboratorio.reais = null; const q = await abrir("?sala=laboratorio", {dados: d}); assert.match(q.$(".l-reais").textContent, /não vieram/); assert.deepEqual(q.erros, []);
+  delete d.laboratorio; const z = await abrir("?sala=laboratorio", {dados: d}); assert.match(z.$("#sala-laboratorio").textContent, /chegam na próxima coleta/); assert.deepEqual(z.erros, []);
+});

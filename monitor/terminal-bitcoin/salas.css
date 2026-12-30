@@ -149,3 +149,17 @@ html{scroll-padding-top:130px}
 [data-modo=mesa] .tres dd{font-size:1.3rem}
 @media (min-width:900px){.grade-mina{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1240px){[data-modo=mesa] .grade-mina{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Sala Laboratório */
+.grade-lab{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.grade-lab h3{font-size:1rem;margin:18px 0 0}.grade-lab .parte>p,.grade-lab [data-o]>p{margin-top:10px}
+.campo{display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--txt-2);min-width:0}
+.campo :is(select,input){font:inherit;font-size:1rem;color:var(--txt);background:var(--card);border:1px solid var(--mut);border-radius:6px;padding:8px 10px;min-height:44px;max-width:100%}
+.campo input{width:9rem}.grade-lab .controles{align-items:flex-end}
+.veredito{border-left:4px solid var(--btc);padding-left:14px;margin-top:14px!important}.veredito strong{display:block;font-size:1.35rem;line-height:1.25;color:var(--txt)}
+.sorte{height:14px;background:var(--card-2);border-radius:3px;margin-top:14px;overflow:hidden;position:relative}.sorte i{position:absolute;inset:0 auto 0 0;background:var(--marca)}
+.sorte::after{content:"";position:absolute;top:0;bottom:0;left:10%;border-left:2px dashed var(--txt)}
+.placar button{font:inherit;color:inherit;background:none;border:0;padding:4px 0;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer;min-height:32px}
+.placar .placebo{color:var(--mut)}
+[data-modo=mesa] .grade-lab{gap:12px}[data-modo=mesa] .veredito strong{font-size:1.1rem}
+@media (min-width:1000px){.grade-lab{grid-template-columns:repeat(2,minmax(0,1fr))}.l-placar,.l-antes{grid-column:1/-1}.l-antes>p{max-width:80ch}}

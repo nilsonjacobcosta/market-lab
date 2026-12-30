@@ -496,7 +496,7 @@ class LaboratorioTests(unittest.TestCase):
     def test_entra_no_dia_seguinte(self):
         p = [100, 50, 40, 80, 100, 60]
         self.assertEqual([None if x is None else round(x, 9) for x in lab.retornos(p, 2)], [60, (100 / 40 - 1) * 100, (60 / 80 - 1) * 100, None, None, None])
-        self.assertEqual(lab.pior(p, 0, 2), -20)
+        self.assertAlmostEqual(lab.pior(p, 0, 2), -20)
         self.assertEqual(lab.pior(p, 1, 2), 0.0, "nunca abaixo da entrada")
 
     def test_sorteio_respeita_a_distancia_e_da_a_mesma_chance(self):
