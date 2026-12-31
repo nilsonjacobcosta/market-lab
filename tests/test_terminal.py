@@ -186,7 +186,7 @@ class PesquisaTests(unittest.TestCase):
                 self.assertTrue(p["texto"] and p["achado"] and p["refs"], k)
         # as frases são montadas em um lugar só, sempre com o parêntese depois da letra
         self.assertIn("`Nível ${p.nivel} (${base.niveis[p.nivel]})`", SCRIPTS["contas.js"])
-        curtos = dict(re.findall(r'(\w+): "(Nível [^"]+)"', SCRIPTS["contas.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"] + SCRIPTS["laboratorio.js"] + SCRIPTS["volta.js"] + SCRIPTS["hoje.js"] + SCRIPTS["compra.js"] + SCRIPTS["derivativos.js"]))
+        curtos = dict(re.findall(r'(\w+): "(Nível [^"]+)"', SCRIPTS["contas.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"] + SCRIPTS["laboratorio.js"] + SCRIPTS["volta.js"] + SCRIPTS["hoje.js"] + SCRIPTS["compra.js"] + SCRIPTS["derivativos.js"] + SCRIPTS["aula.js"]))
         self.assertLessEqual(set(BASE["niveis"]), set(curtos))
         for n in BASE["niveis"]:
             self.assertRegex(curtos[n], rf"^Nível {n} \(.+\)$")
@@ -211,7 +211,7 @@ class RedacaoTests(unittest.TestCase):
         self.assertIsNone(VETADAS.search(pagina), VETADAS.search(pagina))
         leia = re.sub(r"[Nn]ão é recomendação de investimento|https?://\S+", "", LEIA)
         self.assertIsNone(VETADAS.search(leia), VETADAS.search(leia))
-        na_tela = " ".join(re.findall(r'"[^"\n]*"|`[^`]*`', SCRIPTS["pagina.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"] + SCRIPTS["laboratorio.js"] + SCRIPTS["hoje.js"] + SCRIPTS["volta.js"] + SCRIPTS["compra.js"] + SCRIPTS["derivativos.js"] + SCRIPTS["linhas.js"]))
+        na_tela = " ".join(re.findall(r'"[^"\n]*"|`[^`]*`', SCRIPTS["pagina.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"] + SCRIPTS["laboratorio.js"] + SCRIPTS["hoje.js"] + SCRIPTS["volta.js"] + SCRIPTS["compra.js"] + SCRIPTS["derivativos.js"] + SCRIPTS["aula.js"] + SCRIPTS["linhas.js"]))
         self.assertIsNone(VETADAS.search(re.sub(r"<[^>]*>|\$\{[^{}]*\}", " ", na_tela)))
 
     def test_nenhum_valor_de_hoje_escrito_a_mao(self):
@@ -257,7 +257,7 @@ class PaginaTests(unittest.TestCase):
         claro, escuro = temas(CSS)
         self.assertEqual(set(claro), set(escuro))
         definidas = {f"--{v}" for v in set(claro) | set(temas(CSS_BASE)[0])}
-        usadas = set(re.findall(r"var\((--[a-z0-9-]+)\)", CSS + HTML + " ".join(SCRIPTS.values()))) | set(re.findall(r'"(--[a-z0-9-]+)"', SCRIPTS["contas.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"] + SCRIPTS["laboratorio.js"] + SCRIPTS["volta.js"] + SCRIPTS["hoje.js"] + SCRIPTS["compra.js"] + SCRIPTS["derivativos.js"]))
+        usadas = set(re.findall(r"var\((--[a-z0-9-]+)\)", CSS + HTML + " ".join(SCRIPTS.values()))) | set(re.findall(r'"(--[a-z0-9-]+)"', SCRIPTS["contas.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"] + SCRIPTS["laboratorio.js"] + SCRIPTS["volta.js"] + SCRIPTS["hoje.js"] + SCRIPTS["compra.js"] + SCRIPTS["derivativos.js"] + SCRIPTS["aula.js"]))
         self.assertLessEqual({v for v in usadas if v not in ("--q", "--hoje")}, definidas)
 
     def test_laranja_do_bitcoin_com_contraste(self):

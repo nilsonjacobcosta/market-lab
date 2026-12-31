@@ -328,6 +328,16 @@ test("Quem compra: o IBIT vem do dia, o quadro dos fundos diz a idade, e número
   delete d.compra.fundo; const r = await abrir("?sala=compra", {dados: d}); assert.deepEqual(r.erros, []);
 });
 
+test("aula: abre com os números da sala, responde a pergunta, fecha, e some quando não há dado", async () => {
+  const p = await abrir("?sala=compra"); assert.deepEqual(p.erros, []); assert.equal(p.$$("[data-aula]").length, 2);
+  for (const s of ["compra", "derivativos"]) {
+    await p.tocar(p.$(`[data-aula="${s}"]`)); assert.equal(p.$("#aula").open, true); assert.ok(p.$$(".passos-aula > li").length >= 4); assert.doesNotMatch(p.$("#aula").textContent, /undefined|NaN|null/); assert.match(p.$("#aula .topo").textContent, /Não é recomendação de investimento/);
+    await p.tocar(p.$('[data-treino="0"] [data-opcao="1"]')); assert.match(p.$('[data-treino="0"] .retorno').textContent, /^Isso mesmo\./);
+    p.d.dispatchEvent(new p.w.KeyboardEvent("keydown", {key: "1", bubbles: true})); assert.match(p.w.location.search, /sala=compra/, "atalho não troca de sala por baixo da aula");
+    await p.tocar(p.$("#aula .fecha-aula")); assert.equal(p.$("#aula").open, false);
+  }
+  const d = structuredClone(DADOS); delete d.derivativos; const q = await abrir("?sala=derivativos", {dados: d}); assert.equal(q.$$("[data-aula]").length, 1);
+});
 test("Derivativos: taxa negativa muda quem paga, fonte que falta é dita, e a licença aparece", async () => {
   const d = structuredClone(DADOS), m = d.derivativos; m.taxa.valor = -3.2; m.abertos = null; delete m.parte_das_moedas;
   const p = await abrir("?sala=derivativos&modo=avancado", {dados: d}), t = p.$("#sala-derivativos").textContent; assert.deepEqual(p.erros, []); assert.doesNotMatch(t, /undefined|NaN|null/);

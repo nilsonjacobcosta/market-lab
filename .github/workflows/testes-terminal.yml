@@ -16,6 +16,7 @@ on:
       - "tests/test_terminal.py"
       - "tests/terminal.test.js"
       - "tests/terminal_pagina.test.js"
+      - "tests/terminal_aula.test.js"
       - ".github/workflows/atualizar-terminal.yml"
       - ".github/workflows/testes-terminal.yml"
       - ".github/workflows/sec-*.yml"
@@ -42,7 +43,7 @@ jobs:
       - name: Fichas, textos, cores e regras do site (sem rede)
         run: python3 -m unittest tests/test_terminal.py -v
       - name: Contas da página (sem rede)
-        run: node --test tests/terminal.test.js
+        run: node --test tests/terminal.test.js tests/terminal_aula.test.js
       - name: A página aberta em jsdom (executa o JS; sem jsdom no CI é erro)
         env:
           CI: true

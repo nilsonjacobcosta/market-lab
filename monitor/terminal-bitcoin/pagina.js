@@ -144,12 +144,13 @@
     if (k) { minas.innerHTML = M.html(k); desenharMinas = M.ligar(minas, k); }
     else minas.innerHTML = `<header class="cab-sala"><h2>${esc(textos.mineracao.pergunta)}</h2><p>Os números desta sala chegam na próxima coleta.</p></header>`;
     /* ---------- Hoje, Mercado em volta e Laboratório: um erro em uma delas não derruba as outras ---------- */
-    const desenharProntas = PRONTAS.map(([id, X]) => {
+    const modelos = {}, desenharProntas = PRONTAS.map(([id, X]) => {
       const el = $(`sala-${id}`);
-      try { const x = X.montar(textos, base, dados); if (x) { if (id === "hoje") x.nomes = textos.volta.mercados; el.innerHTML = X.html(x); return X.ligar(el, x); } } catch (erro) { console.error(erro); }
+      try { const x = X.montar(textos, base, dados); if (x) { if (id === "hoje") x.nomes = textos.volta.mercados; el.innerHTML = X.html(x); const f = X.ligar(el, x); modelos[id] = x; return f; } } catch (erro) { console.error(erro); }
       el.innerHTML = `<header class="cab-sala"><h2>${esc(textos[id].pergunta)}</h2><p>Os números desta sala não vieram nesta coleta. As outras salas seguem valendo.</p></header>`;
       return () => {};
     });
+    try { window.AulaDasSalas.ligar($("aula"), modelos, principal); } catch (erro) { console.error(erro); }   // sem aula, as salas seguem valendo
     principal.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.modo) mudarModo(b.dataset.modo);
@@ -174,7 +175,7 @@
     }
     document.addEventListener("keydown", (e) => {
       const cheia = $1(".cheia");
-      if (ficha.open) return;   // o Esc é da ficha, mesmo sobre um cartão ampliado
+      if (ficha.open || $("aula").open) return;   // o Esc é da ficha, mesmo sobre um cartão ampliado
       if (e.key === "Escape" && cheia) { ampliar(cheia); return; }
       if (cheia || !atalhos || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
       if (e.key === "/") { e.preventDefault(); $("q").focus(); } else if (/^[1-8]$/.test(e.key)) mudarSala(SALAS[+e.key - 1][0], true);

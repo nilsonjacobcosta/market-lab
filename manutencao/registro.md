@@ -269,3 +269,7 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 
 ## 30/12/2026 — Terminal do Bitcoin: botões da SEC saem da página
 - O aviso mensal virou o caminho normal (testado na issue 148), e os botões só serviam ao dono num site público. Os dois formulários continuam na aba Actions do GitHub, como reserva.
+
+## 31/12/2026 — Terminal do Bitcoin: aula das salas Quem compra e Derivativos
+- Pedido do dono: uma análise guiada, como de professor. Um botão abre a aula, montada por regras fixas com os números da última coleta. As conclusões mudam conforme o lado das pistas, e os testes percorrem as combinações.
+- Os dados dos painéis pessoais (Deribit) não entram: os termos só permitem uso pessoal. A aula com eles fica no repositório privado.
