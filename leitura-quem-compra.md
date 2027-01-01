@@ -1,6 +1,6 @@
 # Leitura da sala Quem compra: Terminal de estudo do Bitcoin
 
-Números coletados em 31/12/2026 21:47 (horário de Brasília). Material de estudo. Não é recomendação de investimento.
+Números coletados em 31/12/2026 22:33 (horário de Brasília). Material de estudo. Não é recomendação de investimento.
 
 Arquivo gerado por regras fixas a cada coleta. Como usar: https://raw.githubusercontent.com/nilsonjacobcosta/market-lab/main/roteiros/quem-compra.md. Página: https://nilsonjacobcosta.github.io/market-lab/monitor/terminal-bitcoin/?sala=compra
 
