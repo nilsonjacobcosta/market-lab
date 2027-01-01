@@ -1,6 +1,6 @@
 # Leitura da sala Derivativos: Terminal de estudo do Bitcoin
 
-Números coletados em 01/01/2027 05:53 (horário de Brasília). Material de estudo. Não é recomendação de investimento.
+Números coletados em 01/01/2027 13:17 (horário de Brasília). Material de estudo. Não é recomendação de investimento.
 
 Arquivo gerado por regras fixas a cada coleta. Como usar: https://raw.githubusercontent.com/nilsonjacobcosta/market-lab/main/roteiros/derivativos.md. Página: https://nilsonjacobcosta.github.io/market-lab/monitor/terminal-bitcoin/?sala=derivativos
 
