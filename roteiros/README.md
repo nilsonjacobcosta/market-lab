@@ -40,6 +40,12 @@ Cada técnica tem apoio em pesquisa, mas nenhum destes estudos testou leitura de
 
 Foram lidos os resumos, e não os textos completos. Os autores de Richland e de Roediger não aparecem na página consultada do PubMed: vieram da busca.
 
+## O que mudou depois dos primeiros episódios
+
+Em 01/01/2027, dois episódios de Quem compra foram ouvidos e revisados, com um especialista em ensino por áudio e um em mercado (ambos IA). O aluno passou a melhorar de uma pista para a outra, as falas ficaram curtas, o ouvinte também procura o erro e as pausas cresceram. O limite de 40 palavras e o tempo das pausas são escolhas, e não resultado de pesquisa.
+
+A revisão achou um erro na página: ela dizia que um salto espalhado por várias semanas era "menos típico de uma transferência única". Em dezembro de 2026, corretoras trocaram centenas de milhares de bitcoins de endereço, em lotes, e a frase empurrava o leitor para a conclusão errada. Agora a página diz que isso não decide.
+
 ## Manutenção
 
 Os roteiros são gerados por `node scripts/terminal/gerar_leitura.js --roteiros`, a partir de `monitor/terminal-bitcoin/aula.js`. Mude lá. Um teste acusa se o arquivo daqui ficar diferente.
