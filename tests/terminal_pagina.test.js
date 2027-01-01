@@ -328,6 +328,20 @@ test("Quem compra: o IBIT vem do dia, o quadro dos fundos diz a idade, e número
   delete d.compra.fundo; const r = await abrir("?sala=compra", {dados: d}); assert.deepEqual(r.erros, []);
 });
 
+test("aula prática: momentos, palpite, roteiro, cópia e fechar", async () => {
+  const p = await abrir("?sala=compra"); assert.deepEqual(p.erros, []); assert.equal(p.$$("[data-aula]").length, 2); let copiado = ""; Object.defineProperty(p.w.navigator, "clipboard", {configurable: true, value: {writeText: async (t) => { copiado = t; }}});
+  const visiveis = () => p.$$(".momento").filter((x) => !x.hidden).map((x) => +x.dataset.m);
+  for (const s of ["compra", "derivativos"]) {
+    await p.tocar(p.$(`[data-aula="${s}"]`)); assert.equal(p.$("#aula").open, true); assert.deepEqual(visiveis(), [0]); assert.doesNotMatch(p.$("#aula").textContent, /undefined|NaN|null/); assert.match(p.$("#aula .topo").textContent, /Não é recomendação de investimento/);
+    await p.tocar(p.$('[data-treino="0"] [data-opcao="0"]')); assert.ok(p.$('[data-treino="0"] .retorno').textContent.length > 20);
+    for (let i = 1; i < 5; i++) { await p.tocar(p.$('[data-anda="1"]')); assert.deepEqual(visiveis(), [i]); if (i === 2) { assert.equal(p.$(".depois").hidden, true, "a pista não aparece antes do palpite"); await p.tocar(p.$(s === "compra" ? '[data-treino="1"] [data-opcao="0"]' : "[data-pula]")); assert.equal(p.$(".depois").hidden, false); } } assert.equal(p.$('[data-anda="1"]').hidden, true); await p.tocar(p.$('[data-anda="-1"]')); assert.deepEqual(visiveis(), [3]);
+    p.d.dispatchEvent(new p.w.KeyboardEvent("keydown", {key: "1", bubbles: true})); assert.match(p.w.location.search, /sala=compra/, "atalho não troca de sala por baixo da aula");
+    await p.tocar(p.$("#aba-roteiro")); assert.equal(p.$("#parte-leitura").hidden, true); await p.tocar(p.$("[data-compara]")); assert.equal(p.$(".abre-leitura").open, true); assert.deepEqual(visiveis(), [3]);
+    await p.tocar(p.$("#aba-ia")); for (const x of ["ia", "podcast"]) { await p.tocar(p.$(`[data-copia="${x}"]`)); assert.equal(copiado, p.$(`#texto-${x}`).value); assert.match(p.$('[data-o="copiou"]').textContent, /Copiado/); }
+    await p.tocar(p.$("#aula .fecha-aula")); assert.equal(p.$("#aula").open, false);
+  }
+  const d = structuredClone(DADOS); delete d.derivativos; const q = await abrir("?sala=derivativos", {dados: d}); assert.equal(q.$$("[data-aula]").length, 1);
+});
 test("Derivativos: taxa negativa muda quem paga, fonte que falta é dita, e a licença aparece", async () => {
   const d = structuredClone(DADOS), m = d.derivativos; m.taxa.valor = -3.2; m.abertos = null; delete m.parte_das_moedas;
   const p = await abrir("?sala=derivativos&modo=avancado", {dados: d}), t = p.$("#sala-derivativos").textContent; assert.deepEqual(p.erros, []); assert.doesNotMatch(t, /undefined|NaN|null/);

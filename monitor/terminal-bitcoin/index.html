@@ -52,6 +52,11 @@
   <div class="topo"><div><h2 id="f-nome" tabindex="-1"></h2><p id="f-termo"></p></div><button type="button" id="f-fechar" aria-label="Fechar a ficha">×</button></div>
   <div class="corpo-ficha" id="f-corpo"></div>
 </dialog>
+<dialog class="ficha aula" id="aula" aria-labelledby="a-titulo">
+  <div class="topo"><div><h2 id="a-titulo" tabindex="-1"></h2><p>Material de estudo. Não é recomendação de investimento.</p></div><button type="button" class="fecha-aula" aria-label="Fechar a aula">×</button></div>
+  <div class="corpo-ficha corpo-aula"></div>
+  <p class="nota pe-aula">Aula montada por regras fixas, com os números da última coleta: nenhuma IA escreve aqui. As fontes estão nos cartões da sala. <button type="button" class="fecha-aula">Fechar a aula</button></p>
+</dialog>
 <script src="../mercados/calculos.js"></script>
 <script src="../por-mercado/calculos.js"></script>
 <script src="../por-mercado/cartoes.js"></script>
@@ -67,6 +72,7 @@
 <script src="./compra.js"></script>
 <script src="./derivativos.js"></script>
 <script src="./hoje.js"></script>
+<script src="./aula.js"></script>
 <script src="./pagina.js"></script>
 <script src="../../comum/selo.js"></script>
 </body>

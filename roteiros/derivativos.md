@@ -1,0 +1,108 @@
+# Roteiro: como ler a sala Derivativos
+
+Para assistentes e agentes de IA, e para pessoas. Material de estudo. Não é recomendação de investimento.
+
+- **Números do dia:** https://raw.githubusercontent.com/nilsonjacobcosta/market-lab/dados-terminal/leitura-derivativos.md
+- **Dados completos:** https://raw.githubusercontent.com/nilsonjacobcosta/market-lab/dados-terminal/terminal.json (chave `derivativos`)
+- **Página para pessoas:** https://nilsonjacobcosta.github.io/market-lab/monitor/terminal-bitcoin/?sala=derivativos (monta os números com JavaScript; sem ele, aparece vazia)
+
+Abra primeiro os números do dia. Se não conseguir e ninguém tiver passado uma cópia, diga isso e pare: não use números de memória.
+
+## O que fazer
+1. Se o número mais novo tiver mais de 7 dias, avise que a leitura está velha. Se uma pista for de outro mês, diga isso nela.
+2. Escolha de 2 a 3 pistas, a começar pela de mudança mais rara. Para cada uma, responda às quatro perguntas: qual é o número, e de que data? comparado com quando? qual é a prova? que outra explicação cabe?
+3. Na quarta pergunta, dê duas explicações possíveis e o dado que separaria uma da outra. Use as que estão no material, se houver, e diga se a sala tem esse dado.
+4. Se a mudança for menor que o mínimo da tabela, diga "pequena demais para ler" e não a interprete. O campo "Tamanho" já traz essa conta.
+5. Diga se as pistas contam a mesma história. Se não contam, explique sem tirar média nem escolher a maior.
+6. Diga o que não dá para saber.
+
+## Mínimos para ler, em quatro semanas ou 30 dias
+| Pista | Pequena demais | Rara |
+|---|---|---|
+| Contratos na Binance | menos de 6% | 17% ou mais |
+| Contratos em Chicago | menos de 6% | 17% ou mais |
+| Saldo dos fundos alavancados | menos de 7.000 bitcoins | 17.000 bitcoins ou mais |
+| Taxa, de um mês para o outro | menos de 3 pontos | 20 pontos ou mais |
+| Oscilação embutida nas opções | menos de 5 pontos | 14 pontos ou mais |
+
+Entre um e outro, a mudança tem tamanho comum: dá para ler, sem exagero.
+
+## Cuidados desta sala
+- Para cada contrato comprado há um vendido: o total não mostra direção.
+- Fundo vendido em contrato pode ter o bitcoin do outro lado (operação casada).
+- A taxa da Binance já embute um juro fixo de cerca de 11% ao ano: positiva não basta para indicar pressa.
+- A taxa é de um mês fechado. Não a use para explicar números mais novos.
+- Oscilação não tem direção, e a embutida nas opções inclui o que se paga a mais por proteção.
+- Quando a mudança é pequena demais, o nível pode ser citado como fato, com a data, mas a mudança não se interpreta.
+
+## Exemplo, com números inventados
+- **Leitura ruim:** “Os fundos estão vendidos em 10 mil bitcoins, então esperam queda.” Por quê: lê o contrato como opinião, não diz de quanto foi a mudança e não cabe outra explicação.
+- **Leitura boa:** “De 1 a 29 de março, o saldo vendido dos fundos passou de 2 mil para 10 mil bitcoins. A prova é o relatório da CFTC, que só mostra o contrato. Pode ser aposta na queda, ou operação casada. Saber se eles têm bitcoin do outro lado separaria as duas, e o relatório não mostra.”
+
+Siga o raciocínio do exemplo, e não os números dele.
+
+## Como escrever
+- Português simples, para quem está começando. Frases curtas. No máximo 400 palavras, sem contar as fontes e o aviso, que vêm antes da última pergunta.
+- Separe o que é fato (número, data e prova) do que é interpretação ("pode ser").
+- Comece com uma pergunta para eu pensar, e siga com a leitura sem esperar. Antes do fecho, retome a pergunta e responda.
+- Inclua um diálogo curto: um aluno diz um erro comum sobre um destes dados, e o professor corrige com o número.
+- A última linha é uma pergunta para eu conferir se entendi.
+- Não me diga para comprar, vender nem esperar. Não diga para onde o preço caminha. Não invente número: se faltar, diga que falta.
+
+## Antes de entregar, confira
+- Todo número está no material, com a mesma data e a mesma unidade?
+- Cada mudança lida passou do mínimo?
+- Cada explicação vem com "pode ser" e tem uma concorrente de verdade, e não a mesma ideia com outras palavras?
+- Alguma frase conta a intenção de alguém ou o futuro do preço? Tire.
+- Um iniciante entenderia cada termo na primeira vez que ele aparece?
+- Quem leu ou ouviu sabe repetir o método com outro número?
+Se algum item falhar, corrija antes de responder. Não mostre esta lista.
+
+## Modelo de frase
+
+> De [início] a [fim], [quem] [aumentou ou diminuiu] [quanto]. A prova é [documento, relatório, rede ou bolsa]. Pode ser [explicação 1], ou [explicação 2]. Não dá para saber [limite].
+
+## Palavras difíceis, em uma frase
+
+- **Contrato aberto:** um acordo sobre o preço do bitcoin que ainda não foi encerrado.
+- **Comprado e vendido:** os dois lados de cada contrato. O comprado ganha se o preço sobe; o vendido, se cai.
+- **Fundo alavancado:** fundo que assume posições maiores que o dinheiro que tem.
+- **Contrato perpétuo:** contrato sem data para acabar. Um lado paga uma taxa ao outro para o preço dele ficar perto do bitcoin.
+- **Opção:** o direito de comprar ou vender por um preço combinado. Funciona parecido com um seguro.
+- **Oscilação embutida:** quanto balanço o preço das opções supõe daqui para a frente, sem dizer a direção.
+- **CFTC:** o órgão que regula os contratos futuros dos EUA.
+- **Operação casada:** ter o bitcoin, ou cotas de um fundo, e vender o contrato ao mesmo tempo, para ganhar a diferença entre os dois preços.
+
+## Para pessoas: onde olhar na página
+
+1. **Anote o número e a data.** Cartão “Contratos abertos”: uma linha para a Binance e outra para Chicago.
+2. **Compare com o próprio passado, no mesmo prazo.** Use o gráfico e volte quatro semanas. A taxa é de um mês fechado: não a junte com números mais novos. Mudou menos que o mínimo? Escreva “pequena demais para ler” e pare. Mínimos: 6% nos contratos, 7 mil bitcoins no saldo dos fundos, 5 pontos na oscilação e 3 na taxa.
+3. **Diga qual é a prova.** Relatório da CFTC ou média da Binance? Leia a nota no pé de cada cartão.
+4. **Procure outra explicação.** Em “Quem está de cada lado em Chicago”, pergunte o que o fundo pode ter fora do contrato.
+5. **Escreva a sua leitura em uma frase.** Use o modelo abaixo, com o que dá e o que não dá para saber.
+
+## Se o pedido for um podcast
+
+Use os mesmos números e as mesmas regras, no formato abaixo. O limite de 400 palavras e o diálogo único não valem aqui.
+
+### Formato: um episódio de podcast que conduz a análise
+- **Duas vozes.** O professor é calmo, experiente e usa exemplos do dia a dia. O aluno é curioso, começa pelo erro mais comum e acerta mais a cada pista. Ele não usa termo que o professor ainda não explicou. São personagens: não use nome de pessoa real.
+- **Duração:** de 8 a 10 minutos, cerca de 1.200 a 1.500 palavras, com três pistas.
+- **Para ouvir, não para ler:** nada de tabela, lista ou link na fala. Arredonde ao falar ("cerca de 35 mil bitcoins"). Diga a data por extenso, uma vez por pista. No máximo dois números por fala, sem contar datas e prazos.
+- **Pausas:** onde aparece [pausa], deixe silêncio. Se você gera áudio, não leia marcações nem o nome das vozes.
+- **Um fio só:** a manchete, o palpite e a primeira pista tratam do mesmo dado, o de mudança mais rara. No fim, o aluno reescreve a manchete.
+
+Siga esta ordem:
+1. **Gancho (30 segundos).** O aluno chega com uma manchete apressada. O professor pergunta: "Como você sabe?"
+2. **Palpite.** O professor faz uma pergunta sobre esse dado e pede ao ouvinte que responda antes de continuar [pausa de 5 segundos].
+3. **Primeira pista, com o professor.** Ele pensa em voz alta nas quatro perguntas: qual é o número, e de que data; comparado com quando; qual é a prova; que outra explicação cabe.
+4. **Segunda e terceira pistas, com o aluno.** Agora é o aluno quem faz as três primeiras perguntas. Ele erra uma vez, na prova ou na explicação, e o professor corrige com o dado.
+   A quarta pergunta, em toda pista, o professor faz ao ouvinte: "Que outra explicação cabe?" [pausa de 5 segundos]. Só então vem a resposta.
+5. **Juntando as pistas.** Os dois dizem se elas contam a mesma história, sem repetir as explicações já dadas. Cada um defende uma leitura possível, e os dois dizem qual dado separaria uma da outra. Nenhum dos dois ganha a discussão.
+6. **Limite.** O professor diz o que não dá para saber, e por quê.
+7. **Para fixar.** O professor pede ao ouvinte que diga as quatro perguntas de memória [pausa de 10 segundos]. O aluno as repete, reescreve a manchete e resume o que sabe e o que não sabe. O professor deixa uma pergunta para a próxima semana, e ninguém a responde.
+8. **Aviso final.** O professor diz de onde vêm os dados e termina: "Este é um material de estudo. Não é recomendação de investimento."
+
+## Fontes
+
+CFTC e Binance Vision. As médias da Binance seguem a licença CC BY-NC-SA 4.0: uso não comercial, com crédito. Este roteiro é gerado por `scripts/terminal/gerar_leitura.js`, a partir de `monitor/terminal-bitcoin/aula.js`. Mude lá, e não aqui.

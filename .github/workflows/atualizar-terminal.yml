@@ -54,6 +54,8 @@ jobs:
         run: python3 scripts/terminal/coletar_terminal.py
       - name: Aceite (trava da publicação)
         run: python3 scripts/terminal/aceite.py _novo/terminal.json --anterior _dados/terminal.json ${{ inputs.aceitar_revisao && '--aceitar-revisao' || '' }}
+      - name: Escrever a leitura das salas em texto, para assistentes de IA
+        run: node scripts/terminal/gerar_leitura.js _novo/terminal.json _novo || { rm -f _novo/leitura-*.md; echo "::warning::sem a leitura em texto nesta coleta"; }   # os números seguem publicados
       - name: Publicar na branch dados-terminal se houve mudança
         working-directory: _dados
         run: |
@@ -65,8 +67,9 @@ jobs:
           PY
           then echo "Sem mudanças"; exit 0; fi
           cp ../_novo/terminal.json terminal.json
+          rm -f leitura-*.md && cp ../_novo/leitura-*.md . 2>/dev/null || true   # leitura velha não fica ao lado de número novo
           git config user.name "market-lab bot"
           git config user.email "actions@users.noreply.github.com"
-          git add terminal.json
+          git add -A .
           git commit -m "Terminal do Bitcoin: atualização automática $(date -u +'%Y-%m-%d %H:%M') UTC"
           git push origin HEAD:dados-terminal
