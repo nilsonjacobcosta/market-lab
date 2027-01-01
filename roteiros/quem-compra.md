@@ -12,11 +12,11 @@ Abra primeiro os números do dia. Se não conseguir e ninguém tiver passado uma
 1. Se o número mais novo tiver mais de 7 dias, avise que a leitura está velha. Se uma pista for de outro mês, diga isso nela.
 2. Escolha de 2 a 3 pistas, a começar pela de mudança mais rara. Para cada uma, responda às quatro perguntas: qual é o número, e de que data? comparado com quando? qual é a prova? que outra explicação cabe?
 3. Na quarta pergunta, dê duas explicações possíveis e o dado que separaria uma da outra. Use as que estão no material, se houver, e diga se a sala tem esse dado.
-4. Se a mudança for menor que o mínimo da tabela, diga "pequena demais para ler" e não a interprete. O campo "Tamanho" já traz essa conta.
+4. Se o campo "Tamanho" disser "depende do dia", não diga que subiu nem que caiu: explique por que a resposta muda. Se a mudança for menor que o mínimo da tabela, diga "pequena demais para ler" e não a interprete. Esse campo já traz a conta.
 5. Diga se as pistas contam a mesma história. Se não contam, explique sem tirar média nem escolher a maior.
 6. Diga o que não dá para saber.
 
-## Mínimos para ler, em quatro semanas ou 30 dias
+## Mínimos para ler, contra a média em volta de quatro semanas antes, ou em 30 dias
 | Pista | Pequena demais | Rara |
 |---|---|---|
 | O maior fundo dos EUA (IBIT) | menos de 1% | 10% ou mais |

@@ -18,7 +18,11 @@ A IA pode errar. Confira cada número que ela citar com a sala.
 
 ## De onde vêm os mínimos para ler
 
-Uma mudança só é lida se passar da mudança típica daquele dado em quatro semanas (a mediana). "Rara" quer dizer perto das 10% maiores. Contas feitas em 31/12/2026, sobre seis anos nas faixas de endereços e nas moedas recentes, três anos nos contratos, no saldo dos fundos e na oscilação, e todo o histórico na taxa. Para os endereços há dois: 0,3 ponto para a faixa que mais mudou e 0,2 ponto para a soma dos que têm mais de mil bitcoins. Os números foram arredondados. O limite do IBIT é uma escolha didática, porque a série diária só tem dois meses. São réguas para estudo, e não fronteiras do mercado.
+Uma mudança só é lida se passar da mudança típica daquele dado (a mediana). "Rara" quer dizer perto das 10% maiores. Nos contratos, no saldo dos fundos e na oscilação, a comparação é com a média das leituras de três a cinco semanas antes, e não com um dia só. Se o número subiu contra um dia desse período e caiu contra outro, sempre acima do mínimo, a aula diz "depende do dia de comparação" e não conclui.
+
+Essa regra nasceu de um erro: depois do susto de dezembro de 2026, a leitura das opções virou de "mais" para "menos" de um dia para o outro, com o número quase parado. Nas séries usadas aqui e no índice DVOL, as viradas diretas caíram de 20 para 6 no histórico medido.
+
+Contas feitas em 31/12/2026, sobre seis anos nas faixas de endereços e nas moedas recentes, três anos nos contratos, no saldo dos fundos e na oscilação, e todo o histórico na taxa. Para os endereços há dois mínimos: 0,3 ponto para a faixa que mais mudou e 0,2 ponto para a soma dos que têm mais de mil bitcoins. Os números foram arredondados. O limite do IBIT é uma escolha didática, porque a série diária só tem dois meses. São réguas para estudo, e não fronteiras do mercado.
 
 ## Como a aula foi pensada
 

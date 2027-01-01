@@ -274,3 +274,6 @@ Reconferência J1 em 19/11/2026 (nota 7, um bloqueante corrigido: ETH/BTC tem s�
 - Pedido do dono: uma análise guiada, como de professor, que também sirva de roteiro para uma IA e para um podcast. Entraram a Aula prática, a pasta `roteiros/`, o `AGENTS.md` e, a cada coleta, a leitura das duas salas em texto.
 - Dois especialistas (ensino e mercado) orientaram; dois juízes e duas IAs, que só receberam o texto copiado, avaliaram. Corrigido por causa deles: a conta em dólares não separa contrato novo de preço menor; "mais vendidos" não vale para saldo comprado; troca de faixa vem antes de falar em donos; nível alto de taxa é lido mesmo sem mudança; o menor nível de Chicago olha a série inteira.
 - Os dados dos painéis pessoais (Deribit) não entram: os termos só permitem uso pessoal.
+
+## 31/12/2026 — Aula prática: comparação que não vira com um dia
+- Defeito: a base era um dia só, quatro semanas antes. Depois de um susto, a conclusão mudava de lado de um dia para o outro. Agora a base é a média das leituras de três a cinco semanas antes, e o que muda de lado conforme o dia é dito como "depende do dia de comparação".
