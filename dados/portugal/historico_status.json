@@ -385,6 +385,14 @@
    "preco": 2.42,
    "teto": 0.8332,
    "selo": "EM OBSERVAÇÃO"
+  },
+  {
+   "data": "2027-01-01",
+   "status": "acima",
+   "rotulo": "Acima do teto calculado",
+   "preco": 2.4,
+   "teto": 0.8753,
+   "selo": "ARISTOCRATA DE ELITE"
   }
  ],
  "TDSA": [
@@ -636,6 +644,14 @@
    "preco": 6.5,
    "teto": 11.0268,
    "selo": "EM OBSERVAÇÃO"
+  },
+  {
+   "data": "2027-01-01",
+   "status": "abaixo_conferir",
+   "rotulo": "Abaixo do teto · conferir dados",
+   "preco": 6.54,
+   "teto": 11.0268,
+   "selo": "RISCO DE CORTE"
   }
  ],
  "PHR": [
