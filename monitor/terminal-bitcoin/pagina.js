@@ -150,7 +150,7 @@
       el.innerHTML = `<header class="cab-sala"><h2>${esc(textos[id].pergunta)}</h2><p>Os números desta sala não vieram nesta coleta. As outras salas seguem valendo.</p></header>`;
       return () => {};
     });
-    try { window.AulaDasSalas.ligar($("aula"), modelos, principal); } catch (erro) { console.error(erro); }   // sem aula, as salas seguem valendo
+    try { window.AulaDasSalas.ligar($("aula"), modelos, principal, dados); } catch (erro) { console.error(erro); }   // sem aula, as salas seguem valendo
     principal.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.modo) mudarModo(b.dataset.modo);
