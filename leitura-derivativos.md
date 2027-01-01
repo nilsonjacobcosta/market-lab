@@ -1,6 +1,6 @@
 # Leitura da sala Derivativos: Terminal de estudo do Bitcoin
 
-Números coletados em 31/12/2026 22:33 (horário de Brasília). Material de estudo. Não é recomendação de investimento.
+Números coletados em 01/01/2027 05:53 (horário de Brasília). Material de estudo. Não é recomendação de investimento.
 
 Arquivo gerado por regras fixas a cada coleta. Como usar: https://raw.githubusercontent.com/nilsonjacobcosta/market-lab/main/roteiros/derivativos.md. Página: https://nilsonjacobcosta.github.io/market-lab/monitor/terminal-bitcoin/?sala=derivativos
 
@@ -32,10 +32,10 @@ Arquivo gerado por regras fixas a cada coleta. Como usar: https://raw.githubuser
 - **Tamanho:** mudança pequena demais para ler (1,5%).
 
 ### A taxa dos contratos perpétuos
-- **Número:** Em novembro de 2026, a média foi de 6,1% ao ano. No mês anterior, 4,8%.
-- **Prazo:** Meses fechados. Os outros números da sala são mais novos.
+- **Número:** Em dezembro de 2026, a média foi de 4,6% ao ano. No mês anterior, 6,1%.
+- **Prazo:** Meses fechados.
 - **Prova:** Média do mês, só da Binance. A fórmula já embute um juro fixo de cerca de 11% ao ano.
-- **Tamanho:** mudança pequena demais para ler (1,3 ponto).
+- **Tamanho:** mudança pequena demais para ler (1,4 ponto).
 
 ## O que pode explicar cada pista
 
@@ -50,7 +50,6 @@ Arquivo gerado por regras fixas a cada coleta. Como usar: https://raw.githubuser
 - Na Binance, os contratos abertos cresceram; em Chicago, a mudança é pequena demais para ler. Não dá para falar em “o mercado” como um só.
 - Os fundos alavancados ficaram mais vendidos, em uma mudança rara para quatro semanas. Pode ser aposta na queda, ou proteção do que já têm. Ou operações casadas, com o bitcoin ou as cotas de um lado e o contrato vendido do outro.
 - A oscilação embutida nas opções mexeu muito naquelas semanas: dizer que subiu ou caiu depende do dia de comparação. A oscilação embutida está abaixo da que ocorreu nos últimos 30 dias. Não é contradição: uma olha para a frente, e a outra, para trás.
-- A taxa é de novembro de 2026. Ela não serve para explicar o que os outros números mostram depois disso.
 
 ## O que não dá para saber
 
