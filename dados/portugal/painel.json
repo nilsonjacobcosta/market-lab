@@ -1,6 +1,6 @@
 {
- "gerado_em": "2027-01-01T01:23+00:00",
- "precos_coletados_em": "2027-01-01T01:23+00:00",
+ "gerado_em": "2027-01-01T22:46+00:00",
+ "precos_coletados_em": "2027-01-01T22:46+00:00",
  "autor": "market-lab — projeto pessoal de estudo de nilsonjacobcosta (GitHub)",
  "aviso": "Material educativo, não é recomendação de investimento.",
  "parametros": {
@@ -3351,7 +3351,7 @@
    "faixa_liquidez": "baixa",
    "cadastro_completo": true,
    "preco": 2.68,
-   "data_preco": "2026-12-30",
+   "data_preco": "2026-12-31",
    "variacao_12m_pct": -16.2,
    "proventos_por_ano": {
     "2022": 0,
@@ -3384,7 +3384,7 @@
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
    "liquidez_mediana_12m_eur": 0,
-   "pct_dias_sem_negocio_12m": 63.5,
+   "pct_dias_sem_negocio_12m": 63.7,
    "pct_eventos_oficiais": 0,
    "tem_scrip": false,
    "eventos": [
@@ -3401,11 +3401,6 @@
    "alertas": [
     {
      "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-12-30; esperado o fecho de 2026-12-31."
-    },
-    {
-     "nivel": "atencao",
      "codigo": "anos_sem_proventos",
      "texto": "Sem proventos em 2022, 2023, 2025, 2026."
     },
@@ -3417,7 +3412,7 @@
     {
      "nivel": "atencao",
      "codigo": "negociacao_intermitente",
-     "texto": "Negociação intermitente: 63.5% dos dias sem negócio em 12 meses; o último preço pode não corresponder a um negócio real."
+     "texto": "Negociação intermitente: 63.7% dos dias sem negócio em 12 meses; o último preço pode não corresponder a um negócio real."
     },
     {
      "nivel": "info",
@@ -3485,7 +3480,7 @@
     "2026-09": 3.2136,
     "2026-10": 2.8818,
     "2026-11": 3.0286,
-    "2026-12": 2.8838
+    "2026-12": 2.8745
    },
    "qualidade": {
     "nota": null,
@@ -4114,7 +4109,7 @@
    "faixa_liquidez": "baixa",
    "cadastro_completo": true,
    "preco": 5.15,
-   "data_preco": "2026-12-30",
+   "data_preco": "2026-12-31",
    "variacao_12m_pct": 3.0,
    "proventos_por_ano": {
     "2022": 0.0523,
@@ -4215,11 +4210,6 @@
     }
    ],
    "alertas": [
-    {
-     "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-12-30; esperado o fecho de 2026-12-31."
-    },
     {
      "nivel": "info",
      "codigo": "fora_nucleo",
@@ -7306,7 +7296,7 @@
    "faixa_liquidez": "baixa",
    "cadastro_completo": true,
    "preco": 1.9,
-   "data_preco": "2026-12-30",
+   "data_preco": "2026-12-31",
    "variacao_12m_pct": 0.0,
    "proventos_por_ano": {
     "2022": 0.118,
@@ -7396,11 +7386,6 @@
     }
    ],
    "alertas": [
-    {
-     "nivel": "atencao",
-     "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-12-30; esperado o fecho de 2026-12-31."
-    },
     {
      "nivel": "atencao",
      "codigo": "anos_sem_proventos",
