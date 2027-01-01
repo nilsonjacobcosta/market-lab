@@ -337,7 +337,7 @@ test("aula prática: momentos, palpite, roteiro, cópia e fechar", async () => {
     for (let i = 1; i < 5; i++) { await p.tocar(p.$('[data-anda="1"]')); assert.deepEqual(visiveis(), [i]); if (i === 2) { assert.equal(p.$(".depois").hidden, true, "a pista não aparece antes do palpite"); await p.tocar(p.$(s === "compra" ? '[data-treino="1"] [data-opcao="0"]' : "[data-pula]")); assert.equal(p.$(".depois").hidden, false); } } assert.equal(p.$('[data-anda="1"]').hidden, true); await p.tocar(p.$('[data-anda="-1"]')); assert.deepEqual(visiveis(), [3]);
     p.d.dispatchEvent(new p.w.KeyboardEvent("keydown", {key: "1", bubbles: true})); assert.match(p.w.location.search, /sala=compra/, "atalho não troca de sala por baixo da aula");
     await p.tocar(p.$("#aba-roteiro")); assert.equal(p.$("#parte-leitura").hidden, true); await p.tocar(p.$("[data-compara]")); assert.equal(p.$(".abre-leitura").open, true); assert.deepEqual(visiveis(), [3]);
-    await p.tocar(p.$("#aba-ia")); for (const x of ["ia", "podcast"]) { await p.tocar(p.$(`[data-copia="${x}"]`)); assert.equal(copiado, p.$(`#texto-${x}`).value); assert.match(p.$('[data-o="copiou"]').textContent, /Copiado/); }
+    await p.tocar(p.$("#aba-ia")); for (const x of ["ia", "podcast", "noticias"]) { await p.tocar(p.$(`[data-copia="${x}"]`)); assert.equal(copiado, p.$(`#texto-${x}`).value); assert.match(p.$('[data-o="copiou"]').textContent, /Copiado/); }
     await p.tocar(p.$("#aula .fecha-aula")); assert.equal(p.$("#aula").open, false);
   }
   const d = structuredClone(DADOS); delete d.derivativos; const q = await abrir("?sala=derivativos", {dados: d}); assert.equal(q.$$("[data-aula]").length, 1);

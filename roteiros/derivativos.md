@@ -104,6 +104,20 @@ Siga esta ordem:
 7. **Para fixar.** O professor pede ao ouvinte que diga as quatro perguntas de memória [pausa de 10 segundos]. O aluno as repete, reescreve a manchete e resume o que sabe e o que não sabe. O professor deixa uma pergunta para a próxima semana, e ninguém a responde.
 8. **Aviso final.** O professor diz de onde vêm os dados e termina: "Este é um material de estudo. Não é recomendação de investimento."
 
+## Se pedirem o podcast com notícias
+
+Só quando o pedido disser isso. Sem esse pedido, o episódio não usa a internet além dos números do dia.
+
+### Parte extra deste episódio: as notícias
+Entre o **Limite** e o **Para fixar**, abra um bloco de até 1 minuto, chamado "O que aconteceu no período". O episódio pode passar de 10 minutos por causa dele.
+- **Só neste bloco use a internet,** fora o link dos números do dia. O resto do episódio continua só com o material.
+- **Escolha:** de 1 a 3 notícias do período das pistas que você leu, ligadas ao bitcoin ou à economia. Prefira o documento oficial; depois, um jornal reconhecido. Rede social, blog e página que promete ganho não servem.
+- **Abra cada notícia antes de citar.** Na fala, diga o veículo e a data. Não cite notícia de memória.
+- **Mesma época não é causa.** O aluno pergunta: "Então foi isso que mexeu com o número?" O professor responde que aconteceu na mesma época, e que os dados não mostram a causa.
+- **Sem número de mercado tirado da notícia,** e sem opinião de ninguém sobre o rumo do preço.
+- **Se não conseguir pesquisar, ou não achar fonte confiável,** o professor diz isso em uma frase e segue. Não preencha com suposição.
+- **Fora da fala,** depois do episódio, liste título, veículo, data e link de cada notícia, para eu conferir.
+
 ## Fontes
 
 CFTC e Binance Vision. As médias da Binance seguem a licença CC BY-NC-SA 4.0: uso não comercial, com crédito. Este roteiro é gerado por `scripts/terminal/gerar_leitura.js`, a partir de `monitor/terminal-bitcoin/aula.js`. Mude lá, e não aqui.

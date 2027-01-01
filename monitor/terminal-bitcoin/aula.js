@@ -172,6 +172,16 @@ Siga esta ordem:
 6. **Limite.** O professor diz o que não dá para saber, e por quê.
 7. **Para fixar.** O professor pede ao ouvinte que diga as quatro perguntas de memória [pausa de 10 segundos]. O aluno as repete, reescreve a manchete e resume o que sabe e o que não sabe. O professor deixa uma pergunta para a próxima semana, e ninguém a responde.
 8. **Aviso final.** O professor diz de onde vêm os dados e termina: "Este é um material de estudo. Não é recomendação de investimento."`;
+  // pedido à parte: a única hora em que a IA pode sair do material, com fonte e data
+  const NOTICIAS = `## Parte extra deste episódio: as notícias
+Entre o **Limite** e o **Para fixar**, abra um bloco de até 1 minuto, chamado "O que aconteceu no período". O episódio pode passar de 10 minutos por causa dele.
+- **Só neste bloco use a internet,** fora o link dos números do dia. O resto do episódio continua só com o material.
+- **Escolha:** de 1 a 3 notícias do período das pistas que você leu, ligadas ao bitcoin ou à economia. Prefira o documento oficial; depois, um jornal reconhecido. Rede social, blog e página que promete ganho não servem.
+- **Abra cada notícia antes de citar.** Na fala, diga o veículo e a data. Não cite notícia de memória.
+- **Mesma época não é causa.** O aluno pergunta: "Então foi isso que mexeu com o número?" O professor responde que aconteceu na mesma época, e que os dados não mostram a causa.
+- **Sem número de mercado tirado da notícia,** e sem opinião de ninguém sobre o rumo do preço.
+- **Se não conseguir pesquisar, ou não achar fonte confiável,** o professor diz isso em uma frase e segue. Não preencha com suposição.
+- **Fora da fala,** depois do episódio, liste título, veículo, data e link de cada notícia, para eu conferir.`;
   // um exemplo ensina a IA mais do que a regra; os números são inventados, e o texto avisa
   const EXEMPLO = {compra: ["“O fundo perdeu 10 mil bitcoins, então os investidores perderam a confiança.”", "“De 1 a 30 de março, o fundo ficou com 10 mil bitcoins a menos, ou 2%. A prova é a quantidade que ele mesmo divulga. Pode ser dinheiro saindo do bitcoin, ou troca para outro fundo. O número diário dos outros fundos separaria as duas, e a sala não o tem.”", "dá um motivo que o número não mostra, não diz o prazo e não cabe outra explicação"],
     derivativos: ["“Os fundos estão vendidos em 10 mil bitcoins, então esperam queda.”", "“De 1 a 29 de março, o saldo vendido dos fundos passou de 2 mil para 10 mil bitcoins. A prova é o relatório da CFTC, que só mostra o contrato. Pode ser aposta na queda, ou operação casada. Saber se eles têm bitcoin do outro lado separaria as duas, e o relatório não mostra.”", "lê o contrato como opinião, não diz de quanto foi a mudança e não cabe outra explicação"]};
@@ -221,12 +231,15 @@ ${CONFERE}`;
   const numeros = (a) => a.pistas.map((p) => `### ${p.nome}\n- **Número:** ${p.numero}${p.extra ? `\n- **Para comparar:** ${p.extra}` : ""}\n- **Prazo:** ${p.quando}\n- **Prova:** ${p.prova}\n- **Tamanho:** ${p.t == null ? "sem mínimo definido; use só como contexto." : p.dep ? "depende do dia de comparação." : `${TAMANHO[p.t].toLowerCase()} (${p.medida}).`}`).join("\n\n"), termos = (id) => TERMOS[id].map(([x, y]) => `- **${x}:** ${y}`).join("\n");
   const licenca = (id) => id === "derivativos" ? "Fontes: CFTC e Binance Vision. As médias da Binance seguem a licença CC BY-NC-SA 4.0: uso não comercial, com crédito." : "Fontes: Bitview (CC BY 4.0), documentos na SEC e CoinBucha.";
   const explicacoes = (a) => a.pistas.map((p) => `- **${p.nome}:** ${explica(p)}${decide(p) ? ` **O que separaria as duas:** ${decide(p)}` : ""}`).join("\n"), itens = (l) => l.map((x) => `- ${x}`).join("\n");
+  // podcast: false, true ou "noticias"
   function paraIA(a, coleta, podcast) {
     return `${podcast ? `Crie um episódio de podcast em que um professor e um aluno fazem, juntos, a leitura da sala "${NOMES[a.id]}" do Terminal de estudo do Bitcoin. O episódio guia a análise do momento, passo a passo. Se você só escreve, entregue o roteiro falado completo.` : `Você é um professor paciente, que ensina a ler dados de mercado. Faça comigo a leitura da sala "${NOMES[a.id]}" do Terminal de estudo do Bitcoin.`} É material de estudo. Não é recomendação de investimento.
 
 Use os números abaixo, coletados em ${coleta}. Se você consegue abrir links, veja antes se há números mais novos em ${DADOS}leitura-${ARQUIVO[a.id]}.md e use os mais recentes. A página da sala (${SITE}?sala=${a.id}) monta os números na tela e pode aparecer vazia para você.
 
 ${podcast ? `${PODCAST}
+
+` : ""}${podcast === "noticias" ? `${NOTICIAS}
 
 ` : ""}${regras(a.id, podcast)}
 
@@ -305,6 +318,12 @@ Use os mesmos números e as mesmas regras, no formato abaixo. O limite de 400 pa
 
 ${PODCAST.replace("## Formato", "### Formato")}
 
+## Se pedirem o podcast com notícias
+
+Só quando o pedido disser isso. Sem esse pedido, o episódio não usa a internet além dos números do dia.
+
+${NOTICIAS.replace("## Parte", "### Parte")}
+
 ## Fontes
 
 ${licenca(id).replace("Fontes: ", "")} Este roteiro é gerado por \`scripts/terminal/gerar_leitura.js\`, a partir de \`monitor/terminal-bitcoin/aula.js\`. Mude lá, e não aqui.
@@ -327,7 +346,7 @@ ${licenca(id).replace("Fontes: ", "")} Este roteiro é gerado por \`scripts/term
     return `<div class="seg partes" role="tablist" aria-label="Partes da aula prática">${[["leitura", "Leitura de agora"], ["roteiro", "Roteiro de leitura"], ["ia", "Levar para a minha IA"]].map(([x, n], i) => `<button type="button" role="tab" id="aba-${x}" aria-controls="parte-${x}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ""}>${n}</button>`).join("")}</div>
       <section id="parte-leitura" role="tabpanel" aria-labelledby="aba-leitura">${momentos.map(([t, c], i) => `<div class="momento" data-m="${i}"${i ? " hidden" : ""}><p class="rot">${i + 1} de ${momentos.length}</p><h3 tabindex="-1">${t}</h3>${c}</div>`).join("")}<div class="passa"><button type="button" class="liso" data-anda="-1" hidden>Voltar</button><button type="button" class="seguinte" data-anda="1">Continuar</button></div></section>
       <section id="parte-roteiro" role="tabpanel" aria-labelledby="aba-roteiro" hidden><h3 tabindex="-1">Faça a sua leitura</h3><p>Cinco passos, com a sala aberta. As respostas não estão aqui de propósito.</p><ol class="passos-aula">${a.roteiro.map(([x, y], i) => `<li><h4>${esc(x)}</h4><p>${esc(y)}</p>${i === 3 ? dialogo(a.dialogos[1]) : ""}</li>`).join("")}</ol><p class="modelo">${esc(MODELO)}</p><label for="minha">A sua leitura</label><textarea id="minha" rows="4" placeholder="Escreva aqui. Nada é enviado nem guardado."></textarea><p><button type="button" class="liso" data-compara>Comparar com a leitura de agora</button></p></section>
-      <section id="parte-ia" role="tabpanel" aria-labelledby="aba-ia" hidden><h3 tabindex="-1">Leve a aula para a sua IA</h3><p>Escolha o formato, copie e cole no assistente que preferir. O texto já leva os números desta coleta, porque muitos assistentes não conseguem ler a página pelo link.</p><div class="copias"><div><h4>Leitura por escrito</h4><p>A IA faz a leitura com você, com uma pergunta no começo e outra no fim.</p><button type="button" class="liso" data-copia="ia">Copiar para leitura</button></div><div><h4>Podcast</h4><p>Professor e aluno fazem a análise em voz alta. Serve para um gerador de áudio ou para pedir o roteiro falado.</p><button type="button" class="liso" data-copia="podcast">Copiar para podcast</button></div></div><p role="status" class="ve" data-o="copiou"></p><p class="nota">A IA pode errar. Confira cada número que ela citar com a sala.</p>${[["ia", "Ver o texto da leitura"], ["podcast", "Ver o texto do podcast"]].map(([x, n]) => `<details><summary>${n}</summary><textarea id="texto-${x}" rows="14" readonly aria-label="${n}">${esc(paraIA(a, coleta, x === "podcast"))}</textarea></details>`).join("")}<p class="nota">Para agentes que leem repositórios, o roteiro está na <a href="https://github.com/nilsonjacobcosta/market-lab/tree/main/roteiros" rel="noopener">pasta roteiros</a> do market-lab.</p></section>
+      <section id="parte-ia" role="tabpanel" aria-labelledby="aba-ia" hidden><h3 tabindex="-1">Leve a aula para a sua IA</h3><p>Escolha o formato, copie e cole no assistente que preferir. O texto já leva os números desta coleta, porque muitos assistentes não conseguem ler a página pelo link.</p><div class="copias"><div><h4>Leitura por escrito</h4><p>A IA faz a leitura com você, com uma pergunta no começo e outra no fim.</p><button type="button" class="liso" data-copia="ia">Copiar para leitura</button></div><div><h4>Podcast</h4><p>Professor e aluno fazem a análise em voz alta. Serve para um gerador de áudio ou para pedir o roteiro falado.</p><button type="button" class="liso" data-copia="podcast">Copiar para podcast</button></div><div><h4>Podcast com notícias</h4><p>O mesmo episódio, com até 1 minuto sobre o que aconteceu no período. Use em uma IA que pesquisa na internet, e confira os links.</p><button type="button" class="liso" data-copia="noticias">Copiar com notícias</button></div></div><p role="status" class="ve" data-o="copiou"></p><p class="nota">A IA pode errar. Confira cada número que ela citar com a sala.</p>${[["ia", "Ver o texto da leitura"], ["podcast", "Ver o texto do podcast"], ["noticias", "Ver o texto do podcast com notícias"]].map(([x, n]) => `<details><summary>${n}</summary><textarea id="texto-${x}" rows="14" readonly aria-label="${n}">${esc(paraIA(a, coleta, x !== "ia" && x))}</textarea></details>`).join("")}<p class="nota">Para agentes que leem repositórios, o roteiro está na <a href="https://github.com/nilsonjacobcosta/market-lab/tree/main/roteiros" rel="noopener">pasta roteiros</a> do market-lab.</p></section>
       <details class="termos"><summary>Palavras difíceis desta aula</summary><dl class="quatro">${TERMOS[a.id].map(([x, y]) => linha(x, `${y[0].toUpperCase()}${y.slice(1)}`)).join("")}</dl></details>`;
   }
   const AULAS = {compra, derivativos};
