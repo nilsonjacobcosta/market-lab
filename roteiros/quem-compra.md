@@ -6,11 +6,11 @@ Para assistentes e agentes de IA, e para pessoas. Material de estudo. Não é re
 - **Dados completos:** https://raw.githubusercontent.com/nilsonjacobcosta/market-lab/dados-terminal/terminal.json (chave `compra`)
 - **Página para pessoas:** https://nilsonjacobcosta.github.io/market-lab/monitor/terminal-bitcoin/?sala=compra (monta os números com JavaScript; sem ele, aparece vazia)
 
-Abra primeiro os números do dia. Se não conseguir, diga isso e pare: não use números de memória.
+Abra primeiro os números do dia. Se não conseguir e ninguém tiver passado uma cópia, diga isso e pare: não use números de memória.
 
 ## O que fazer
-1. Se o número mais novo tiver mais de 7 dias, avise que a leitura está velha.
-2. Escolha de 2 a 3 pistas. Para cada uma, responda às quatro perguntas: qual é o número, e de que data? comparado com quando? qual é a prova? que outra explicação cabe?
+1. Se o número mais novo tiver mais de 7 dias, avise que a leitura está velha. Se uma pista for de outro mês, diga isso nela.
+2. Escolha de 2 a 3 pistas, a começar pela de mudança mais rara. Para cada uma, responda às quatro perguntas: qual é o número, e de que data? comparado com quando? qual é a prova? que outra explicação cabe?
 3. Na quarta pergunta, dê duas explicações possíveis e o dado que separaria uma da outra. Use as que estão no material, se houver, e diga se a sala tem esse dado.
 4. Se a mudança for menor que o mínimo da tabela, diga "pequena demais para ler" e não a interprete. O campo "Tamanho" já traz essa conta.
 5. Diga se as pistas contam a mesma história. Se não contam, explique sem tirar média nem escolher a maior.
@@ -19,9 +19,9 @@ Abra primeiro os números do dia. Se não conseguir, diga isso e pare: não use 
 ## Mínimos para ler, em quatro semanas ou 30 dias
 | Pista | Pequena demais | Rara |
 |---|---|---|
-| IBIT | menos de 1% | 10% ou mais |
-| Uma faixa de endereços, em pontos do total de moedas | menos de 0,3 ponto | 0,7 ponto ou mais |
-| Moedas recentes, em pontos do total | menos de 1 ponto | 3 pontos ou mais |
+| O maior fundo dos EUA (IBIT) | menos de 1% | 10% ou mais |
+| Os endereços por tamanho: a faixa que mais mudou, em pontos do total de moedas | menos de 0,3 ponto | 0,7 ponto ou mais |
+| As moedas que mudaram de lugar, em pontos do total | menos de 1 ponto | 3 pontos ou mais |
 
 Entre um e outro, a mudança tem tamanho comum: dá para ler, sem exagero.
 
@@ -39,7 +39,7 @@ Entre um e outro, a mudança tem tamanho comum: dá para ler, sem exagero.
 Siga o raciocínio do exemplo, e não os números dele.
 
 ## Como escrever
-- Português simples, para quem está começando. Frases curtas. No máximo 350 palavras.
+- Português simples, para quem está começando. Frases curtas. No máximo 400 palavras, sem contar as fontes e o aviso, que vêm antes da última pergunta.
 - Separe o que é fato (número, data e prova) do que é interpretação ("pode ser").
 - Comece com uma pergunta para eu pensar, e siga com a leitura sem esperar. Antes do fecho, retome a pergunta e responda.
 - Inclua um diálogo curto: um aluno diz um erro comum sobre um destes dados, e o professor corrige com o número.
@@ -63,13 +63,14 @@ Se algum item falhar, corrija antes de responder. Não mostre esta lista.
 
 - **IBIT:** o maior fundo de bitcoin dos EUA. Ele é negociado em bolsa e guarda bitcoins em nome de quem tem cotas.
 - **Cota:** um pedaço do fundo. Quem compra cotas não guarda o bitcoin: o fundo guarda.
+- **Fundo alavancado:** fundo que assume posições maiores que o dinheiro que tem.
 - **Resgate:** quando alguém devolve cotas e recebe o dinheiro de volta.
 - **Leitura da rede:** o que o registro público do bitcoin mostra: endereços e quantidades, sem o nome do dono.
 - **Baleia:** apelido de quem tem muito bitcoin.
 - **SEC:** o órgão que regula o mercado de ações e fundos dos EUA.
 - **Operação casada:** ter o bitcoin, ou cotas de um fundo, e vender o contrato ao mesmo tempo, para ganhar a diferença entre os dois preços.
 
-## Onde olhar na página
+## Para pessoas: onde olhar na página
 
 1. **Anote o número e a data.** Cartão “O maior fundo dos EUA”. Depois, “As moedas por tamanho do endereço”.
 2. **Compare com o próprio passado, no mesmo prazo.** 30 dias com 30 dias. A tabela da empresa é por ano, e o quadro dos fundos, por trimestre. Mudou menos que o mínimo? Escreva “pequena demais para ler” e pare. Mínimos: 1% no IBIT, cerca de 60 mil moedas em uma faixa e 200 mil nas moedas recentes.
@@ -79,12 +80,12 @@ Se algum item falhar, corrija antes de responder. Não mostre esta lista.
 
 ## Se o pedido for um podcast
 
-Use os mesmos números e as mesmas regras, no formato abaixo. O limite de 350 palavras e o diálogo único não valem aqui.
+Use os mesmos números e as mesmas regras, no formato abaixo. O limite de 400 palavras e o diálogo único não valem aqui.
 
 ### Formato: um episódio de podcast que conduz a análise
 - **Duas vozes.** O professor é calmo, experiente e usa exemplos do dia a dia. O aluno é curioso, começa pelo erro mais comum e acerta mais a cada pista. Ele não usa termo que o professor ainda não explicou. São personagens: não use nome de pessoa real.
 - **Duração:** de 8 a 10 minutos, cerca de 1.200 a 1.500 palavras, com três pistas.
-- **Para ouvir, não para ler:** nada de tabela, lista ou link na fala. Arredonde ao falar ("cerca de 35 mil bitcoins"). Diga a data por extenso, uma vez por pista. No máximo dois números por fala, sem contar datas.
+- **Para ouvir, não para ler:** nada de tabela, lista ou link na fala. Arredonde ao falar ("cerca de 35 mil bitcoins"). Diga a data por extenso, uma vez por pista. No máximo dois números por fala, sem contar datas e prazos.
 - **Pausas:** onde aparece [pausa], deixe silêncio. Se você gera áudio, não leia marcações nem o nome das vozes.
 - **Um fio só:** a manchete, o palpite e a primeira pista tratam do mesmo dado, o de mudança mais rara. No fim, o aluno reescreve a manchete.
 
@@ -92,8 +93,8 @@ Siga esta ordem:
 1. **Gancho (30 segundos).** O aluno chega com uma manchete apressada. O professor pergunta: "Como você sabe?"
 2. **Palpite.** O professor faz uma pergunta sobre esse dado e pede ao ouvinte que responda antes de continuar [pausa de 5 segundos].
 3. **Primeira pista, com o professor.** Ele pensa em voz alta nas quatro perguntas: qual é o número, e de que data; comparado com quando; qual é a prova; que outra explicação cabe.
-4. **Segunda e terceira pistas, com o aluno.** Agora o aluno faz as quatro perguntas. Ele erra uma vez, na prova ou na explicação, e o professor corrige com o dado.
-   Em toda pista, depois do número e da prova, o professor pergunta ao ouvinte: "Que outra explicação cabe?" [pausa de 5 segundos]. Só então vem a resposta.
+4. **Segunda e terceira pistas, com o aluno.** Agora é o aluno quem faz as três primeiras perguntas. Ele erra uma vez, na prova ou na explicação, e o professor corrige com o dado.
+   A quarta pergunta, em toda pista, o professor faz ao ouvinte: "Que outra explicação cabe?" [pausa de 5 segundos]. Só então vem a resposta.
 5. **Juntando as pistas.** Os dois dizem se elas contam a mesma história, sem repetir as explicações já dadas. Cada um defende uma leitura possível, e os dois dizem qual dado separaria uma da outra. Nenhum dos dois ganha a discussão.
 6. **Limite.** O professor diz o que não dá para saber, e por quê.
 7. **Para fixar.** O professor pede ao ouvinte que diga as quatro perguntas de memória [pausa de 10 segundos]. O aluno as repete, reescreve a manchete e resume o que sabe e o que não sabe. O professor deixa uma pergunta para a próxima semana, e ninguém a responde.

@@ -16,7 +16,7 @@
   const ROTEIRO = {compra: [["Anote o número e a data.", "Cartão “O maior fundo dos EUA”. Depois, “As moedas por tamanho do endereço”."], ["Compare com o próprio passado, no mesmo prazo.", "30 dias com 30 dias. A tabela da empresa é por ano, e o quadro dos fundos, por trimestre. Mudou menos que o mínimo? Escreva “pequena demais para ler” e pare. Mínimos: 1% no IBIT, cerca de 60 mil moedas em uma faixa e 200 mil nas moedas recentes."], ["Diga qual é a prova.", "Documento na SEC, número divulgado pelo fundo ou leitura da rede? Leia a nota no pé de cada cartão."], ["Procure outra explicação.", "Olhe a faixa vizinha de endereços e o cartão “Moedas que mudaram de lugar há pouco”."], ["Escreva a sua leitura em uma frase.", "Use o modelo abaixo, com o que dá e o que não dá para saber."]],
     derivativos: [["Anote o número e a data.", "Cartão “Contratos abertos”: uma linha para a Binance e outra para Chicago."], ["Compare com o próprio passado, no mesmo prazo.", "Use o gráfico e volte quatro semanas. A taxa é de um mês fechado: não a junte com números mais novos. Mudou menos que o mínimo? Escreva “pequena demais para ler” e pare. Mínimos: 6% nos contratos, 7 mil bitcoins no saldo dos fundos, 5 pontos na oscilação e 3 na taxa."], ["Diga qual é a prova.", "Relatório da CFTC ou média da Binance? Leia a nota no pé de cada cartão."], ["Procure outra explicação.", "Em “Quem está de cada lado em Chicago”, pergunte o que o fundo pode ter fora do contrato."], ["Escreva a sua leitura em uma frase.", "Use o modelo abaixo, com o que dá e o que não dá para saber."]]};
   const CASADA = ["Operação casada", "ter o bitcoin, ou cotas de um fundo, e vender o contrato ao mesmo tempo, para ganhar a diferença entre os dois preços."];
-  const TERMOS = {compra: [["IBIT", "o maior fundo de bitcoin dos EUA. Ele é negociado em bolsa e guarda bitcoins em nome de quem tem cotas."], ["Cota", "um pedaço do fundo. Quem compra cotas não guarda o bitcoin: o fundo guarda."], ["Resgate", "quando alguém devolve cotas e recebe o dinheiro de volta."], ["Leitura da rede", "o que o registro público do bitcoin mostra: endereços e quantidades, sem o nome do dono."], ["Baleia", "apelido de quem tem muito bitcoin."], ["SEC", "o órgão que regula o mercado de ações e fundos dos EUA."], CASADA],
+  const TERMOS = {compra: [["IBIT", "o maior fundo de bitcoin dos EUA. Ele é negociado em bolsa e guarda bitcoins em nome de quem tem cotas."], ["Cota", "um pedaço do fundo. Quem compra cotas não guarda o bitcoin: o fundo guarda."], ["Fundo alavancado", "fundo que assume posições maiores que o dinheiro que tem."], ["Resgate", "quando alguém devolve cotas e recebe o dinheiro de volta."], ["Leitura da rede", "o que o registro público do bitcoin mostra: endereços e quantidades, sem o nome do dono."], ["Baleia", "apelido de quem tem muito bitcoin."], ["SEC", "o órgão que regula o mercado de ações e fundos dos EUA."], CASADA],
     derivativos: [["Contrato aberto", "um acordo sobre o preço do bitcoin que ainda não foi encerrado."], ["Comprado e vendido", "os dois lados de cada contrato. O comprado ganha se o preço sobe; o vendido, se cai."], ["Fundo alavancado", "fundo que assume posições maiores que o dinheiro que tem."], ["Contrato perpétuo", "contrato sem data para acabar. Um lado paga uma taxa ao outro para o preço dele ficar perto do bitcoin."], ["Opção", "o direito de comprar ou vender por um preço combinado. Funciona parecido com um seguro."], ["Oscilação embutida", "quanto balanço o preço das opções supõe daqui para a frente, sem dizer a direção."], ["CFTC", "o órgão que regula os contratos futuros dos EUA."], CASADA]};
   const quatroAntes = (pts, t) => { const q = pts.filter(([x]) => t - x >= 21 * DIA && t - x <= 35 * DIA); return q.length ? perto(q, t - 28 * DIA) : null; };
   const PEQUENA = "A mudança é pequena demais para ler. Aqui, a leitura certa é não concluir nada.";
@@ -106,7 +106,7 @@
     if (qs) {
       const z = s.at(-1)[1], [t0, antes] = qs, q = z - antes, lado = (y) => y ? `${com(y)} bitcoins a mais ${y < 0 ? "vendidos do que comprados" : "comprados do que vendidos"}` : "os dois lados iguais", ib = ((d.compra || {}).fundo || {}).serie, pi = ib && ib.map(([w, y]) => [tDe(w), y]), i0 = pi && ateODia(pi, t0), i1 = pi && ateODia(pi, tDe(c.em)), di = i0 && i1 && i0[0] < i1[0] && t0 - i0[0] <= 5 * DIA && tDe(c.em) - i1[0] <= 5 * DIA ? i1[1] - i0[1] : null, [fez, pa, pb, casada] = mudancaDoSaldo(antes, z);
       P.saldo = {nome: "Os fundos alavancados em Chicago", t: tam("saldo", q), medida: `${com(q)} bitcoins`, z, antes, q, fez, numero: `Em ${dia(c.em)}, esses fundos estavam com ${lado(z)}. Em ${dia(t0)}, ${antes && Math.sign(antes) === Math.sign(z) ? `eram ${com(antes)}` : `com ${lado(antes)}`}.`, quando: `De ${dia(t0)} a ${dia(c.em)}.`, prova: "Relatório da CFTC. Ele mostra a ponta do contrato, e não o que o fundo tem fora dele.", a: pa, b: pb,
-        separa: `A outra ponta da operação, que o relatório não mostra.${!casada || di == null ? "" : ` Uma pista: no mesmo prazo, o IBIT ficou com ${com(di)} bitcoins a ${di < 0 ? "menos" : "mais"}, e isso ${di * casada > 0 ? "combina com" : "não combina com"} a segunda. Mas um fundo só não prova.`}`};
+        separa: `A outra ponta da operação, que o relatório não mostra.${!casada || di == null ? "" : ` Uma pista: no mesmo prazo, o IBIT ficou com ${com(di)} bitcoins a ${di < 0 ? "menos" : "mais"}, e isso ${di * casada > 0 ? "combina com" : "não combina com"} ${casada > 0 ? "o começo" : "o fim"} de operações casadas. Mas um fundo só não prova.`}`};
     }
     if (qv) {
       const [t0, antes] = qv, q = v.valor - antes, o = v.ocorrida.at(v.dias.indexOf(v.em)), w = o == null ? null : peso4(d, v.em), pico = picoEm(k.pEsp, t0, tDe(v.em), Math.max(v.valor, antes), LIMITE.oscilacao[0]);
@@ -144,12 +144,12 @@
   const NOMES = {compra: "Quem compra", derivativos: "Derivativos"}, ARQUIVO = {compra: "quem-compra", derivativos: "derivativos"};
   const MODELO = "De [início] a [fim], [quem] [aumentou ou diminuiu] [quanto]. A prova é [documento, relatório, rede ou bolsa]. Pode ser [explicação 1], ou [explicação 2]. Não dá para saber [limite].";
   const CUIDADOS = {compra: ["Endereço não é dono: uma corretora guarda moedas de muita gente em poucos endereços.", "Se uma faixa de endereços ganha quase o que a vizinha perde, pode ser só troca de faixa.", "O fundo guarda em nome de quem tem cotas: queda é mais resgate do que aplicação, e não a opinião do gestor.", "A empresa aparece por ano, e o fundo, por dia. Não compare prazos diferentes.", "Moeda que mudou de lugar não é o mesmo que moeda vendida."],
-    derivativos: ["Para cada contrato comprado há um vendido: o total não mostra direção.", "Fundo vendido em contrato pode ter o bitcoin do outro lado (operação casada).", "A taxa da Binance já embute um juro fixo de cerca de 11% ao ano: positiva não basta para indicar pressa.", "A taxa é de um mês fechado. Não a use para explicar números mais novos.", "Oscilação não tem direção, e a embutida nas opções inclui o que se paga a mais por proteção."]};
+    derivativos: ["Para cada contrato comprado há um vendido: o total não mostra direção.", "Fundo vendido em contrato pode ter o bitcoin do outro lado (operação casada).", "A taxa da Binance já embute um juro fixo de cerca de 11% ao ano: positiva não basta para indicar pressa.", "A taxa é de um mês fechado. Não a use para explicar números mais novos.", "Oscilação não tem direção, e a embutida nas opções inclui o que se paga a mais por proteção.", "Quando a mudança é pequena demais, o nível pode ser citado como fato, com a data, mas a mudança não se interpreta."]};
   // o episódio é a análise conduzida em voz alta: o aluno erra onde quase todo mundo erra, e o professor responde com o dado
   const PODCAST = `## Formato: um episódio de podcast que conduz a análise
 - **Duas vozes.** O professor é calmo, experiente e usa exemplos do dia a dia. O aluno é curioso, começa pelo erro mais comum e acerta mais a cada pista. Ele não usa termo que o professor ainda não explicou. São personagens: não use nome de pessoa real.
 - **Duração:** de 8 a 10 minutos, cerca de 1.200 a 1.500 palavras, com três pistas.
-- **Para ouvir, não para ler:** nada de tabela, lista ou link na fala. Arredonde ao falar ("cerca de 35 mil bitcoins"). Diga a data por extenso, uma vez por pista. No máximo dois números por fala, sem contar datas.
+- **Para ouvir, não para ler:** nada de tabela, lista ou link na fala. Arredonde ao falar ("cerca de 35 mil bitcoins"). Diga a data por extenso, uma vez por pista. No máximo dois números por fala, sem contar datas e prazos.
 - **Pausas:** onde aparece [pausa], deixe silêncio. Se você gera áudio, não leia marcações nem o nome das vozes.
 - **Um fio só:** a manchete, o palpite e a primeira pista tratam do mesmo dado, o de mudança mais rara. No fim, o aluno reescreve a manchete.
 
@@ -157,8 +157,8 @@ Siga esta ordem:
 1. **Gancho (30 segundos).** O aluno chega com uma manchete apressada. O professor pergunta: "Como você sabe?"
 2. **Palpite.** O professor faz uma pergunta sobre esse dado e pede ao ouvinte que responda antes de continuar [pausa de 5 segundos].
 3. **Primeira pista, com o professor.** Ele pensa em voz alta nas quatro perguntas: qual é o número, e de que data; comparado com quando; qual é a prova; que outra explicação cabe.
-4. **Segunda e terceira pistas, com o aluno.** Agora o aluno faz as quatro perguntas. Ele erra uma vez, na prova ou na explicação, e o professor corrige com o dado.
-   Em toda pista, depois do número e da prova, o professor pergunta ao ouvinte: "Que outra explicação cabe?" [pausa de 5 segundos]. Só então vem a resposta.
+4. **Segunda e terceira pistas, com o aluno.** Agora é o aluno quem faz as três primeiras perguntas. Ele erra uma vez, na prova ou na explicação, e o professor corrige com o dado.
+   A quarta pergunta, em toda pista, o professor faz ao ouvinte: "Que outra explicação cabe?" [pausa de 5 segundos]. Só então vem a resposta.
 5. **Juntando as pistas.** Os dois dizem se elas contam a mesma história, sem repetir as explicações já dadas. Cada um defende uma leitura possível, e os dois dizem qual dado separaria uma da outra. Nenhum dos dois ganha a discussão.
 6. **Limite.** O professor diz o que não dá para saber, e por quê.
 7. **Para fixar.** O professor pede ao ouvinte que diga as quatro perguntas de memória [pausa de 10 segundos]. O aluno as repete, reescreve a manchete e resume o que sabe e o que não sabe. O professor deixa uma pergunta para a próxima semana, e ninguém a responde.
@@ -181,8 +181,8 @@ Siga o raciocínio do exemplo, e não os números dele.`;
 Se algum item falhar, corrija antes de responder. Não mostre esta lista.`;
   // as regras não dependem dos números: são as mesmas no botão de copiar e em roteiros/
   const regras = (id, podcast) => `## O que fazer
-1. Se o número mais novo tiver mais de 7 dias, avise que a leitura está velha.
-2. Escolha de 2 a 3 pistas. Para cada uma, responda às quatro perguntas: ${PERGUNTAS.map((x) => x.toLowerCase()).join(" ")}
+1. Se o número mais novo tiver mais de 7 dias, avise que a leitura está velha. Se uma pista for de outro mês, diga isso nela.
+2. Escolha ${podcast ? "três pistas" : "de 2 a 3 pistas"}, a começar pela de mudança mais rara. Para cada uma, responda às quatro perguntas: ${PERGUNTAS.map((x) => x.toLowerCase()).join(" ")}
 3. Na quarta pergunta, dê duas explicações possíveis e o dado que separaria uma da outra. Use as que estão no material, se houver, e diga se a sala tem esse dado.
 4. Se a mudança for menor que o mínimo da tabela, diga "pequena demais para ler" e não a interprete. O campo "Tamanho" já traz essa conta.
 5. Diga se as pistas contam a mesma história. Se não contam, explique sem tirar média nem escolher a maior.
@@ -191,7 +191,7 @@ Se algum item falhar, corrija antes de responder. Não mostre esta lista.`;
 ## Mínimos para ler, em quatro semanas ou 30 dias
 | Pista | Pequena demais | Rara |
 |---|---|---|
-${(id === "compra" ? [["IBIT", "ibit", "%"], ["Uma faixa de endereços, em pontos do total de moedas", "faixa", " ponto"], ["Moedas recentes, em pontos do total", "recentes", " ponto"]] : [["Contratos na Binance", "binance", "%"], ["Contratos em Chicago", "chicago", "%"], ["Saldo dos fundos alavancados", "saldo", " bitcoins"], ["Taxa, de um mês para o outro", "taxa", " pontos"], ["Oscilação embutida nas opções", "oscilacao", " pontos"]]).map(([n, q, u]) => `| ${n} | menos de ${num(LIMITE[q][0], LIMITE[q][0] < 1 ? 1 : 0)}${u} | ${num(LIMITE[q][1], LIMITE[q][1] < 1 ? 1 : 0)}${u === " ponto" && LIMITE[q][1] >= 2 ? " pontos" : u} ou mais |`).join("\n")}
+${(id === "compra" ? [["O maior fundo dos EUA (IBIT)", "ibit", "%"], ["Os endereços por tamanho: a faixa que mais mudou, em pontos do total de moedas", "faixa", " ponto"], ["As moedas que mudaram de lugar, em pontos do total", "recentes", " ponto"]] : [["Contratos na Binance", "binance", "%"], ["Contratos em Chicago", "chicago", "%"], ["Saldo dos fundos alavancados", "saldo", " bitcoins"], ["Taxa, de um mês para o outro", "taxa", " pontos"], ["Oscilação embutida nas opções", "oscilacao", " pontos"]]).map(([n, q, u]) => `| ${n} | menos de ${num(LIMITE[q][0], LIMITE[q][0] < 1 ? 1 : 0)}${u} | ${num(LIMITE[q][1], LIMITE[q][1] < 1 ? 1 : 0)}${u === " ponto" && LIMITE[q][1] >= 2 ? " pontos" : u} ou mais |`).join("\n")}
 
 Entre um e outro, a mudança tem tamanho comum: dá para ler, sem exagero.
 
@@ -201,7 +201,7 @@ ${CUIDADOS[id].map((x) => `- ${x}`).join("\n")}
 ${exemplo(id)}
 
 ## Como escrever
-- Português simples, para quem está começando. Frases curtas.${podcast ? "" : " No máximo 350 palavras."}
+- Português simples, para quem está começando. Frases curtas.${podcast ? "" : " No máximo 400 palavras, sem contar as fontes e o aviso, que vêm antes da última pergunta."}
 - Separe o que é fato (número, data e prova) do que é interpretação ("pode ser").
 ${podcast ? "" : `- Comece com uma pergunta para eu pensar, e siga com a leitura sem esperar. Antes do fecho, retome a pergunta e responda.
 - Inclua um diálogo curto: um aluno diz um erro comum sobre um destes dados, e o professor corrige com o número.
@@ -274,7 +274,7 @@ Para assistentes e agentes de IA, e para pessoas. Material de estudo. Não é re
 - **Dados completos:** ${DADOS}terminal.json (chave \`${id}\`)
 - **Página para pessoas:** ${SITE}?sala=${id} (monta os números com JavaScript; sem ele, aparece vazia)
 
-Abra primeiro os números do dia. Se não conseguir, diga isso e pare: não use números de memória.
+Abra primeiro os números do dia. Se não conseguir e ninguém tiver passado uma cópia, diga isso e pare: não use números de memória.
 
 ${regras(id)}
 
@@ -286,13 +286,13 @@ ${regras(id)}
 
 ${termos(id)}
 
-## Onde olhar na página
+## Para pessoas: onde olhar na página
 
 ${a.map(([x, y], i) => `${i + 1}. **${x}** ${y}`).join("\n")}
 
 ## Se o pedido for um podcast
 
-Use os mesmos números e as mesmas regras, no formato abaixo. O limite de 350 palavras e o diálogo único não valem aqui.
+Use os mesmos números e as mesmas regras, no formato abaixo. O limite de 400 palavras e o diálogo único não valem aqui.
 
 ${PODCAST.replace("## Formato", "### Formato")}
 

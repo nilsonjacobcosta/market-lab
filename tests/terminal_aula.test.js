@@ -50,7 +50,7 @@ test("nenhuma combinação traz palavra vetada, vazio ou número quebrado", () =
   assert.match("isso vai subir", VETADAS);
 });
 test("o texto para a IA leva os números, as regras e o aviso; o do podcast pede duas vozes", () => {
-  for (const a of Object.values(aulas())) for (const pod of [false, true]) { const t = A.paraIA(a, "31/12/2026", pod); for (const p of a.pistas) assert.ok(t.includes(p.numero)); for (const x of ["Não é recomendação de investimento", "Não invente número", "pequena demais para ler", "Palavras difíceis", "Leitura ruim", "Antes de entregar, confira", `/leitura-${A.ARQUIVO[a.id]}.md`]) assert.ok(t.includes(x), x); assert.equal(/Duas vozes/.test(t), pod); assert.equal(/ninguém a responde/.test(t), pod); assert.equal(/350 palavras/.test(t), !pod); }
+  for (const a of Object.values(aulas())) for (const pod of [false, true]) { const t = A.paraIA(a, "31/12/2026", pod); for (const p of a.pistas) assert.ok(t.includes(p.numero)); for (const x of ["Não é recomendação de investimento", "Não invente número", "pequena demais para ler", "Palavras difíceis", "Leitura ruim", "Antes de entregar, confira", `/leitura-${A.ARQUIVO[a.id]}.md`]) assert.ok(t.includes(x), x); assert.equal(/Duas vozes/.test(t), pod); assert.equal(/ninguém a responde/.test(t), pod); assert.equal(/400 palavras/.test(t), !pod); }
 });
 test("os roteiros do repositório são os que o código gera, e a coleta grava a leitura", () => {
   for (const [id, n] of Object.entries(A.ARQUIVO)) assert.equal(fs.readFileSync(path.join(__dirname, `../roteiros/${n}.md`), "utf8"), A.roteiroFixo(id, A.ROTEIRO[id]), `rode: node scripts/terminal/gerar_leitura.js --roteiros (${n})`);
