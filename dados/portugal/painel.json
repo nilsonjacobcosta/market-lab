@@ -1,6 +1,6 @@
 {
- "gerado_em": "2026-12-31T01:01+00:00",
- "precos_coletados_em": "2026-12-31T01:01+00:00",
+ "gerado_em": "2026-12-31T23:51+00:00",
+ "precos_coletados_em": "2026-12-31T23:51+00:00",
  "autor": "market-lab — projeto pessoal de estudo de nilsonjacobcosta (GitHub)",
  "aviso": "Material educativo, não é recomendação de investimento.",
  "parametros": {
@@ -64,9 +64,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 4.17,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": -8.4,
+   "preco": 4.185,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": -8.0,
    "proventos_por_ano": {
     "2021": 0.25,
     "2022": 0.24,
@@ -94,18 +94,18 @@
    "proventos_12m": 0.25,
    "dpa_medio": 0.258,
    "dpa_aparado": 0.25,
-   "dy_12m_pct": 6.0,
-   "dy_medio_pct": 6.19,
+   "dy_12m_pct": 5.97,
+   "dy_medio_pct": 6.16,
    "teto": 3.9957,
    "teto_robusto": 3.8718,
    "faixa_teto": [
     3.4598,
     4.7279
    ],
-   "margem_pct": -4.2,
+   "margem_pct": -4.5,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 1096162,
+   "liquidez_mediana_12m_eur": 1092332,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 33,
    "tem_scrip": false,
@@ -246,7 +246,7 @@
     "2026-09": 4.7077,
     "2026-10": 4.3516,
     "2026-11": 4.1733,
-    "2026-12": 4.0931
+    "2026-12": 4.0973
    },
    "qualidade": {
     "nota": null,
@@ -397,8 +397,8 @@
      "10": -3.3644626132173783
     },
     "razao_R": null,
-    "dividend_yield": 7.194244604316546,
-    "chowder": 7.194244604316546,
+    "dividend_yield": 7.168458781362008,
+    "chowder": 7.168458781362008,
     "chowder_corte": 12,
     "metrica_cobertura": "FCF payout (média de 5 anos)",
     "cobertura": 54.1,
@@ -415,41 +415,41 @@
       "estresse": [
        {
         "ano": 5,
-        "yoc": 5.0359712230215825,
-        "yoc_reinv": 6.649195654700116,
-        "yoc_real": 4.451064757745771
+        "yoc": 5.017921146953405,
+        "yoc_reinv": 6.618990726274405,
+        "yoc_real": 4.435111120621234
        },
        {
         "ano": 10,
-        "yoc": 5.0359712230215825,
-        "yoc_reinv": 9.410798036168506,
-        "yoc_real": 3.9340926705612165
+        "yoc": 5.017921146953405,
+        "yoc_reinv": 9.356786022941046,
+        "yoc_real": 3.919991979985729
        },
        {
         "ano": 15,
-        "yoc": 5.0359712230215825,
-        "yoc_reinv": 13.31937339141922,
-        "yoc_real": 3.4771646747287073
+        "yoc": 5.017921146953405,
+        "yoc_reinv": 13.227008210114743,
+        "yoc_real": 3.464701718905307
        }
       ],
       "base": [
        {
         "ano": 5,
-        "yoc": 7.194244604316546,
-        "yoc_reinv": 9.49885093528588,
-        "yoc_real": 6.358663939636815
+        "yoc": 7.168458781362008,
+        "yoc_reinv": 9.455701037534865,
+        "yoc_real": 6.335873029458907
        },
        {
         "ano": 10,
-        "yoc": 7.194244604316546,
-        "yoc_reinv": 13.443997194526437,
-        "yoc_real": 5.6201323865160235
+        "yoc": 7.168458781362008,
+        "yoc_reinv": 13.366837175630065,
+        "yoc_real": 5.599988542836756
        },
        {
         "ano": 15,
-        "yoc": 7.194244604316546,
-        "yoc_reinv": 19.027676273456027,
-        "yoc_real": 4.967378106755296
+        "yoc": 7.168458781362008,
+        "yoc_reinv": 18.895726014449636,
+        "yoc_real": 4.949573884150439
        }
       ]
      }
@@ -535,9 +535,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 1.094,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": 21.0,
+   "preco": 1.096,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": 21.3,
    "proventos_por_ano": {
     "2021": 0,
     "2022": 0.0009,
@@ -562,17 +562,17 @@
    "dpa_medio": 0.00958,
    "dpa_aparado": 0.005967,
    "dy_12m_pct": 3.14,
-   "dy_medio_pct": 0.88,
+   "dy_medio_pct": 0.87,
    "teto": 0.1484,
    "teto_robusto": 0.0924,
    "faixa_teto": [
     0.1285,
     0.1756
    ],
-   "margem_pct": -86.4,
+   "margem_pct": -86.5,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 43973599,
+   "liquidez_mediana_12m_eur": 43875491,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 100,
    "tem_scrip": false,
@@ -681,7 +681,7 @@
     "2026-09": 1.177,
     "2026-10": 1.1168,
     "2026-11": 1.093,
-    "2026-12": 1.0689
+    "2026-12": 1.0701
    },
    "qualidade": {
     "nota": 2,
@@ -827,7 +827,7 @@
      "10": null
     },
     "razao_R": null,
-    "dividend_yield": 2.7422303473491767,
+    "dividend_yield": 2.7372262773722627,
     "chowder": null,
     "chowder_corte": 15,
     "metrica_cobertura": "Payout sobre lucro",
@@ -845,81 +845,81 @@
       "conservador": [
        {
         "ano": 5,
-        "yoc": 3.4446126604966474,
-        "yoc_reinv": 3.838277325385063,
-        "yoc_real": 3.0445356691339884
+        "yoc": 3.438326870970194,
+        "yoc_reinv": 3.8305268141330013,
+        "yoc_real": 3.038979947110022
        },
        {
         "ano": 10,
-        "yoc": 4.157370979290684,
-        "yoc_reinv": 5.3034647087299485,
-        "yoc_real": 3.2477315644028044
+        "yoc": 4.14978453589782,
+        "yoc_reinv": 5.2914667959810044,
+        "yoc_real": 3.241805046949516
        },
        {
         "ano": 15,
-        "yoc": 4.937652579597282,
-        "yoc_reinv": 7.211180699944085,
-        "yoc_real": 3.409279037849094
+        "yoc": 4.928642264671011,
+        "yoc_reinv": 7.193115040143414,
+        "yoc_real": 3.403057725736232
        }
       ],
       "base": [
        {
         "ano": 5,
-        "yoc": 4.133025470671803,
-        "yoc_reinv": 4.6053648153958955,
-        "yoc_real": 3.6529922830526163
+        "yoc": 4.125483453389555,
+        "yoc_reinv": 4.5960653487873975,
+        "yoc_real": 3.646326238740477
        },
        {
         "ano": 10,
-        "yoc": 5.259718410730575,
-        "yoc_reinv": 6.709704548408157,
-        "yoc_real": 4.108883615990108
+        "yoc": 5.250120384433622,
+        "yoc_reinv": 6.694525329885123,
+        "yoc_real": 4.101385653187206
        },
        {
         "ano": 15,
-        "yoc": 6.2468955279834475,
-        "yoc_reinv": 9.12326084911291,
-        "yoc_real": 4.3132661992440635
+        "yoc": 6.235496083589317,
+        "yoc_reinv": 9.100404990463556,
+        "yoc_real": 4.305395275522815
        }
       ],
       "extrapolacao": [
        {
         "ano": 5,
-        "yoc": 4.416389396709325,
-        "yoc_reinv": 4.92111274973261,
-        "yoc_real": 3.9034447040347464
+        "yoc": 4.408330291970804,
+        "yoc_reinv": 4.91117570336881,
+        "yoc_real": 3.8963216297573107
        },
        {
         "ano": 10,
-        "yoc": 7.112639287294337,
-        "yoc_reinv": 9.073434060610964,
-        "yoc_real": 5.556382443285953
+        "yoc": 7.099660018521903,
+        "yoc_reinv": 9.052907428273166,
+        "yoc_real": 5.546243059265358
        },
        {
         "ano": 15,
-        "yoc": 11.454976698580406,
-        "yoc_reinv": 16.729388217477517,
-        "yoc_real": 7.909266864762932
+        "yoc": 11.434073456429713,
+        "yoc_reinv": 16.687477267137172,
+        "yoc_real": 7.894833896031614
        }
       ],
       "estresse": [
        {
         "ano": 5,
-        "yoc": 2.665103425305256,
-        "yoc_reinv": 2.969682531933893,
-        "yoc_real": 2.3555630893788617
+        "yoc": 2.660240097886816,
+        "yoc_reinv": 2.9636859465056893,
+        "yoc_real": 2.351264616588024
        },
        {
         "ano": 10,
-        "yoc": 3.3916300908498074,
-        "yoc_reinv": 4.3266262697002436,
-        "yoc_real": 2.649536006216753
+        "yoc": 3.3854409848446068,
+        "yoc_reinv": 4.31683823728518,
+        "yoc_real": 2.644701086497379
        },
        {
         "ano": 15,
-        "yoc": 4.028192612722182,
-        "yoc_reinv": 5.882962471792357,
-        "yoc_real": 2.781328255397912
+        "yoc": 4.020841896275607,
+        "yoc_reinv": 5.86822430296011,
+        "yoc_real": 2.7762528388734626
        }
       ]
      }
@@ -1000,9 +1000,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 6.97,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": 2.3,
+   "preco": 7.01,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": 2.9,
    "proventos_por_ano": {
     "2021": 0.27,
     "2022": 0.29,
@@ -1030,18 +1030,18 @@
    "proventos_12m": 0.35,
    "dpa_medio": 0.292,
    "dpa_aparado": 0.29,
-   "dy_12m_pct": 5.02,
-   "dy_medio_pct": 4.19,
+   "dy_12m_pct": 4.99,
+   "dy_medio_pct": 4.17,
    "teto": 4.5222,
    "teto_robusto": 4.4912,
    "faixa_teto": [
     3.9158,
     5.3509
    ],
-   "margem_pct": -35.1,
+   "margem_pct": -35.5,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 801444,
+   "liquidez_mediana_12m_eur": 800089,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 100,
    "tem_scrip": false,
@@ -1204,7 +1204,7 @@
     "2026-09": 7.0377,
     "2026-10": 6.8114,
     "2026-11": 6.6362,
-    "2026-12": 6.7367
+    "2026-12": 6.7491
    },
    "qualidade": {
     "nota": 1,
@@ -1353,8 +1353,8 @@
      "10": -4.226566007899213
     },
     "razao_R": null,
-    "dividend_yield": 4.591104734576758,
-    "chowder": 16.17349231702672,
+    "dividend_yield": 4.56490727532097,
+    "chowder": 16.14729485777093,
     "chowder_corte": 12,
     "metrica_cobertura": "FCF payout (média de 5 anos)",
     "cobertura": 64.9,
@@ -1371,41 +1371,41 @@
       "base": [
        {
         "ano": 5,
-        "yoc": 4.591104734576758,
-        "yoc_reinv": 5.494095460984372,
-        "yoc_real": 4.057867604520022
+        "yoc": 4.56490727532097,
+        "yoc_reinv": 5.457274346424461,
+        "yoc_real": 4.034712867832319
        },
        {
         "ano": 10,
-        "yoc": 4.591104734576758,
-        "yoc_reinv": 6.876539661620065,
-        "yoc_real": 3.5865636808067833
+        "yoc": 4.56490727532097,
+        "yoc_reinv": 6.821903479106396,
+        "yoc_real": 3.5660982675068866
        },
        {
         "ano": 15,
-        "yoc": 4.591104734576758,
-        "yoc_reinv": 8.6068394795167,
-        "yoc_real": 3.1699996870656473
+        "yoc": 4.56490727532097,
+        "yoc_reinv": 8.52776754914939,
+        "yoc_real": 3.151911243772833
        }
       ],
       "estresse": [
        {
         "ano": 5,
-        "yoc": 3.2137733142037304,
-        "yoc_reinv": 3.84586682268906,
-        "yoc_real": 2.8405073231640157
+        "yoc": 3.195435092724679,
+        "yoc_reinv": 3.8200920424971216,
+        "yoc_real": 2.824299007482623
        },
        {
         "ano": 10,
-        "yoc": 3.2137733142037304,
-        "yoc_reinv": 4.813577763134044,
-        "yoc_real": 2.5105945765647477
+        "yoc": 3.195435092724679,
+        "yoc_reinv": 4.775332435374477,
+        "yoc_real": 2.4962687872548206
        },
        {
         "ano": 15,
-        "yoc": 3.2137733142037304,
-        "yoc_reinv": 6.024787635661689,
-        "yoc_real": 2.218999780945953
+        "yoc": 3.195435092724679,
+        "yoc_reinv": 5.969437284404572,
+        "yoc_real": 2.206337870640983
        }
       ]
      }
@@ -1489,9 +1489,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 5.74,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": -22.6,
+   "preco": 5.73,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": -22.8,
    "proventos_por_ano": {
     "2021": 0.085,
     "2022": 0.12,
@@ -1519,8 +1519,8 @@
    "proventos_12m": 0.19,
    "dpa_medio": 0.134,
    "dpa_aparado": 0.138333,
-   "dy_12m_pct": 3.31,
-   "dy_medio_pct": 2.33,
+   "dy_12m_pct": 3.32,
+   "dy_medio_pct": 2.34,
    "teto": 2.0753,
    "teto_robusto": 2.1424,
    "faixa_teto": [
@@ -1530,7 +1530,7 @@
    "margem_pct": -63.8,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 2261987,
+   "liquidez_mediana_12m_eur": 2254420,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 100,
    "tem_scrip": false,
@@ -1651,7 +1651,7 @@
     "2026-09": 6.3473,
     "2026-10": 5.5916,
     "2026-11": 4.7979,
-    "2026-12": 5.2353
+    "2026-12": 5.2578
    },
    "qualidade": {
     "nota": 3,
@@ -1801,7 +1801,7 @@
      "10": -12.055613475886663
     },
     "razao_R": null,
-    "dividend_yield": 2.961672473867596,
+    "dividend_yield": 2.966841186736475,
     "chowder": null,
     "chowder_corte": 15,
     "metrica_cobertura": "FCF payout",
@@ -1819,41 +1819,41 @@
       "base": [
        {
         "ano": 5,
-        "yoc": 2.961672473867596,
-        "yoc_reinv": 3.3284296562650892,
-        "yoc_real": 2.617686914522961
+        "yoc": 2.966841186736475,
+        "yoc_reinv": 3.3349080043003165,
+        "yoc_real": 2.622255303553542
        },
        {
         "ano": 10,
-        "yoc": 2.961672473867596,
-        "yoc_reinv": 3.851388464842718,
-        "yoc_real": 2.313653803020447
+        "yoc": 2.966841186736475,
+        "yoc_reinv": 3.8598533672448996,
+        "yoc_real": 2.317691593252594
        },
        {
         "ano": 15,
-        "yoc": 2.961672473867596,
-        "yoc_reinv": 4.456513923676617,
-        "yoc_real": 2.0449328338436876
+        "yoc": 2.966841186736475,
+        "yoc_reinv": 4.467429985301072,
+        "yoc_real": 2.0485016520528387
        }
       ],
       "estresse": [
        {
         "ano": 5,
-        "yoc": 2.073170731707317,
-        "yoc_reinv": 2.3299007593855623,
-        "yoc_real": 1.8323808401660726
+        "yoc": 2.0767888307155324,
+        "yoc_reinv": 2.334435603010222,
+        "yoc_real": 1.8355787124874794
        },
        {
         "ano": 10,
-        "yoc": 2.073170731707317,
-        "yoc_reinv": 2.6959719253899026,
-        "yoc_real": 1.6195576621143128
+        "yoc": 2.0767888307155324,
+        "yoc_reinv": 2.70189735707143,
+        "yoc_real": 1.6223841152768161
        },
        {
         "ano": 15,
-        "yoc": 2.073170731707317,
-        "yoc_reinv": 3.119559746573632,
-        "yoc_real": 1.4314529836905812
+        "yoc": 2.0767888307155324,
+        "yoc_reinv": 3.1272009897107504,
+        "yoc_real": 1.4339511564369871
        }
       ]
      }
@@ -1935,9 +1935,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 5.044,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": 26.0,
+   "preco": 5.03,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": 25.6,
    "proventos_por_ano": {
     "2021": 0.19,
     "2022": 0.19,
@@ -1965,18 +1965,18 @@
    "proventos_12m": 0.205,
    "dpa_medio": 0.193,
    "dpa_aparado": 0.191667,
-   "dy_12m_pct": 4.06,
-   "dy_medio_pct": 3.83,
+   "dy_12m_pct": 4.08,
+   "dy_medio_pct": 3.84,
    "teto": 2.989,
    "teto_robusto": 2.9684,
    "faixa_teto": [
     2.5882,
     3.5367
    ],
-   "margem_pct": -40.7,
+   "margem_pct": -40.6,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 37005212,
+   "liquidez_mediana_12m_eur": 36849457,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 67,
    "tem_scrip": false,
@@ -2097,7 +2097,7 @@
     "2026-09": 4.754,
     "2026-10": 4.8118,
     "2026-11": 4.9625,
-    "2026-12": 5.0603
+    "2026-12": 5.0589
    },
    "qualidade": {
     "nota": 2,
@@ -2248,8 +2248,8 @@
      "10": -1.4498317772616232
     },
     "razao_R": null,
-    "dividend_yield": 3.9651070578905636,
-    "chowder": 5.4604130194291365,
+    "dividend_yield": 3.9761431411530817,
+    "chowder": 5.471449102691655,
     "chowder_corte": 8,
     "metrica_cobertura": "Payout sobre lucro ajustado",
     "cobertura": 73.2,
@@ -2266,81 +2266,81 @@
       "conservador": [
        {
         "ano": 5,
-        "yoc": 4.066639082576253,
-        "yoc_reinv": 4.751011160422734,
-        "yoc_real": 3.594316389295455
+        "yoc": 4.077957759943264,
+        "yoc_reinv": 4.766257901196326,
+        "yoc_real": 3.604320450816357
        },
        {
         "ano": 10,
-        "yoc": 4.170770974525617,
-        "yoc_reinv": 5.918406467582173,
-        "yoc_real": 3.258199619263466
+        "yoc": 4.1823794822081934,
+        "yoc_reinv": 5.940551560557339,
+        "yoc_real": 3.267268166911516
        },
        {
         "ano": 15,
-        "yoc": 4.277569306918986,
-        "yoc_reinv": 7.372648460038941,
-        "yoc_real": 2.9535142734191737
+        "yoc": 4.289475066421345,
+        "yoc_reinv": 7.404163512591805,
+        "yoc_real": 2.9617347902835616
        }
       ],
       "base": [
        {
         "ano": 5,
-        "yoc": 4.170240430496257,
-        "yoc_reinv": 4.8720475126064535,
-        "yoc_real": 3.685884884856676
+        "yoc": 4.181847461515532,
+        "yoc_reinv": 4.887682678038212,
+        "yoc_real": 3.696143808989479
        },
        {
         "ano": 10,
-        "yoc": 4.385986303582322,
-        "yoc_reinv": 6.223801274247841,
-        "yoc_real": 3.4263254903494405
+        "yoc": 4.398193820133048,
+        "yoc_reinv": 6.247089072852433,
+        "yoc_real": 3.435861982767908
        },
        {
         "ano": 15,
-        "yoc": 4.6128937110042205,
-        "yoc_reinv": 7.950600276598322,
-        "yoc_real": 3.1850442248075868
+        "yoc": 4.6257327789871345,
+        "yoc_reinv": 7.984585836455394,
+        "yoc_real": 3.193909159031703
        }
       ],
       "extrapolacao": [
        {
         "ano": 5,
-        "yoc": 4.170240430496257,
-        "yoc_reinv": 4.8720475126064535,
-        "yoc_real": 3.685884884856676
+        "yoc": 4.181847461515532,
+        "yoc_reinv": 4.887682678038212,
+        "yoc_real": 3.696143808989479
        },
        {
         "ano": 10,
-        "yoc": 4.385986303582322,
-        "yoc_reinv": 6.223801274247841,
-        "yoc_real": 3.4263254903494405
+        "yoc": 4.398193820133048,
+        "yoc_reinv": 6.247089072852433,
+        "yoc_real": 3.435861982767908
        },
        {
         "ano": 15,
-        "yoc": 4.6128937110042205,
-        "yoc_reinv": 7.950600276598322,
-        "yoc_real": 3.1850442248075868
+        "yoc": 4.6257327789871345,
+        "yoc_reinv": 7.984585836455394,
+        "yoc_real": 3.193909159031703
        }
       ],
       "estresse": [
        {
         "ano": 5,
-        "yoc": 2.8898672887583565,
-        "yoc_reinv": 3.376201197656713,
-        "yoc_real": 2.5542215937915644
+        "yoc": 2.8979106569576842,
+        "yoc_reinv": 3.387035957399854,
+        "yoc_real": 2.5613307592613626
        },
        {
         "ano": 10,
-        "yoc": 3.039373522681142,
-        "yoc_reinv": 4.312931116070228,
-        "yoc_real": 2.374353738166002
+        "yoc": 3.0478330116110697,
+        "yoc_reinv": 4.32906894997603,
+        "yoc_real": 2.3809622773974777
        },
        {
         "ano": 15,
-        "yoc": 3.1966144072810447,
-        "yoc_reinv": 5.509557553879568,
-        "yoc_real": 2.2071521467228323
+        "yoc": 3.20551154479634,
+        "yoc_reinv": 5.5331086558742815,
+        "yoc_real": 2.213295313731604
        }
       ]
      }
@@ -2423,9 +2423,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 14.11,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": 12.2,
+   "preco": 14.13,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": 12.3,
    "proventos_por_ano": {
     "2021": 0.08,
     "2022": 0.09,
@@ -2464,7 +2464,7 @@
    "margem_pct": -84.2,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 11857464,
+   "liquidez_mediana_12m_eur": 11851387,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 100,
    "tem_scrip": true,
@@ -2596,7 +2596,7 @@
     "2026-09": 12.965,
     "2026-10": 12.3464,
     "2026-11": 13.4367,
-    "2026-12": 13.7929
+    "2026-12": 13.8082
    },
    "qualidade": {
     "nota": 1,
@@ -2740,8 +2740,8 @@
      "10": 5.379743339374565
     },
     "razao_R": -0.28368507569731954,
-    "dividend_yield": 0.5953224663359321,
-    "chowder": 2.1631128899377323,
+    "dividend_yield": 0.59447983014862,
+    "chowder": 2.16227025375042,
     "chowder_corte": 8,
     "metrica_cobertura": "Payout sobre lucro ajustado",
     "cobertura": 59.0,
@@ -2758,41 +2758,41 @@
       "base": [
        {
         "ano": 5,
-        "yoc": 0.5953224663359321,
-        "yoc_reinv": 0.6096259155896108,
-        "yoc_real": 0.5261783143812861
+        "yoc": 0.59447983014862,
+        "yoc_reinv": 0.6087426369522714,
+        "yoc_real": 0.5254335467742355
        },
        {
         "ano": 10,
-        "yoc": 0.5953224663359321,
-        "yoc_reinv": 0.6279894626510166,
-        "yoc_real": 0.4650649592130483
+        "yoc": 0.59447983014862,
+        "yoc_reinv": 0.6270533141180714,
+        "yoc_real": 0.4644066931702838
        },
        {
         "ano": 15,
-        "yoc": 0.5953224663359321,
-        "yoc_reinv": 0.6469061683824412,
-        "yoc_real": 0.411049658217398
+        "yoc": 0.59447983014862,
+        "yoc_reinv": 0.6459147673884477,
+        "yoc_real": 0.4104678469531129
        }
       ],
       "estresse": [
        {
         "ano": 5,
-        "yoc": 0.41672572643515243,
-        "yoc_reinv": 0.42673814091272755,
-        "yoc_real": 0.36832482006690026
+        "yoc": 0.416135881104034,
+        "yoc_reinv": 0.42611984586658996,
+        "yoc_real": 0.3678034827419648
        },
        {
         "ano": 10,
-        "yoc": 0.41672572643515243,
-        "yoc_reinv": 0.4395926238557116,
-        "yoc_real": 0.32554547144913376
+        "yoc": 0.416135881104034,
+        "yoc_reinv": 0.4389373198826499,
+        "yoc_real": 0.32508468521919864
        },
        {
         "ano": 15,
-        "yoc": 0.41672572643515243,
-        "yoc_reinv": 0.4528343178677088,
-        "yoc_real": 0.2877347607521786
+        "yoc": 0.416135881104034,
+        "yoc_reinv": 0.4521403371719134,
+        "yoc_real": 0.28732749286717896
        }
       ]
      }
@@ -2880,9 +2880,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 5.4,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": 8.0,
+   "preco": 5.42,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": 8.4,
    "proventos_por_ano": {
     "2021": 0,
     "2022": 0.069,
@@ -2909,7 +2909,7 @@
    "proventos_12m": 0.173,
    "dpa_medio": 0.089326,
    "dpa_aparado": 0.098977,
-   "dy_12m_pct": 3.2,
+   "dy_12m_pct": 3.19,
    "dy_medio_pct": 1.65,
    "teto": 1.3834,
    "teto_robusto": 1.5329,
@@ -2917,10 +2917,10 @@
     1.1979,
     1.6369
    ],
-   "margem_pct": -74.4,
+   "margem_pct": -74.5,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 6667222,
+   "liquidez_mediana_12m_eur": 6641467,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 83,
    "tem_scrip": false,
@@ -3047,7 +3047,7 @@
     "2026-09": 5.0052,
     "2026-10": 4.6939,
     "2026-11": 4.6432,
-    "2026-12": 5.0526
+    "2026-12": 5.0693
    },
    "qualidade": {
     "nota": 3,
@@ -3197,7 +3197,7 @@
      "10": -0.25751363591765
     },
     "razao_R": null,
-    "dividend_yield": 2.772222222222222,
+    "dividend_yield": 2.761992619926199,
     "chowder": null,
     "chowder_corte": 15,
     "metrica_cobertura": "FCF payout (média de 5 anos)",
@@ -3215,81 +3215,81 @@
       "conservador": [
        {
         "ano": 5,
-        "yoc": 2.9306969838800194,
-        "yoc_reinv": 3.26944402621699,
-        "yoc_real": 2.590309094886636
+        "yoc": 2.9198826038657013,
+        "yoc_reinv": 3.2560829361569814,
+        "yoc_real": 2.580750758743142
        },
        {
         "ano": 10,
-        "yoc": 3.0982309940645685,
-        "yoc_reinv": 3.962739462649894,
-        "yoc_real": 2.4203331007403524
+        "yoc": 3.086798407370602,
+        "yoc_reinv": 3.9445813749166896,
+        "yoc_real": 2.411401982287435
        },
        {
         "ano": 15,
-        "yoc": 3.275342126934574,
-        "yoc_reinv": 4.80305028100229,
-        "yoc_real": 2.26151092551207
+        "yoc": 3.2632559936248513,
+        "yoc_reinv": 4.77866274552089,
+        "yoc_real": 2.2531658667463423
        }
       ],
       "base": [
        {
         "ano": 5,
-        "yoc": 3.0963376788724033,
-        "yoc_reinv": 3.4542304383640094,
-        "yoc_real": 2.7367113333582744
+        "yoc": 3.0849120785813615,
+        "yoc_reinv": 3.440114189972872,
+        "yoc_real": 2.7266127675525245
        },
        {
         "ano": 10,
-        "yoc": 3.458347222222224,
-        "yoc_reinv": 4.423339976683495,
-        "yoc_real": 2.70165532261261
+        "yoc": 3.445585793357936,
+        "yoc_reinv": 4.403071322605316,
+        "yoc_real": 2.691686114780092
        },
        {
         "ano": 15,
-        "yoc": 3.8626812543933253,
-        "yoc_reinv": 5.664340262890263,
-        "yoc_real": 2.667048363206201
+        "yoc": 3.848427818030252,
+        "yoc_reinv": 5.635579518975854,
+        "yoc_real": 2.6572068563309026
        }
       ],
       "extrapolacao": [
        {
         "ano": 5,
-        "yoc": 3.0963376788724033,
-        "yoc_reinv": 3.4542304383640094,
-        "yoc_real": 2.7367113333582744
+        "yoc": 3.0849120785813615,
+        "yoc_reinv": 3.440114189972872,
+        "yoc_real": 2.7266127675525245
        },
        {
         "ano": 10,
-        "yoc": 3.458347222222224,
-        "yoc_reinv": 4.423339976683495,
-        "yoc_real": 2.70165532261261
+        "yoc": 3.445585793357936,
+        "yoc_reinv": 4.403071322605316,
+        "yoc_real": 2.691686114780092
        },
        {
         "ano": 15,
-        "yoc": 3.8626812543933253,
-        "yoc_reinv": 5.664340262890263,
-        "yoc_real": 2.667048363206201
+        "yoc": 3.848427818030252,
+        "yoc_reinv": 5.635579518975854,
+        "yoc_real": 2.6572068563309026
        }
       ],
       "estresse": [
        {
         "ano": 5,
-        "yoc": 2.1200314434288465,
-        "yoc_reinv": 2.365077036703426,
-        "yoc_real": 1.87379888114158
+        "yoc": 2.112208449172652,
+        "yoc_reinv": 2.355411782601244,
+        "yoc_real": 1.8668844941262976
        },
        {
         "ano": 10,
-        "yoc": 2.3678957574407566,
-        "yoc_reinv": 3.0286166458949944,
-        "yoc_real": 1.8497963811658495
+        "yoc": 2.359158134719573,
+        "yoc_reinv": 3.014738901146763,
+        "yoc_real": 1.8429705642611787
        },
        {
         "ano": 15,
-        "yoc": 2.6447392256774878,
-        "yoc_reinv": 3.878317131089059,
-        "yoc_real": 1.8261013421513157
+        "yoc": 2.6349800403428842,
+        "yoc_reinv": 3.8586249373561192,
+        "yoc_real": 1.819362960814964
        }
       ]
      }
@@ -3370,7 +3370,7 @@
    "faixa_liquidez": "baixa",
    "cadastro_completo": true,
    "preco": 2.68,
-   "data_preco": "2026-12-29",
+   "data_preco": "2026-12-30",
    "variacao_12m_pct": -16.2,
    "proventos_por_ano": {
     "2021": 0,
@@ -3403,7 +3403,7 @@
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
    "liquidez_mediana_12m_eur": 0,
-   "pct_dias_sem_negocio_12m": 63.4,
+   "pct_dias_sem_negocio_12m": 63.5,
    "pct_eventos_oficiais": 0,
    "tem_scrip": false,
    "eventos": [
@@ -3421,7 +3421,7 @@
     {
      "nivel": "atencao",
      "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-12-29; esperado o fecho de 2026-12-30."
+     "texto": "Último preço é de 2026-12-30; esperado o fecho de 2026-12-31."
     },
     {
      "nivel": "atencao",
@@ -3436,7 +3436,7 @@
     {
      "nivel": "atencao",
      "codigo": "negociacao_intermitente",
-     "texto": "Negociação intermitente: 63.4% dos dias sem negócio em 12 meses; o último preço pode não corresponder a um negócio real."
+     "texto": "Negociação intermitente: 63.5% dos dias sem negócio em 12 meses; o último preço pode não corresponder a um negócio real."
     },
     {
      "nivel": "info",
@@ -3504,7 +3504,7 @@
     "2026-09": 3.2136,
     "2026-10": 2.8818,
     "2026-11": 3.0286,
-    "2026-12": 2.894
+    "2026-12": 2.8838
    },
    "qualidade": {
     "nota": null,
@@ -3737,9 +3737,9 @@
    "cadastro_proventos": "pendente",
    "faixa_liquidez": "baixa",
    "cadastro_completo": false,
-   "preco": 2.5,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": -33.9,
+   "preco": 2.6,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": -31.2,
    "proventos_por_ano": {
     "2021": 0,
     "2022": 0,
@@ -3857,7 +3857,7 @@
     "2026-09": 2.76,
     "2026-10": 2.6764,
     "2026-11": 2.6952,
-    "2026-12": 2.5876
+    "2026-12": 2.5882
    },
    "qualidade": {
     "nota": null,
@@ -4079,7 +4079,7 @@
    "faixa_liquidez": "baixa",
    "cadastro_completo": true,
    "preco": 5.15,
-   "data_preco": "2026-12-29",
+   "data_preco": "2026-12-30",
    "variacao_12m_pct": 3.0,
    "proventos_por_ano": {
     "2021": 0.0332,
@@ -4120,7 +4120,7 @@
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
    "liquidez_mediana_12m_eur": 0,
-   "pct_dias_sem_negocio_12m": 91.3,
+   "pct_dias_sem_negocio_12m": 91.4,
    "pct_eventos_oficiais": 100,
    "tem_scrip": false,
    "eventos": [
@@ -4183,7 +4183,7 @@
     {
      "nivel": "atencao",
      "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-12-29; esperado o fecho de 2026-12-30."
+     "texto": "Último preço é de 2026-12-30; esperado o fecho de 2026-12-31."
     },
     {
      "nivel": "info",
@@ -4193,7 +4193,7 @@
     {
      "nivel": "atencao",
      "codigo": "negociacao_intermitente",
-     "texto": "Negociação intermitente: 91.3% dos dias sem negócio em 12 meses; o último preço pode não corresponder a um negócio real."
+     "texto": "Negociação intermitente: 91.4% dos dias sem negócio em 12 meses; o último preço pode não corresponder a um negócio real."
     }
    ],
    "historico_preco_mensal": {
@@ -4548,9 +4548,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 19.475,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": 32.9,
+   "preco": 19.685,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": 34.3,
    "proventos_por_ano": {
     "2021": 0.6,
     "2022": 0.51,
@@ -4578,18 +4578,18 @@
    "proventos_12m": 0.68,
    "dpa_medio": 0.568,
    "dpa_aparado": 0.56,
-   "dy_12m_pct": 3.49,
-   "dy_medio_pct": 2.92,
+   "dy_12m_pct": 3.45,
+   "dy_medio_pct": 2.89,
    "teto": 8.7967,
    "teto_robusto": 8.6728,
    "faixa_teto": [
     7.617,
     10.4086
    ],
-   "margem_pct": -54.8,
+   "margem_pct": -55.3,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 33395761,
+   "liquidez_mediana_12m_eur": 33386183,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 100,
    "tem_scrip": false,
@@ -4764,7 +4764,7 @@
     "2026-09": 21.7905,
     "2026-10": 21.9718,
     "2026-11": 18.9162,
-    "2026-12": 18.7045
+    "2026-12": 18.7491
    },
    "qualidade": {
     "nota": 3,
@@ -4911,8 +4911,8 @@
      "10": 2.6670719051308245
     },
     "razao_R": 1.6090275561057594,
-    "dividend_yield": 3.3376123234916557,
-    "chowder": 13.871078452153139,
+    "dividend_yield": 3.302006604013209,
+    "chowder": 13.835472732674692,
     "chowder_corte": 12,
     "metrica_cobertura": "FCF payout (média de 5 anos)",
     "cobertura": 41.9,
@@ -4929,81 +4929,81 @@
       "conservador": [
        {
         "ano": 5,
-        "yoc": 3.7977799832466688,
-        "yoc_reinv": 4.330753768150664,
-        "yoc_real": 3.356684121590169
+        "yoc": 3.7572651853557977,
+        "yoc_reinv": 4.278651151020511,
+        "yoc_real": 3.3208749437626897
        },
        {
         "ano": 10,
-        "yoc": 4.321392481575047,
-        "yoc_reinv": 5.806969115877958,
-        "yoc_real": 3.3758648998360012
+        "yoc": 4.27529177438019,
+        "yoc_reinv": 5.727229386042246,
+        "yoc_real": 3.339851101056954
        },
        {
         "ano": 15,
-        "yoc": 4.917197168396479,
-        "yoc_reinv": 7.786379027307314,
-        "yoc_real": 3.395155280963961
+        "yoc": 4.8647404040904965,
+        "yoc_reinv": 7.666237625500822,
+        "yoc_real": 3.3589356919874596
        }
       ],
       "base": [
        {
         "ano": 5,
-        "yoc": 4.2290135067396575,
-        "yoc_reinv": 4.822505848328724,
-        "yoc_real": 3.737831720290407
+        "yoc": 4.183898300419346,
+        "yoc_reinv": 4.764487039300316,
+        "yoc_real": 3.6979564517478116
        },
        {
         "ano": 10,
-        "yoc": 5.116837515464148,
-        "yoc_reinv": 6.87586641341964,
-        "yoc_real": 3.997265288970834
+        "yoc": 5.062250983676114,
+        "yoc_reinv": 6.781448874897974,
+        "yoc_real": 3.954622377582271
        },
        {
         "ano": 15,
-        "yoc": 6.077197845336947,
-        "yoc_reinv": 9.623239464924664,
-        "yoc_real": 4.196095794301263
+        "yoc": 6.012366169059541,
+        "yoc_reinv": 9.474755879013818,
+        "yoc_real": 4.151331754839578
        }
       ],
       "extrapolacao": [
        {
         "ano": 5,
-        "yoc": 4.307359271355334,
-        "yoc_reinv": 4.911846520201434,
-        "yoc_real": 3.8070779602620184
+        "yoc": 4.261408270746514,
+        "yoc_reinv": 4.852752867607693,
+        "yoc_real": 3.7664639713539656
        },
        {
         "ano": 10,
-        "yoc": 5.558867266262096,
-        "yoc_reinv": 7.469853912154621,
-        "yoc_real": 4.342578223809412
+        "yoc": 5.499565151661385,
+        "yoc_reinv": 7.367279897900133,
+        "yoc_real": 4.296251506664381
        },
        {
         "ano": 15,
-        "yoc": 7.174002291709713,
-        "yoc_reinv": 11.360028705995363,
-        "yoc_real": 4.9534014871095104
+        "yoc": 7.097469882196937,
+        "yoc_reinv": 11.18474700335621,
+        "yoc_real": 4.900558494359042
        }
       ],
       "estresse": [
        {
         "ano": 5,
-        "yoc": 2.823416899133058,
-        "yoc_reinv": 3.2196502769830326,
-        "yoc_real": 2.4954891320079216
+        "yoc": 2.7932966274125643,
+        "yoc_reinv": 3.1809151711203256,
+        "yoc_real": 2.4688672007037993
        },
        {
         "ano": 10,
-        "yoc": 3.4161549704808873,
-        "yoc_reinv": 4.590535688025538,
-        "yoc_real": 2.6686948029870683
+        "yoc": 3.37971135636857,
+        "yoc_reinv": 4.527499693127017,
+        "yoc_real": 2.640225109889417
        },
        {
         "ano": 15,
-        "yoc": 4.057320476407653,
-        "yoc_reinv": 6.424764755745459,
-        "yoc_real": 2.8014400420170307
+        "yoc": 4.014036894998175,
+        "yoc_reinv": 6.325632637809107,
+        "yoc_real": 2.7715542198771503
        }
       ]
      }
@@ -5085,9 +5085,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "baixa",
    "cadastro_completo": true,
-   "preco": 1.18,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": -9.9,
+   "preco": 1.17,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": -10.7,
    "proventos_por_ano": {
     "2021": 0,
     "2022": 0,
@@ -5111,18 +5111,18 @@
    "proventos_12m": 0.0667,
    "dpa_medio": 0.01894,
    "dpa_aparado": 0.0172,
-   "dy_12m_pct": 5.65,
-   "dy_medio_pct": 1.61,
+   "dy_12m_pct": 5.7,
+   "dy_medio_pct": 1.62,
    "teto": 0.2933,
    "teto_robusto": 0.2664,
    "faixa_teto": [
     0.254,
     0.3471
    ],
-   "margem_pct": -75.1,
+   "margem_pct": -74.9,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 8890,
+   "liquidez_mediana_12m_eur": 8959,
    "pct_dias_sem_negocio_12m": 0.8,
    "pct_eventos_oficiais": 0,
    "tem_scrip": false,
@@ -5241,7 +5241,7 @@
     "2026-09": 1.225,
     "2026-10": 1.2132,
     "2026-11": 1.186,
-    "2026-12": 1.1831
+    "2026-12": 1.1825
    },
    "qualidade": {
     "nota": 2,
@@ -5389,7 +5389,7 @@
      "10": null
     },
     "razao_R": null,
-    "dividend_yield": 3.652542372881356,
+    "dividend_yield": 3.683760683760684,
     "chowder": null,
     "chowder_corte": 12,
     "metrica_cobertura": "FCF payout",
@@ -5477,7 +5477,7 @@
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
    "preco": 9.3,
-   "data_preco": "2026-12-30",
+   "data_preco": "2026-12-31",
    "variacao_12m_pct": -6.1,
    "proventos_por_ano": {
     "2021": 0,
@@ -5515,7 +5515,7 @@
    "margem_pct": -32.2,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 221900,
+   "liquidez_mediana_12m_eur": 221745,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 100,
    "tem_scrip": false,
@@ -5638,7 +5638,7 @@
     "2026-09": 10.1268,
     "2026-10": 10.0923,
     "2026-11": 10.3857,
-    "2026-12": 9.0986
+    "2026-12": 9.1077
    },
    "qualidade": {
     "nota": null,
@@ -5965,9 +5965,9 @@
    "cadastro_proventos": "pendente",
    "faixa_liquidez": "baixa",
    "cadastro_completo": false,
-   "preco": 0.185,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": -4.4,
+   "preco": 0.181,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": -6.5,
    "proventos_por_ano": {
     "2021": 0,
     "2022": 0,
@@ -5993,7 +5993,7 @@
    "margem_pct": null,
    "status": "em_cadastro",
    "status_rotulo": "Em cadastro: proventos por conferir",
-   "liquidez_mediana_12m_eur": 14295,
+   "liquidez_mediana_12m_eur": 14377,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": null,
    "tem_scrip": false,
@@ -6070,7 +6070,7 @@
     "2026-09": 0.2051,
     "2026-10": 0.1927,
     "2026-11": 0.1911,
-    "2026-12": 0.1881
+    "2026-12": 0.1877
    },
    "qualidade": {
     "nota": 1,
@@ -6295,9 +6295,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 19.45,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": -4.7,
+   "preco": 19.43,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": -4.8,
    "proventos_por_ano": {
     "2021": 0.288,
     "2022": 0.785,
@@ -6325,7 +6325,7 @@
    "proventos_12m": 0.65,
    "dpa_medio": 0.5736,
    "dpa_aparado": 0.598333,
-   "dy_12m_pct": 3.34,
+   "dy_12m_pct": 3.35,
    "dy_medio_pct": 2.95,
    "teto": 8.8834,
    "teto_robusto": 9.2664,
@@ -6336,7 +6336,7 @@
    "margem_pct": -54.3,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 19367302,
+   "liquidez_mediana_12m_eur": 19337161,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 83,
    "tem_scrip": false,
@@ -6463,7 +6463,7 @@
     "2026-09": 17.9977,
     "2026-10": 17.7445,
     "2026-11": 19.4448,
-    "2026-12": 18.9886
+    "2026-12": 19.0086
    },
    "qualidade": {
     "nota": 3,
@@ -6611,8 +6611,8 @@
      "10": -2.9216990379959396
     },
     "razao_R": null,
-    "dividend_yield": 3.033419023136247,
-    "chowder": 14.361976888278178,
+    "dividend_yield": 3.0365414307771488,
+    "chowder": 14.36509929591908,
     "chowder_corte": 12,
     "metrica_cobertura": "FCF payout",
     "cobertura": 28.4,
@@ -6629,41 +6629,41 @@
       "base": [
        {
         "ano": 5,
-        "yoc": 3.033419023136247,
-        "yoc_reinv": 3.4185729518363646,
-        "yoc_real": 2.6811004097152455
+        "yoc": 3.0365414307771488,
+        "yoc_reinv": 3.4225066544649656,
+        "yoc_real": 2.6838601630963215
        },
        {
         "ano": 10,
-        "yoc": 3.033419023136247,
-        "yoc_reinv": 3.969496375959747,
-        "yoc_real": 2.369702092638453
+        "yoc": 3.0365414307771488,
+        "yoc_reinv": 3.974666220900619,
+        "yoc_real": 2.372141312497062
        },
        {
         "ano": 15,
-        "yoc": 3.033419023136247,
-        "yoc_reinv": 4.6092043963237295,
-        "yoc_real": 2.0944713549357425
+        "yoc": 3.0365414307771488,
+        "yoc_reinv": 4.61590674979654,
+        "yoc_real": 2.096627269866196
        }
       ],
       "estresse": [
        {
         "ano": 5,
-        "yoc": 2.1233933161953726,
-        "yoc_reinv": 2.393001066285455,
-        "yoc_real": 1.8767702868006717
+        "yoc": 2.125579001544004,
+        "yoc_reinv": 2.395754658125476,
+        "yoc_real": 1.878702114167425
        },
        {
         "ano": 10,
-        "yoc": 2.1233933161953726,
-        "yoc_reinv": 2.778647463171822,
-        "yoc_real": 1.658791464846917
+        "yoc": 2.125579001544004,
+        "yoc_reinv": 2.7822663546304334,
+        "yoc_real": 1.6604989187479433
        },
        {
         "ano": 15,
-        "yoc": 2.1233933161953726,
-        "yoc_reinv": 3.22644307742661,
-        "yoc_real": 1.4661299484550194
+        "yoc": 2.125579001544004,
+        "yoc_reinv": 3.231134724857578,
+        "yoc_real": 1.467639088906337
        }
       ]
      }
@@ -6748,7 +6748,7 @@
    "faixa_liquidez": "baixa",
    "cadastro_completo": true,
    "preco": 2.24,
-   "data_preco": "2026-12-30",
+   "data_preco": "2026-12-31",
    "variacao_12m_pct": -11.5,
    "proventos_por_ano": {
     "2021": 0,
@@ -6780,7 +6780,7 @@
    "margem_pct": -83.4,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 7298,
+   "liquidez_mediana_12m_eur": 7378,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 50,
    "tem_scrip": false,
@@ -6881,7 +6881,7 @@
     "2026-09": 2.3218,
     "2026-10": 2.2745,
     "2026-11": 2.2548,
-    "2026-12": 2.2171
+    "2026-12": 2.2182
    },
    "qualidade": {
     "nota": 2,
@@ -7110,7 +7110,7 @@
    "faixa_liquidez": "baixa",
    "cadastro_completo": true,
    "preco": 1.9,
-   "data_preco": "2026-12-29",
+   "data_preco": "2026-12-30",
    "variacao_12m_pct": 0.0,
    "proventos_por_ano": {
     "2021": 0,
@@ -7201,7 +7201,7 @@
     {
      "nivel": "atencao",
      "codigo": "preco_atrasado",
-     "texto": "Último preço é de 2026-12-29; esperado o fecho de 2026-12-30."
+     "texto": "Último preço é de 2026-12-30; esperado o fecho de 2026-12-31."
     },
     {
      "nivel": "atencao",
@@ -7579,9 +7579,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "baixa",
    "cadastro_completo": true,
-   "preco": 6.6,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": -27.1,
+   "preco": 6.54,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": -27.7,
    "proventos_por_ano": {
     "2021": 0,
     "2022": 0,
@@ -7606,17 +7606,17 @@
    "dpa_medio": 0.712,
    "dpa_aparado": 0.59,
    "dy_12m_pct": 0.0,
-   "dy_medio_pct": 10.79,
+   "dy_medio_pct": 10.89,
    "teto": 11.0268,
    "teto_robusto": 9.1374,
    "faixa_teto": [
     9.5481,
     13.0475
    ],
-   "margem_pct": 67.1,
+   "margem_pct": 68.6,
    "status": "abaixo_conferir",
    "status_rotulo": "Abaixo do teto · conferir dados",
-   "liquidez_mediana_12m_eur": 10168,
+   "liquidez_mediana_12m_eur": 10019,
    "pct_dias_sem_negocio_12m": 0.8,
    "pct_eventos_oficiais": 100,
    "tem_scrip": true,
@@ -7767,7 +7767,7 @@
     "2026-09": 7.1173,
     "2026-10": 7.0445,
     "2026-11": 7.1467,
-    "2026-12": 6.9095
+    "2026-12": 6.8927
    },
    "qualidade": {
     "nota": 2,
@@ -7920,7 +7920,7 @@
      "10": 42.06803808842481
     },
     "razao_R": null,
-    "dividend_yield": 20.454545454545457,
+    "dividend_yield": 20.642201834862387,
     "chowder": null,
     "chowder_corte": 12,
     "metrica_cobertura": "FCF payout",
@@ -7938,81 +7938,81 @@
       "conservador": [
        {
         "ano": 5,
-        "yoc": 25.69367898125,
-        "yoc_reinv": 54.09025964693873,
-        "yoc_real": 22.70946833204035
+        "yoc": 25.92940080676605,
+        "yoc_reinv": 54.92745797400486,
+        "yoc_real": 22.917812078205852
        },
        {
         "ano": 10,
-        "yoc": 31.010208077345524,
-        "yoc_reinv": 165.54398995031767,
-        "yoc_real": 24.225124987204563
+        "yoc": 31.29470539915603,
+        "yoc_reinv": 169.41979875553997,
+        "yoc_real": 24.44737384029818
        },
        {
         "ano": 15,
-        "yoc": 36.83039946872338,
-        "yoc_reinv": 498.5757289766077,
-        "yoc_real": 25.430122277774387
+        "yoc": 37.16829304183093,
+        "yoc_reinv": 514.2356542481198,
+        "yoc_real": 25.66342615188241
        }
       ],
       "base": [
        {
         "ano": 5,
-        "yoc": 30.82861271532923,
-        "yoc_reinv": 64.90030748589783,
-        "yoc_real": 27.248001529497024
+        "yoc": 31.111444024644175,
+        "yoc_reinv": 65.90482159265062,
+        "yoc_real": 27.497983194905252
        },
        {
         "ano": 10,
-        "yoc": 39.232717781858526,
-        "yoc_reinv": 209.43879583150436,
-        "yoc_real": 30.648536426544403
+        "yoc": 39.59265097251778,
+        "yoc_reinv": 214.3422944682264,
+        "yoc_real": 30.929715659815454
        },
        {
         "ano": 15,
-        "yoc": 46.596161642822,
-        "yoc_reinv": 630.7755439446252,
-        "yoc_real": 32.1730446952705
+        "yoc": 47.02364936431578,
+        "yoc_reinv": 650.5877756823112,
+        "yoc_real": 32.46821024293354
        }
       ],
       "extrapolacao": [
        {
         "ano": 5,
-        "yoc": 32.942250000000016,
-        "yoc_reinv": 69.34993066406253,
-        "yoc_real": 29.116148906004636
+        "yoc": 33.244472477064235,
+        "yoc_reinv": 70.4233151571871,
+        "yoc_real": 29.383269538169817
        },
        {
         "ano": 10,
-        "yoc": 53.05382304750005,
-        "yoc_reinv": 283.22098089427215,
-        "yoc_real": 41.4455617701466
+        "yoc": 53.54055536903674,
+        "yoc_reinv": 289.85190945835444,
+        "yoc_real": 41.82579628179931
        },
        {
         "ano": 15,
-        "yoc": 85.44371255622933,
-        "yoc_reinv": 1156.6575950490603,
-        "yoc_real": 58.99594056852716
+        "yoc": 86.22759982738738,
+        "yoc_reinv": 1192.9874251039141,
+        "yoc_real": 59.5371877297063
        }
       ],
       "estresse": [
        {
         "ano": 5,
-        "yoc": 19.879248731481486,
-        "yoc_reinv": 41.849737682820496,
-        "yoc_real": 17.57035922577597
+        "yoc": 20.061627160210673,
+        "yoc_reinv": 42.49747963497429,
+        "yoc_real": 17.73155518197575
        },
        {
         "ano": 10,
-        "yoc": 25.29847717765698,
-        "yoc_reinv": 135.0526523785545,
-        "yoc_real": 19.76312993728042
+        "yoc": 25.530573298552913,
+        "yoc_reinv": 138.21458087511013,
+        "yoc_real": 19.944443055971067
        },
        {
         "ano": 15,
-        "yoc": 30.046654897623192,
-        "yoc_reinv": 406.74369773297224,
-        "yoc_real": 20.746180305036248
+        "yoc": 30.322312282005047,
+        "yoc_reinv": 419.51924122810226,
+        "yoc_real": 20.936512234440244
        }
       ]
      }
@@ -8098,7 +8098,7 @@
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
    "preco": 6.56,
-   "data_preco": "2026-12-30",
+   "data_preco": "2026-12-31",
    "variacao_12m_pct": 62.2,
    "proventos_por_ano": {
     "2021": 0.278,
@@ -8138,7 +8138,7 @@
    "margem_pct": -18.0,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 2572251,
+   "liquidez_mediana_12m_eur": 2562927,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 100,
    "tem_scrip": false,
@@ -8265,7 +8265,7 @@
     "2026-09": 5.2387,
     "2026-10": 5.2302,
     "2026-11": 5.5883,
-    "2026-12": 6.2024
+    "2026-12": 6.2186
    },
    "qualidade": {
     "nota": 3,
@@ -8588,9 +8588,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 2.99,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": -6.8,
+   "preco": 2.98,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": -7.1,
    "proventos_por_ano": {
     "2021": 0.2103,
     "2022": 0.3515,
@@ -8618,18 +8618,18 @@
    "proventos_12m": 0.1125,
    "dpa_medio": 0.259992,
    "dpa_aparado": 0.246053,
-   "dy_12m_pct": 3.76,
-   "dy_medio_pct": 8.7,
+   "dy_12m_pct": 3.78,
+   "dy_medio_pct": 8.72,
    "teto": 4.0265,
    "teto_robusto": 3.8106,
    "faixa_teto": [
     3.4865,
     4.7644
    ],
-   "margem_pct": 34.7,
+   "margem_pct": 35.1,
    "status": "abaixo_conferir",
    "status_rotulo": "Abaixo do teto · conferir dados",
-   "liquidez_mediana_12m_eur": 2318732,
+   "liquidez_mediana_12m_eur": 2319773,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 89,
    "tem_scrip": false,
@@ -8788,7 +8788,7 @@
     "2026-09": 3.2449,
     "2026-10": 3.0645,
     "2026-11": 3.0118,
-    "2026-12": 2.9302
+    "2026-12": 2.9325
    },
    "qualidade": {
     "nota": 3,
@@ -8937,8 +8937,8 @@
      "10": -10.968808605179191
     },
     "razao_R": null,
-    "dividend_yield": 8.22943143812709,
-    "chowder": 5.76199738409582,
+    "dividend_yield": 8.257046979865772,
+    "chowder": 5.7896129258345015,
     "chowder_corte": 12,
     "metrica_cobertura": "FCF payout (média de 5 anos)",
     "cobertura": 67.1,
@@ -8955,41 +8955,41 @@
       "base": [
        {
         "ano": 5,
-        "yoc": 8.22943143812709,
-        "yoc_reinv": 11.291492209813807,
-        "yoc_real": 7.273618261177185
+        "yoc": 8.257046979865772,
+        "yoc_reinv": 11.340950653995629,
+        "yoc_real": 7.298026376147578
        },
        {
         "ano": 10,
-        "yoc": 8.22943143812709,
-        "yoc_reinv": 16.767882580393742,
-        "yoc_real": 6.428818686576337
+        "yoc": 8.257046979865772,
+        "yoc_reinv": 16.86282535931131,
+        "yoc_real": 6.450391903645385
        },
        {
         "ano": 15,
-        "yoc": 8.22943143812709,
-        "yoc_reinv": 24.900330355407316,
-        "yoc_real": 5.68213896039468
+        "yoc": 8.257046979865772,
+        "yoc_reinv": 25.073284222293044,
+        "yoc_real": 5.701206540798689
        }
       ],
       "estresse": [
        {
         "ano": 5,
-        "yoc": 5.760602006688963,
-        "yoc_reinv": 7.904044546869664,
-        "yoc_real": 5.0915327828240295
+        "yoc": 5.77993288590604,
+        "yoc_reinv": 7.938665457796939,
+        "yoc_real": 5.108618463303304
        },
        {
         "ano": 10,
-        "yoc": 5.760602006688963,
-        "yoc_reinv": 11.73751780627562,
-        "yoc_real": 4.500173080603435
+        "yoc": 5.77993288590604,
+        "yoc_reinv": 11.803977751517914,
+        "yoc_real": 4.515274332551769
        },
        {
         "ano": 15,
-        "yoc": 5.760602006688963,
-        "yoc_reinv": 17.43023124878512,
-        "yoc_real": 3.977497272276276
+        "yoc": 5.77993288590604,
+        "yoc_reinv": 17.55129895560513,
+        "yoc_real": 3.990844578559082
        }
       ]
      }
@@ -9074,9 +9074,9 @@
    "cadastro_proventos": "pendente",
    "faixa_liquidez": "media",
    "cadastro_completo": false,
-   "preco": 0.0935,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": 38.3,
+   "preco": 0.0934,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": 38.2,
    "proventos_por_ano": {
     "2021": 0,
     "2022": 0,
@@ -9102,7 +9102,7 @@
    "margem_pct": null,
    "status": "em_cadastro",
    "status_rotulo": "Em cadastro: proventos por conferir",
-   "liquidez_mediana_12m_eur": 81371,
+   "liquidez_mediana_12m_eur": 81525,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": null,
    "tem_scrip": false,
@@ -9179,7 +9179,7 @@
     "2026-09": 0.0897,
     "2026-10": 0.0897,
     "2026-11": 0.0932,
-    "2026-12": 0.0977
+    "2026-12": 0.0975
    },
    "qualidade": {
     "nota": null,
@@ -9413,9 +9413,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "baixa",
    "cadastro_completo": true,
-   "preco": 6.3,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": -15.3,
+   "preco": 6.26,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": -15.9,
    "proventos_por_ano": {
     "2021": 0.6,
     "2022": 0.6,
@@ -9444,18 +9444,18 @@
    "proventos_12m": 0.24,
    "dpa_medio": 0.886,
    "dpa_aparado": 0.823333,
-   "dy_12m_pct": 3.81,
-   "dy_medio_pct": 14.06,
+   "dy_12m_pct": 3.83,
+   "dy_medio_pct": 14.15,
    "teto": 13.7215,
    "teto_robusto": 12.751,
    "faixa_teto": [
     11.8815,
     16.236
    ],
-   "margem_pct": 117.8,
+   "margem_pct": 119.2,
    "status": "abaixo",
    "status_rotulo": "Abaixo do teto calculado",
-   "liquidez_mediana_12m_eur": 9707,
+   "liquidez_mediana_12m_eur": 9550,
    "pct_dias_sem_negocio_12m": 0.4,
    "pct_eventos_oficiais": 88,
    "tem_scrip": false,
@@ -9600,7 +9600,7 @@
     "2026-09": 6.8255,
     "2026-10": 6.5809,
     "2026-11": 6.561,
-    "2026-12": 6.3819
+    "2026-12": 6.3764
    },
    "qualidade": {
     "nota": 2,
@@ -9751,7 +9751,7 @@
      "10": 17.044274062359843
     },
     "razao_R": 1.026876417488291,
-    "dividend_yield": 16.666666666666668,
+    "dividend_yield": 16.773162939297126,
     "chowder": null,
     "chowder_corte": 12,
     "metrica_cobertura": "FCF payout",
@@ -9769,81 +9769,81 @@
       "conservador": [
        {
         "ano": 5,
-        "yoc": 20.935590281018523,
-        "yoc_reinv": 38.785765636362264,
-        "yoc_real": 18.504011233514362
+        "yoc": 21.069364020833333,
+        "yoc_reinv": 39.17631667854554,
+        "yoc_real": 18.622247727019243
        },
        {
         "ano": 10,
-        "yoc": 25.26757695191117,
-        "yoc_reinv": 101.17767693723663,
-        "yoc_real": 19.738990730314832
+        "yoc": 25.429031117738074,
+        "yoc_reinv": 102.66376968817221,
+        "yoc_real": 19.86511846661077
        },
        {
         "ano": 15,
-        "yoc": 30.009955122663495,
-        "yoc_reinv": 259.7289745146705,
-        "yoc_real": 20.720840374482837
+        "yoc": 30.201712024405747,
+        "yoc_reinv": 264.74890630356725,
+        "yoc_real": 20.85324191042202
        }
       ],
       "base": [
        {
         "ano": 5,
-        "yoc": 25.119610360638628,
-        "yoc_reinv": 46.537179379547354,
-        "yoc_real": 22.202075320330906
+        "yoc": 25.280119053038877,
+        "yoc_reinv": 47.005782837768464,
+        "yoc_real": 22.343941616307465
        },
        {
         "ano": 10,
-        "yoc": 31.967399674106943,
-        "yoc_reinv": 128.00543728058875,
-        "yoc_real": 24.97288153273988
+        "yoc": 32.171664208765776,
+        "yoc_reinv": 129.88557485817944,
+        "yoc_real": 25.13245266074461
        },
        {
         "ano": 15,
-        "yoc": 37.967242820077175,
-        "yoc_reinv": 328.59739384818226,
-        "yoc_real": 26.215073455405587
+        "yoc": 38.20984501062081,
+        "yoc_reinv": 334.94838532385216,
+        "yoc_real": 26.382581911989657
        }
       ],
       "extrapolacao": [
        {
         "ano": 5,
-        "yoc": 26.841833333333348,
-        "yoc_reinv": 49.7278100565844,
-        "yoc_real": 23.724269478966743
+        "yoc": 27.013346645367427,
+        "yoc_reinv": 50.228541387381796,
+        "yoc_real": 23.875862255190174
        },
        {
         "ano": 10,
-        "yoc": 43.229041001666715,
-        "yoc_reinv": 173.09985651166159,
-        "yoc_real": 33.77045773863797
+        "yoc": 43.505264905830714,
+        "yoc_reinv": 175.64233870473993,
+        "yoc_real": 33.98624341108933
        },
        {
         "ano": 15,
-        "yoc": 69.62080282359429,
-        "yoc_reinv": 602.5513749803745,
-        "yoc_real": 48.070766389170295
+        "yoc": 70.06566418348946,
+        "yoc_reinv": 614.1972331575741,
+        "yoc_real": 48.37792783574646
        }
       ],
       "estresse": [
        {
         "ano": 5,
-        "yoc": 16.197906373799725,
-        "yoc_reinv": 30.00862129899163,
-        "yoc_real": 14.316588998780416
+        "yoc": 16.30140737299334,
+        "yoc_reinv": 30.310791389758577,
+        "yoc_real": 14.408068800689561
        },
        {
         "ano": 10,
-        "yoc": 20.613573996609382,
-        "yoc_reinv": 82.54188893221172,
-        "yoc_real": 16.103291060006264
+        "yoc": 20.745290124383256,
+        "yoc_reinv": 83.75426014396423,
+        "yoc_real": 16.206187488504714
        },
        {
         "ano": 15,
-        "yoc": 24.482459546211473,
-        "yoc_reinv": 211.88982407815192,
-        "yoc_real": 16.90429506336286
+        "yoc": 24.638896987401342,
+        "yoc_reinv": 215.9851409969569,
+        "yoc_real": 17.012309728304487
        }
       ]
      }
@@ -9925,9 +9925,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 3.9,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": 20.0,
+   "preco": 3.895,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": 19.8,
    "proventos_por_ano": {
     "2021": 0.171,
     "2022": 0.218,
@@ -9956,17 +9956,17 @@
    "dpa_medio": 0.1708,
    "dpa_aparado": 0.160667,
    "dy_12m_pct": 2.46,
-   "dy_medio_pct": 4.38,
+   "dy_medio_pct": 4.39,
    "teto": 2.6452,
    "teto_robusto": 2.4883,
    "faixa_teto": [
     2.2905,
     3.1299
    ],
-   "margem_pct": -32.2,
+   "margem_pct": -32.1,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 2140140,
+   "liquidez_mediana_12m_eur": 2139603,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 100,
    "tem_scrip": false,
@@ -10129,7 +10129,7 @@
     "2026-09": 3.5195,
     "2026-10": 3.5559,
     "2026-11": 3.7752,
-    "2026-12": 3.9374
+    "2026-12": 3.9355
    },
    "qualidade": {
     "nota": 1,
@@ -10279,8 +10279,8 @@
      "10": -2.6983583472377948
     },
     "razao_R": null,
-    "dividend_yield": 4.025641025641026,
-    "chowder": 2.331795644088088,
+    "dividend_yield": 4.030808729139923,
+    "chowder": 2.3369633475869844,
     "chowder_corte": 8,
     "metrica_cobertura": "Payout sobre lucro ajustado",
     "cobertura": 66.7,
@@ -10297,41 +10297,41 @@
       "base": [
        {
         "ano": 5,
-        "yoc": 4.025641025641026,
-        "yoc_reinv": 4.714076740111394,
-        "yoc_real": 3.5580800808895963
+        "yoc": 4.030808729139923,
+        "yoc_reinv": 4.721066187572955,
+        "yoc_real": 3.562647577784191
        },
        {
         "ano": 10,
-        "yoc": 4.025641025641026,
-        "yoc_reinv": 5.742468895465071,
-        "yoc_real": 3.1448243351522875
+        "yoc": 4.030808729139923,
+        "yoc_reinv": 5.752411720958323,
+        "yoc_real": 3.148861336866218
        },
        {
         "ano": 15,
-        "yoc": 4.025641025641026,
-        "yoc_reinv": 6.995208358573435,
-        "yoc_real": 2.779566472403099
+        "yoc": 4.030808729139923,
+        "yoc_reinv": 7.009060939353193,
+        "yoc_real": 2.783134593677043
        }
       ],
       "estresse": [
        {
         "ano": 5,
-        "yoc": 2.817948717948718,
-        "yoc_reinv": 3.2998537180779755,
-        "yoc_real": 2.490656056622717
+        "yoc": 2.821566110397946,
+        "yoc_reinv": 3.3047463313010685,
+        "yoc_real": 2.4938533044489333
        },
        {
         "ano": 10,
-        "yoc": 2.817948717948718,
-        "yoc_reinv": 4.019728226825549,
-        "yoc_real": 2.201377034606601
+        "yoc": 2.821566110397946,
+        "yoc_reinv": 4.026688204670826,
+        "yoc_real": 2.204202935806353
        },
        {
         "ano": 15,
-        "yoc": 2.817948717948718,
-        "yoc_reinv": 4.896645851001404,
-        "yoc_real": 1.945696530682169
+        "yoc": 2.821566110397946,
+        "yoc_reinv": 4.906342657547236,
+        "yoc_real": 1.9481942155739302
        }
       ]
      }
@@ -10416,7 +10416,7 @@
    "faixa_liquidez": "baixa",
    "cadastro_completo": false,
    "preco": 0.915,
-   "data_preco": "2026-12-30",
+   "data_preco": "2026-12-31",
    "variacao_12m_pct": -9.4,
    "proventos_por_ano": {
     "2021": 0,
@@ -10443,8 +10443,8 @@
    "margem_pct": null,
    "status": "em_cadastro",
    "status_rotulo": "Em cadastro: proventos por conferir",
-   "liquidez_mediana_12m_eur": 174,
-   "pct_dias_sem_negocio_12m": 15.7,
+   "liquidez_mediana_12m_eur": 169,
+   "pct_dias_sem_negocio_12m": 15.6,
    "pct_eventos_oficiais": null,
    "tem_scrip": false,
    "eventos": [],
@@ -10457,7 +10457,7 @@
     {
      "nivel": "atencao",
      "codigo": "dias_sem_negocio",
-     "texto": "15.7% de dias sem negócio em 12 meses."
+     "texto": "15.6% de dias sem negócio em 12 meses."
     },
     {
      "nivel": "info",
@@ -10535,7 +10535,7 @@
     "2026-09": 0.9807,
     "2026-10": 0.9791,
     "2026-11": 0.9414,
-    "2026-12": 0.9271
+    "2026-12": 0.9266
    },
    "qualidade": {
     "nota": null,
@@ -10731,9 +10731,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "baixa",
    "cadastro_completo": true,
-   "preco": 7.6,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": 17.8,
+   "preco": 7.5,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": 16.3,
    "proventos_por_ano": {
     "2021": 0.3,
     "2022": 0.2,
@@ -10761,19 +10761,19 @@
    "proventos_12m": 0.35,
    "dpa_medio": 0.28,
    "dpa_aparado": 0.283333,
-   "dy_12m_pct": 4.61,
-   "dy_medio_pct": 3.68,
+   "dy_12m_pct": 4.67,
+   "dy_medio_pct": 3.73,
    "teto": 4.3364,
    "teto_robusto": 4.388,
    "faixa_teto": [
     3.7549,
     5.131
    ],
-   "margem_pct": -42.9,
+   "margem_pct": -42.2,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 70,
-   "pct_dias_sem_negocio_12m": 41.6,
+   "liquidez_mediana_12m_eur": 72,
+   "pct_dias_sem_negocio_12m": 41.4,
    "pct_eventos_oficiais": 83,
    "tem_scrip": false,
    "eventos": [
@@ -10841,7 +10841,7 @@
     {
      "nivel": "atencao",
      "codigo": "negociacao_intermitente",
-     "texto": "Negociação intermitente: 41.6% dos dias sem negócio em 12 meses; o último preço pode não corresponder a um negócio real."
+     "texto": "Negociação intermitente: 41.4% dos dias sem negócio em 12 meses; o último preço pode não corresponder a um negócio real."
     },
     {
      "nivel": "info",
@@ -10914,7 +10914,7 @@
     "2026-09": 7.0455,
     "2026-10": 7.3455,
     "2026-11": 6.8667,
-    "2026-12": 7.25
+    "2026-12": 7.2614
    },
    "qualidade": {
     "nota": 3,
@@ -11065,7 +11065,7 @@
      "10": 7.718080000439054
     },
     "razao_R": 1.9697483599968828,
-    "dividend_yield": 4.605263157894736,
+    "dividend_yield": 4.666666666666666,
     "chowder": null,
     "chowder_corte": 12,
     "metrica_cobertura": "FCF payout (média de 5 anos)",
@@ -11083,81 +11083,81 @@
       "conservador": [
        {
         "ano": 5,
-        "yoc": 5.7848341565972206,
-        "yoc_reinv": 6.926359966866543,
-        "yoc_real": 5.112950472418439
+        "yoc": 5.861965278685183,
+        "yoc_reinv": 7.035205942758742,
+        "yoc_real": 5.181123145384018
        },
        {
         "ano": 10,
-        "yoc": 6.9818304735544,
-        "yoc_reinv": 10.470107164893191,
-        "yoc_real": 5.454194807060675
+        "yoc": 7.074921546535125,
+        "yoc_reinv": 10.665891673762781,
+        "yoc_real": 5.5269174044881515
        },
        {
         "ano": 15,
-        "yoc": 8.292224441788594,
-        "yoc_reinv": 15.574731116102859,
-        "yoc_real": 5.725495366633413
+        "yoc": 8.402787434345775,
+        "yoc_reinv": 15.912590413024859,
+        "yoc_real": 5.801835304855192
        }
       ],
       "base": [
        {
         "ano": 5,
-        "yoc": 6.940944968071199,
-        "yoc_reinv": 8.310607021334436,
-        "yoc_real": 6.1347839700914335
+        "yoc": 7.033490900978814,
+        "yoc_reinv": 8.441206085752238,
+        "yoc_real": 6.216581089692652
        },
        {
         "ano": 10,
-        "yoc": 8.833097278371655,
-        "yoc_reinv": 13.246307748775077,
-        "yoc_real": 6.900401476151809
+        "yoc": 8.950871908749942,
+        "yoc_reinv": 13.494005486351748,
+        "yoc_real": 6.992406829167165
        },
        {
         "ano": 15,
-        "yoc": 10.490948673968692,
-        "yoc_reinv": 19.7044479315438,
-        "yoc_real": 7.243638717941017
+        "yoc": 10.630827989621606,
+        "yoc_reinv": 20.131892288352272,
+        "yoc_real": 7.340220567513563
        }
       ],
       "extrapolacao": [
        {
         "ano": 5,
-        "yoc": 7.416822368421054,
-        "yoc_reinv": 8.880389678139,
-        "yoc_real": 6.5553902507671244
+        "yoc": 7.515713333333335,
+        "yoc_reinv": 9.019942731321903,
+        "yoc_real": 6.6427954541106855
        },
        {
         "ano": 10,
-        "yoc": 11.944866592565798,
-        "yoc_reinv": 17.912785732657195,
-        "yoc_real": 9.331310690939436
+        "yoc": 12.104131480466675,
+        "yoc_reinv": 18.24774371369045,
+        "yoc_real": 9.455728166818629
        },
        {
         "ano": 15,
-        "yoc": 19.23732709599315,
-        "yoc_reinv": 36.13218612399104,
-        "yoc_real": 13.282711765428628
+        "yoc": 19.493824790606393,
+        "yoc_reinv": 36.91599387701766,
+        "yoc_real": 13.459814588967676
        }
       ],
       "estresse": [
        {
         "ano": 5,
-        "yoc": 4.475737287497292,
-        "yoc_reinv": 5.358937997380443,
-        "yoc_real": 3.9558995917682727
+        "yoc": 4.535413784663922,
+        "yoc_reinv": 5.443152337793153,
+        "yoc_real": 4.008644919658516
        },
        {
         "ano": 10,
-        "yoc": 5.69585597274733,
-        "yoc_reinv": 8.541631404020775,
-        "yoc_real": 4.449593582370152
+        "yoc": 5.771800719050627,
+        "yoc_reinv": 8.701354612488842,
+        "yoc_real": 4.5089214968017535
        },
        {
         "ano": 15,
-        "yoc": 6.76489013776896,
-        "yoc_reinv": 12.706041143165395,
-        "yoc_real": 4.670923635929211
+        "yoc": 6.855088672939214,
+        "yoc_reinv": 12.981670564648857,
+        "yoc_real": 4.733202617741601
        }
       ]
      }
@@ -11238,9 +11238,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 19.62,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": -9.0,
+   "preco": 19.52,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": -9.4,
    "proventos_por_ano": {
     "2021": 0.512,
     "2022": 1.764,
@@ -11268,18 +11268,18 @@
    "proventos_12m": 0.626,
    "dpa_medio": 0.8956,
    "dpa_aparado": 0.734,
-   "dy_12m_pct": 3.19,
-   "dy_medio_pct": 4.56,
+   "dy_12m_pct": 3.21,
+   "dy_medio_pct": 4.59,
    "teto": 13.8702,
    "teto_robusto": 11.3675,
    "faixa_teto": [
     12.0102,
     16.4119
    ],
-   "margem_pct": -29.3,
+   "margem_pct": -28.9,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 446221,
+   "liquidez_mediana_12m_eur": 444203,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 86,
    "tem_scrip": false,
@@ -11415,7 +11415,7 @@
     "2026-09": 20.6955,
     "2026-10": 19.4236,
     "2026-11": 19.5771,
-    "2026-12": 19.3181
+    "2026-12": 19.3273
    },
    "qualidade": {
     "nota": 2,
@@ -11563,8 +11563,8 @@
      "10": -7.993541189766928
     },
     "razao_R": null,
-    "dividend_yield": 3.1906218144750254,
-    "chowder": 41.20771107999605,
+    "dividend_yield": 3.2069672131147544,
+    "chowder": 41.22405647863578,
     "chowder_corte": 12,
     "metrica_cobertura": "FCF payout (média de 5 anos)",
     "cobertura": 37.5,
@@ -11581,41 +11581,41 @@
       "base": [
        {
         "ano": 5,
-        "yoc": 3.1906218144750254,
-        "yoc_reinv": 3.617730806042992,
-        "yoc_real": 2.820044770864209
+        "yoc": 3.2069672131147544,
+        "yoc_reinv": 3.6385687481359077,
+        "yoc_real": 2.8344917215346204
        },
        {
         "ano": 10,
-        "yoc": 3.1906218144750254,
-        "yoc_reinv": 4.232894023024883,
-        "yoc_real": 2.49250866197913
+        "yoc": 3.2069672131147544,
+        "yoc_reinv": 4.260648104605801,
+        "yoc_real": 2.505277661272056
        },
        {
         "ano": 15,
-        "yoc": 3.1906218144750254,
-        "yoc_reinv": 4.952660319621043,
-        "yoc_real": 2.203014467794115
+        "yoc": 3.2069672131147544,
+        "yoc_reinv": 4.989083215915907,
+        "yoc_real": 2.2143004025676505
        }
       ],
       "estresse": [
        {
         "ano": 5,
-        "yoc": 2.2334352701325177,
-        "yoc_reinv": 2.5324115642300944,
-        "yoc_real": 1.9740313396049465
+        "yoc": 2.244877049180328,
+        "yoc_reinv": 2.5469981236951353,
+        "yoc_real": 1.9841442050742344
        },
        {
         "ano": 10,
-        "yoc": 2.2334352701325177,
-        "yoc_reinv": 2.9630258161174186,
-        "yoc_real": 1.744756063385391
+        "yoc": 2.244877049180328,
+        "yoc_reinv": 2.982453673224061,
+        "yoc_real": 1.7536943628904393
        },
        {
         "ano": 15,
-        "yoc": 2.2334352701325177,
-        "yoc_reinv": 3.46686222373473,
-        "yoc_real": 1.5421101274558804
+        "yoc": 2.244877049180328,
+        "yoc_reinv": 3.492358251141135,
+        "yoc_real": 1.5500102817973553
        }
       ]
      }
@@ -11699,9 +11699,9 @@
    "cadastro_proventos": "pendente",
    "faixa_liquidez": "baixa",
    "cadastro_completo": false,
-   "preco": 6.34,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": -1.6,
+   "preco": 6.4,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": -0.6,
    "proventos_por_ano": {
     "2021": 0,
     "2022": 0,
@@ -11727,7 +11727,7 @@
    "margem_pct": null,
    "status": "em_cadastro",
    "status_rotulo": "Em cadastro: proventos por conferir",
-   "liquidez_mediana_12m_eur": 8823,
+   "liquidez_mediana_12m_eur": 8736,
    "pct_dias_sem_negocio_12m": 0.4,
    "pct_eventos_oficiais": null,
    "tem_scrip": false,
@@ -11814,7 +11814,7 @@
     "2026-09": 6.6218,
     "2026-10": 6.58,
     "2026-11": 6.3495,
-    "2026-12": 6.3171
+    "2026-12": 6.3209
    },
    "qualidade": {
     "nota": null,
@@ -12035,9 +12035,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "baixa",
    "cadastro_completo": true,
-   "preco": 2.86,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": 0.7,
+   "preco": 2.84,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": 0.0,
    "proventos_por_ano": {
     "2021": 0.097,
     "2022": 0.194,
@@ -12065,18 +12065,18 @@
    "proventos_12m": 0.083,
    "dpa_medio": 0.0838,
    "dpa_aparado": 0.065667,
-   "dy_12m_pct": 2.9,
-   "dy_medio_pct": 2.93,
+   "dy_12m_pct": 2.92,
+   "dy_medio_pct": 2.95,
    "teto": 1.2978,
    "teto_robusto": 1.017,
    "faixa_teto": [
     1.1238,
     1.5356
    ],
-   "margem_pct": -54.6,
+   "margem_pct": -54.3,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 5624,
+   "liquidez_mediana_12m_eur": 5620,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 100,
    "tem_scrip": false,
@@ -12218,7 +12218,7 @@
     "2026-09": 2.9327,
     "2026-10": 2.9,
     "2026-11": 2.8924,
-    "2026-12": 2.8705
+    "2026-12": 2.8691
    },
    "qualidade": {
     "nota": 1,
@@ -12368,8 +12368,8 @@
      "10": -6.959789056886423
     },
     "razao_R": null,
-    "dividend_yield": 0.9790209790209791,
-    "chowder": -18.554316661814322,
+    "dividend_yield": 0.9859154929577465,
+    "chowder": -18.547422147877555,
     "chowder_corte": 15,
     "metrica_cobertura": "FCF payout",
     "cobertura": 124.9,
@@ -12386,41 +12386,41 @@
       "base": [
        {
         "ano": 5,
-        "yoc": 0.9790209790209791,
-        "yoc_reinv": 1.0179269702982772,
-        "yoc_real": 0.8653118899673596
+        "yoc": 0.9859154929577465,
+        "yoc_reinv": 1.0253754592904858,
+        "yoc_real": 0.8714056356713551
        },
        {
         "ano": 10,
-        "yoc": 0.9790209790209791,
-        "yoc_reinv": 1.0687408268191065,
-        "yoc_real": 0.7648096240671457
+        "yoc": 0.9859154929577465,
+        "yoc_reinv": 1.0769287070191147,
+        "yoc_real": 0.7701956073352242
        },
        {
         "ano": 15,
-        "yoc": 0.9790209790209791,
-        "yoc_reinv": 1.1220912582513594,
-        "yoc_real": 0.6759802654367697
+        "yoc": 0.9859154929577465,
+        "yoc_reinv": 1.1310739197955595,
+        "yoc_real": 0.680740689841254
        }
       ],
       "estresse": [
        {
         "ano": 5,
-        "yoc": 0.6853146853146853,
-        "yoc_reinv": 0.7125488792087941,
-        "yoc_real": 0.6057183229771518
+        "yoc": 0.6901408450704225,
+        "yoc_reinv": 0.71776282150334,
+        "yoc_real": 0.6099839449699486
        },
        {
         "ano": 10,
-        "yoc": 0.6853146853146853,
-        "yoc_reinv": 0.7481185787733746,
-        "yoc_real": 0.535366736847002
+        "yoc": 0.6901408450704225,
+        "yoc_reinv": 0.7538500949133802,
+        "yoc_real": 0.5391369251346568
        },
        {
         "ano": 15,
-        "yoc": 0.6853146853146853,
-        "yoc_reinv": 0.7854638807759514,
-        "yoc_real": 0.4731861858057388
+        "yoc": 0.6901408450704225,
+        "yoc_reinv": 0.7917517438568916,
+        "yoc_real": 0.47651848288887777
        }
       ]
      }
@@ -12505,9 +12505,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 2.405,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": 46.8,
+   "preco": 2.4,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": 46.5,
    "proventos_por_ano": {
     "2021": 0.0486,
     "2022": 0.0511,
@@ -12543,10 +12543,10 @@
     0.7215,
     0.9859
    ],
-   "margem_pct": -65.4,
+   "margem_pct": -65.3,
    "status": "acima",
    "status_rotulo": "Acima do teto calculado",
-   "liquidez_mediana_12m_eur": 2950550,
+   "liquidez_mediana_12m_eur": 2937429,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": 50,
    "tem_scrip": false,
@@ -12667,7 +12667,7 @@
     "2026-09": 2.059,
     "2026-10": 2.0923,
     "2026-11": 2.2621,
-    "2026-12": 2.391
+    "2026-12": 2.3914
    },
    "qualidade": {
     "nota": 1,
@@ -12816,8 +12816,8 @@
      "10": -4.718296221020257
     },
     "razao_R": null,
-    "dividend_yield": 2.461954261954262,
-    "chowder": 7.5039136001556574,
+    "dividend_yield": 2.467083333333333,
+    "chowder": 7.509042671534729,
     "chowder_corte": 15,
     "metrica_cobertura": "FCF payout",
     "cobertura": 25.3,
@@ -12834,41 +12834,41 @@
       "base": [
        {
         "ano": 5,
-        "yoc": 2.461954261954262,
-        "yoc_reinv": 2.713504337503763,
-        "yoc_real": 2.1760088303267993
+        "yoc": 2.467083333333333,
+        "yoc_reinv": 2.7197019780401903,
+        "yoc_real": 2.1805421820566466
        },
        {
         "ano": 10,
-        "yoc": 2.461954261954262,
-        "yoc_reinv": 3.0643875895824535,
-        "yoc_real": 1.923274734560512
+        "yoc": 2.467083333333333,
+        "yoc_reinv": 3.072155465989544,
+        "yoc_real": 1.9272815569241797
        },
        {
         "ano": 15,
-        "yoc": 2.461954261954262,
-        "yoc_reinv": 3.4606435557886552,
-        "yoc_real": 1.6998946203923646
+        "yoc": 2.467083333333333,
+        "yoc_reinv": 3.4702843485853294,
+        "yoc_real": 1.703436067518182
        }
       ],
       "estresse": [
        {
         "ano": 5,
-        "yoc": 1.7233679833679831,
-        "yoc_reinv": 1.899453036252634,
-        "yoc_real": 1.5232061812287592
+        "yoc": 1.7269583333333332,
+        "yoc_reinv": 1.9037913846281334,
+        "yoc_real": 1.5263795274396526
        },
        {
         "ano": 10,
-        "yoc": 1.7233679833679831,
-        "yoc_reinv": 2.1450713127077172,
-        "yoc_real": 1.3462923141923584
+        "yoc": 1.7269583333333332,
+        "yoc_reinv": 2.150508826192681,
+        "yoc_real": 1.3490970898469257
        },
        {
         "ano": 15,
-        "yoc": 1.7233679833679831,
-        "yoc_reinv": 2.4224504890520584,
-        "yoc_real": 1.1899262342746553
+        "yoc": 1.7269583333333332,
+        "yoc_reinv": 2.4291990440097306,
+        "yoc_real": 1.1924052472627273
        }
       ]
      }
@@ -12948,9 +12948,9 @@
    "cadastro_proventos": "completo",
    "faixa_liquidez": "alta",
    "cadastro_completo": true,
-   "preco": 0.4275,
-   "data_preco": "2026-12-30",
-   "variacao_12m_pct": -33.6,
+   "preco": 0.429,
+   "data_preco": "2026-12-31",
+   "variacao_12m_pct": -33.4,
    "proventos_por_ano": {
     "2021": 0,
     "2022": 0,
@@ -12976,7 +12976,7 @@
    "margem_pct": null,
    "status": "sem_proventos",
    "status_rotulo": "Sem proventos nos últimos 5 anos",
-   "liquidez_mediana_12m_eur": 1476309,
+   "liquidez_mediana_12m_eur": 1475015,
    "pct_dias_sem_negocio_12m": 0.0,
    "pct_eventos_oficiais": null,
    "tem_scrip": false,
@@ -13053,7 +13053,7 @@
     "2026-09": 0.4849,
     "2026-10": 0.444,
     "2026-11": 0.409,
-    "2026-12": 0.411
+    "2026-12": 0.4118
    },
    "qualidade": {
     "nota": 1,
@@ -13321,7 +13321,7 @@
    }
   }
  ],
- "fecho_esperado": "2026-12-30",
+ "fecho_esperado": "2026-12-31",
  "historico_status": {
   "ALTR": [
    {
