@@ -12,18 +12,18 @@ Abra primeiro os números do dia. Se não conseguir e ninguém tiver passado uma
 1. Se o número mais novo tiver mais de 7 dias, avise que a leitura está velha. Se uma pista for de outro mês, diga isso nela.
 2. Escolha de 2 a 3 pistas, a começar pela de mudança mais rara. Para cada uma, responda às quatro perguntas: qual é o número, e de que data? comparado com quando? qual é a prova? que outra explicação cabe?
 3. Na quarta pergunta, dê duas explicações possíveis e o dado que separaria uma da outra. Use as que estão no material, se houver, e diga se a sala tem esse dado.
-4. Se a mudança for menor que o mínimo da tabela, diga "pequena demais para ler" e não a interprete. O campo "Tamanho" já traz essa conta.
+4. Se o campo "Tamanho" disser "depende do dia", não diga que subiu nem que caiu: explique por que a resposta muda. Se a mudança for menor que o mínimo da tabela, diga "pequena demais para ler" e não a interprete. Esse campo já traz a conta.
 5. Diga se as pistas contam a mesma história. Se não contam, explique sem tirar média nem escolher a maior.
 6. Diga o que não dá para saber.
 
-## Mínimos para ler, em quatro semanas ou 30 dias
+## Mínimos para ler, contra a média em volta de quatro semanas antes, ou em 30 dias
 | Pista | Pequena demais | Rara |
 |---|---|---|
-| Contratos na Binance | menos de 6% | 17% ou mais |
-| Contratos em Chicago | menos de 6% | 17% ou mais |
+| Contratos na Binance | menos de 6% | 15% ou mais |
+| Contratos em Chicago | menos de 6% | 16% ou mais |
 | Saldo dos fundos alavancados | menos de 7.000 bitcoins | 17.000 bitcoins ou mais |
 | Taxa, de um mês para o outro | menos de 3 pontos | 20 pontos ou mais |
-| Oscilação embutida nas opções | menos de 5 pontos | 14 pontos ou mais |
+| Oscilação embutida nas opções | menos de 4 pontos | 12 pontos ou mais |
 
 Entre um e outro, a mudança tem tamanho comum: dá para ler, sem exagero.
 
@@ -32,6 +32,7 @@ Entre um e outro, a mudança tem tamanho comum: dá para ler, sem exagero.
 - Fundo vendido em contrato pode ter o bitcoin do outro lado (operação casada).
 - A taxa da Binance já embute um juro fixo de cerca de 11% ao ano: positiva não basta para indicar pressa.
 - A taxa é de um mês fechado. Não a use para explicar números mais novos.
+- Um susto no período de comparação engana: um dia só não serve de base.
 - Oscilação não tem direção, e a embutida nas opções inclui o que se paga a mais por proteção.
 - Quando a mudança é pequena demais, o nível pode ser citado como fato, com a data, mas a mudança não se interpreta.
 
@@ -76,7 +77,7 @@ Se algum item falhar, corrija antes de responder. Não mostre esta lista.
 ## Para pessoas: onde olhar na página
 
 1. **Anote o número e a data.** Cartão “Contratos abertos”: uma linha para a Binance e outra para Chicago.
-2. **Compare com o próprio passado, no mesmo prazo.** Use o gráfico e volte quatro semanas. A taxa é de um mês fechado: não a junte com números mais novos. Mudou menos que o mínimo? Escreva “pequena demais para ler” e pare. Mínimos: 6% nos contratos, 7 mil bitcoins no saldo dos fundos, 5 pontos na oscilação e 3 na taxa.
+2. **Compare com o próprio passado, no mesmo prazo.** Use o gráfico e compare com a média das semanas em volta de quatro semanas antes, e não com um dia só. A taxa é de um mês fechado: não a junte com números mais novos. Mudou menos que o mínimo? Escreva “pequena demais para ler” e pare. Mínimos: 6% nos contratos, 7 mil bitcoins no saldo dos fundos, 4 pontos na oscilação e 3 na taxa. Se a resposta muda conforme o dia escolhido, escreva “depende do dia” e pare.
 3. **Diga qual é a prova.** Relatório da CFTC ou média da Binance? Leia a nota no pé de cada cartão.
 4. **Procure outra explicação.** Em “Quem está de cada lado em Chicago”, pergunte o que o fundo pode ter fora do contrato.
 5. **Escreva a sua leitura em uma frase.** Use o modelo abaixo, com o que dá e o que não dá para saber.
