@@ -13,6 +13,7 @@ Para quem quer ler o momento do mercado com as salas do [Terminal de estudo do B
 - **Um agente que lê repositórios:** peça "siga o roteiro `roteiros/quem-compra.md` do market-lab e faça a leitura de hoje".
 
 - **Para ouvir:** a mesma tela tem *Copiar para podcast*, em que um professor e um aluno conduzem a análise. Cada roteiro daqui também traz esse formato.
+- **Para ouvir com notícias:** *Copiar com notícias* acrescenta um bloco de até 1 minuto sobre o que aconteceu no período. É a única parte em que a IA sai dos números da sala, e por isso fica em um botão separado. Confira os links que ela listar: notícia da mesma época não prova causa.
 
 A IA pode errar. Confira cada número que ela citar com a sala.
 

@@ -59,6 +59,9 @@ test("nenhuma combinação traz palavra vetada, vazio ou número quebrado", () =
 test("o texto para a IA leva os números, as regras e o aviso; o do podcast pede duas vozes", () => {
   for (const a of Object.values(aulas())) for (const pod of [false, true]) { const t = A.paraIA(a, "31/12/2026", pod); for (const p of a.pistas) assert.ok(t.includes(p.numero)); for (const x of ["Não é recomendação de investimento", "Não invente número", "pequena demais para ler", "Palavras difíceis", "Leitura ruim", "Antes de entregar, confira", `/leitura-${A.ARQUIVO[a.id]}.md`]) assert.ok(t.includes(x), x); assert.equal(/Duas vozes/.test(t), pod); assert.equal(/ninguém a responde/.test(t), pod); assert.equal(/400 palavras/.test(t), !pod); }
 });
+test("as notícias só entram quando pedidas, em um bloco com fonte, data e sem causa", () => {
+  for (const a of Object.values(aulas())) { const t = A.paraIA(a, "31/12/2026", "noticias"); for (const x of ["Duas vozes", "Só neste bloco use a internet", "Mesma época não é causa", "veículo e a data", "Não é recomendação de investimento", ...a.pistas.map((p) => p.numero)]) assert.ok(t.includes(x), x); for (const f of [false, true]) assert.doesNotMatch(A.paraIA(a, "31/12/2026", f), /internet|notícia/i); }
+});
 test("os roteiros do repositório são os que o código gera, e a coleta grava a leitura", () => {
   for (const [id, n] of Object.entries(A.ARQUIVO)) assert.equal(fs.readFileSync(path.join(__dirname, `../roteiros/${n}.md`), "utf8"), A.roteiroFixo(id, A.ROTEIRO[id]), `rode: node scripts/terminal/gerar_leitura.js --roteiros (${n})`);
   const p = fs.mkdtempSync(path.join(os.tmpdir(), "aula-")), agora = dados(), j = JSON.stringify(agora).replaceAll("2026-", `${new Date().getUTCFullYear() + 1}-`); fs.writeFileSync(path.join(p, "t.json"), j);
