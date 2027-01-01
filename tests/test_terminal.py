@@ -301,6 +301,7 @@ class RotinaTests(unittest.TestCase):
         passos = [WORKFLOW.index(x) for x in ("tests/test_terminal_coleta.py", "scripts/terminal/coletar_terminal.py", "scripts/terminal/aceite.py", "git push origin HEAD:dados-terminal")]
         self.assertEqual(passos, sorted(passos))
         self.assertNotIn("continue-on-error", WORKFLOW)
+        self.assertIn('textos(".") == textos("../_novo")', WORKFLOW, "regra nova com números iguais também regrava a leitura das IAs")
         self.assertIn("scripts/terminal/aceite.py _novo/terminal.json --anterior _dados/terminal.json", WORKFLOW, "sem o anterior, um passado reescrito passaria")
         self.assertIn("TERMINAL_MERCADOS: ${{ github.workspace }}/_mercados/mercados.json", WORKFLOW, "sem ela, não há segunda fonte")
         self.assertNotIn("tests/test_terminal.py", WORKFLOW, "um texto da página não pode segurar os dados")
