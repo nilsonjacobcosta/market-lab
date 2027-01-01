@@ -212,7 +212,7 @@ class RedacaoTests(unittest.TestCase):
         leia = re.sub(r"[Nn]ão é recomendação de investimento|https?://\S+", "", LEIA)
         self.assertIsNone(VETADAS.search(leia), VETADAS.search(leia))
         na_tela = " ".join(re.findall(r'"[^"\n]*"|`[^`]*`', SCRIPTS["pagina.js"] + SCRIPTS["precos.js"] + SCRIPTS["mineracao.js"] + SCRIPTS["laboratorio.js"] + SCRIPTS["hoje.js"] + SCRIPTS["volta.js"] + SCRIPTS["compra.js"] + SCRIPTS["derivativos.js"] + SCRIPTS["aula.js"] + SCRIPTS["linhas.js"]))
-        self.assertIsNone(VETADAS.search(re.sub(r"<[^>]*>|\$\{[^{}]*\}", " ", na_tela)))
+        self.assertIsNone(VETADAS.search(re.sub(r"[Nn]ão é recomendação de investimento|<[^>]*>|\$\{[^{}]*\}", " ", na_tela)))
 
     def test_nenhum_valor_de_hoje_escrito_a_mao(self):
         # ficam as constantes das regras, os exemplos de leitura, os períodos já fechados e os números de cada estudo

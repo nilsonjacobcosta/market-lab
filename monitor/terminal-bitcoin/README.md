@@ -39,7 +39,7 @@ A página tem oito salas, uma por pergunta.
 - **A oscilação que as opções esperam,** ao lado da que ocorreu nos 30 dias anteriores.
 - **O que ficou de fora, e por quê.**
 
-**Aula da sala,** em Quem compra e em Derivativos: um botão abre um roteiro em passos com o que o dado mostra, como ler e o cuidado de cada um. No fim, junta as pistas e traz perguntas de treino. O texto é montado por regras fixas em `aula.js`, com os números da última coleta: nenhuma IA escreve na hora. Usa só o que a sala já publica, e passo sem dado no prazo some.
+**Aula prática,** em Quem compra e em Derivativos: um botão abre três partes. *Leitura de agora* traz palpite, exemplo resolvido, a vez do aluno e as pistas juntas, com duas explicações possíveis para cada mudança. *Roteiro de leitura* guia a pessoa a fazer a própria leitura. *Levar para a minha IA* copia um texto com os números do dia, para uma leitura por escrito ou para um podcast entre professor e aluno. Tudo sai de regras fixas em `aula.js`: nenhuma IA escreve na página. Dado vencido ou mudança pequena demais não vira conclusão. As regras, os mínimos e os estudos estão em [`roteiros/`](../../roteiros/README.md).
 
 **Sala Preço e custos**
 
@@ -91,7 +91,8 @@ Endereços diretos: `?sala=rede` abre uma sala, `?modo=avancado` e `?modo=mesa` 
 | `volta.js` | A sala Mercado em volta: correlações, gráficos e quadro |
 | `compra.js` | A sala Quem compra: faixas, empresa, fundos e moedas recentes |
 | `derivativos.js` | A sala Derivativos: taxa, contratos abertos, grupos da CME e oscilação esperada |
-| `aula.js` | A aula das salas Quem compra e Derivativos: passos, conclusão e perguntas, conforme os números |
+| `aula.js` | A Aula prática e os textos para IAs |
+| `../../scripts/terminal/gerar_leitura.js` | A cada coleta, grava `leitura-quem-compra.md` e `leitura-derivativos.md` na branch de dados. Com `--roteiros`, refaz a pasta `roteiros/` |
 | `laboratorio.js` | A sala Laboratório: textos do teste, quedas e a conta dos aportes, que depende do que a pessoa escolhe |
 | `protocolo-laboratorio.md` | O que o Laboratório testa e como, fixado antes dos resultados. Mudança entra no fim, com data e motivo |
 | `linhas.js` | Gráfico de várias linhas em SVG, com o nome na ponta e leitura pelo teclado |
