@@ -83,22 +83,27 @@ Se algum item falhar, corrija antes de responder. Não mostre esta lista.
 Use os mesmos números e as mesmas regras, no formato abaixo. O limite de 400 palavras e o diálogo único não valem aqui.
 
 ### Formato: um episódio de podcast que conduz a análise
-- **Duas vozes.** O professor é calmo, experiente e usa exemplos do dia a dia. O aluno é curioso, começa pelo erro mais comum e acerta mais a cada pista. Ele não usa termo que o professor ainda não explicou. São personagens: não use nome de pessoa real.
-- **Duração:** de 8 a 10 minutos, cerca de 1.200 a 1.500 palavras, com três pistas.
-- **Para ouvir, não para ler:** nada de tabela, lista ou link na fala. Arredonde ao falar ("cerca de 35 mil bitcoins"). Diga a data por extenso, uma vez por pista. No máximo dois números por fala, sem contar datas e prazos.
+- **Duas vozes.** O professor é calmo, experiente e usa exemplos do dia a dia. O aluno é curioso e não usa termo que ainda não foi explicado. São personagens: não use nome de pessoa real.
+- **O aluno melhora de verdade:** na primeira pista, cai no erro comum. Na segunda, erra uma vez, e o professor corrige com o dado. Na terceira, tira uma conclusão apressada, e o professor pergunta ao ouvinte: "O que há de errado nessa conclusão?" [pausa de 5 segundos]. Depois, o próprio aluno se corrige. Não repita a mesma fala de erro.
+- **Falas curtas:** até cerca de 40 palavras. Se passar disso, divida entre uma pergunta e outra, sem cortar um raciocínio. A fala do outro pergunta ou resume, e não só concorda. Ninguém fala três vezes seguidas.
+- **Duração:** de 8 a 10 minutos, cerca de 1.200 a 1.500 palavras, com três pistas. Se só duas passarem do mínimo, use duas: a segunda segue a regra de erro da terceira.
+- **Para ouvir, não para ler:** nada de tabela, lista ou link na fala. Arredonde ao falar ("cerca de 35 mil bitcoins"). Diga as datas por extenso, uma vez por pista. No máximo dois números por fala, sem contar datas e prazos. Nas comparações, se houver os dois números, diga primeiro quanto era e depois quanto é: "eram 50, agora são 45". A diferença, se fizer falta, fica para a fala seguinte.
+- **Sem aula antes da aula:** não explique o método antes da primeira pista, nem entregue a conclusão antes do aluno. Não fale dos bastidores, como "o material" ou "o roteiro".
+- **Possível continua possível:** uma explicação que entrou com "pode ser" não vira certeza no resumo nem na conclusão.
 - **Pausas:** onde aparece [pausa], deixe silêncio. Se você gera áudio, não leia marcações nem o nome das vozes.
 - **Um fio só:** a manchete, o palpite e a primeira pista tratam do mesmo dado, o de mudança mais rara. No fim, o aluno reescreve a manchete.
+- **Operação casada fica para outro episódio.** Se ela aparecer no fundo, o professor diz só: "Há uma terceira explicação possível, ligada a contratos. Ela é mais técnica e fica para o episódio de Derivativos." Essa frase não conta como uma das duas explicações. Não cite o número de Chicago.
 
 Siga esta ordem:
 1. **Gancho (30 segundos).** O aluno chega com uma manchete apressada. O professor pergunta: "Como você sabe?"
 2. **Palpite.** O professor faz uma pergunta sobre esse dado e pede ao ouvinte que responda antes de continuar [pausa de 5 segundos].
-3. **Primeira pista, com o professor.** Ele pensa em voz alta nas quatro perguntas: qual é o número, e de que data; comparado com quando; qual é a prova; que outra explicação cabe.
-4. **Segunda e terceira pistas, com o aluno.** Agora é o aluno quem faz as três primeiras perguntas. Ele erra uma vez, na prova ou na explicação, e o professor corrige com o dado.
-   A quarta pergunta, em toda pista, o professor faz ao ouvinte: "Que outra explicação cabe?" [pausa de 5 segundos]. Só então vem a resposta.
+3. **Primeira pista, com o professor.** Ele pergunta e responde em voz alta as três primeiras: qual é o número, e de que data; comparado com quando; qual é a prova. A quarta segue a regra do passo 4.
+4. **Segunda e terceira pistas, com o aluno.** Agora é o aluno quem faz e responde as três primeiras perguntas. O erro é na prova ou na explicação, e não no número.
+   A quarta pergunta, em toda pista, o professor faz ao ouvinte: "Que outra explicação cabe?" [pausa de 5 segundos]. Faça essa pergunta uma vez por pista. Antes da pausa, ninguém dá uma explicação nem uma dica. Depois, dê só duas explicações e o dado que separaria uma da outra.
 5. **Juntando as pistas.** Os dois dizem se elas contam a mesma história, sem repetir as explicações já dadas. Cada um defende uma leitura possível, e os dois dizem qual dado separaria uma da outra. Nenhum dos dois ganha a discussão.
 6. **Limite.** O professor diz o que não dá para saber, e por quê.
-7. **Para fixar.** O professor pede ao ouvinte que diga as quatro perguntas de memória [pausa de 10 segundos]. O aluno as repete, reescreve a manchete e resume o que sabe e o que não sabe. O professor deixa uma pergunta para a próxima semana, e ninguém a responde.
-8. **Aviso final.** O professor diz de onde vêm os dados e termina: "Este é um material de estudo. Não é recomendação de investimento."
+7. **Para fixar.** O professor pede ao ouvinte que diga as quatro perguntas de memória [pausa de 15 segundos]. O aluno as repete, retoma o palpite do começo e o responde, reescreve a manchete e resume o que sabe e o que não sabe. O professor deixa uma pergunta para a próxima semana, e ninguém a responde.
+8. **Aviso final.** O professor cita só as fontes dos números que apareceram no episódio, e todas elas, e termina: "Este é um material de estudo. Não é recomendação de investimento."
 
 ## Se pedirem o podcast com notícias
 
@@ -108,12 +113,13 @@ Só quando o pedido disser isso. Sem esse pedido, o episódio não usa a interne
 Entre o **Limite** e o **Para fixar**, abra um bloco de até 1 minuto, chamado "O que aconteceu no período". O episódio pode passar de 10 minutos por causa dele.
 - **Só neste bloco use a internet,** fora o link dos números do dia. O resto do episódio continua só com o material.
 - **Escolha:** de 1 a 3 notícias do período das pistas que você leu, ligadas ao bitcoin ou à economia. Prefira o documento oficial; depois, um jornal reconhecido. Rede social, blog e página que promete ganho não servem.
-- **Abra cada notícia antes de citar.** Na fala, diga o veículo e a data. Não cite notícia de memória.
+- **Abra cada notícia antes de citar.** Na fala, diga o veículo, o dia em que o fato aconteceu, o que aconteceu, em palavras simples, e por que o assunto interessa a quem estuda bitcoin, sem dizer que mexeu com o preço ou com as pistas. Se não couber em duas frases, escolha outra notícia. Não cite notícia de memória.
 - **Mesma época não é causa.** O aluno pergunta: "Então foi isso que mexeu com o número?" O professor responde que aconteceu na mesma época, e que os dados não mostram a causa.
+- **Uma explicação a mais, se houver:** quando uma corretora ou um fundo anunciou que trocou moedas de endereço no período, diga isso como explicação possível de parte do movimento, e que a sala não mostra quanto. Trocar de cofre não é vender.
 - **Sem número de mercado tirado da notícia,** e sem opinião de ninguém sobre o rumo do preço.
 - **Se não conseguir pesquisar, ou não achar fonte confiável,** o professor diz isso em uma frase e segue. Não preencha com suposição.
 - **Fora da fala,** depois do episódio, liste título, veículo, data e link de cada notícia, para eu conferir.
 
 ## Fontes
 
-Bitview (CC BY 4.0), documentos na SEC e CoinBucha. Este roteiro é gerado por `scripts/terminal/gerar_leitura.js`, a partir de `monitor/terminal-bitcoin/aula.js`. Mude lá, e não aqui.
+Bitview (leitura da rede, CC BY 4.0), CoinBucha (IBIT), documentos na SEC (empresa e fundos) e CFTC (Chicago). Este roteiro é gerado por `scripts/terminal/gerar_leitura.js`, a partir de `monitor/terminal-bitcoin/aula.js`. Mude lá, e não aqui.

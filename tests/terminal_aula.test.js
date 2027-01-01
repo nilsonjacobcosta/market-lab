@@ -20,8 +20,8 @@ function dados(o = {}) {
 const aulas = (o, mexe = () => {}) => { const d = dados(o); mexe(d); return G.aulas(w, d); }, texto = (a) => [A.html(a, "x").replace(/<[^>]+>/g, " "), A.paraArquivo(a, "x"), A.paraIA(a, "x"), A.paraIA(a, "x", true)].join(" ").replace(/\s+/g, " ");
 
 test("Quem compra: a leitura segue o lado das pistas e nunca escolhe uma", () => {
-  const a = aulas().compra, t = a.frases.join(" "); assert.equal(a.pistas.length, 4); assert.match(a.frases[0], /não contam uma história única: o fundo diminuiu, e os endereços com mais de mil bitcoins aumentaram/); assert.equal(a.historia.certa, 1); assert.match(a.frases[1], /só endereço que passou de mil bitcoins/, "a troca de faixa vem antes de falar em donos"); assert.match(t, /a queda veio antes de 16\/12\/2026/);
-  const b = aulas({ibit: 5, ibit2: 3}).compra; assert.match(b.frases[0], /mesmo lado: fundo e endereços grandes aumentaram/); assert.equal(b.historia.certa, 0); assert.doesNotMatch(b.frases.join(" "), /veio antes de/);
+  const a = aulas().compra, t = a.frases.join(" "); assert.equal(a.pistas.length, 4); assert.match(a.frases[0], /não contam uma história única: o fundo diminuiu, e os endereços com mais de mil bitcoins passaram a somar mais moedas/); assert.equal(a.historia.certa, 1); assert.match(a.frases[1], /só endereço que passou de mil bitcoins/, "a troca de faixa vem antes de falar em donos"); assert.match(t, /a queda veio antes de 16\/12\/2026/);
+  const b = aulas({ibit: 5, ibit2: 3}).compra; assert.match(b.frases[0], /mesmo lado: o fundo e os endereços grandes ficaram com mais moedas/); assert.equal(b.historia.certa, 0); assert.doesNotMatch(b.frases.join(" "), /veio antes de/);
   const c = aulas({ibit: .5, faixa: 1000, viz: -900, mais: 0, rec: 1700000}).compra; assert.match(c.frases[0], /Nenhuma das duas pistas que indicam direção/, "a moeda recente pode ter mudado muito"); assert.equal(c.historia.certa, 2); assert.match(texto(c), /a leitura certa é não concluir nada/);
 });
 test("Quem compra: fim de operação casada é conferido com o saldo de Chicago, e a empresa usa o fim de ano anterior", () => {
@@ -60,7 +60,11 @@ test("o texto para a IA leva os números, as regras e o aviso; o do podcast pede
   for (const a of Object.values(aulas())) for (const pod of [false, true]) { const t = A.paraIA(a, "31/12/2026", pod); for (const p of a.pistas) assert.ok(t.includes(p.numero)); for (const x of ["Não é recomendação de investimento", "Não invente número", "pequena demais para ler", "Palavras difíceis", "Leitura ruim", "Antes de entregar, confira", `/leitura-${A.ARQUIVO[a.id]}.md`]) assert.ok(t.includes(x), x); assert.equal(/Duas vozes/.test(t), pod); assert.equal(/ninguém a responde/.test(t), pod); assert.equal(/400 palavras/.test(t), !pod); }
 });
 test("as notícias só entram quando pedidas, em um bloco com fonte, data e sem causa", () => {
-  for (const a of Object.values(aulas())) { const t = A.paraIA(a, "31/12/2026", "noticias"); for (const x of ["Duas vozes", "Só neste bloco use a internet", "Mesma época não é causa", "veículo e a data", "Não é recomendação de investimento", ...a.pistas.map((p) => p.numero)]) assert.ok(t.includes(x), x); for (const f of [false, true]) assert.doesNotMatch(A.paraIA(a, "31/12/2026", f), /internet|notícia/i); }
+  for (const a of Object.values(aulas())) { const t = A.paraIA(a, "31/12/2026", "noticias"); for (const x of ["Duas vozes", "Só neste bloco use a internet", "Mesma época não é causa", "diga o veículo, o dia em que o fato aconteceu", "Não é recomendação de investimento", ...a.pistas.map((p) => p.numero)]) assert.ok(t.includes(x), x); for (const f of [false, true]) assert.doesNotMatch(A.paraIA(a, "31/12/2026", f), /internet|notícia/i); }
+});
+test("o podcast de Quem compra deixa a operação casada para Derivativos, sem esconder que ela existe", () => {
+  const a = aulas(); assert.match(A.paraIA(a.compra, "x", true), /terceira explicação possível, ligada a contratos/); assert.doesNotMatch(A.paraIA(a.derivativos, "x", true), /fica para o episódio de Derivativos/); assert.doesNotMatch(A.paraIA(a.compra, "x", false), /fica para o episódio/);
+  for (const x of Object.values(a)) assert.match(A.paraIA(x, "x", true), /O aluno melhora de verdade[\s\S]*Falas curtas[\s\S]*Siga esta ordem/);
 });
 test("os roteiros do repositório são os que o código gera, e a coleta grava a leitura", () => {
   for (const [id, n] of Object.entries(A.ARQUIVO)) assert.equal(fs.readFileSync(path.join(__dirname, `../roteiros/${n}.md`), "utf8"), A.roteiroFixo(id, A.ROTEIRO[id]), `rode: node scripts/terminal/gerar_leitura.js --roteiros (${n})`);
