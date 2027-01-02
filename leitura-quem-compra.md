@@ -1,6 +1,6 @@
 # Leitura da sala Quem compra: Terminal de estudo do Bitcoin
 
-Números coletados em 01/01/2027 13:17 (horário de Brasília). Material de estudo. Não é recomendação de investimento.
+Números coletados em 02/01/2027 05:25 (horário de Brasília). Material de estudo. Não é recomendação de investimento.
 
 Arquivo gerado por regras fixas a cada coleta. Como usar: https://raw.githubusercontent.com/nilsonjacobcosta/market-lab/main/roteiros/quem-compra.md. Página: https://nilsonjacobcosta.github.io/market-lab/monitor/terminal-bitcoin/?sala=compra
 
@@ -13,19 +13,19 @@ Arquivo gerado por regras fixas a cada coleta. Como usar: https://raw.githubuser
 - **Tamanho:** mudança de tamanho comum (3,8%).
 
 ### Os endereços por tamanho
-- **Número:** Em 30 dias, os endereços de mil a 10 mil bitcoins passaram a somar 104.583 a mais, e os endereços de 100 a mil bitcoins, 77.802 a menos. Somando as duas faixas acima de mil, são 103.929 a mais.
-- **Prazo:** De 01/12/2026 a 31/12/2026.
+- **Número:** Em 30 dias, os endereços de mil a 10 mil bitcoins passaram a somar 87.159 a mais, e os endereços de 100 a mil bitcoins, 60.793 a menos. Somando as duas faixas acima de mil, são 86.819 a mais.
+- **Prazo:** De 02/12/2026 a 01/01/2027.
 - **Prova:** Leitura da rede, que mostra endereços, e não donos.
-- **Tamanho:** mudança de tamanho comum (0,5 ponto do total de moedas).
+- **Tamanho:** mudança de tamanho comum (0,4 ponto do total de moedas).
 
 ### As moedas que mudaram de lugar
-- **Número:** 29% das moedas se moveram nos últimos 150 dias. Um mês antes, eram cerca de 20%. Em 30 dias, esse grupo cresceu 1.735.499 moedas. É o maior salto em quatro semanas da série, que começa em 2012.
-- **Prazo:** De 01/12/2026 a 31/12/2026.
+- **Número:** 29% das moedas se moveram nos últimos 150 dias. Um mês antes, eram cerca de 20%. Em 30 dias, esse grupo cresceu 1.695.943 moedas. É o maior salto em quatro semanas da série, que começa em 2012.
+- **Prazo:** De 02/12/2026 a 01/01/2027.
 - **Prova:** Leitura da rede. Mudar de lugar não é o mesmo que ser vendida.
-- **Tamanho:** mudança rara neste histórico (8,6 pontos do total de moedas).
+- **Tamanho:** mudança rara neste histórico (8,4 pontos do total de moedas).
 
 ### A empresa que mais guarda (Strategy)
-- **Número:** A Strategy tinha 855.000 bitcoins em 27/12/2026, 182.500 a mais que em 31/12/2025. Pagou em média US$ 75.340, e o preço de 31/12/2026 estava 35% abaixo disso.
+- **Número:** A Strategy tinha 855.000 bitcoins em 27/12/2026, 182.500 a mais que em 31/12/2025. Pagou em média US$ 75.340, e o preço de 01/01/2027 estava 37% abaixo disso.
 - **Prazo:** De 31/12/2025 a 27/12/2026. É outro prazo: use só como contexto.
 - **Prova:** Documento entregue à SEC. É a prova mais firme da sala.
 - **Tamanho:** sem mínimo definido; use só como contexto.
