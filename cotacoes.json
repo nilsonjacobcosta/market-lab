@@ -1,6 +1,6 @@
 {
- "gerado_utc": "2027-01-02T01:12+00:00",
- "gerado_brt": "01/01/2027 22:12",
+ "gerado_utc": "2027-01-02T02:04+00:00",
+ "gerado_brt": "01/01/2027 23:04",
  "fonte": "Yahoo Finance (endpoint chart), atraso variável; juros em fechamento diário de fontes oficiais; captura de 10/11/2026 onde a coleta nunca funcionou",
  "cotacoes_ok": 83,
  "destaques": [
@@ -60,9 +60,9 @@
    "nome": "Bitcoin",
    "ticker": "BTC-USD",
    "detalhe": "Criptomoeda descentralizada. Preço em dólares americanos por unidade.",
-   "valor": 46968.1,
-   "var": -0.7802280816199714,
-   "hora": "2027-01-02T01:13:05+00:00",
+   "valor": 47207.97,
+   "var": -0.2735044396148245,
+   "hora": "2027-01-02T02:04:27+00:00",
    "status": "ok"
   }
  ],
@@ -255,8 +255,8 @@
      "nome": "Shanghai",
      "ticker": "000001.SS",
      "detalhe": "China · índice composto da Bolsa de Xangai.",
-     "valor": 3610.972,
-     "var": 0.7646564738514883,
+     "valor": 3610.9717,
+     "var": 0.7646874682404547,
      "hora": "2026-12-31T07:00:24+00:00",
      "status": "ok"
     },
@@ -265,7 +265,7 @@
      "ticker": "399001.SZ",
      "detalhe": "China · índice de empresas da Bolsa de Shenzhen.",
      "valor": 10497.769,
-     "var": 1.6811859514538563,
+     "var": 1.6813632305203496,
      "hora": "2026-12-31T08:29:49+00:00",
      "status": "ok"
     },
@@ -283,7 +283,7 @@
      "ticker": "^HSI",
      "detalhe": "Hong Kong · índice das maiores empresas da Bolsa de Hong Kong.",
      "valor": 22773.48,
-     "var": 0.21862540596202518,
+     "var": 0.21858130304732715,
      "hora": "2026-12-31T04:08:52+00:00",
      "status": "ok"
     },
@@ -537,9 +537,9 @@
      "nome": "Bitcoin",
      "ticker": "BTC-USD",
      "detalhe": "Criptomoeda descentralizada. Preço em dólares americanos por unidade.",
-     "valor": 46968.1,
-     "var": -0.7802280816199714,
-     "hora": "2027-01-02T01:13:05+00:00",
+     "valor": 47207.97,
+     "var": -0.2735044396148245,
+     "hora": "2027-01-02T02:04:27+00:00",
      "status": "ok"
     }
    ]
@@ -553,7 +553,7 @@
      "detalhe": "Nicarágua · córdoba nicaraguense (NIO). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 36.6243,
      "var": 0.0,
-     "hora": "2027-01-02T01:00:13+00:00",
+     "hora": "2027-01-02T02:00:13+00:00",
      "status": "ok"
     },
     {
@@ -756,7 +756,7 @@
      "detalhe": "China · yuan chinês (CNY). Quantas unidades da moeda valem 1 dólar americano.",
      "valor": 6.6543,
      "var": 0.0,
-     "hora": "2027-01-02T01:12:28+00:00",
+     "hora": "2027-01-02T02:00:21+00:00",
      "status": "ok"
     },
     {
